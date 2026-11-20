@@ -2424,3 +2424,29 @@ Limits: one run per cell, three sheets, and the scripted journalist answers the 
 key. A real journalist answering "where Germany stands" will lean on `familyFor`'s word lists, which are short.
 The stem fallback can mis-resolve a sentence that shares a word with a neighbouring need ("changed" → "rank
 changing over time"); it is reached only when the student ignores the numbered list.
+
+## 2026-11-20 — the family: the student reads it, code reads only its name
+
+The journalist's answer to the seven-family question was read by word lists. Probed on 114 collected answers
+(`eval/choice/family-answers.json`) and 42 held out (`family-holdout.json`, never used to tune a rule):
+
+| Reader | Corpus right / wrong / unread | Held-out right / wrong / unread |
+|---|---|---|
+| Word lists (`eval/choice/family-probe.ts`) | 113 / 0 / 1 | 8 / 4 / 30 |
+| Qwen3.5-9B, seven families numbered, 0 = none (`family-student-probe.ts`) | 106 / 8 / 0 | 39 / 3 / 0 |
+| Gemma 12B, same prompt | 109 / 5 / 0 | 37 / 5 / 0 |
+
+The lists fit their own corpus and nothing else. Putting them before the student lowered the held-out score
+(35 Qwen, 34 12B); exact family names first, then the student, equals the student alone (39, 37). The students'
+misses: guessing on non-answers ("Lisboa.", "The second one.") and relationship questions phrased as comparatives
+("Are bigger cities greener?").
+
+So (ebe1d9b16) `familyFor` reads only a family's own name (punctuation, case and accents aside; a map is location),
+and any other answer is the student's narrow decision: `show_candidates family` = the family's number, 0 sending
+the question back to the journalist. The read is kept per slot until a new intent. Tests: 6 new cases;
+mutations (forget-on-new-intent off, keep-the-read off, 0 accepted) → 1 fail each.
+
+Live, storyboard only, on the two held-out sheets whose intent is free ("Change in two measures.", "Évolution
+dans le temps."), both students: 4/4 storyboards closed on the sheet's type (Connected scatter, Small multiples).
+The 12B gave `family: "2"` both times; Qwen's journalist named the type, which skips the family. One 12B call
+gave a sentence as the need and was refused with the menu, then recovered.
