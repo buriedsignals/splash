@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""RunPod launcher for the Splash Gemma 4 12B LoRA: smoke, then full (train, merge, export).
+"""RunPod launcher for a Splash student LoRA: smoke, then full (train, merge, export).
+
+`--family gemma` (default) trains Gemma 4 12B, merges with Unsloth and exports GGUF on the pod.
+`--family qwen` trains Qwen3.5-9B in bf16, merges with Tom's gated peft path (train/merge_qwen.py)
+and copies the merged bf16 folder off; MLX conversion runs on the Mac (export/mlx_convert.sh),
+because Osaurus serves MLX.
 
 Adapted from buriedsignals/fine-tuning scripts/gemma4-12b/pod.py (one pod per job, inner work over
 SSH, logs streamed) with the guards of scripts/qwen3.6-27b/pod.py: wallet balance checked against
@@ -90,8 +95,40 @@ JOBS = {
         ),
     ),
 }
+# Qwen3.5-9B: no GGUF on the pod. Smoke copies off the reports, the adapter and the merged folder's checksums;
+# full copies the merged bf16 folder itself (about 19 GB), which the Mac converts to MLX.
+QWEN_JOBS = {
+    "smoke": Job(
+        timeout_h=1.5,
+        container_disk_gb=200,
+        copy_gb=1.0,
+        commands=(
+            f"python training/train/train.py --family qwen --rows {REMOTE}/data/rows.jsonl --image-dir {REMOTE}/data/images --out {REMOTE_OUT} --smoke",
+            f"python training/train/merge_qwen.py --adapter {REMOTE_OUT}/adapter --workdir /root/merged --report {REMOTE_OUT}/merge.json",
+            f"(cd /root/merged && sha256sum *) > {REMOTE_OUT}/merged.SHA256SUMS",
+        ),
+    ),
+    "full": Job(
+        timeout_h=6.0,
+        container_disk_gb=200,
+        copy_gb=22.0,
+        commands=(
+            f"python training/train/train.py --family qwen --rows {REMOTE}/data/rows.jsonl --image-dir {REMOTE}/data/images --out {REMOTE_OUT} --seq-cap {{seq_cap}}",
+            f"python training/train/merge_qwen.py --adapter {REMOTE_OUT}/adapter --workdir {REMOTE_OUT}/merged --report {REMOTE_OUT}/merge.json",
+        ),
+    ),
+}
+FAMILY_JOBS = {"gemma": JOBS, "qwen": QWEN_JOBS}
 MIN_JOB = "smoke"
-BUNDLED = ("dataset/mask.py", "train/train.py", "train/labels.py", "train/merge.py", "train/export_gguf.sh", "pod/setup.sh")
+BUNDLED = ("dataset/mask.py", "train/train.py", "train/labels.py", "train/merge.py", "train/merge_qwen.py", "train/export_gguf.sh", "pod/setup.sh")
+
+
+def job_spec(job: str, family: str = "gemma") -> Job:
+    if family not in FAMILY_JOBS:
+        raise Refusal(f"unknown family {family!r}")
+    if job not in FAMILY_JOBS[family]:
+        raise Refusal(f"unknown job {job!r}")
+    return FAMILY_JOBS[family][job]
 
 
 class Refusal(Exception):
@@ -160,59 +197,59 @@ class Plan:
     worst_case_usd: float
     balance_usd: float
     launch: bool
+    family: str = "gemma"
 
     def lines(self) -> list[str]:
         return [
             f"GPU:            {GPU_LABEL} ({self.gpu}), {CLOUD_TYPE} cloud, 1 GPU",
             f"Hourly price:   ${self.price_usd_hr:.2f}/h (x{COST_MARGIN} margin for disk and boot)",
             f"Budget allows:  {self.max_hours:.2f} h",
-            f"Job '{self.job}':     up to {JOBS[self.job].timeout_h:.1f} h, worst case ${self.worst_case_usd:.2f}",
+            f"Job '{self.job}' ({self.family}): up to {job_spec(self.job, self.family).timeout_h:.1f} h, worst case ${self.worst_case_usd:.2f}",
             f"RunPod balance: ${self.balance_usd:.2f}",
         ]
 
 
-def worst_case(job: str, price_usd_hr: float) -> float:
-    return JOBS[job].timeout_h * price_usd_hr * COST_MARGIN
+def worst_case(job: str, price_usd_hr: float, family: str = "gemma") -> float:
+    return job_spec(job, family).timeout_h * price_usd_hr * COST_MARGIN
 
 
-def offline_guard(budget: float | None, job: str, free_bytes: int | None = None) -> None:
+def offline_guard(budget: float | None, job: str, free_bytes: int | None = None, family: str = "gemma") -> None:
     """Refuse before any network call: no budget, a nonsense budget, or one below the smallest run."""
-    if job not in JOBS:
-        raise Refusal(f"unknown job {job!r}")
+    spec = job_spec(job, family)
     if budget is None:
         raise Refusal("--budget <usd> is required; nothing is launched or queried without it")
     if not math.isfinite(budget) or budget <= 0:
         raise Refusal(f"--budget must be a positive number of USD, got {budget}")
-    floor = worst_case(MIN_JOB, PRICE_CEILING_USD_HR)
+    floor = worst_case(MIN_JOB, PRICE_CEILING_USD_HR, family)
     if budget < floor:
         raise Refusal(f"budget ${budget:.2f} is below the minimum smoke run (${floor:.2f} at the ${PRICE_CEILING_USD_HR:.2f}/h ceiling)")
-    need = JOBS[job].copy_gb * GB
+    need = spec.copy_gb * GB
     if free_bytes is not None and free_bytes < need:
         raise Refusal(f"the local output disk has {free_bytes / GB:.1f} GB free; copying '{job}' off needs {need / GB:.1f} GB")
 
 
-def plan_launch(budget: float | None, job: str, prices: dict[str, float | None], balance: float | None, confirm: bool, free_bytes: int | None = None) -> Plan:
+def plan_launch(budget: float | None, job: str, prices: dict[str, float | None], balance: float | None, confirm: bool, free_bytes: int | None = None, family: str = "gemma") -> Plan:
     """Decide from the budget, RunPod's quoted prices and balance whether this run may launch.
 
     The plan prices the most expensive candidate the launcher might fall through to, so the
     printed price is never below what it pays.
     """
-    offline_guard(budget, job, free_bytes)
+    offline_guard(budget, job, free_bytes, family)
     offered = {gpu: p for gpu, p in prices.items() if gpu in GPU_CANDIDATES and p is not None and p > 0}
     if not offered:
         raise Refusal(f"RunPod quotes no {CLOUD_TYPE} price for {', '.join(GPU_CANDIDATES)}")
     gpu, price = max(offered.items(), key=lambda kv: kv[1])
     if price > PRICE_CEILING_USD_HR:
         raise Refusal(f"{gpu} costs ${price:.2f}/h, above the ${PRICE_CEILING_USD_HR:.2f}/h ceiling")
-    cost = worst_case(job, price)
+    cost = worst_case(job, price, family)
     max_hours = budget / (price * COST_MARGIN)
     if cost > budget:
-        raise Refusal(f"budget ${budget:.2f} allows {max_hours:.2f} h; job '{job}' may take {JOBS[job].timeout_h:.1f} h (${cost:.2f})")
+        raise Refusal(f"budget ${budget:.2f} allows {max_hours:.2f} h; job '{job}' may take {job_spec(job, family).timeout_h:.1f} h (${cost:.2f})")
     if balance is None:
         raise Refusal("RunPod balance unknown; refusing rather than guessing")
     if balance < cost:
         raise Refusal(f"balance ${balance:.2f} is below the worst case ${cost:.2f}")
-    return Plan(job, gpu, price, max_hours, cost, balance, launch=bool(confirm))
+    return Plan(job, gpu, price, max_hours, cost, balance, launch=bool(confirm), family=family)
 
 
 def check_inputs(rows: Path | None, images: Path | None) -> int:
@@ -239,15 +276,15 @@ def check_inputs(rows: Path | None, images: Path | None) -> int:
     return len(lines)
 
 
-def remote_script(job: str, seq_cap: int | None) -> str:
-    commands = [c.format(seq_cap=int(seq_cap or 0)) for c in JOBS[job].commands]
+def remote_script(job: str, seq_cap: int | None, family: str = "gemma") -> str:
+    commands = [c.format(seq_cap=int(seq_cap or 0)) for c in job_spec(job, family).commands]
     body = "\n".join(commands)
     return f"""set -euo pipefail
 exec > >(tee -a /root/run.log) 2>&1
 mkdir -p {REMOTE} {REMOTE_OUT}
 tar -xzf /root/bundle.tgz -C {REMOTE}
 cd {REMOTE}
-bash training/pod/setup.sh
+SPLASH_FAMILY={family} bash training/pod/setup.sh
 source /root/venv/bin/activate
 export HF_HOME=/root/.hf UV_CACHE_DIR=/root/.uv-cache UV_LINK_MODE=copy
 echo "=== starting {job} ==="
@@ -298,12 +335,12 @@ class RunPodClient:
             return None
 
     def create(self, plan: Plan, public_key: str) -> tuple[str, str]:
-        job = JOBS[plan.job]
+        job = job_spec(plan.job, plan.family)
         for gpu in GPU_CANDIDATES:
             log(f"Trying {gpu} ({CLOUD_TYPE})...")
             try:
                 pod = self._runpod.create_pod(
-                    name=f"splash-12b-{plan.job}",
+                    name=f"splash-{plan.family}-{plan.job}",
                     image_name=IMAGE,
                     gpu_type_id=gpu,
                     cloud_type=CLOUD_TYPE,
@@ -410,12 +447,12 @@ def run(client: RunPodClient, plan: Plan, rows: Path, images: Path, out: Path, s
     saw_success, timed_out, exit_code = False, False, 2
     try:
         proc = subprocess.Popen(["ssh", *opts, "-p", str(port), f"root@{host}", "bash", "-s"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-        proc.stdin.write(remote_script(plan.job, seq_cap))
+        proc.stdin.write(remote_script(plan.job, seq_cap, plan.family))
         proc.stdin.close()
         for line in proc.stdout:
             print(line, end="", flush=True)
             saw_success = saw_success or SUCCESS in line
-            if time.time() - started > JOBS[plan.job].timeout_h * 3600:
+            if time.time() - started > job_spec(plan.job, plan.family).timeout_h * 3600:
                 proc.kill()
                 timed_out = True
                 break
@@ -433,7 +470,7 @@ def run(client: RunPodClient, plan: Plan, rows: Path, images: Path, out: Path, s
     cost = {"pod": pod_id, "gpu": gpu, "price_usd_hr": plan.price_usd_hr, "hours": round(hours, 3), "estimated_usd": round(hours * plan.price_usd_hr, 2)}
     out.mkdir(parents=True, exist_ok=True)
     (out / "cost.json").write_text(json.dumps(cost, indent=2))
-    ledger_record(f"pod {plan.job} {pod_id}", hours, cost["estimated_usd"])
+    ledger_record(f"pod {plan.family} {plan.job} {pod_id}", hours, cost["estimated_usd"])
     log(f"Wall {hours:.2f} h, about ${cost['estimated_usd']:.2f} so far.")
 
     if exit_code == 0 and saw_success and not copied:
@@ -453,6 +490,7 @@ def parse_cli(argv=None) -> argparse.Namespace:
     sub = p.add_subparsers(dest="job", required=True)
     for name in JOBS:
         sp = sub.add_parser(name)
+        sp.add_argument("--family", choices=sorted(FAMILY_JOBS), default="gemma", help="which student to train")
         sp.add_argument("--budget", type=float, default=None, help="USD this run may cost at most (required)")
         sp.add_argument("--confirm", action="store_true", help="actually launch; without it the plan is only printed")
         sp.add_argument("--rows", type=Path, help="build_from_pi.py output")
@@ -487,7 +525,7 @@ def main(argv=None) -> int:
         return 0
 
     try:
-        offline_guard(cli.budget, cli.job, free_bytes_at(cli.out))
+        offline_guard(cli.budget, cli.job, free_bytes_at(cli.out), cli.family)
         n = check_inputs(cli.rows, cli.images)
     except Refusal as e:
         print(f"REFUSED: {e}", file=sys.stderr)
@@ -503,7 +541,7 @@ def main(argv=None) -> int:
 
     client = RunPodClient(key)
     try:
-        plan = plan_launch(cli.budget, cli.job, client.prices(), client.balance(), cli.confirm, free_bytes_at(cli.out))
+        plan = plan_launch(cli.budget, cli.job, client.prices(), client.balance(), cli.confirm, free_bytes_at(cli.out), cli.family)
     except Refusal as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2

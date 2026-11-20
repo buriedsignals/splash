@@ -13,7 +13,15 @@ set -euo pipefail
 
 UNSLOTH_VERSION="${UNSLOTH_VERSION:-2026.10.7}"      # candidate, TO BE PINNED
 UNSLOTH_ZOO_VERSION="${UNSLOTH_ZOO_VERSION:-}"       # TO BE PINNED
-TRANSFORMERS_VERSION="${TRANSFORMERS_VERSION:-5.13.0}" # candidate (Tom's forced version), TO BE PINNED
+SPLASH_FAMILY="${SPLASH_FAMILY:-gemma}"
+case "$SPLASH_FAMILY" in
+  gemma) TRANSFORMERS_DEFAULT="5.13.0"; EXTRA="" ;;  # Tom's forced version for the 12B
+  # Tom's qwen3.5-9b/setup.sh: the resolver's transformers, plus flash-linear-attention for the
+  # Gated DeltaNet layers, and peft for merge_qwen.py's plain merge.
+  qwen) TRANSFORMERS_DEFAULT=""; EXTRA="flash-linear-attention peft" ;;
+  *) echo "unknown SPLASH_FAMILY $SPLASH_FAMILY" >&2; exit 1 ;;
+esac
+TRANSFORMERS_VERSION="${TRANSFORMERS_VERSION-$TRANSFORMERS_DEFAULT}" # candidate, TO BE PINNED
 TRL_VERSION="${TRL_VERSION:-}"                       # TO BE PINNED
 TORCH_VERSION="${TORCH_VERSION:-}"                   # TO BE PINNED
 PYTHON_VERSION="3.11"
@@ -46,7 +54,7 @@ uv pip install --python /root/venv/bin/python --override "$OVERRIDES" \
   "$(spec unsloth_zoo "$UNSLOTH_ZOO_VERSION")" \
   "$(spec transformers "$TRANSFORMERS_VERSION")" \
   "$(spec trl "$TRL_VERSION")" \
-  datasets safetensors "huggingface_hub[cli]" pillow
+  datasets safetensors "huggingface_hub[cli]" pillow $EXTRA
 
 uv pip freeze --python /root/venv/bin/python > /root/out/versions.txt
 /root/venv/bin/python - <<'PY'

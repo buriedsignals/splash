@@ -199,6 +199,33 @@ class VerifyCopyTest(unittest.TestCase):
             self.assertEqual(pod.verify_copy(root), [])
 
 
+class QwenFamilyTest(unittest.TestCase):
+    def test_should_train_qwen_with_its_family_flag(self):
+        self.assertIn("train.py --family qwen", pod.remote_script("smoke", None, "qwen"))
+
+    def test_should_merge_qwen_on_the_gated_peft_path_not_unsloth(self):
+        script = pod.remote_script("full", 65536, "qwen")
+        self.assertTrue("merge_qwen.py" in script and "export_gguf.sh" not in script)
+
+    def test_should_refuse_a_qwen_full_run_when_the_disk_cannot_hold_the_merged_folder(self):
+        with self.assertRaises(pod.Refusal):
+            pod.offline_guard(50.0, "full", free_bytes=int(15 * pod.GB), family="qwen")
+
+    def test_should_refuse_an_unknown_family_before_any_call(self):
+        with self.assertRaises(pod.Refusal):
+            pod.offline_guard(50.0, "smoke", family="llama")
+
+    def test_should_install_the_qwen_stack_on_the_pod(self):
+        self.assertIn("SPLASH_FAMILY=qwen bash training/pod/setup.sh", pod.remote_script("smoke", None, "qwen"))
+
+    def test_should_bundle_the_qwen_merge(self):
+        self.assertIn("train/merge_qwen.py", pod.BUNDLED)
+
+    def test_should_name_the_family_in_the_plan(self):
+        plan = pod.plan_launch(20.0, "smoke", {A100: 1.89}, 50.0, confirm=False, family="qwen")
+        self.assertIn("(qwen)", "\n".join(plan.lines()))
+
+
 if __name__ == "__main__":
     unittest.main()
 
