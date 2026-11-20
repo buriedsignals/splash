@@ -1035,6 +1035,43 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.showCandidates, { slot: "1", need: "9" })).rejects.toThrow(/need must be one of: 1\. rank or compare one value per category/);
   });
 
+  it("should ask the student for the family when the journalist's answer does not name one", async () => {
+    const tools = await withIntent("How it evolved since 2010.");
+    await expect(call(tools.showCandidates, { slot: "1", need: "1" })).rejects.toThrow(/give family: .*2\. change over time.*0 if/);
+  });
+
+  it("should answer a family with that family's numbered needs", async () => {
+    const tools = await withIntent("How it evolved since 2010.");
+    const out = await call(tools.showCandidates, { slot: "1", family: "2" });
+    expect(out.content[0].text).toMatch(/need = .*2\. compare before and after/);
+  });
+
+  it("should build the menu from the need inside the family the student read", async () => {
+    const tools = await withIntent("How it evolved since 2010.");
+    await call(tools.showCandidates, { slot: "1", family: "2" });
+    await call(tools.showCandidates, { slot: "1", need: "1" });
+    expect(meta().slots[0].candidates[0]).toBe("Line");
+  });
+
+  it("should send the question back to the journalist when the student reads no family", async () => {
+    const tools = await withIntent("Lisboa.");
+    await expect(call(tools.showCandidates, { slot: "1", family: "0" })).rejects.toThrow(/ask the journalist/);
+  });
+
+  it("should forget the student's family when the journalist gives a new intent", async () => {
+    const tools = await withIntent("How it evolved since 2010.");
+    await call(tools.showCandidates, { slot: "1", family: "2" });
+    dialogue.lastJournalist = "The share of each source.";
+    await call(tools.recordSlot, { slot: "1", field: "intent", value: "The share of each source." });
+    await expect(call(tools.showCandidates, { slot: "1", need: "1" })).rejects.toThrow(/give family/);
+  });
+
+  it("should point the open gap at the family when the intent does not name one", async () => {
+    const { withNeedMenu, gapsForModel } = await import("../src/tools/storyboard.ts");
+    const [gap] = gapsForModel(["slot 1: nothing chosen yet"]);
+    expect(withNeedMenu(gap, [{ id: 1, intent: "How it evolved since 2010.", medium: "chart" }])).toMatch(/show_candidates with family = .*6\. sequence or flow/);
+  });
+
   it("should list the family's needs in the open gap once the intent is recorded", async () => {
     const { withNeedMenu, gapsForModel } = await import("../src/tools/storyboard.ts");
     const [gap] = gapsForModel(["slot 1: nothing chosen yet"]);

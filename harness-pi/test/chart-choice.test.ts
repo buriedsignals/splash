@@ -1,21 +1,32 @@
 import { describe, expect, it } from "bun:test";
-import { FAMILIES, familyFor, readNeeds, resolveNeed } from "../src/chart-choice.ts";
+import { FAMILIES, familyByNumber, familyFor, readNeeds, resolveNeed } from "../src/chart-choice.ts";
 
+// eval/choice/family-*.json: word lists tuned on 114 answers read 8 of 42 held-out answers right and 4 wrong;
+// the students, given the seven families numbered, read 39 (Qwen) and 37 (12B). Code reads only a family's name.
 describe("familyFor", () => {
-  it("should read a comparison between places as location", () => {
-    expect(familyFor("Comparison between places.")).toBe("location");
+  it("should read the family's own name, punctuation and case aside", () => {
+    expect(familyFor("Change over time.")).toBe("change over time");
   });
-  it("should read a change in two measures as a relationship", () => {
-    expect(familyFor("Change in two measures.")).toBe("relationship between measures");
+  it("should leave a free answer to the student", () => {
+    expect(familyFor("How it evolved since 2010.")).toBeUndefined();
   });
-  it("should read the French answer with its accent", () => {
-    expect(familyFor("Évolution dans le temps.")).toBe("change over time");
-  });
-  it("should name no family when the answer names none", () => {
-    expect(familyFor("I don't know.")).toBeUndefined();
+  it("should leave a near-name to the student", () => {
+    expect(familyFor("Comparison between places.")).toBeUndefined();
   });
   it("should hold a map slot to location whatever the words", () => {
     expect(familyFor("Comparison between categories.", "map")).toBe("location");
+  });
+});
+
+describe("familyByNumber", () => {
+  it("should read the student's number as the family listed at that place", () => {
+    expect(familyByNumber("3.")).toBe("distribution");
+  });
+  it("should read 0 as no family", () => {
+    expect(familyByNumber("0")).toBeUndefined();
+  });
+  it("should read a family's name given instead of its number", () => {
+    expect(familyByNumber("Part-to-whole")).toBe("part-to-whole");
   });
 });
 

@@ -49,24 +49,27 @@ export const FAMILIES: Record<string, number[]> = {
 export const FAMILY_QUESTION =
   "Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?";
 
-// Checked in this order: "comparison between places" is location, "change in two measures" a relationship.
-const FAMILY_WORDS: [string, RegExp][] = [
-  ["location", /\b(location|locate|places?|maps?|where|geograph\w*|regions?|lieux?|carte|karte)\b/],
-  ["relationship between measures", /\b(relationship|relation|correlat\w*|two measures|deux mesures|together|association)\b/],
-  ["part-to-whole", /\b(part[- ]to[- ]whole|share|composition|proportion|whole|part du tout|anteil)\b/],
-  ["sequence or flow", /\b(sequence|flows?|duration|journey|flux|duree|parcours|ablauf)\b/],
-  ["distribution", /\b(distribution|spread|dispersion|verteilung)\b/],
-  ["change over time", /\b(time|trends?|over the years|evolution|temps|zeit|tendance)\b/],
-  ["comparison between categories", /\b(compar\w*|categor\w*|rank\w*|classement|vergleich|between|entre)\b/],
-];
+/** Lowercase, accents and punctuation stripped: "Évolution dans le temps." → "evolution dans le temps". */
+const plain = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-/** Lowercase, accents stripped: "Évolution dans le temps" → "evolution dans le temps". */
-const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** The seven families numbered from 1, as the student is shown them. */
+export const FAMILY_MENU = Object.keys(FAMILIES).map((f, i) => `${i + 1}. ${f}`).join("; ");
 
-/** The family the journalist's words name, or undefined when they name none. A map slot is always location. */
+// Code reads only a family's own name. Word lists tuned on 114 free answers (eval/choice/family-answers.json) read
+// 8 of 42 held-out answers right and 4 wrong (family-holdout.json); the students, shown the seven families
+// numbered, read 39 (Qwen3.5-9B) and 37 (Gemma 12B) — so any other answer is the student's narrow decision.
+/** The family the journalist's words name exactly, or undefined. A map slot is always location. */
 export function familyFor(words: string, medium = "chart"): string | undefined {
   if (medium === "map") return "location";
-  return FAMILY_WORDS.find(([, re]) => re.test(plain(words)))?.[0];
+  return Object.keys(FAMILIES).find((f) => plain(f) === plain(words));
+}
+
+/** The student's reading of the journalist's answer: a number of FAMILY_MENU (0 = none), or a family's name. */
+export function familyByNumber(pick: string | number): string | undefined {
+  const n = Number(String(pick).trim().replace(/[.)]$/, ""));
+  if (Number.isInteger(n)) return Object.keys(FAMILIES)[n - 1];
+  return familyFor(String(pick));
 }
 
 /** The family's needs, numbered from 1 as the student sees them. */

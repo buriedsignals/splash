@@ -30,7 +30,7 @@ import {
   SIZED_FORMATS,
 } from "../../../skills/splash/scripts/gate-contract.mjs";
 import { adapterFor } from "../adapters.ts";
-import { FAMILY_QUESTION, familyFor, needMenu, needsFor, readNeeds, resolveNeed } from "../chart-choice.ts";
+import { FAMILY_MENU, FAMILY_QUESTION, familyByNumber, familyFor, needMenu, needsFor, readNeeds, resolveNeed } from "../chart-choice.ts";
 import type { Bases } from "./fs.ts";
 
 /** What the journalist and the model last said, kept by the driver. */
@@ -205,10 +205,16 @@ export function gapsForModel(gaps: string[]): string[] {
 }
 
 /** The "no treatment chosen" gap of a slot whose intent names a family, with that family's needs numbered. */
-export function withNeedMenu(gap: string, slots: { id: unknown; intent?: unknown; medium?: unknown }[]): string {
+export function withNeedMenu(
+  gap: string,
+  slots: { id: unknown; intent?: unknown; medium?: unknown }[],
+  read: Map<string, string> = new Map(),
+): string {
   const m = gap.match(/^slot (\S+): no treatment chosen/);
   const slot = m && slots.find((s) => String(s.id) === m[1]);
-  const family = slot?.intent ? familyFor(String(slot.intent), String(slot.medium ?? "chart")) : undefined;
+  const family = slot?.intent ? (familyFor(String(slot.intent), String(slot.medium ?? "chart")) ?? read.get(m![1])) : undefined;
+  if (slot?.intent && !family)
+    return `slot ${m![1]}: no treatment chosen — the journalist answered ${JSON.stringify(slot.intent)}: call show_candidates with family = the number of the family that answer names (${FAMILY_MENU}; 0 if it names none), then with need`;
   return family
     ? `slot ${m![1]}: no treatment chosen — call show_candidates with need = the number of what the reader must see (${needMenu(family)}); show its menu as it returns, then record_slot ${m![1]} chosen with the journalist's pick`
     : gap;
@@ -350,6 +356,9 @@ export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allow
   /** Whether this local harness has a kit for the type in the slot's format. */
   const drawable = (type: string, id = "1") => adapterFor(type, slotFormat(id));
 
+  /** The family the student read in each slot's free intent answer (show_candidates family), until a new intent. */
+  const familyRead = new Map<string, string>();
+
   /** Whether the journalist's own words, in any answer so far, name this type. */
   function journalistNamed(type: string, medium: string): boolean {
     let canon: string;
@@ -402,7 +411,7 @@ export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allow
   const status = async () => {
     await dropUnsizedSizes(path);
     const { meta } = parseStoryboard(readFileSync(path, "utf8"));
-    const gaps = gapsForModel(checkStoryboard(meta)).map((g) => withNeedMenu(g, meta.slots ?? []));
+    const gaps = gapsForModel(checkStoryboard(meta)).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
     if (!gaps.length && !existsSync(join(bases.storyDir, "SUBJECTS.md")))
       gaps.push("the survey of other subjects is open — propose ONE other angle this data supports to the journalist, then record it with record_subject");
     return gaps.length
@@ -667,6 +676,7 @@ export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allow
           if (row?.interaction?.kind) fields.interaction = row.interaction.kind;
         }
       }
+      if (field === "intent") familyRead.delete(slot);
       await mutateStoryboard(path, { slot: { id: slot, fields } });
       return text(`recorded slot ${slot} ${field}. ${await status()}`);
     },
@@ -676,19 +686,33 @@ export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allow
     name: "show_candidates",
     label: "Build the candidates menu",
     description:
-      `Build the menu of candidate treatments for a slot, after its medium, format and intent are recorded. Give need: the number of what the reader must see, from the list the open gap names for the journalist's intent; the code ranks the catalogue's types for that need, keeps two different ideas this harness draws, records them, and returns the menu lines (purpose, what it is not for, the interaction it promises). Only when the journalist named chart types themselves, give those as candidates instead. Show the lines to the journalist and ask which one.`,
+      `Build the menu of candidate treatments for a slot, after its medium, format and intent are recorded. When the journalist's intent answer is not one of the seven families by name, first give family: the number of the family their answer names (0 if none). Then give need: the number of what the reader must see, from the family's list; the code ranks the catalogue's types for that need, keeps two different ideas this harness draws, records them, and returns the menu lines (purpose, what it is not for, the interaction it promises). Only when the journalist named chart types themselves, give those as candidates instead. Show the lines to the journalist and ask which one.`,
     parameters: Type.Object({
       slot: Type.String(),
+      family: Type.Optional(Type.String()),
       need: Type.Optional(Type.String()),
       candidates: Type.Optional(Type.Array(Type.Object({ type: Type.String(), why: Type.String() }))),
     }),
-    async execute(_id, { slot, need, candidates = [] }) {
+    async execute(_id, { slot, family: familyPick, need, candidates = [] }) {
       if (!allowedSlots.includes(slot)) throw new Error(`this run produces slot(s) ${allowedSlots.join(", ")} only`);
       const current = currentSlot(slot);
       if (!current?.medium || !current?.format) throw new Error("record the slot's medium and format with the journalist first");
       const medium = String(current.medium);
-      const family = current.intent ? familyFor(String(current.intent), medium) : undefined;
-      if (need !== undefined && String(need).trim() !== "") {
+      const named0 = current.intent ? familyFor(String(current.intent), medium) : undefined;
+      const hasNeed = need !== undefined && String(need).trim() !== "";
+      if (!named0 && current.intent && familyPick !== undefined && String(familyPick).trim() !== "") {
+        // The student's narrow reading of a free answer (eval/choice: 37–39 of 42 held-out answers).
+        const read = familyByNumber(familyPick);
+        if (!read)
+          throw new Error(`the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer`);
+        familyRead.set(slot, read);
+        if (!hasNeed && !candidates.length)
+          return text(`family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)}`);
+      }
+      const family = named0 ?? (current.intent ? familyRead.get(slot) : undefined);
+      if (current.intent && !family && !candidates.some((c) => journalistNamed(c.type, medium)))
+        throw new Error(`give family: the number of the family the journalist's answer ${JSON.stringify(current.intent)} names — ${FAMILY_MENU}; 0 if it names none`);
+      if (hasNeed) {
         if (!family)
           throw new Error(current.intent
             ? `the recorded intent ${JSON.stringify(current.intent)} names none of the families; ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`
