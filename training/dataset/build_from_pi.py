@@ -84,6 +84,8 @@ def convert(message: dict, images: Path, roots: list[str]) -> list[dict]:
     if role == "toolResult":
         text = "".join(c.get("text", "") for c in content if c.get("type") == "text")
         rows = [{"role": "tool", "tool_call_id": message["toolCallId"], "content": neutral(text, roots) or "(see attached image)"}]
+        if message.get("isError"):
+            rows[0]["error"] = True
         pictures = [c for c in content if c.get("type") == "image"]
         if pictures:
             rows.append(
@@ -128,6 +130,23 @@ def without_stalls(messages: list[dict]) -> list[dict]:
     return out
 
 
+def without_refused(messages: list[dict]) -> list[dict]:
+    """Mark untrained each assistant turn whose call came back as an error (Tom's BAD_RESULT exclusion).
+
+    The turn stays as context, so the correction that followed is still learned after it; the refused call
+    itself is never a target.
+    """
+    failed = {m["tool_call_id"] for m in messages if m["role"] == "tool" and m.pop("error", False)}
+    for m in messages:
+        if m["role"] == "assistant" and any(c["id"] in failed for c in m.get("tool_calls") or []):
+            m["train"] = False
+    return messages
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 def rows_from_session(path: Path, meta: dict, images: Path, roots: list[str]) -> list[dict]:
     branch = active_branch(load(path))
     system, tools, rows = None, [], []
@@ -144,9 +163,13 @@ def rows_from_session(path: Path, meta: dict, images: Path, roots: list[str]) ->
                     system, tools = system_text(m), tools_of(m)
                 else:
                     messages.extend(convert(m, images, roots))
-        messages = without_stalls(messages)
-        if any(m["role"] == "assistant" for m in messages):
-            rows.append({"meta": {**meta, "session": path.name}, "tools": tools, "messages": [{"role": "system", "content": neutral(system or "", roots)}] + messages})
+        messages = without_refused(without_stalls(messages))
+        if any(m["role"] == "assistant" and m.get("train", True) for m in messages):
+            prompt = neutral(system or "", roots)
+            # Provenance, not a check: the preamble carries the story, so prompt_sha differs per story by design;
+            # validate.py checks the tools against the served set instead.
+            fingerprint = {"tools_sha": sha(json.dumps(tools, sort_keys=True, ensure_ascii=False)), "prompt_sha": sha(prompt)}
+            rows.append({"meta": {**meta, "session": path.name, **fingerprint}, "tools": tools, "messages": [{"role": "system", "content": prompt}] + messages})
     return rows
 
 

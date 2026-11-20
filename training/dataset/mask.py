@@ -53,8 +53,60 @@ def supervised_spans(text: str, family: str = "gemma") -> list[tuple[int, int]]:
             if skip.start() > cursor:
                 spans.append((cursor, skip.start()))
             cursor = skip.end()
-        if end > cursor:
+        # A turn closed straight after a tool response (the next message is the user turn carrying the
+        # tool's image) ends on a <turn|> the template wrote, not the model.
+        if end > cursor and text[cursor:end] != END:
             spans.append((cursor, end))
+    return spans
+
+
+CALL_BLOCK = {"gemma": re.compile(r"<\|tool_call>.*?<tool_call\|>", re.S), "qwen": re.compile(r"<tool_call>.*?</tool_call>", re.S)}
+
+
+def untrained_ranges(text: str, assistants: list[dict], family: str = "gemma") -> list[tuple[int, int]]:
+    """Character ranges of the assistant messages marked `train: false`: each call block and the message's text.
+
+    Calls render one block each, in message order, in both templates. The text is placed differently (Gemma
+    writes it after the call's response, Qwen before the call), so it is searched between the previous
+    message and the next message's first call. Anything not found raises: an unlocated refused turn would
+    be supervised.
+    """
+    # Only blocks the model wrote: Qwen's system prompt shows the call format as an example.
+    spans = supervised_spans(text, family)
+    blocks = [(m.start(), m.end()) for m in CALL_BLOCK[family].finditer(text) if any(a <= m.start() and m.end() <= b for a, b in spans)]
+    if len(blocks) != sum(len(m.get("tool_calls") or []) for m in assistants):
+        raise ValueError(f"{len(blocks)} call blocks rendered for {sum(len(m.get('tool_calls') or []) for m in assistants)} calls")
+    out, k, cursor = [], 0, 0
+    for i, m in enumerate(assistants):
+        own = blocks[k : k + len(m.get("tool_calls") or [])]
+        k += len(own)
+        limit = blocks[k][0] if k < len(blocks) else len(text)
+        said = (m.get("content") or "").strip()
+        at = text.find(said, cursor, limit) if said else -1
+        if said and at < 0:
+            raise ValueError(f"assistant message {i}: its text is not where the template should have put it")
+        mine = own + ([(at, at + len(said))] if said else [])
+        if mine:
+            cursor = max(b for _, b in mine)
+        if m.get("train", True) is False:
+            out.extend(mine)
+    return sorted(out)
+
+
+def trained_spans(text: str, assistants: list[dict], family: str = "gemma") -> list[tuple[int, int]]:
+    """The supervised spans minus every range an untrained assistant message wrote (Tom's BAD_RESULT exclusion)."""
+    spans = supervised_spans(text, family)
+    for a, b in untrained_ranges(text, assistants, family):
+        cut = []
+        for s, e in spans:
+            if e <= a or s >= b:
+                cut.append((s, e))
+                continue
+            if s < a:
+                cut.append((s, a))
+            if e > b:
+                cut.append((b, e))
+        spans = cut
     return spans
 
 

@@ -1,0 +1,23 @@
+{
+  "placement": "The video opens the piece.",
+  "credit": "UN Inter-agency Group for Child Mortality Estimation (2025), processed by Our World in Data; last updated 9 June 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Video.",
+  "intent": "Change over time.",
+  "restitution": "Yes, that is the piece: Niger's fall in child mortality, and how far it still has to go.",
+  "takeaway": "Niger cut its child mortality by two-thirds between 1990 and 2024, from 33.2 to 11.1 per cent, yet its rate was still about 25 times Europe's.",
+  "claim": "None of those: it is a fall over time, then a comparison of Niger with Europe in 2024.",
+  "subject": "Niger.",
+  "comparison": "Europe over the same years.",
+  "limits": "Modelled estimates; the published file carries no uncertainty range. Europe here is Our World in Data's continent aggregate, not the European Union."
+}

@@ -1,0 +1,23 @@
+{
+  "placement": "Après le premier paragraphe.",
+  "credit": "Groupe inter-agences des Nations unies pour l'estimation de la mortalité infantile (2025), traité par Our World in Data ; mis à jour le 9 juin 2026.",
+  "language": "Français.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Static.",
+  "intent": "Évolution dans le temps.",
+  "restitution": "Oui, c'est bien le sujet : la baisse de la mortalité des enfants de moins de cinq ans dans le monde depuis 1990.",
+  "takeaway": "La part des enfants qui meurent avant cinq ans dans le monde est passée de 9,4 % en 1990 à 3,7 % en 2024.",
+  "claim": "Aucun de ceux-là : c'est une baisse dans le temps, sur la colonne child_mortality_rate.",
+  "subject": "Le monde.",
+  "comparison": "Le niveau de 1990.",
+  "limits": "Ce sont des estimations modélisées par le groupe de l'ONU, pas des décès comptés : dans beaucoup de pays l'état civil est incomplet. Une part, pas un nombre de décès."
+}

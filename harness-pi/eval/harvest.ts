@@ -65,7 +65,11 @@ if (import.meta.main) {
   const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   const root = arg("--root") ?? join(homedir(), ".splash-harness", "kept-runs");
   const since = Date.parse(arg("--since") ?? "2026-11-14");
-  const heldout: string[] = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../training/heldout.json"), "utf8"));
+  const heldout: string[] = [
+    ...JSON.parse(readFileSync(resolve(import.meta.dirname, "../../training/heldout.json"), "utf8")),
+    // The sealed set (plan 0.4) never yields gold.
+    ...JSON.parse(readFileSync(resolve(import.meta.dirname, "../../training/sealed.json"), "utf8")).stories,
+  ];
   const rows = [];
   for (const dir of readdirSync(root)) {
     const run = join(root, dir);

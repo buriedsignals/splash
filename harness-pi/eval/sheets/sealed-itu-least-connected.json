@@ -1,0 +1,23 @@
+{
+  "placement": "The video opens the piece, before the first paragraph.",
+  "credit": "International Telecommunication Union (ITU), World Telecommunication/ICT Indicators Database, via World Bank (2026), with major processing by Our World in Data; last updated 27 July 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Video.",
+  "intent": "Comparison between categories.",
+  "restitution": "Yes, that is the piece: the countries where the fewest people are online.",
+  "takeaway": "In Burundi and Uganda fewer than one person in ten used the internet in 2024, the lowest shares of any country reporting.",
+  "claim": "It is a minimum, about the column it_net_user_zs in 2024: Burundi.",
+  "subject": "Burundi and Uganda.",
+  "comparison": "The next eight lowest countries in 2024.",
+  "limits": "Only countries with a 2024 value are ranked; some low-connectivity countries, Eritrea among them, have no recent figure and cannot be placed. One visit in three months counts as use."
+}

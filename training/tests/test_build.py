@@ -1,6 +1,7 @@
 """build_from_pi on a hand-built Pi session: tools, images, paths and compaction segments."""
 
 import base64
+import hashlib
 import json
 import sys
 import tempfile
@@ -84,3 +85,44 @@ class BuildTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefusedTurnTest(unittest.TestCase):
+    def test_should_mark_a_turn_whose_call_came_back_as_an_error_as_untrained(self):
+        tmp = Path(tempfile.mkdtemp())
+        rows = [
+            {"type": "session", "version": 3, "id": "s", "cwd": ROOT},
+            entry(1, None, message={"role": "system", "content": "SYS", "toolsAdded": [TOOL]}),
+            entry(2, "e1", message={"role": "user", "content": "Render it."}),
+            entry(3, "e2", message={"role": "assistant", "content": [{"type": "toolCall", "id": "c1", "name": "look", "arguments": {"path": "bad.png"}}]}),
+            entry(4, "e3", message={"role": "toolResult", "toolCallId": "c1", "toolName": "look", "isError": True, "content": [{"type": "text", "text": "REFUSED: bad.png does not exist"}]}),
+            entry(5, "e4", message={"role": "assistant", "content": [{"type": "toolCall", "id": "c2", "name": "look", "arguments": {"path": "a.png"}}]}),
+            entry(6, "e5", message={"role": "toolResult", "toolCallId": "c2", "toolName": "look", "isError": False, "content": [{"type": "text", "text": "ok"}]}),
+            entry(7, "e6", message={"role": "assistant", "content": [{"type": "text", "text": "DONE"}]}),
+        ]
+        path = tmp / "s.jsonl"
+        path.write_text("\n".join(json.dumps(r) for r in rows))
+        out = rows_from_session(path, {"story": "x"}, tmp / "images", [ROOT])
+        trained = [m.get("train", True) for m in out[0]["messages"] if m["role"] == "assistant"]
+        self.assertEqual(trained, [False, True, True])
+
+
+class FingerprintTest(unittest.TestCase):
+    """Each row names the prompt and tools it was built under (REMI §8), so a later harness change shows in the data."""
+
+    def build(self, text):
+        tmp = Path(tempfile.mkdtemp())
+        path = tmp / "s.jsonl"
+        path.write_text(text)
+        return rows_from_session(path, {"story": "x"}, tmp / "images", [ROOT])
+
+    def test_should_record_the_same_tools_hash_for_the_same_tools(self):
+        self.assertEqual(self.build(session())[0]["meta"]["tools_sha"], self.build(session())[0]["meta"]["tools_sha"])
+
+    def test_should_record_a_different_tools_hash_when_a_schema_changes(self):
+        changed = session().replace('"parameters": {"type": "object"}', '"parameters": {"type": "object", "required": ["path"]}')
+        self.assertNotEqual(self.build(session())[0]["meta"]["tools_sha"], self.build(changed)[0]["meta"]["tools_sha"])
+
+    def test_should_record_a_prompt_hash_of_the_neutral_system_prompt(self):
+        row = self.build(session())[0]
+        self.assertEqual(row["meta"]["prompt_sha"], hashlib.sha256(row["messages"][0]["content"].encode()).hexdigest()[:16])

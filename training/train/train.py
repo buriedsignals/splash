@@ -35,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "dataset"))
 sys.path.insert(0, str(HERE))
 from labels import MisalignedRow, align_labels, to_label_ids  # noqa: E402
-from mask import supervised_spans, token_labels, with_final_end  # noqa: E402
+from mask import token_labels, trained_spans, with_final_end  # noqa: E402
 
 from dataclasses import dataclass, field
 
@@ -165,7 +165,10 @@ class Encoder:
 
     def encode(self, row: dict, with_pixels: bool = True) -> dict:
         text, images = self.render(row)
-        spans = supervised_spans(text, self.family)
+        try:
+            spans = trained_spans(text, [m for m in row["messages"] if m["role"] == "assistant"], self.family)
+        except ValueError as e:
+            raise MisalignedRow(str(e)) from e
         if not spans:
             raise MisalignedRow("no supervised span in the rendered row")
         plain = self.tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)

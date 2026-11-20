@@ -1,0 +1,23 @@
+{
+  "placement": "The graphic sits under the paragraph that names the lowest countries.",
+  "credit": "International Telecommunication Union (ITU), World Telecommunication/ICT Indicators Database, via World Bank (2026), with major processing by Our World in Data; last updated 27 July 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Static.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: where people are and are not online, country by country, in 2024.",
+  "takeaway": "In 2024 the share of people online ranged from 8.6 per cent in Burundi to 100 per cent in Bahrain, Saudi Arabia and the United Arab Emirates, and the five lowest shares were all in sub-Saharan Africa.",
+  "claim": "None of those: it compares the lowest and the highest countries on it_net_user_zs in 2024.",
+  "subject": "Burundi, Uganda, Chad, the Central African Republic and Niger, the five lowest.",
+  "comparison": "Every other country on the same class scale, the Gulf states at the top.",
+  "limits": "One visit in three months counts as use: it says nothing about speed, cost or how often. Some countries have no 2024 figure and are drawn as no data. Not every country is surveyed every year; many 2024 values are ITU estimates."
+}

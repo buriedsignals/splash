@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dataset"))
-from mask import supervised_spans, token_labels, with_final_end  # noqa: E402
+from mask import supervised_spans, token_labels, trained_spans, with_final_end  # noqa: E402
 
 RENDERED = with_final_end((Path(__file__).parent / "fixtures" / "gemma4-rendered.txt").read_text())
 
@@ -74,3 +74,52 @@ class QwenMaskTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ImageTurnCloseTest(unittest.TestCase):
+    # Measured on 373 of 380 gold rows rendered with the 12B's chat_template.jinja: a tool result with an image
+    # is followed by a user turn, so the template closes the model turn right after the tool response.
+    TEXT = (
+        "<|turn>user\nGo.<turn|>\n<|turn>model\n<|tool_call>call:look{}<tool_call|>"
+        "<|tool_response>response:look{}<tool_response|><turn|>\n<|turn>user\n[img]<turn|>\n<|turn>model\nDONE<turn|>"
+    )
+
+    def test_should_not_supervise_the_turn_close_the_template_writes_after_a_tool_response(self):
+        self.assertEqual([self.TEXT[a:b] for a, b in supervised_spans(self.TEXT)], ["<|tool_call>call:look{}<tool_call|>", "DONE<turn|>"])
+
+
+class TrainedTurnsTest(unittest.TestCase):
+    """Tom's BAD_RESULT exclusion: a turn whose call the harness refused is context, not a target."""
+
+    CALL = {"tool_calls": [{"id": "c", "function": {"name": "look"}}]}
+
+    def kept(self, text, assistants, family="gemma"):
+        return "".join(text[a:b] for a, b in trained_spans(text, assistants, family))
+
+    def test_should_drop_the_refused_call_on_gemma(self):
+        kept = self.kept(RENDERED, [{**self.CALL, "train": False}, {"content": "It is right. DONE"}, {"content": "DONE again"}])
+        self.assertEqual(kept, "It is right. DONE<turn|>DONE again<turn|>")
+
+    def test_should_drop_the_refused_call_on_qwen(self):
+        kept = self.kept(QWEN, [{**self.CALL, "train": False}, {**self.CALL, "content": "It reads well."}, {"content": "Done."}], "qwen")
+        self.assertNotIn("a.png", kept)
+
+    def test_should_drop_the_text_that_came_with_a_refused_call_on_qwen(self):
+        kept = self.kept(QWEN, [self.CALL, {**self.CALL, "content": "It reads well.", "train": False}, {"content": "Done."}], "qwen")
+        self.assertNotIn("reads well", kept)
+
+    def test_should_drop_text_gemma_writes_after_the_refused_call_response(self):
+        # Gemma renders a message's text AFTER its call's response, glued to the next message's call.
+        text = (
+            "<|turn>model\n<|tool_call>call:look{a}<tool_call|><|tool_response>r<tool_response|>"
+            "I misread it.<|tool_call>call:look{b}<tool_call|><|tool_response>r<tool_response|>DONE<turn|>"
+        )
+        kept = self.kept(text, [{**self.CALL, "content": "I misread it.", "train": False}, self.CALL, {"content": "DONE"}])
+        self.assertEqual(kept, "<|tool_call>call:look{b}<tool_call|>DONE<turn|>")
+
+    def test_should_keep_everything_when_no_turn_is_refused(self):
+        self.assertEqual(trained_spans(RENDERED, [self.CALL, {"content": "It is right. DONE"}, {"content": "DONE again"}]), supervised_spans(RENDERED))
+
+    def test_should_refuse_when_calls_and_rendered_blocks_disagree(self):
+        with self.assertRaises(ValueError):
+            trained_spans(RENDERED, [{"content": "It is right. DONE"}, {"content": "DONE again"}])

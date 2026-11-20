@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Merged Splash Qwen3.5-9B (bf16, copied off the pod) -> 4-bit MLX for Osaurus, then the MLX gate. Runs on the Mac.
+# Merged Splash student (bf16, copied off the pod) -> OptiQ MLX for Osaurus, then the gate through Osaurus. Runs on the Mac.
 #
-# mlx_vlm, not mlx_lm: mlx_lm drops the vision tower (Tom, scripts/qwen3.5-9b/merge.py). The output is a
-# uniform 4-bit, group 64 quantisation; the untuned student Osaurus serves today is an OptiQ mixed 4/8-bit
-# build, so a before/after comparison must quantise the untuned base the same way, or say it did not.
+#   training/export/mlx_convert.sh MERGED_BF16 ~/MLXModels/splash/<name> PUBLISHED_OPTIQ_BUILD
+#
+# The bits come from the published OptiQ build of the same base (optiq_convert.py --map), not a uniform 4-bit: Tom
+# measured plain 4-bit failing exact copy 3/3 (REMI §6). OUT must sit under Osaurus's model folder (~/MLXModels), where
+# Osaurus serves it as the lowercased folder name; Osaurus must be running (`osaurus serve --port 1337`).
 set -euo pipefail
 MERGED="${1:?merged bf16 folder}"
-OUT="${2:?mlx output folder}"
+OUT="${2:?output folder under ~/MLXModels}"
+MAP="${3:?published OptiQ build of the same base, e.g. ~/MLXModels/mlx-community/Qwen3.5-9B-OptiQ-4bit}"
 [ -e "$OUT" ] && { echo "refusing: $OUT exists" >&2; exit 1; }
-ls "$MERGED"/*.safetensors >/dev/null
+case "$(cd "$(dirname "$OUT")" && pwd)/" in "$HOME/MLXModels/"*) ;; *) echo "refusing: $OUT is not under ~/MLXModels" >&2; exit 1 ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
-uv run -q --with mlx-vlm --with mlx-lm python -m mlx_vlm convert --hf-path "$MERGED" --mlx-path "$OUT" -q --q-bits 4 --q-group-size 64
-cp "$MERGED/tokenizer_config.json" "$OUT/tokenizer_config.json"
-uv run -q --with mlx-vlm --with mlx-lm python "$HERE/mlx_gate.py" "$OUT"
+uv run -q --python 3.12 --with mlx-optiq==0.8.4 python -I "$HERE/optiq_convert.py" "$MERGED" "$OUT" --map "$MAP"
+ID="$(basename "$OUT" | tr '[:upper:]' '[:lower:]')"
+python3 -I "$HERE/mlx_gate.py" "$ID" --folder "$OUT" --report "$OUT.gate.json"

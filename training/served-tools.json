@@ -1,0 +1,647 @@
+[
+ {
+  "name": "read_file",
+  "description": "Read a text file from the story, skills/, shared/ or proof/. Paths are absolute or relative to the Splash root. A CSV returns an excerpt; read source/profile.json for its full profile.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "list_dir",
+  "description": "List a directory in the story, skills/, shared/ or proof/.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "write_file",
+  "description": "Create or replace a file inside the story directory.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path",
+    "content"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "edit_file",
+  "description": "Replace one exact, unique occurrence of old_text with new_text in a file inside the story.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "old_text": {
+     "type": "string"
+    },
+    "new_text": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "read_file",
+  "description": "Read a text file from the story, skills/ or shared/. Paths are absolute or relative to the Splash root. A CSV returns an excerpt; read source/profile.json for its full profile.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "list_dir",
+  "description": "List a directory in the story, skills/ or shared/.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "scaffold_static_beat",
+  "description": "Scaffold a static chart beat from a type's worked example (chart-beat step 2). type is a file name under skills/chart-beat/references/types/ without .md.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "type",
+    "beat",
+    "component"
+   ],
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "beat": {
+     "type": "string"
+    },
+    "component": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "scaffold_web_beat",
+  "description": "Scaffold a web chart beat from the story's static beat (chart-web). static_beat is that beat's folder name.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "type",
+    "beat",
+    "static_beat",
+    "component"
+   ],
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "beat": {
+     "type": "string"
+    },
+    "static_beat": {
+     "type": "string"
+    },
+    "component": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "render_beat",
+  "description": "Render a beat. A beat prepared from a zone kit renders through its render-beat.mjs in any format: static (PNG+SVG), web (HTML + screenshots), video (look stills, then the mp4), scrolly (the page + one screenshot per card). Otherwise static runs render-directions.mjs and web render-directions-web.mjs. Then look at the PNG it names.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat",
+    "format"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "verify_web",
+  "description": "Run the Chrome-driven checks on a rendered web page (renders/<page>.html) and write screenshots to .harness/shots/<beat>/ for you to look at.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat",
+    "page"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    },
+    "page": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "build_data",
+  "description": "Run the analyst for one storyboard slot: writes beats/<id>/data.json and DATA-NOTES.md.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "slot"
+   ],
+   "properties": {
+    "slot": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "run_script",
+  "description": "Run a short JavaScript module with Bun, for the skills' JS helpers that have no command line. Import them by absolute path under /var/folders/j7/kr9pn3213jq5cjk1yr7cj12c0000gn/T/served-tools-oEwzMQ/skills. The working directory is the Splash root /var/folders/j7/kr9pn3213jq5cjk1yr7cj12c0000gn/T/served-tools-oEwzMQ.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "code"
+   ],
+   "properties": {
+    "code": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "write_file",
+  "description": "Create or replace beats/1/beat.mjs, the one file you write. Give its whole content.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "content"
+   ],
+   "properties": {
+    "content": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "edit_file",
+  "description": "Replace one exact, unique occurrence of old_text with new_text in beats/1/beat.mjs.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "old_text": {
+     "type": "string"
+    },
+    "new_text": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "look",
+  "description": "Look at a PNG inside the story (a render or a verification screenshot). Use it after every render, before saying the beat is done.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "review_facts",
+  "description": "Measure the beat's newest render: the text it actually draws, the colours it paints with their contrast against the ground, and the storyboard slot's claim to compare it with. Cite these in your verdicts.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_takeaway",
+  "description": "Record the journalist's confirmed takeaway (Gate 1), word for word. The code checks it against the data and tells you whether it is supported; a contradicted takeaway must be corrected with the journalist or recorded with their override reason.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "sentence"
+   ],
+   "properties": {
+    "sentence": {
+     "type": "string"
+    },
+    "override": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_claim",
+  "description": "Record the shape of the takeaway's claim, as the journalist answered (the optional G1 question). shape is one of maximum, minimum, comparison, total, none; column is the data column; entity the row the claim is about; for a comparison, versus is the other row and direction \"greater\" or \"less\".",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "shape"
+   ],
+   "properties": {
+    "shape": {
+     "type": "string"
+    },
+    "column": {
+     "type": "string"
+    },
+    "entity": {
+     "type": "string"
+    },
+    "versus": {
+     "type": "string"
+    },
+    "direction": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_hand",
+  "description": "Record one answer of the journalist's hand. field is one of: subject, comparison, limits, placement, credit, effectiveDate.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "field",
+    "value"
+   ],
+   "properties": {
+    "field": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_language",
+  "description": "Record the language the visual is written in (an ISO code such as en, fr, de).",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "code"
+   ],
+   "properties": {
+    "code": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_slot",
+  "description": "Record one field of a storyboard slot (slot is its id, e.g. \"1\"). The journalist chooses: medium, format, size, intent, chosen, producer. You may refine: proves (the takeaway fills it). Candidates go through show_candidates. Recording format also records whether it is reachable; recording chosen also records the interaction its format promises.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "slot",
+    "field",
+    "value"
+   ],
+   "properties": {
+    "slot": {
+     "type": "string"
+    },
+    "field": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "show_candidates",
+  "description": "Build the menu of candidate treatments for a slot, after its medium, format and intent are recorded. When the journalist's intent answer is not one of the seven families by name, first give family: the number of the family their answer names (0 if none). Then give need: the number of what the reader must see, from the family's list; the code ranks the catalogue's types for that need, keeps two different ideas this harness draws, records them, and returns the menu lines (purpose, what it is not for, the interaction it promises). Only when the journalist named chart types themselves, give those as candidates instead. Show the lines to the journalist and ask which one.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "slot"
+   ],
+   "properties": {
+    "slot": {
+     "type": "string"
+    },
+    "family": {
+     "type": "string"
+    },
+    "need": {
+     "type": "string"
+    },
+    "candidates": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "type",
+       "why"
+      ],
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "why": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "record_subject",
+  "description": "Record one OTHER subject the data could support (movement 4, the survey): id names the angle in lowercase words joined by hyphens (e.g. network-length-per-city — never 'none'), learns is the sentence a reader would learn from it (not a chart type), then medium and format. Call once per subject; at least one is needed to close the survey, so find a real second angle in the data.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "id",
+    "medium",
+    "format"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "learns": {
+     "type": "string"
+    },
+    "learn": {
+     "type": "string"
+    },
+    "medium": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "propose_palette",
+  "description": "Compute the palette proposal for this story (subject convention, house colours, measured contrast). Show it to the journalist as it is, ask them to choose, and end your turn.",
+  "parameters": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "record_palette",
+  "description": "Record the option the journalist chose (its number in the proposal, starting at 1). Only after they have answered.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "option"
+   ],
+   "properties": {
+    "option": {
+     "type": "number"
+    }
+   }
+  }
+ },
+ {
+  "name": "offer_forms",
+  "description": "List the delivery forms this approved beat can be given in. Show them to the journalist, ask which one, and end your turn.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "materialise",
+  "description": "Build the ONE form the journalist chose (its id, e.g. owned-file). The alt text is the one the beat's render carries; pass alt only if the render has none. Placement, credit, caveat and language come from the storyboard.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat",
+    "form"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    },
+    "form": {
+     "type": "string"
+    },
+    "alt": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "offer_closing",
+  "description": "After materialising: show the journalist the two closing offers (this beat in another format; another subject from the article), ask, and end your turn.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_closing",
+  "description": "Record the journalist's answer to one closing offer: offer is 'format' or 'subject'; answer is 'declined' or 'taken'; value names the format or subject taken.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "beat",
+    "offer",
+    "answer"
+   ],
+   "properties": {
+    "beat": {
+     "type": "string"
+    },
+    "offer": {
+     "type": "string"
+    },
+    "answer": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "record_gestures",
+  "description": "Record the beat's staging: the ordered gestures list (CONTRACT.md's gestures table). Marks are named only from the names the beat draws — every beat.mjs write lists them. This replaces any gestures in beat.mjs; render with render_beat after.",
+  "parameters": {
+   "type": "object",
+   "required": [
+    "gestures"
+   ],
+   "properties": {
+    "gestures": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "do": {
+        "type": "string",
+        "enum": [
+         "highlight"
+        ]
+       },
+       "mark": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ]
+       },
+       "marks": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "of": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ]
+       },
+       "value": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "note": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "card": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+]

@@ -1,0 +1,23 @@
+{
+  "placement": "The map goes under the paragraph on the Sahel.",
+  "credit": "UN Inter-agency Group for Child Mortality Estimation (2025), processed by Our World in Data; last updated 9 June 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Interactive web.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: where children still die before five, country by country, in 2024.",
+  "takeaway": "In 2024 about one child in ten died before the age of five in Nigeria, Niger, Somalia and Chad, against 0.2 per cent or less in much of Europe.",
+  "claim": "None of those: it compares the highest countries with the lowest on child_mortality_rate in 2024.",
+  "subject": "Nigeria, Niger, Somalia and Chad.",
+  "comparison": "Every other country on one class scale, Europe at the bottom.",
+  "limits": "Modelled estimates, not counted deaths. A rate, not a number of deaths: Nigeria's count is far larger than Somalia's at a similar rate."
+}

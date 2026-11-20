@@ -19,9 +19,11 @@ import { scoreRun } from "./score.ts";
 import { assertWithinCap, record } from "./spend.ts";
 
 const CHECKOUT = resolve(import.meta.dirname, "..", "..");
-const HELDOUT: string[] = JSON.parse(
-  readFileSync(join(CHECKOUT, "training", "heldout.json"), "utf8"),
-);
+const HELDOUT: string[] = [
+  ...JSON.parse(readFileSync(join(CHECKOUT, "training", "heldout.json"), "utf8")),
+  // The sealed set (plan 0.4): a teacher run on it would make training data from the test.
+  ...JSON.parse(readFileSync(join(CHECKOUT, "training", "sealed.json"), "utf8")).stories,
+];
 const PAID_ARMS = new Set(["teacher", "teacher31"]);
 
 export interface BatchPlan {
