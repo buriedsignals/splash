@@ -492,6 +492,22 @@ export function storyboardTools(
         const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)];
         const iso = isoDates(value)[0];
         const written = [...new Set(said.flatMap((a) => (a ? isoDates(a) : [])))];
+        // No full date anywhere, but the answer to "as of what date?" carries a year: that year is their as-of.
+        const exchanges = [{ proposal: dialogue.lastProposal, answer: dialogue.lastJournalist }, ...(dialogue.history ?? [])];
+        const years = written.length
+          ? []
+          : [...new Set(exchanges
+              .filter(({ proposal, answer }) => answer && /as of what date|\bdate\b/i.test(proposal ?? ""))
+              .flatMap(({ answer }) => answer.match(/\b(?:19|20)\d{2}\b/g) ?? []))];
+        if (years.includes(value.trim())) {
+          await ensureFile();
+          await mutateStoryboard(path, { topLevel: { effectiveDate: value.trim() } });
+          return text(`recorded effectiveDate. ${await status()}`);
+        }
+        if (years.length)
+          throw new Error(
+            `effectiveDate must be a date the journalist wrote; they gave no day, only the year: record ${years.map((y) => JSON.stringify(y)).join(" or ")}`,
+          );
         if (!iso || !written.includes(iso))
           throw new Error(
             written.length

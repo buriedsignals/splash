@@ -29,13 +29,17 @@ export function storyLimits(here) {
 const asOfIn = (language, date) => {
   const [y, m, d] = String(date).split("-");
   const dmy = y && m && d ? `${d}/${m}/${y}` : date;
-  const said = { fr: `données au ${dmy}`, de: `Stand: ${d && m ? `${d}.${m}.${y}` : date}`, es: `datos a ${dmy}`, pt: `dados de ${dmy}`, it: `dati al ${dmy}` };
+  // A year alone (the journalist credited "(2025)") is "données de 2025", not "données au 2025".
+  const yearOnly = /^\d{4}$/.test(String(date));
+  const said = yearOnly
+    ? { fr: `données de ${date}`, de: `Stand: ${date}`, es: `datos de ${date}`, pt: `dados de ${date}`, it: `dati del ${date}` }
+    : { fr: `données au ${dmy}`, de: `Stand: ${d && m ? `${d}.${m}.${y}` : date}`, es: `datos a ${dmy}`, pt: `dados de ${dmy}`, it: `dati al ${dmy}` };
   return said[language.toLowerCase().slice(0, 2)] ?? `as of ${date}`;
 };
 
 /** The credit with its as-of date in the story's language, unless the credit already carries one. */
 export const datedCredit = (credit, date, language = "") =>
-  credit && date && !/\bas of\b|\bdonnées au\b|\bStand\b|\bdatos a\b|\bdados de\b|\bdati al\b/i.test(credit)
+  credit && date && !/\bas of\b|\bdonnées au\b|\bdonnées de \d{4}\b|\bStand\b|\bdatos a\b|\bdatos de \d{4}\b|\bdados de\b|\bdati al\b|\bdati del \d{4}\b/i.test(credit)
     ? `${credit} · ${asOfIn(String(language ?? ""), date)}`
     : credit || (date ? asOfIn(String(language ?? ""), date) : "");
 

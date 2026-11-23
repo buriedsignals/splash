@@ -772,7 +772,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     // change and conflicts
     const signature = JSON.stringify([g.do, [...marks].sort(), g.of === "whole" ? "whole" : [...of].sort(), g.value ?? null]);
     if (seen.has(signature))
-      throw new GestureRefusal(`gestures[${i}]`, `repeats gestures[${seen.get(signature)}] and changes nothing in the picture: drop it`, { remove: i });
+      throw new GestureRefusal(`gestures[${i}]`, `repeats gestures[${seen.get(signature)}] and changes nothing in the picture: drop it`, { remove: i }, { safe: true });
     seen.set(signature, i);
     if (g.do === "rescale" && rescaled)
       throw new GestureRefusal(`gestures[${i}]`, `a second rescale moves the one scale twice: drop it`, { remove: i });

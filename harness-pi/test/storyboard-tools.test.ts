@@ -620,6 +620,40 @@ describe("dates", () => {
   });
 });
 
+// gx-connected-scatter (local 26B, 2026-11-07): asked "as of what date?", the journalist answered with a credit that
+// carries only the year, "(2025)"; the refusal said they wrote no date, the model asked again, got the same answer,
+// and the storyboard stalled on record_hand until the round cap.
+describe("a year as the as-of date", () => {
+  const CREDIT_Q = "Who does this data come from, how do you credit them, and as of what date?";
+  const CREDIT_A = "Ember, Energy Institute – Statistical Review of World Energy (2025), via Our World in Data";
+
+  it("should record the year the journalist wrote in answer to the credit question", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = CREDIT_A;
+    dialogue.history = [];
+    await call(storyboardTools(bases, dialogue).recordHand, { field: "effectiveDate", value: "2025" });
+    expect(String(meta().effectiveDate)).toBe("2025");
+  });
+
+  it("should name that year when it refuses a day the journalist never wrote", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = CREDIT_A;
+    dialogue.history = [];
+    await expect(
+      call(storyboardTools(bases, dialogue).recordHand, { field: "effectiveDate", value: "2025-05-22" }),
+    ).rejects.toThrow(/only the year: record "2025"/);
+  });
+
+  it("should not take a year the journalist wrote in answer to another question", async () => {
+    dialogue.lastProposal = "What does the reader compare it to?";
+    dialogue.lastJournalist = "Every country since 1990.";
+    dialogue.history = [];
+    await expect(
+      call(storyboardTools(bases, dialogue).recordHand, { field: "effectiveDate", value: "1990" }),
+    ).rejects.toThrow(/wrote no date: ask them/);
+  });
+});
+
 describe("dates in other formats", () => {
   it("should record as ISO a date the journalist wrote in another format", async () => {
     dialogue.lastJournalist =
