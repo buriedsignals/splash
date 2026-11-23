@@ -42,6 +42,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/render-still.mjs";
 import { balanceLast } from "./wrap-balance.mjs";
+import { headlineLast } from "./headline-last.mjs";
 import { mix, NON_TEXT_CONTRAST_MIN } from "#shared/chart-beat/colour.mjs";
 import { applyCase } from "#shared/chart-beat/registers.mjs";
 import {
@@ -283,7 +284,7 @@ export function GestureGeoPointStaticContour({
         rungs.push({ share, title: t, limit: l, reading: -1 });
       }
   let fits: { rung: (typeof rungs)[number]; layout: ReturnType<typeof layoutFor> } | null = null;
-  for (const rung of rungs) {
+  for (const rung of headlineLast(rungs)) {
     const l = layoutFor(panelFor(rung.share), rung.title, rung.limit, rung.reading);
     if ((STACKED ? mapBandOf(l).height : l.spare) >= mapBandFloor) {
       fits = { rung, layout: l };

@@ -112,6 +112,8 @@ export async function loadModel({
   id = "gemma-4-12b",
   modelsPath = join(SERVE_DIR, "models.json"),
 }: { provider?: string; id?: string; modelsPath?: string } = {}) {
+  // SPLASH_MODELS_PATH: a local runner the shipped file does not fit (optiq serve wants an "sk-optiq-" key).
+  if (provider === "splash-local" && process.env.SPLASH_MODELS_PATH) modelsPath = process.env.SPLASH_MODELS_PATH;
   const modelRuntime = await ModelRuntime.create({
     authPath: join(agentDir(), "auth.json"),
     modelsPath,

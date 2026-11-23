@@ -41,6 +41,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/render-still.mjs";
 import { balanceLast } from "./wrap-balance.mjs";
+import { headlineLast } from "./headline-last.mjs";
 import { mix } from "#shared/chart-beat/colour.mjs";
 import { applyCase } from "#shared/chart-beat/registers.mjs";
 import {
@@ -498,7 +499,7 @@ export function GestureGeoPointStaticSymbol({
   };
 
   let best = -Infinity;
-  for (const rung of rungs) {
+  for (const rung of headlineLast(rungs)) {
     const { layout: l, got } = solveFor(rung);
     if (got > best) best = got;
     if (got >= mapBandFloor) {

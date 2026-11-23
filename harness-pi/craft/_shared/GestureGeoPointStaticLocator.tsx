@@ -31,6 +31,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/render-still.mjs";
 import { balanceLast } from "./wrap-balance.mjs";
+import { headlineLast } from "./headline-last.mjs";
 import { dotUnderLabel } from "./geo-label-clear.mjs";
 import { mix } from "#shared/chart-beat/colour.mjs";
 import { applyCase } from "#shared/chart-beat/registers.mjs";
@@ -325,7 +326,9 @@ export function GestureGeoPointStaticLocator({
     layout: ReturnType<typeof layoutFor>;
   } | null = null;
   let widest: typeof fits = null;
-  for (const rung of rungs) {
+  for (const rung of headlineLast(rungs)) {
+    // A shorter title form is tried only when no share fits the map under the whole one (Rémy, 2026-11-23).
+    if (widest && rung.title > widest.rung.title) break;
     const l = layoutFor(
       panelFor(rung.share),
       rung.title,
