@@ -1,3 +1,4 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -192,7 +193,7 @@ describe("the Stack web scheduler — stacked-bar (Spain against France)", () =>
     const bad = [gestures[0], { ...gestures[1], note: "500 TWh de plus" }];
     let error: any;
     try {
-      stageStackWeb({ gestures: bad, stack, claim, format: fr0 });
+      strictly(() => stageStackWeb({ gestures: bad, stack, claim, format: fr0 }));
     } catch (e) {
       error = e;
     }

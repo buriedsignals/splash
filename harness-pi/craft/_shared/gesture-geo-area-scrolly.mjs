@@ -7,7 +7,7 @@
 // Every card's prose is checked like a note: a number in it must be one its gesture draws (the core's figures), one
 // of the takeaway's, or a fact of the gesture's own places — else the card is refused with its gesture's own note as
 // the fix (or dropped). Browser-safe; the drive below is ONE self-contained function (inlined by toString()).
-import { figuresIn, GestureRefusal } from "./gesture-core.mjs";
+import { figuresIn, GestureRefusal, rowsNamedIn } from "./gesture-core.mjs";
 import { accentKey } from "./gesture-geo-area-static.mjs";
 import { flatGeoState } from "./gesture-geo-area-video.mjs";
 
@@ -22,6 +22,19 @@ const formsOf = (card) => [card ?? []].flat().map(String).filter((t) => t.trim()
  * @param viewOf (state) → { vx, vy, vw, vh }: the camera box for a state (its close-up, else the whole map)
  * @returns      { cards: [{ id, gesture, prose, state }], states }
  */
+/**
+ * The fix for a card whose map does not change: its words join the card before, then its gesture goes. Dropping it alone
+ * lost the takeaway's second figure with its card (gx-cartogram scrolly, Qwen3.5-9B, 2026-11-23).
+ */
+function foldInto(valid, at) {
+  const words = formsOf(valid[at].card);
+  if (at < 1 || !words.length) return { remove: at };
+  const before = formsOf(valid[at - 1].card).length ? formsOf(valid[at - 1].card) : valid[at - 1].note ? [String(valid[at - 1].note)] : [];
+  if (!before.length) return { remove: at };
+  const card = [...new Set([`${before[0]} ${words[0]}`, `${before.at(-1)} ${words.at(-1)}`])];
+  return [{ set: { index: at - 1, field: "card", value: card } }, { remove: at }];
+}
+
 export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ vx: 0, vy: 0, vw: 1, vh: 1 }) }) {
   const accent = accentKey(geo, valid);
   // A reveal brings the classes in, lowest first: before it the map stands without them.
@@ -33,11 +46,17 @@ export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ v
     s = geo.apply(s, g);
     // A card whose map is the card before's gives the reader nothing to see change (the scaffold refuses it too).
     if (i > 0 && geo.equal(before, s))
-      throw new GestureRefusal(`gestures[${i}]`, `${g.do} leaves the map as the card before left it: drop it, or fold its words into that card`, { remove: i });
+      throw new GestureRefusal(`gestures[${i}]`, `${g.do} leaves the map as the card before left it: drop it, or fold its words into that card`, foldInto(valid, i));
     const prose = formsOf(g.card).length ? formsOf(g.card) : g.note ? [String(g.note)] : [];
     if (!prose.length)
       throw new GestureRefusal(`gestures[${i}].card`, `every scrolly gesture carries the words of its card: give card (forms, longest first)`, {
         set: { index: i, field: "card", value: [g.note ?? geo.nameOf(g.marks?.[0] ?? geo.marks[0].key)] },
+      });
+    // The same words as an earlier card: the reader scrolls on and reads the paragraph again (gx-cartogram, 2026-11-23).
+    const said = cards.find((c) => c.prose[0].trim() === prose[0].trim());
+    if (said)
+      throw new GestureRefusal(`gestures[${i}].card`, `repeats the card of gestures[${said.gesture}]: say what this ${g.do} shows that the earlier card did not`, {
+        set: { index: i, field: "card", value: [g.note && String(g.note).trim() !== prose[0].trim() ? String(g.note) : geo.nameOf(g.marks?.[0] ?? g.mark ?? geo.marks[0].key)] },
       });
     const known = [...(g.figures ?? []), ...takeaway, ...(g.marks ?? []).flatMap((m) => claim.facts?.[m] ?? []), ...figuresIn(g.note).map((n) => n.value)];
     for (const form of prose)
@@ -61,7 +80,8 @@ export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ v
   else cards.push({ id: "limits", gesture: null, prose: null, state: closing });
   // The scaffold needs the map to evolve through at least three cards (two leave the scroll still at both ends).
   if (cards.length < 3) {
-    const subject = accent ? geo.nameOf(accent) : geo.marks[0].name;
+    // The place the subject names first: a highlight on every place made the first row the accent (gx-cartogram).
+    const subject = rowsNamedIn(claim.subject ?? "", geo.marks)[0] ?? (accent ? geo.nameOf(accent) : geo.marks[0].name);
     throw new GestureRefusal("gestures", `this staging gives ${cards.length} cards and a scrolly needs at least 3: add a gesture the map shows changing, e.g. a filter on the places the claim is about`, {
       add: { at: valid.length, gesture: { do: "filter", marks: [subject], card: [subject] } },
     });
@@ -80,7 +100,7 @@ export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ v
       cards[cards.length - 1].limits = true;
       break;
     }
-    throw new GestureRefusal(`gestures[${at}]`, `${valid[at].do} leaves the map as the card before left it: drop it, or fold its words into that card`, { remove: at });
+    throw new GestureRefusal(`gestures[${at}]`, `${valid[at].do} leaves the map as the card before left it: drop it, or fold its words into that card`, foldInto(valid, at));
   }
   return { cards, states };
 }

@@ -40,10 +40,20 @@ export interface ConverseResult {
   stop: string;
   /** Every tool call the harness or a tool refused, whether or not it ended the session. */
   refusals: number;
+  /** Turns the provider failed (stopReason "error"), retried or not. */
+  providerErrors: number;
 }
 
 // Spotlight's watchdog (harness/pi/src/extension.ts PROGRESS_*_RECORD_TURNS, tools/run.ts
 // REFUSAL_STREAK): measured there, productive workers took at most 14 model turns to a first record.
+/** The provider's error on the last assistant message, if the turn failed there rather than in the model. */
+export function providerError(messages: readonly unknown[] | undefined): string | undefined {
+  const last = [...(messages ?? [])].reverse().find((m) => (m as { role?: string }).role === "assistant") as
+    | { stopReason?: string; errorMessage?: string }
+    | undefined;
+  return last?.stopReason === "error" ? last.errorMessage || "unknown provider error" : undefined;
+}
+
 export const FIRST_RECORD_TURNS = 16;
 export const NEXT_RECORD_TURNS = 12;
 export const REFUSAL_STREAK = 6;
@@ -236,6 +246,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   }, limits.minutes * 60_000);
 
   let prompt = o.first;
+  let providerErrors = 0;
+  let failedInRow = 0;
   let rounds = 0;
   // A stalled step's next turn offers only the record tools: talk cannot be its answer.
   let narrow = false;
@@ -260,6 +272,22 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         }
       } else await o.session.prompt(prompt);
       narrow = false;
+      // A provider failure (server down, context overflow, a request the server rejected) resolves prompt() like a
+      // turn that said nothing. Counted as its own form (plan 1.2, REMI §7), never as hidden reasoning: retried as
+      // sent, and after sameFailure in a row the session stops on it, labelled with the server's own message.
+      const failed = !cut ? providerError(o.session.messages) : undefined;
+      if (failed) {
+        providerErrors++;
+        o.log.push(`PROVIDER ERROR: ${failed}`);
+        disarm();
+        hush();
+        if (++failedInRow >= limits.sameFailure) {
+          stop = `provider error ${failedInRow}x: ${failed}`;
+          break;
+        }
+        continue;
+      }
+      failedInRow = 0;
       if (cut) o.log.push(`HARNESS: aborted turn returned ${Math.round((Date.now() - turnAt) / 1000)} s after it started`);
       disarm();
       hush();
@@ -369,5 +397,5 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     disarm();
     off();
   }
-  return { rounds, toolCalls, stop: stop || "round cap", refusals };
+  return { rounds, toolCalls, stop: stop || "round cap", refusals, providerErrors };
 }

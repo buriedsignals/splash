@@ -3,6 +3,7 @@
 // gesture serves the confirmed takeaway, refuses conflicts and the format's limits. A refusal names the field and
 // carries a fix that, applied, moves toward an accepted list — the 12B is told what works, never only what failed.
 // Browser-safe: no Node module.
+import { localNames } from "./country-names.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
 export class GestureRefusal extends Error {
@@ -10,16 +11,20 @@ export class GestureRefusal extends Error {
    * @param field   the beat.mjs field to change ("gestures", "gestures[1].note")
    * @param message what is wrong and the value that works
    * @param fix     { remove: i } | { set: { index, field, value } } | { add: { at, gesture } }
+   * @param safe    the fix is the drawn reading itself, not a choice: validateGestures applies it and says so
    */
-  constructor(field, message, fix) {
+  constructor(field, message, fix, { safe = false } = {}) {
     super(`${field}: ${message}`);
     this.field = field;
     this.fix = fix;
+    this.safe = safe;
   }
 }
 
 /** The list with one refusal's fix applied. */
 export function applyFix(list, fix) {
+  // Several steps in order: fold a card into the one before, then drop its gesture.
+  if (Array.isArray(fix)) return fix.reduce(applyFix, list);
   const next = structuredClone(list);
   if ("remove" in fix) next.splice(fix.remove, 1);
   else if ("set" in fix) next[fix.set.index] = fix.set.field ? { ...next[fix.set.index], [fix.set.field]: fix.set.value } : fix.set.value;
@@ -45,14 +50,15 @@ function closest(name, rows) {
 }
 
 /** Rows named in a text, by whole word, case- and accent-insensitive. */
-function rowsNamedIn(text, rows) {
+export function rowsNamedIn(text, rows) {
   const hay = ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   // Trimmed: a name ending in punctuation ("Autres renouv.") left a double space and never matched.
   // A code (EST, ITA) is read only in capitals: the French verb "est" named Estonia (gx-cartogram video, mvq76).
   const code = (n) => /^[A-Z]{2,3}$/.test(n);
   const caps = ` ${String(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   return rows
-    .filter((r) => (code(String(r.name)) ? caps.includes(` ${r.name} `) : hay.includes(` ${fold(r.name).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `)))
+    // A country is also named in the page's language: "la Russie" names data.json's "Russia".
+    .filter((r) => (code(String(r.name)) ? caps.includes(` ${r.name} `) : [r.name, ...localNames(r.name)].some((n) => hay.includes(` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `))))
     .map((r) => r.name);
 }
 
@@ -175,7 +181,38 @@ const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u0
  *                 to every number data.json holds for it (guards.mjs rowFacts), figures a note may state beside the drawn one
  * @returns        { gestures: [{ ...gesture, marks, figures }], whole, entities }
  */
-export function validateGestures({ gestures, rows, family, format, claim, hooks = {} }) {
+/**
+ * The gesture core. A refusal whose fix is the drawn reading itself (a figure the bracket draws otherwise, a unit
+ * written twice, a fourth video gesture) is applied here and printed as a NOTE: the 2026-11-21 repair replay had the
+ * professor copy "a value that works" for 9 of 63 repairs, a turn the code can take (Tom: code before model). A
+ * refusal that is a choice (which row, which words) still reaches the beat.
+ */
+let strict = false;
+/** Runs fn with every refusal reaching the caller, the safe ones too: how a test reads the fix a refusal carries. */
+export function strictly(fn) {
+  const was = strict;
+  strict = true;
+  try {
+    return fn();
+  } finally {
+    strict = was;
+  }
+}
+
+export function validateGestures(input) {
+  let gestures = input.gestures;
+  for (let step = 0; ; step++) {
+    try {
+      return validateOnce({ ...input, gestures });
+    } catch (error) {
+      if (strict || !(error instanceof GestureRefusal) || !error.safe || step >= 8 || !Array.isArray(gestures)) throw error;
+      console.log(`NOTE — ${error.message.replace(/: write "[^"]*"$/, "")} — the harness applied it`);
+      gestures = applyFix(gestures, error.fix);
+    }
+  }
+}
+
+function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   if (!rows?.length) throw new Error("the beat draws no row, so no gesture can name one: check the readings beat.mjs passes (names and values)");
   const additive = FAMILIES[family]?.additive !== false;
   // An empty note is no note: told to drop a note, a 12B wrote note: "" and was refused for it three times over.
@@ -237,6 +274,15 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
       );
     const folded = rows.find((r) => fold(r.name) === fold(name));
     if (folded) return folded.name;
+    // One drawn row holds every word of the name, its article dropped ("L'Inde" → "1990 · Inde", gx-bump web, 2026-11-21
+    // replay): that row is the one meant, and the professor only copied it. Two or more is a choice the beat makes.
+    const words = (t) => fold(t).replace(/^(?:l'|d'|the |le |la |les |el |il |der |die |das )/, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const wanted = typeof name === "string" ? words(name) : [];
+    const holding = wanted.length ? rows.filter((r) => wanted.every((w) => words(String(r.name)).includes(w))) : [];
+    if (holding.length === 1) {
+      console.log(`NOTE — gestures[${i}].${field}: "${name}" is drawn as "${holding[0].name}", the one row holding its words`);
+      return holding[0].name;
+    }
     // A family may know why a name has no mark (a sankey's zero flow) and which drawn marks stand nearest in meaning.
     const why = typeof name === "string" ? hooks.undrawn?.(name) : null;
     const pool = why?.pool?.length ? rows.filter((r) => why.pool.includes(r.name)) : [];
@@ -391,6 +437,14 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
     const percents = [];
     const gapPercents = [];
     if (["highlight", "name", "annotate", "filter", "zoom", "count"].includes(g.do)) own.push(...marks.map((m) => valueOf.get(m)));
+    // A set's figure is its mean: told to state the set's figure in ONE gesture, a highlight on every country with the
+    // takeaway's per-country mean was refused for the nearest single country (gx-cartogram, Qwen3.5-9B, 2026-11-23).
+    // It is in the rows' own unit, so a share in % is checked against it as against each row's value.
+    if (["highlight", "filter"].includes(g.do) && marks.length > 1) {
+      const mean = sumOf(marks) / marks.length;
+      own.push(mean);
+      percents.push(mean);
+    }
     if (g.do === "count") own.push(marks.length || rows.length, sumOf(marks.length ? marks : rows.map((r) => r.name)));
     if (g.do === "bracket") {
       const s = sumOf(marks);
@@ -436,7 +490,7 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
         const fixed = said.slice(0, n.index) + formatLike(n, gap * 10 ** scaleOf) + said.slice(n.index + n.raw.length);
         throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw} as a gap, but the gap between ${marks[0]} and what it is compared with is ${formatLike(n, gap * 10 ** scaleOf)}: write "${fixed}"`, {
           set: { index: i, field: "note", value: fixed },
-        });
+        }, { safe: true });
       }
       if (ofWhole) own.push((a / whole) * 100);
       if (ofWhole) percents.push((a / whole) * 100);
@@ -474,7 +528,7 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
         const fixed = note.replace(twice, "$1$2");
         throw new GestureRefusal(`gestures[${i}].note`, `"${g.note}" has its unit written twice after its figure: write "${fixed}"`, {
           set: { index: i, field: "note", value: fixed },
-        });
+        }, { safe: true });
       }
       let holes = noteHoles(note);
       // Code with no sign or unit around it leaves no hole: its own place takes the figure.
@@ -521,6 +575,15 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
         // figure ("4,3 beds fewer" was offered Mazowieckie's rank, "3,0").
         const drawn = n.percent && percents.length ? percents : [...own, ...(ofWhole ? [whole] : [])].map((x) => x * 10 ** scale).filter((x) => n.percent || !gapPercents.some((p) => Math.abs(p * 10 ** scale - x) < 1e-9));
         const best = drawn.length ? drawn.reduce((p, f) => (Math.abs(f - n.value) < Math.abs(p - n.value) ? f : p), drawn[0]) : Infinity;
+        // The mean of every drawn row, on a highlight or filter of fewer: the note is the set's, the marks too narrow.
+        // Offering the nearest mark's value instead put Russia's 35,9 under "Moyenne par pays" (gx-cartogram, 2026-11-23).
+        const every = rows.filter((r) => Number.isFinite(r.value));
+        if (["highlight", "filter"].includes(g.do) && every.length > 1 && marks.length < every.length && matches(n, sumOf(every.map((r) => r.name)) / every.length))
+          throw new GestureRefusal(
+            `gestures[${i}].marks`,
+            `the note states ${n.raw}, the mean of every place, but this ${g.do} acts on ${marks.length}: act on every place, or state ${marks.length === 1 ? "its own figure" : "their figure"}`,
+            { set: { index: i, field: "marks", value: every.map((r) => r.name) } },
+          );
         // A true figure of other rows: the gesture's marks are likely wrong, not the number, so the note goes.
         if (!n.percent && dataFigures.some((f) => matches(n, f * 10 ** scale)))
           throw new GestureRefusal(
@@ -736,7 +799,7 @@ export function validateGestures({ gestures, rows, family, format, claim, hooks 
       );
     }
     if (gestures.length > 3)
-      throw new GestureRefusal(`gestures[3]`, `a video takes exactly three gestures; drop this fourth one`, { remove: 3 });
+      throw new GestureRefusal(`gestures[3]`, `a video takes exactly three gestures; drop this fourth one`, { remove: 3 }, { safe: true });
     if (HIDES_THE_WHOLE.has(gestures[2].do))
       throw new GestureRefusal(
         `gestures[2]`,
@@ -770,7 +833,7 @@ export function repairGestures({ gestures, steps = 12, ...input }) {
   const repairs = [];
   for (let step = 0; step <= steps; step++) {
     try {
-      validateGestures({ ...input, gestures: list });
+      strictly(() => validateGestures({ ...input, gestures: list }));
       return { gestures: list, repairs };
     } catch (error) {
       if (!(error instanceof GestureRefusal)) throw error;

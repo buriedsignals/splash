@@ -237,7 +237,7 @@ export function unitHooks({ groups, edges, total, units }) {
               });
             const text = best.toFixed(n.decimals).replace(".", n.separator === "," ? "," : ".");
             const fixed = g.note.slice(0, n.index) + text + g.note.slice(n.index + n.raw.length);
-            throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the rule at ${at} gives ${text}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } });
+            throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the rule at ${at} gives ${text}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
           }
         }
       }

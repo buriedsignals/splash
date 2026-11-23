@@ -1,3 +1,4 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -96,7 +97,7 @@ const validate = (
 
 const refusalOf = (run: () => unknown) => {
   try {
-    run();
+    strictly(run);
   } catch (error) {
     if (error instanceof GestureRefusal) return error;
     throw error;
@@ -126,6 +127,10 @@ describe("video scheduler", () => {
       claim: LISBOA_CLAIM,
     });
     expect([repairs.length, /add 1\b/.test(repairs[0])]).toEqual([1, true]);
+  });
+
+  it("should drop a fourth gesture without a turn of the model", () => {
+    expect(validate([...LISBOA_GESTURES, { do: "name", mark: "Porto" }]).length).toBe(3);
   });
 
   it("should refuse a four-gesture list, naming the fourth as the one to drop", () => {

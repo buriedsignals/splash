@@ -511,3 +511,43 @@ describe("converse with offered forms and nothing said", () => {
     expect((await offered())[0]).toContain("- owned-file — The file itself");
   });
 });
+
+describe("converse on a provider failure", () => {
+  const failing = () => {
+    const prompts: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => "",
+      abort: async () => {},
+      messages: [{ role: "assistant", stopReason: "error", errorMessage: "context length exceeded" }],
+    };
+    return { prompts, session };
+  };
+  const go = () => {
+    const { prompts, session } = failing();
+    return converse({
+      session: session as never,
+      first: "Start the storyboard.",
+      journalist: { answer: async () => "Yes." },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { rounds: 6 },
+      log: [],
+    }).then((r) => ({ r, prompts }));
+  };
+
+  it("should stop with the provider's own message", async () => {
+    expect((await go()).r.stop).toBe("provider error 3x: context length exceeded");
+  });
+
+  it("should count every failed turn", async () => {
+    expect((await go()).r.providerErrors).toBe(3);
+  });
+
+  it("should resend the same prompt rather than a hidden-reasoning nudge", async () => {
+    expect((await go()).prompts).toEqual(["Start the storyboard.", "Start the storyboard.", "Start the storyboard."]);
+  });
+});

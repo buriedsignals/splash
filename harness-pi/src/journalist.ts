@@ -4,11 +4,23 @@
 // never agree to a paraphrase of its own takeaway.
 import { createInterface } from "node:readline/promises";
 import { LOCAL_SERVER } from "./pi.ts";
+import { formFields } from "./review-page.ts";
 
 export interface Journalist {
   answer(said: string): Promise<string>;
   /** The phase the driver is in, so a scripted journalist never answers a later gate early. */
   phase?: string;
+  /** Gate 3: open the review page at `url`; the decision arrives through that page, never as an answer. */
+  review?(url: string): Promise<void>;
+}
+
+/** Opens a URL in the system browser, on macOS, Windows or Linux; the URL is printed either way. */
+function openInBrowser(url: string) {
+  const cmd =
+    process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["explorer.exe", url] : ["xdg-open", url];
+  try {
+    Bun.spawn(cmd, { stdout: "ignore", stderr: "ignore" });
+  } catch {}
 }
 
 /** Sheet keys that only make sense after the storyboard: a question in an earlier phase is never one of them. */
@@ -29,6 +41,10 @@ export const humanJournalist = (): Journalist => ({
     } finally {
       rl.close();
     }
+  },
+  async review(url) {
+    console.log(`\nThe beat is ready for your review. Approve it or ask for changes on this page:\n  ${url}\n`);
+    openInBrowser(url);
   },
 });
 
@@ -182,6 +198,17 @@ export function scriptedJournalist(
           : (sheet[key as keyof Sheet] ?? sheet.other ?? "I don't know.");
       log.push({ said: said.slice(-300), key, answer });
       return answer;
+    },
+    // The sheet's journalist reviews like a person: reads the page, then submits its form with the page's own nonce.
+    async review(url) {
+      const answer = sheet.approval ?? "Yes.";
+      const approve = /^(yes|oui|approved?|ok)\b/i.test(answer.trim());
+      const fields = formFields(await (await fetch(url)).text());
+      const res = await fetch(new URL("/decide", url), {
+        method: "POST",
+        body: new URLSearchParams({ ...fields, decision: approve ? "approve" : "revise", notes: approve ? "" : answer }),
+      });
+      log.push({ said: `review page ${url}`, key: "approval", answer: `${answer} (${res.status})` });
     },
   };
 }

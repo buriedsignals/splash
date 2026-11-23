@@ -20,7 +20,7 @@ import { mapTilerKey, measureMap, renderMapVideo } from "./map-video.mjs";
 import { columnIndexHint } from "./column-index.mjs";
 import { sourceSpelling } from "./place-labels.mjs";
 import { assertEventFramesReadable, pickDirection, plain, refusing, storyLanguage } from "./video.mjs";
-import { refuseBasemapOnlyCredit } from "./source-forms.mjs";
+import { creditDataInEveryForm, refuseBasemapOnlyCredit } from "./source-forms.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NB = " ";
@@ -59,6 +59,7 @@ await refusing(HERE, async () => {
   const capacity = (v) => plain(beat.valueText(v)).replace(/[  ]/g, NB);
   const final = capacity(subject.biggest.mw);
   if (!/\d/.test(final)) throw new Error(`valueText(${subject.biggest.mw}) returned ${JSON.stringify(final)}: it must print the number it is given (it counts up)`);
+  if (beat.source !== undefined) beat.source = creditDataInEveryForm([beat.source].flat().map(String));
   const copy = {
     eyebrow: plain(beat.eyebrow),
     title: [beat.title].flat().map(plain),

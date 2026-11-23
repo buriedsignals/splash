@@ -353,7 +353,7 @@ export function cellHooks(grid) {
         if (wrong) {
           const target = named.find((c) => !stated.some((n) => near(n, c.value))) ?? named[0];
           const fixed = g.note.slice(0, wrong.index) + formatLike(wrong, target.value) + g.note.slice(wrong.index + wrong.raw.length);
-          throw new GestureRefusal(`gestures[${i}].note`, `states ${wrong.raw} %, but ${target.name} is drawn at ${formatLike(wrong, target.value)} %: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } });
+          throw new GestureRefusal(`gestures[${i}].note`, `states ${wrong.raw} %, but ${target.name} is drawn at ${formatLike(wrong, target.value)} %: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
         }
       }
       if (g.do === "reorder") {
@@ -384,7 +384,7 @@ export function cellHooks(grid) {
           if (n.percent || own.some((f) => Math.abs(n.value - f) <= 0.5 * 10 ** -n.decimals + 1e-9)) continue;
           if (!Number.isInteger(n.value)) continue;
           const fixed = g.note.slice(0, n.index) + String(r.length) + g.note.slice(n.index + n.raw.length);
-          throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the run at or above ${g.value} is ${r.length} long: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } });
+          throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the run at or above ${g.value} is ${r.length} long: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
         }
       }
       if (g.do === "reference") {

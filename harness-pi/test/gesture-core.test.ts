@@ -1,3 +1,4 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { describe, expect, it } from "bun:test";
 import {
   applyFix,
@@ -123,7 +124,7 @@ const check = (
 
 const refusal = (fn: () => unknown): GestureRefusal => {
   try {
-    fn();
+    strictly(fn);
   } catch (error) {
     if (error instanceof GestureRefusal) return error;
     throw error;
@@ -520,7 +521,7 @@ describe("a note figure far from anything the gesture draws", () => {
   const claim = { takeaway: "Mazowieckie ma najwięcej łóżek szpitalnych w kraju, ale w przeliczeniu na mieszkańca jest dopiero trzecie — wyprzedzają je Śląskie i Łódzkie." };
   const refusalOf = (note: string) => {
     try {
-      validateGestures({ gestures: [{ do: "compare", marks: ["Mazowieckie", "Łódzkie"], note }], rows: PER_MILLION, family: "length", format: "static", claim });
+      strictly(() => validateGestures({ gestures: [{ do: "compare", marks: ["Mazowieckie", "Łódzkie"], note }], rows: PER_MILLION, family: "length", format: "static", claim }));
     } catch (error) {
       return error as GestureRefusal;
     }
@@ -586,7 +587,12 @@ describe("a figure stated as a gap", () => {
     { name: "India", value: 3193.5 },
   ];
   const claim = { takeaway: "China emitted more CO₂ in 2024 than the next two emitters together.", comparison: "United States, India" };
-  const note = (text: string) => () => validateGestures({ gestures: [{ do: "compare", marks: ["China", "United States", "India"], note: text }], rows: ROWS, family: "length", format: "static", claim });
+  const loose = (text: string) => validateGestures({ gestures: [{ do: "compare", marks: ["China", "United States", "India"], note: text }], rows: ROWS, family: "length", format: "static", claim });
+  const note = (text: string) => () => strictly(() => loose(text));
+
+  it("should print the gap the rows give in place of a row's own value, without a turn of the model", () => {
+    expect(loose("12,289 more than the 8,098 of the next two").gestures[0].note).toContain("4,191");
+  });
 
   it("should refuse a row's own value written as the gap", () => {
     expect(note("12,289 more than the 8,098 of the next two")).toThrow(/as a gap.*4,191/);
@@ -796,5 +802,23 @@ describe("French superlatives", () => {
   const ROWS = [{ name: "A", value: 10 }, { name: "B", value: 5 }];
   it("should read le plus faible as the lowest", () => {
     expect(() => validateGestures({ gestures: [{ do: "annotate", mark: "B", note: "le plus faible" }], rows: ROWS, family: "length", format: "static", claim: { takeaway: "B is behind A." } })).not.toThrow();
+  });
+});
+
+describe("a mark named by the words of one drawn row", () => {
+  const BUMP = {
+    rows: [
+      { name: "1990 · Inde", value: 3 },
+      { name: "1990 · Chine", value: 1 },
+      { name: "2020 · Chine", value: 2 },
+    ],
+    claim: { takeaway: "L'Inde gagne deux places.", subject: "L'Inde", entity: "1990 · Inde" },
+  };
+  it("should draw the one row holding every word, its article dropped", () => {
+    const out = check(BUMP, [{ do: "highlight", mark: "L'Inde" }]);
+    expect(out.gestures[0].marks ?? out.gestures[0].mark).toContain("1990 · Inde");
+  });
+  it("should still refuse a name two rows hold", () => {
+    expect(refusal(() => check(BUMP, [{ do: "highlight", mark: "Chine" }])).message).toMatch(/not a drawn row/);
   });
 });

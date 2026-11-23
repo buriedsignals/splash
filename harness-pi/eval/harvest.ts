@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { parseStoryboard } from "../../skills/splash/scripts/gate-contract.mjs";
 import { svgFacts } from "../src/tools/review.ts";
 
-const ARMS = ["osaurus-qwen", "osaurus", "local26", "stock", "e4b", "teacher31", "teacher"];
+const ARMS = ["osaurus-qwen", "osaurus-26b", "osaurus", "local26", "stock", "e4b", "teacher31", "teacher"];
 
 export function armOf(dir: string): string {
   const base = dir.replace(/-\d{13}$/, "");

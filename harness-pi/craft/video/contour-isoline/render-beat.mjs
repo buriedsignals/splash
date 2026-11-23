@@ -19,7 +19,7 @@ import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn } from "./guards.mjs";
 import { mapTilerKey, measureMap, renderMapVideo } from "./map-video.mjs";
 import { assertEventFramesReadable, pickDirection, plain, refusing, storyLanguage } from "./video.mjs";
-import { refuseBasemapOnlyCredit } from "./source-forms.mjs";
+import { creditDataInEveryForm, refuseBasemapOnlyCredit } from "./source-forms.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NB = " ";
@@ -48,6 +48,7 @@ await refusing(HERE, async () => {
   // ── the words, in the shape the proof's copyOf returned
   const lang = beat.lang ?? storyLanguage(HERE) ?? "en";
   const n0 = (v) => Math.round(v).toLocaleString(lang).replace(/[   ]/g, NB);
+  if (beat.source !== undefined) beat.source = creditDataInEveryForm([beat.source].flat().map(String));
   const copy = {
     eyebrow: plain(beat.eyebrow),
     title: [beat.title].flat().map(plain),

@@ -46,7 +46,9 @@ function withEntity(claim, geo) {
 
 /** The accent a list leaves (the takeaway's subject), as a key. */
 export function accentKey(geo, valid) {
-  const name = implicitAccent(valid) ?? valid.find((g) => g.do === "highlight")?.marks?.[0];
+  // A highlight on every drawn place sets none apart: its first row is not an accent (gx-cartogram scrolly, 2026-11-23).
+  const drawn = geo.marks.filter((m) => m.value !== null).length;
+  const name = implicitAccent(valid) ?? valid.find((g) => g.do === "highlight" && (g.marks?.length ?? 0) < drawn)?.marks?.[0];
   if (name === undefined) return null;
   try {
     return geo.resolve(name);

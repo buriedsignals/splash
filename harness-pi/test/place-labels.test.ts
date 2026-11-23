@@ -5,32 +5,32 @@ const BUCHAREST = { lat: 44.43, lon: 26.1 };
 const KYIV = { lat: 50.45, lon: 30.52 };
 
 describe("sourceSpelling — a locator place left in the source's spelling on a non-English page", () => {
-  it("should refuse a bare English exonym on a French page", () => {
-    expect(() => sourceSpelling(["Bucharest"], [{ name: "Bucharest", ...BUCHAREST }], "fr")).toThrow(/places\[0\]/);
+  // 2026-11-21 repair replay: 8 of 63 professor repairs only copied this exact value into a label. The kit knows it:
+  // it prints the Natural Earth name and says so; a label the beat wrote otherwise stays its choice.
+  it("should print the French name of a bare English exonym on a French page", () => {
+    const places: unknown[] = ["Bucharest"];
+    const rows = [{ name: "Bucharest", ...BUCHAREST }];
+    sourceSpelling(places, rows, "fr");
+    expect(places[0]).toEqual({ name: "Bucharest", label: "Bucarest" });
   });
-  it("should hand the French name as a value that works", () => {
-    expect(() => sourceSpelling(["Bucharest"], [{ name: "Bucharest", ...BUCHAREST }], "fr")).toThrow('{ name: "Bucharest", label: "Bucarest" }');
+  it("should draw the French name in the rows the kit prints", () => {
+    const rows = [{ name: "Bucharest", ...BUCHAREST }];
+    sourceSpelling(["Bucharest"], rows, "fr");
+    expect(rows[0].name).toBe("Bucarest");
   });
-  // gx-locator static, 12B and Qwen3.5-9B, 2026-11-16: both wrote places: cities.map((c) => ({ name: c.name, label: c.name })),
-  // the example's shape with its table dropped, and the French page printed "Bucharest".
-  it("should refuse a label that copies the source spelling", () => {
-    expect(() => sourceSpelling([{ name: "Bucharest", label: "Bucharest" }], [{ name: "Bucharest", ...BUCHAREST }], "fr")).toThrow('{ name: "Bucharest", label: "Bucarest" }');
+  it("should say what it printed instead", () => {
+    expect(sourceSpelling(["Bucharest"], [{ name: "Bucharest", ...BUCHAREST }], "fr")).toMatch(/"Bucharest" → "Bucarest"/);
   });
-  it("should not offer the source spelling as a value that works", () => {
-    let message = "";
-    try {
-      sourceSpelling(["Kyiv"], [{ name: "Kyiv", ...KYIV }], "fr");
-    } catch (e) {
-      message = (e as Error).message;
-    }
-    expect(message).not.toContain('label: "Kyiv"');
+  // gx-locator static, 12B and Qwen3.5-9B, 2026-11-16: both wrote places: cities.map((c) => ({ name: c.name, label: c.name })).
+  it("should replace a label that copies the source spelling", () => {
+    const places = [{ name: "Bucharest", label: "Bucharest" }];
+    sourceSpelling(places, [{ name: "Bucharest", ...BUCHAREST }], "fr");
+    expect(places[0].label).toBe("Bucarest");
   });
-  // gx-locator static, 12B, 2026-11-16 (gx-locator-seeded-osaurus-1794786931537): "Kyiv" refused, fixed, rendered, then
-  // "Rostov" refused — two rounds for one table.
-  it("should name every place the page prints in the source's spelling in one refusal", () => {
-    expect(() =>
-      sourceSpelling(["Kyiv", "Bucharest"], [{ name: "Kyiv", ...KYIV }, { name: "Bucharest", ...BUCHAREST }], "fr"),
-    ).toThrow(/places\[0\][\s\S]*places\[1\][\s\S]*label: "Bucarest"/);
+  it("should translate every place in one pass", () => {
+    const places: unknown[] = ["Kyiv", "Bucharest"];
+    sourceSpelling(places, [{ name: "Kyiv", ...KYIV }, { name: "Bucharest", ...BUCHAREST }], "fr");
+    expect(places).toEqual([{ name: "Kyiv", label: "Kiev" }, { name: "Bucharest", label: "Bucarest" }]);
   });
   it("should accept a label that is not the source spelling", () => {
     expect(sourceSpelling([{ name: "Kyiv", label: "Kiev" }], [{ name: "Kyiv", ...KYIV }], "fr")).toBeUndefined();
@@ -48,8 +48,10 @@ describe("sourceSpelling — a locator place left in the source's spelling on a 
     expect(sourceSpelling(["Bucharest"], [{ name: "Bucharest", ...BUCHAREST }], null)).toBeUndefined();
   });
   // gx-locator web (the per-type kit, Qwen3.5-9B, 2026-11-16): its places print their name; no label field exists.
-  it("should refuse a printed name in the source's spelling when the kit prints names", () => {
-    expect(() => sourceSpelling(["Bucharest"], [{ name: "Bucharest", ...BUCHAREST }], "fr", { printed: "name" })).toThrow('{ name: "Bucarest" }');
+  it("should print the translated name when the kit prints names", () => {
+    const places = [{ name: "Bucharest", ...BUCHAREST }];
+    sourceSpelling(places, places, "fr", { printed: "name" });
+    expect(places[0].name).toBe("Bucarest");
   });
   it("should accept a translated name when the kit prints names", () => {
     expect(sourceSpelling([{ name: "Bucarest", ...BUCHAREST }], [{ name: "Bucarest", ...BUCHAREST }], "fr", { printed: "name" })).toBeUndefined();

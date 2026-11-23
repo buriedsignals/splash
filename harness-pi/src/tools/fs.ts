@@ -43,8 +43,8 @@ const MAX_READ_BYTES = 60_000;
 // short files. A whole file stays allowed up to a little past the longest kit example (10 528 characters, about
 // 3 000 tokens, far from the 16k cut-off): at 6 000, 48 of 320 examples were too long to rewrite, and the 12B, which
 // cannot split a file into edits, spent two 15 min caps re-sending a 6 786-character beat (2026-11-14).
-export const MAX_EDIT_OLD = 1_500;
-export const MAX_EDIT_NEW = 3_000;
+// An edit is bounded like a whole write: refused at the old 1,500/3,000 split, 123 of 128 edits were already
+// generated and under 12,000 characters together, and 19 of the refusals fell inside gold sessions (2026-11-20).
 export const MAX_WRITE = 12_000;
 
 function realOrParent(path: string): string {
@@ -552,7 +552,7 @@ export function fsTools(bases: Bases) {
         );
       if (content.length > MAX_WRITE && existsSync(abs)) {
         throw new Error(
-          `${path} exists and the new content is ${content.length} characters; rewrite it with several edit_file calls (old_text up to ${MAX_EDIT_OLD}, new_text up to ${MAX_EDIT_NEW} characters)`,
+          `${path} exists and the new content is ${content.length} characters; rewrite it with several edit_file calls (old_text and new_text together up to ${MAX_WRITE} characters)`,
         );
       }
       await mkdir(dirname(abs), { recursive: true });
@@ -577,9 +577,9 @@ export function fsTools(bases: Bases) {
     async execute(_id, args) {
       const { path } = args;
       let { old_text, new_text } = editPair(args, "write_file with { path, content }");
-      if (old_text.length > MAX_EDIT_OLD || new_text.length > MAX_EDIT_NEW) {
+      if (old_text.length + new_text.length > MAX_WRITE) {
         throw new Error(
-          `edit too large (old_text ${old_text.length}/${MAX_EDIT_OLD}, new_text ${new_text.length}/${MAX_EDIT_NEW} characters); split it into smaller edits (each old_text a few lines that start the part to change); write_file only for a whole file of at most ${MAX_WRITE} characters`,
+          `edit too large (old_text ${old_text.length} + new_text ${new_text.length} characters, at most ${MAX_WRITE} together); split it into smaller edits (each old_text a few lines that start the part to change)`,
         );
       }
       if (old_text === new_text)
@@ -652,9 +652,21 @@ export function hasDefaultExport(src: string): boolean {
   return /\bexport\s+default\b|\bas\s+default\b/.test(code);
 }
 
-export function beatTools(bases: Bases, beat: string) {
+export function beatTools(bases: Bases, beat: string, { render }: { render?: () => Promise<string> } = {}) {
   const file = `beats/${beat}/beat.mjs`;
   const abs = () => resolveInStory(bases, join(bases.storyDir, file));
+  // gx-waterfall-bridge, Qwen3.5-9B (repair replay, 2026-11-22): nine idle edits and writes, each told "call
+  // render_beat", and render_beat never called. The next step is known: the second idle call in a row renders.
+  let idle = 0;
+  const unchanged = async (message: string, refuse = true) => {
+    idle += 1;
+    if (idle >= 2 && render) {
+      idle = 0;
+      return text(`${message}\nNothing changed twice in a row, so the harness rendered ${file} as it stands:\n${await render()}`);
+    }
+    if (refuse) throw new Error(message);
+    return text(message);
+  };
   const writeBeat = defineTool({
     name: "write_file",
     label: "Write beat.mjs",
@@ -664,16 +676,8 @@ export function beatTools(bases: Bases, beat: string) {
       const target = abs();
       assertWritable(bases, target);
       assertNotErasing(target, content, file);
-      // A call cut off before its content arrives as "", or as the literal "null": real-gwis wrote a 4-character
-      // beat.mjs after an aborted generation and spent the rest of the run reading around it.
-      if (/^(null|undefined)?$/.test(content.trim()))
-        throw new Error(
-          `${file}: the call carried no content ("${content.trim()}"). Give the whole module in content, starting with its imports`,
-        );
       if (existsSync(target) && readFileSync(target, "utf8") === content)
-        throw new Error(
-          `${file} already holds exactly this content: this write changes nothing. ${NOTHING_CHANGED}`,
-        );
+        return unchanged(`${file} already holds exactly this content: this write changes nothing. ${NOTHING_CHANGED}`);
       // A beat with no default export renders nothing, and once on disk every whole rewrite of it was refused as too
       // long: the 12B's map web craft spent its 15 min cap there (2026-11-14).
       if (!hasDefaultExport(content)) {
@@ -685,9 +689,10 @@ export function beatTools(bases: Bases, beat: string) {
       }
       if (content.length > MAX_WRITE && existsSync(target) && hasDefaultExport(readFileSync(target, "utf8")))
         throw new Error(
-          `${file} exists and the new content is ${content.length} characters; change it with several edit_file calls (old_text up to ${MAX_EDIT_OLD}, new_text up to ${MAX_EDIT_NEW} characters)`,
+          `${file} exists and the new content is ${content.length} characters; change it with several edit_file calls (old_text and new_text together up to ${MAX_WRITE} characters)`,
         );
       await writeFile(target, content);
+      idle = 0;
       return text(`wrote ${file} (${content.length} characters)`);
     },
   });
@@ -702,14 +707,12 @@ export function beatTools(bases: Bases, beat: string) {
     }),
     async execute(_id, args) {
       let { old_text, new_text } = editPair(args, "write_file with { content }");
-      if (old_text.length > MAX_EDIT_OLD || new_text.length > MAX_EDIT_NEW)
+      if (old_text.length + new_text.length > MAX_WRITE)
         throw new Error(
-          `edit too large (old_text ${old_text.length}/${MAX_EDIT_OLD}, new_text ${new_text.length}/${MAX_EDIT_NEW} characters); split it into smaller edits (each old_text a few lines that start the part to change); write_file only for a whole file of at most ${MAX_WRITE} characters`,
+          `edit too large (old_text ${old_text.length} + new_text ${new_text.length} characters, at most ${MAX_WRITE} together); split it into smaller edits (each old_text a few lines that start the part to change)`,
         );
       if (old_text === new_text)
-        throw new Error(
-          `new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`,
-        );
+        return unchanged(`new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`);
       const target = abs();
       if (!existsSync(target))
         throw new Error(`${file} does not exist yet: write it with write_file`);
@@ -717,7 +720,7 @@ export function beatTools(bases: Bases, beat: string) {
       [old_text, new_text] = dropAddedIndent(body, old_text, new_text);
       const found = locate(body, old_text);
       if ("count" in found && found.count === 0 && appliedAlready(body, new_text))
-        return text(`${file} already holds this edit's new_text: an earlier edit applied it, and nothing changed. ${NOTHING_CHANGED}`);
+        return unchanged(`${file} already holds this edit's new_text: an earlier edit applied it, and nothing changed. ${NOTHING_CHANGED}`, false);
       if ("count" in found)
         throw new Error(
           `old_text occurs ${found.count} times in ${file}; it must occur exactly once.${found.count === 0 ? nearestLine(body, old_text) : " Include more surrounding text."}`,
@@ -726,6 +729,7 @@ export function beatTools(bases: Bases, beat: string) {
         target,
         body.slice(0, found.at) + new_text + body.slice(found.at + found.length),
       );
+      idle = 0;
       return text(`edited ${file}`);
     },
   });

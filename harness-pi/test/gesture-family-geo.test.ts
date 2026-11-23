@@ -1,9 +1,10 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 // The Geo family's AREA maps (choropleth, tile cartogram, hex cartogram, dot density): the adapter, the four
 // schedulers, and the family rules, on each type's own proof data.
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GestureRefusal } from "../craft/_shared/gesture-core.mjs";
+import { applyFix, GestureRefusal } from "../craft/_shared/gesture-core.mjs";
 import * as registry from "../craft/_shared/gesture-registry.mjs";
 import * as family from "../craft/_shared/gesture-family-geo.mjs";
 import * as staticGeo from "../craft/_shared/gesture-geo-area-static.mjs";
@@ -12,6 +13,8 @@ import * as videoGeo from "../craft/_shared/gesture-geo-area-video.mjs";
 import * as scrollyGeo from "../craft/_shared/gesture-geo-area-scrolly.mjs";
 import * as shapesGeo from "../craft/_shared/gesture-geo-area-shapes.mjs";
 import * as runGeo from "../craft/_shared/gesture-geo-area-run.mjs";
+// @ts-expect-error untyped kit module
+import { COUNTRY_AREA_KM2 } from "../craft/_shared/country-areas.mjs";
 
 // The .mjs modules carry JSDoc, not types: read them as untyped.
 const { FAMILIES } = registry as any;
@@ -108,7 +111,7 @@ const above = (geo: any, floor: number) =>
   geo.marks.filter((m: any) => m.value >= floor).map((m: any) => m.key);
 const refusalOf = (f: () => unknown) => {
   try {
-    f();
+    strictly(f);
   } catch (error) {
     if (error instanceof GestureRefusal) return error;
     throw error;
@@ -376,6 +379,17 @@ describe("the zoom factor", () => {
     const e = refusalOf(() => (runGeo as any).assertZoomFactors([{ do: "zoom", marks: ["ALB"], note: "×8" }], () => 3.1));
     expect(e.fix).toEqual({ set: { index: 0, field: "note", value: "×3.1" } });
   });
+  // gx-choropleth scrolly, both students (repair replay 2026-11-22): ALB, MNE, GRC, MKD span more height than the
+  // close-up's band, so the camera stood ×1 and the refusal asked to print "×1" — a zoom that shows nothing closer.
+  const spread = (g: any) => (g.marks.length > 2 ? 1 : g.marks.length === 2 ? 1.8 : 4);
+  it("should refuse the marks of a zoom that magnifies nothing", () => {
+    const e = refusalOf(() => (runGeo as any).assertZoomFactors([{ do: "zoom", marks: ["ALB", "MNE", "GRC", "MKD"], note: "×3" }], spread));
+    expect(e.field).toBe("gestures[0].marks");
+  });
+  it("should offer the first marks that the camera does magnify", () => {
+    const e = refusalOf(() => (runGeo as any).assertZoomFactors([{ do: "zoom", marks: ["ALB", "MNE", "GRC", "MKD"], note: "×3" }], spread));
+    expect(e.fix).toEqual({ set: { index: 0, field: "marks", value: ["ALB", "MNE"] } });
+  });
 });
 
 describe("tile cartogram", () => {
@@ -398,6 +412,19 @@ describe("tile cartogram", () => {
       claim: {
         takeaway: `Counted by country, the low-carbon share is ${mean.toFixed(1)} %`,
       },
+    });
+    expect(out.valid).toHaveLength(1);
+  });
+  // gx-cartogram scrolly, Qwen3.5-9B (2026-11-23): "Compté au kilomètre carré, à 44,9 %" on the pull-back was told
+  // to write 40,0 — the nearest country — when 44,9 is the whole map's reading weighted by area, the title's own.
+  it("should accept the area-weighted mean of the places on a pull-back", () => {
+    const g = geo();
+    const area = g.marks.reduce((s: number, m: any) => s + m.value * COUNTRY_AREA_KM2[m.key], 0) / g.marks.reduce((s: number, m: any) => s + COUNTRY_AREA_KM2[m.key], 0);
+    const out = stageGeo({
+      gestures: [{ do: "pull-back", note: `by square kilometre ${area.toFixed(1)} %` }],
+      geo: g,
+      format: "static",
+      claim: { takeaway: `Counted by square kilometre, the low-carbon share is ${area.toFixed(1)} %` },
     });
     expect(out.valid).toHaveLength(1);
   });
@@ -694,7 +721,8 @@ describe("the scrolly scheduler", () => {
         claim: { takeaway: "Nuclear holds a third of the power", subject: "Nuclear", facts: {} },
       }),
     );
-    expect(e.fix).toEqual({ remove: 2 });
+    // Its words go into the card before (a fold), then it goes.
+    expect([e.fix.at(-1), e.fix[0].set.index]).toEqual([{ remove: 2 }, 1]);
   });
   it("should lift the filter's wash on the closing card", () => {
     const { states } = scheduleGeoScrolly({
@@ -749,5 +777,89 @@ describe("a highlight beside the subject", () => {
     const geo = choropleth();
     const state = geo.apply(geo.rest(), { do: "highlight", marks: ["DEU"], subject: "FRA" });
     expect(state.named).toContain("DEU");
+  });
+});
+
+// gx-cartogram, both students (2026-11-22): the takeaway "compté au kilomètre carré, à 44,9 %" is the shares weighted by
+// each country's land area — a reading of the drawn places, refused as if nothing held it.
+describe("the territory-weighted reading", () => {
+  it("should weight each place's value by its land area", () => {
+    const m = (runGeo as any).areaWeightedMean([{ key: "FRA", value: 90 }, { key: "LUX", value: 10 }]);
+    expect(Math.round(m * 10) / 10).toBe(89.6); // (90 × 545 728 + 10 × 2 611) / 548 339, not the plain mean 50
+  });
+
+  it("should give none when a place has no known area", () => {
+    expect((runGeo as any).areaWeightedMean([{ key: "FRA", value: 90 }, { key: "XXX", value: 10 }])).toBeNull();
+  });
+});
+
+// gx-cartogram scrolly, Qwen3.5-9B live replay (2026-11-23): a pull-back after a name left the map as it stood, and its
+// card held the takeaway's second figure ("au kilomètre carré, à 44,9 %"). The refusal's only fix dropped the gesture,
+// card and all; the words go into the card before.
+describe("a scrolly card whose map does not change", () => {
+  const geo = choropleth();
+  const claim = { ...LOWCARBON, facts: {} };
+  const gestures = [
+    { do: "name", mark: "ALB", card: ["Albania."] },
+    { do: "pull-back", card: ["Counted by area, it falls."] },
+  ];
+  const e = refusalOf(() => scheduleGeoScrolly({ valid: stageGeo({ gestures, geo, format: "scrolly", claim }).valid, geo, claim }));
+
+  it("should fold its words into the card before", () => {
+    expect((applyFix(gestures, e.fix) as any[]).map((g) => g.card[0])).toEqual(["Albania. Counted by area, it falls."]);
+  });
+});
+
+// gx-cartogram scrolly, Qwen3.5-9B replay 3 (2026-11-23): repaired, but the filter's card was the highlight's card
+// word for word — the reader scrolls and reads the same paragraph twice.
+describe("a scrolly card that repeats an earlier card", () => {
+  const geo = choropleth();
+  const claim = { takeaway: "Russia, the largest territory, weighs one tile like Norway", subject: "Russia", facts: {} };
+  const same = "Russia is the largest territory.";
+  const gestures = [
+    { do: "name", mark: "RUS", card: [same] },
+    { do: "compare", marks: ["RUS", "NOR"], card: ["Norway weighs the same tile."] },
+    { do: "filter", marks: ["RUS"], note: "Russia alone", card: [same] },
+  ];
+  const e = refusalOf(() => scheduleGeoScrolly({ valid: stageGeo({ gestures, geo, format: "scrolly", claim }).valid, geo, claim }));
+
+  it("should be refused with its own note as the card", () => {
+    expect(e?.fix?.set).toEqual({ index: 2, field: "card", value: ["Russia alone"] });
+  });
+});
+
+// Same replay, repair mode: after the fold the staging gave 2 cards, and the "add a gesture" fix filtered on the
+// first row (Albania) though the subject named Russia ("la Russie"); the takeaway guard then dropped it, and the loop
+// went round until it gave up.
+describe("the third card a short scrolly is given", () => {
+  const geo = choropleth();
+  const claim = { takeaway: "La Norvège est presque toute bas-carbone", subject: "la Norvège", facts: {} };
+  // A highlight on every place makes the first row (Albania) the accent.
+  const gestures = [
+    { do: "highlight", marks: geo.marks.map((m: any) => m.key), card: ["Every country, once."] },
+    { do: "name", mark: "NOR", card: ["Norway."] },
+  ];
+  const e = refusalOf(() => scheduleGeoScrolly({ valid: stageGeo({ gestures, geo, format: "scrolly", claim }).valid, geo, claim }));
+
+  it("should act on the place the subject names", () => {
+    expect(e.fix.add.gesture.marks).toEqual([geo.nameOf("NOR")]);
+  });
+});
+
+// Same replay: a highlight on every drawn place (the mean card) made its first row, Albania, the accent: Albania was
+// ringed on every later card, and the camera pulled out ×2.4 to keep Russia and Albania clear of the prose card.
+describe("a highlight on every place", () => {
+  const geo = choropleth();
+  const all = { do: "highlight", marks: geo.marks.filter((m: any) => m.value !== null).map((m: any) => m.name) };
+
+  it("should give the map no accent", () => {
+    expect(staticGeo.accentKey(geo, [all])).toBeNull();
+  });
+  it("should set no place apart on the map", () => {
+    const s = geo.apply(geo.rest(), { ...all, note: "Mean by country: 65.1 %" });
+    expect([s.accent, s.rings, s.named, s.notes.map((n: any) => n.key ?? null)]).toEqual([null, [], [], [null]]);
+  });
+  it("should keep the accent of a highlight on some places", () => {
+    expect(staticGeo.accentKey(geo, [{ do: "highlight", marks: [geo.nameOf("NOR"), geo.nameOf("ALB")] }])).toBe("NOR");
   });
 });

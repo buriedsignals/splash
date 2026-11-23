@@ -1,3 +1,4 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -78,7 +79,7 @@ function stage(
 }
 const refusal = (fn: () => unknown) => {
   try {
-    fn();
+    strictly(fn);
   } catch (error) {
     if (error instanceof GestureRefusal) return error;
     throw error;

@@ -265,7 +265,7 @@ describe("applyStoryboard", () => {
     ]);
   });
 
-  it("should still refuse a title one figure off the takeaway", () => {
+  it("should print the takeaway in place of a title one figure off it", () => {
     const root = mkdtempSync(join(tmpdir(), "splash-typo-"));
     const dir = join(root, "beats", "1");
     mkdirSync(dir, { recursive: true });
@@ -276,7 +276,8 @@ describe("applyStoryboard", () => {
     const b: Record<string, unknown> = {
       title: ["Genève a tenu 37 jours d’affilée au-dessus de 20 °C en 2024"],
     };
-    expect(() => applyStoryboard(b, dir)).toThrow(/literal string/);
+    applyStoryboard(b, dir);
+    expect((b.title as string[])[0]).toBe("Genève a tenu 31 jours d’affilée au-dessus de 20 °C en 2024");
   });
 
   // gx-cartogram web (12B, 2026-11-14): the headline guard refused the takeaway's "44,9 %", which data.json cannot
@@ -321,7 +322,7 @@ describe("applyStoryboard", () => {
     ]);
   });
 
-  it("should still refuse a title that runs on past the takeaway without a clause break", () => {
+  it("should print the takeaway in place of a title that runs on past it without a clause break", () => {
     const root = mkdtempSync(join(tmpdir(), "splash-clause-"));
     const dir = join(root, "beats", "1");
     mkdirSync(dir, { recursive: true });
@@ -329,12 +330,12 @@ describe("applyStoryboard", () => {
       join(root, "STORYBOARD.md"),
       `---\ntakeaway: "Le bas-carbone est à 65"\n---\n`,
     );
-    expect(() =>
-      applyStoryboard({ title: "Le bas-carbone est à 65,1 %" }, dir),
-    ).toThrow(/copied as a literal string/);
+    const b: Record<string, unknown> = { title: "Le bas-carbone est à 65,1 %" };
+    applyStoryboard(b, dir);
+    expect(b.title).not.toBe("Le bas-carbone est à 65,1 %");
   });
 
-  it("should still refuse a title that drops a clause stating no figure", () => {
+  it("should print the takeaway in place of a title that drops a clause stating no figure", () => {
     const root = mkdtempSync(join(tmpdir(), "splash-clause-"));
     const dir = join(root, "beats", "1");
     mkdirSync(dir, { recursive: true });
@@ -342,19 +343,19 @@ describe("applyStoryboard", () => {
       join(root, "STORYBOARD.md"),
       `---\ntakeaway: "Le bas-carbone est à 65,1 % ; l'Est reste au charbon"\n---\n`,
     );
-    expect(() =>
-      applyStoryboard({ title: "Le bas-carbone est à 65,1 %" }, dir),
-    ).toThrow(/copied as a literal string/);
+    const b: Record<string, unknown> = { title: "Le bas-carbone est à 65,1 %" };
+    applyStoryboard(b, dir);
+    expect(b.title).not.toBe("Le bas-carbone est à 65,1 %");
   });
 
-  it("should still refuse a title that rewrites a kept clause", () => {
+  it("should print the takeaway in place of a title that rewrites a kept clause", () => {
     const root = mkdtempSync(join(tmpdir(), "splash-clause-"));
     const dir = join(root, "beats", "1");
     mkdirSync(dir, { recursive: true });
     twoClauses(root);
-    expect(() =>
-      applyStoryboard({ title: "Par pays, le bas-carbone est à 65,1 %" }, dir),
-    ).toThrow(/copied as a literal string/);
+    const b: Record<string, unknown> = { title: "Par pays, le bas-carbone est à 65,1 %" };
+    applyStoryboard(b, dir);
+    expect(b.title).not.toBe("Par pays, le bas-carbone est à 65,1 %");
   });
 
   // A shorter form that loses the claim is dropped, not refused (gx-dot-density scrolly, Qwen3.5-9B, mvq82–83):
@@ -1750,5 +1751,22 @@ describe("assertHeadlineNumbersDrawn on a near-miss mean", () => {
         { percent: true },
       ),
     ).toThrow(/average 65\.0\d.*columns/);
+  });
+});
+
+describe("a check() that compares a computed value with the takeaway's rounded figure", () => {
+  const throwing = (message: string) => ({
+    check() {
+      throw new Error(message);
+    },
+  });
+  it("should pass a value that rounds to the figure", () => {
+    expect(() => runCheck(throwing("the deepest distance is 681.8123168945312 km, not 682"))).not.toThrow();
+  });
+  it("should still refuse a value that does not round to it", () => {
+    expect(() => runCheck(throwing("the deepest distance is 679.4 km, not 682"))).toThrow(/check\(\) threw/);
+  });
+  it("should still refuse a message with no pair of figures", () => {
+    expect(() => runCheck(throwing("Germany is not the highest"))).toThrow(/check\(\) threw/);
   });
 });

@@ -7,6 +7,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createGeo } from "./gesture-family-geo.mjs";
+import { areaWeightedMean } from "./country-areas.mjs";
+export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, runCheck } from "./guards.mjs";
@@ -26,6 +28,11 @@ export function storyFront(here) {
 export function refusalText(error) {
   if (!(error instanceof GestureRefusal)) return errorText(error);
   const { fix } = error;
+  // A fold: the card before takes these words, then this gesture goes.
+  if (Array.isArray(fix)) {
+    const set = fix.find((f) => "set" in f)?.set;
+    return `${error.message} — a value that works: gestures[${set.index}].card = ${JSON.stringify(set.value)}, then drop gestures[${fix.find((f) => "remove" in f).remove}]`;
+  }
   const value = fix && ("set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined);
   const hint = "remove" in (fix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
   return `${error.message}${hint}`;
@@ -83,7 +90,9 @@ export async function readGeoBeat(here, variant) {
   // Shares in % are the map's own readings, and so is their mean (what pull-back states).
   const percent = typeof beat.format === "function" && /%/.test(String(beat.format(50)));
   const mean = values.reduce((t, v) => t + v, 0) / (values.length || 1);
-  const readings = [...values, ...geo.breaks, rows.length, values.length, mean];
+  // Counted by territory rather than by place (a cartogram's "au kilomètre carré"): the same values, weighted by area.
+  const byArea = variant === "dot-density" ? null : areaWeightedMean(rows.filter((r) => r.value !== null));
+  const readings = [...values, ...geo.breaks, rows.length, values.length, mean, ...(byArea === null ? [] : [byArea])];
   const what = variant === "dot-density" ? "groups" : "places";
   assertHeadlineNumbersDrawn(titles[0], readings, what, undefined, { percent });
   // The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3).
@@ -102,6 +111,7 @@ export async function readGeoBeat(here, variant) {
   return { beat, rows, points, geo, claim, titles, limits: [beat.limits].flat(), reading: [beat.reading].flat() };
 }
 
+
 /** The frozen country shapes beside the beat (choropleth, dot map), or none. */
 export function readShapes(here) {
   const file = join(here, "shapes.geojson");
@@ -115,10 +125,18 @@ export const REPAIR = () => process.env.SPLASH_GESTURE_REPAIR === "1";
  * close-up's width against the whole map's. A note stating another factor (outside 15 %) is refused with the measured
  * one written in. `factorOf(gesture)` returns the camera's factor for that zoom.
  */
+const MIN_ZOOM = 1.5;
+
 export function assertZoomFactors(valid, factorOf) {
   valid.forEach((g, i) => {
     if (g.do !== "zoom") return;
     const factor = factorOf(g);
+    // gx-choropleth scrolly (2026-11-22): places spread past the close-up's frame leave the camera at ×1, and printing
+    // "×1" made a zoom that shows nothing closer. The marks change: the longest first run the camera does magnify.
+    if (factor < MIN_ZOOM && (g.marks ?? []).length > 1) {
+      const fits = g.marks.map((_, n) => g.marks.slice(0, g.marks.length - n)).find((m) => factorOf({ ...g, marks: m }) >= MIN_ZOOM);
+      throw new GestureRefusal(`gestures[${i}].marks`, `these places spread so far the close-up stands only ×${Math.round(factor * 10) / 10} closer than the whole map, so the zoom shows nothing closer; zoom on fewer, neighbouring places${fits ? `: ${JSON.stringify(fits)}` : ""}`, fits ? { set: { index: i, field: "marks", value: fits } } : undefined);
+    }
     const said = String(g.note ?? "").match(/[×x]\s?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s?[×x]/);
     const n = said ? Number((said[1] ?? said[2]).replace(",", ".")) : NaN;
     if (Number.isFinite(n) && Math.abs(n - factor) <= factor * 0.15) return;

@@ -32,13 +32,13 @@ function stage(format: "video" | "web", edit: (beat: string) => string) {
 const ready = (format: "video" | "web") => existsSync(join(BENCH, "package.json")) && existsSync(join(KEPT, RUNS[format], "beats", "1", "beat.mjs"));
 
 describe.skipIf(!ready("video"))("the per-type video locator kit", () => {
-  it("should refuse a place labelled with data.json's spelling on a French page", () => {
-    expect(stage("video", (b) => b)).toContain('label: "Bucarest"');
+  it("should print a place labelled with data.json's spelling in its French name", () => {
+    expect(stage("video", (b) => b)).toContain('"Bucharest" → "Bucarest"');
   });
 });
 
 describe.skipIf(!ready("web"))("the per-type web locator kit", () => {
-  it("should refuse a place named in data.json's spelling on a French page", () => {
-    expect(stage("web", (b) => b.replace("name: FRENCH_PLACE[p.name] ?? p.name", "name: p.name"))).toContain('{ name: "Bucarest" }');
+  it("should print a place named in data.json's spelling in its French name", () => {
+    expect(stage("web", (b) => b.replace("name: FRENCH_PLACE[p.name] ?? p.name", "name: p.name"))).toContain('"Bucharest" → "Bucarest"');
   });
 });

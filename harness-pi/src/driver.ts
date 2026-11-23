@@ -2,6 +2,8 @@
 // gets one owner session at a time for the steps that need judgement — framing, the storyboard
 // exchange, writing a beat's content, reviewing it, delivering it. Gates close into files; a step
 // that leaves whereIs where it was is a stall, reported rather than retried forever.
+import { stepText, storyboardCore } from "./storyboard-text.ts";
+import { nextAction } from "./stops.ts";
 import {
   cpSync,
   existsSync,
@@ -21,13 +23,13 @@ import {
 import { deliveryClosed } from "../../skills/deliver/scripts/another-format.mjs";
 import {
   QA_RUN_SCHEMA_VERSION,
-  renderDigest,
   writeOutputReview,
 } from "../../skills/deliver/scripts/output-review.mjs";
 import { craftBriefing, craftReads, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback } from "./craft-kit.ts";
 import { converse } from "./conversation.ts";
 import { checkEditorProposals, describeProposals, editorBrief } from "./editor-check.ts";
 import type { Journalist } from "./journalist.ts";
+import { openReviewPage } from "./review-page.ts";
 import { type OwnerId, PROFILES } from "./profiles.ts";
 import { openSession } from "./sessions.ts";
 import { gestureTools, listNames } from "./tools/gestures.ts";
@@ -61,6 +63,8 @@ export interface RunReport {
   outcome: "done" | "stalled" | "blocked" | "storyboarded" | "analysed" | "crafted" | "reviewed";
   phase: string;
   reason: string;
+  /** What the member can do next, from the last session's stop (plan 1.3); absent when nothing is owed. */
+  next?: string;
   steps: { owner: string; stop: string; seconds: number }[];
   transcript: string[];
 }
@@ -110,15 +114,20 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     });
   }
 
-  const storyboardGaps = async () => {
+  const openGaps = async (): Promise<string[]> => {
     if (!existsSync(join(o.storyDir, "STORYBOARD.md")))
-      return "STORYBOARD.md does not exist yet.";
+      return ["STORYBOARD.md does not exist yet."];
     await dropUnsizedSizes(join(o.storyDir, "STORYBOARD.md"));
     const gaps = gapsForModel(checkStoryboard(storyboardMeta(o.storyDir)));
     const subjects = existsSync(join(o.storyDir, "SUBJECTS.md"))
       ? []
       : ["the survey of other subjects (record_subject) is not recorded"];
-    const all = [...gaps, ...subjects];
+    return [...gaps, ...subjects];
+  };
+  const storyboardGaps = async () => {
+    if (!existsSync(join(o.storyDir, "STORYBOARD.md")))
+      return "STORYBOARD.md does not exist yet.";
+    const all = await openGaps();
     return all.length
       ? `Still open: ${all.slice(0, 5).join(" | ")}.`
       : "Gate 2 can close.";
@@ -149,14 +158,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       };
     stalls = state === lastState ? stalls + 1 : 0;
     lastState = state;
-    if (stalls >= 2)
-      return {
-        outcome: "stalled",
-        phase: s.phase,
-        reason: s.resume,
-        steps,
-        transcript,
-      };
+    if (stalls >= 2) return stalled(s.phase, s.resume);
     const owner = s.owner ? `${s.owner.kind}:${s.owner.id}` : "";
     const t0 = Date.now();
     let stop = "harness";
@@ -194,9 +196,9 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       sess.dispose();
       stop = res.stop;
       // The editor may not write STORYBOARD.md: Gate 1 is answered inside the storyboard session.
-      await storyboardPhase();
+      stop = await storyboardPhase();
     } else if (owner === "skill:storyboard") {
-      await storyboardPhase();
+      stop = await storyboardPhase();
     } else if (owner === "skill:analyst") {
       for (const slot of storyboardMeta(o.storyDir).slots ?? []) {
         const res = await runCommand(
@@ -227,7 +229,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     } else if (owner === "persona:designer") {
       await reviewPhase();
     } else if (owner === "skill:deliver") {
-      await deliverPhase();
+      stop = await deliverPhase();
       // Splash's own G4 check reopens delivery once the closing answers are recorded (their receipts
       // are digested into the manifest as "pending"); the delivery is closed when both are answered.
       const beat = firstBeat();
@@ -257,13 +259,16 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     }
     steps.push({ owner, stop, seconds: Math.round((Date.now() - t0) / 1000) });
   }
-  return {
-    outcome: "stalled",
-    phase: "",
-    reason: "step cap",
-    steps,
-    transcript,
-  };
+  return stalled("", "step cap");
+
+  /** A stalled run carries the last session's stop and what the member can do about it. */
+  async function stalled(phase: string, reason: string): Promise<RunReport> {
+    const last = steps.at(-1)?.stop ?? "";
+    const gap = phase === "framing" || phase === "storyboard" ? (await openGaps().catch(() => []))[0] : undefined;
+    const next = nextAction(last, gap) || undefined;
+    if (next) say(`NEXT: ${next}`);
+    return { outcome: "stalled", phase, reason: last ? `${reason} (last session: ${last})` : reason, next, steps, transcript };
+  }
 
   function firstBeat(): string {
     const beats = readdirSync(join(o.storyDir, "beats")).filter(
@@ -283,9 +288,12 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
   }
 
   async function storyboardPhase() {
-    const sb = storyboardTools(bases, dialogue);
-    const pal = paletteTools(bases, gate);
+    // Plan 1.1: the system prompt carries the core; each movement's exchange section comes with the step that opens it.
     const p = PROFILES["skill:storyboard"];
+    const exchange = read(p.requiredReads[0]);
+    const delivered = new Set<string>();
+    const sb = storyboardTools(bases, dialogue, { exchange, delivered });
+    const pal = paletteTools(bases, gate);
     const fb = fsTools({
       ...bases,
       readBases: ["skills", "shared"],
@@ -305,7 +313,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       "skill:storyboard",
       "story",
       `You are the storyboard step of Splash, running locally. The story is ${o.storyDir}. You talk with the journalist one question at a time and end your turn after each question. You never write STORYBOARD.md yourself: every answer is recorded with a record_ tool (record_takeaway, record_claim, record_hand, record_language, record_slot, record_subject), the candidates menu is built with show_candidates and shown as it returns, and the palette with propose_palette then record_palette. A record only exists if its tool returned "recorded"; never say you recorded something otherwise. Record an answer only after the journalist has given it; when they do not know, propose one with your reasoning and record it only once they accept. This run produces slot 1 only. Keep every message short — at most three sentences before your one question — except when you show the candidates menu.\n\n` +
-        [p.body, ...p.requiredReads].map(read).join("\n\n---\n\n"),
+        storyboardCore(read(p.body), exchange),
       [
         // proof/ holds finished beats of the eval stories themselves: the storyboard decides from the story alone.
         fb.readFile,
@@ -323,9 +331,9 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     );
     const res = await converse({
       session: sess,
-      first: existsSync(join(o.storyDir, "STORYBOARD.md"))
+      first: (existsSync(join(o.storyDir, "STORYBOARD.md"))
         ? `The story ${o.storyDir} is in the STORYBOARD phase, resumed. Already recorded, do not ask again:\n${recordedSoFar()}\n${await storyboardGaps()} Continue with the journalist from there.`
-        : `The story ${o.storyDir} has been through intake.${editorProposals ? ` The editor prepared these framing proposals for Gate 1, each with the code's check against the data:\n${editorProposals}\n` : ""} Run the STORYBOARD phase with the journalist, movement by movement, starting with the restitution.`,
+        : `The story ${o.storyDir} has been through intake.${editorProposals ? ` The editor prepared these framing proposals for Gate 1, each with the code's check against the data:\n${editorProposals}\n` : ""} Run the STORYBOARD phase with the journalist, movement by movement, starting with the restitution.`) + stepText(exchange, (await openGaps())[0], delivered),
       journalist: o.journalist,
       dialogue,
       gate,
@@ -338,6 +346,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     });
     sess.dispose();
     say(`STORYBOARD stop: ${res.stop}`);
+    return res.stop;
   }
 
   /**
@@ -423,7 +432,32 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
           },
         })
       : null;
-    const bt = beatTools(bases, beat);
+    let renderTried = false;
+    // A refusal render_beat returns offers names record_gestures must then accept (the render is the authority).
+    const renderTool =
+      staging
+        ? ({ ...r.render, execute: async (...a: Parameters<typeof r.render.execute>) => {
+            renderTried = true;
+            try {
+              const out = (await r.render.execute(...a)) as { content: { text: string }[] };
+              staging.learn(out.content[0]?.text ?? "");
+              return out;
+            } catch (e) {
+              staging.learn(String((e as Error).message));
+              throw e;
+            }
+          } } as typeof r.render)
+        : ({ ...r.render, execute: (...a: Parameters<typeof r.render.execute>) => ((renderTried = true), r.render.execute(...a)) } as typeof r.render);
+    const bt = beatTools(bases, beat, {
+      render: async () => {
+        try {
+          const out = (await (renderTool.execute as (...a: unknown[]) => Promise<unknown>)("idle", { beat, format: String(slot.format ?? "static") })) as { content: { text: string }[] };
+          return out.content[0].text;
+        } catch (e) {
+          return String((e as Error).message);
+        }
+      },
+    });
     const refreshing = <T extends { execute: (...a: never[]) => Promise<unknown> }>(t: T): T =>
       staging
         ? ({
@@ -436,7 +470,6 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
             },
           } as T)
         : t;
-    let renderTried = false;
     const cf = fsTools({ ...bases, ...craftReads(beatDir, beat, staging?.pending, () => renderTried) });
     const sess = await session(
       "skill:chart-beat",
@@ -449,20 +482,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
         refreshing(bt.editFile),
         ...(staging ? [staging.recordGestures] : []),
         lookTool(bases),
-        // A refusal render_beat returns offers names record_gestures must then accept (the render is the authority).
-        staging
-          ? ({ ...r.render, execute: async (...a: Parameters<typeof r.render.execute>) => {
-              renderTried = true;
-              try {
-                const out = (await r.render.execute(...a)) as { content: { text: string }[] };
-                staging.learn(out.content[0]?.text ?? "");
-                return out;
-              } catch (e) {
-                staging.learn(String((e as Error).message));
-                throw e;
-              }
-            } } as typeof r.render)
-          : ({ ...r.render, execute: (...a: Parameters<typeof r.render.execute>) => ((renderTried = true), r.render.execute(...a)) } as typeof r.render),
+        renderTool,
       ],
     );
     // The 12B often says DONE, or stops, while its beat still refuses to render. The harness renders
@@ -556,21 +576,42 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
     });
     const review = sess.getLastAssistantText() ?? "";
     sess.dispose();
-    // Gate 3 is the journalist's: the harness asks, and writes OUTPUT-REVIEW.json only on approval,
-    // with the QA receipt from the render that exists and the designer's verdicts as evidence.
+    // Gate 3 is the journalist's: they decide on a loopback page that shows the renders, the digest of what they
+    // approve, and a one-time nonce (src/review-page.ts). Nothing typed at the terminal approves a beat; the harness
+    // writes OUTPUT-REVIEW.json only on an approval the page's nonce backs.
     const pngs = existsSync(join(beatDir, "renders"))
       ? readdirSync(join(beatDir, "renders")).filter((x) => x.endsWith(".png"))
       : [];
-    const answer = await o.journalist.answer(
-      `The beat is rendered at ${join(beatDir, "renders", pngs[0] ?? "")}. The designer's review:\n${review.slice(0, 1500)}\n\nDo you approve this visual for delivery?`,
-    );
-    say(`APPROVAL QUESTION → ${answer}`);
-    if (!/^(yes|oui|approved?|ok)/i.test(answer.trim()) || pngs.length === 0) {
+    if (pngs.length === 0) {
+      say("APPROVAL: no render to review; nothing approved");
+      return;
+    }
+    const page = await openReviewPage({ beatDir, review: review.slice(0, 4000) });
+    say(`APPROVAL PAGE → ${page.url} (digest ${page.digest.slice(0, 16)}…)`);
+    const minutes = Number(process.env.SPLASH_REVIEW_MINUTES ?? 60);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const decided = await Promise.race([
+      page.decision,
+      (async () => {
+        if (o.journalist.review) await o.journalist.review(page.url);
+        else say(`Approve or ask for changes at ${page.url}`);
+        return new Promise<undefined>((r) => (timer = setTimeout(() => r(undefined), minutes * 60_000)));
+      })(),
+    ]);
+    clearTimeout(timer);
+    page.close();
+    if (!decided) {
+      say(`APPROVAL: no decision on the review page in ${minutes} min; nothing approved`);
+      return;
+    }
+    const answer = decided.notes || (decided.decision === "approve" ? "approved on the review page" : "changes asked");
+    say(`APPROVAL DECISION → ${decided.decision}${decided.notes ? `: ${decided.notes}` : ""}`);
+    if (decided.decision !== "approve") {
       writeFileSync(join(beatDir, "FEEDBACK.md"), `${answer}\n`);
       return;
     }
     const outputId = basename(beatDir);
-    const draftDigest = renderDigest(beatDir);
+    const draftDigest = decided.digest;
     const findingIds = [`slot-${outputId.split("-")[0]}`];
     await writeOutputReview({
       beatDir,
@@ -625,6 +666,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
     });
     sess.dispose();
     say(`DELIVER stop: ${res.stop}`);
+    return res.stop;
   }
 }
 

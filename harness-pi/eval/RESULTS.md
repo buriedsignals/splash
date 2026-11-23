@@ -2487,3 +2487,126 @@ child mortality, both via Our World in Data, downloaded 2026-11-20), each in sta
 French; sheets name no treatment, so the need pick is tested too. Every figure in a takeaway or article is asserted
 against the frozen table by the generator. `training/sealed.json` holds the 24 file hashes; `validate.py`,
 `harvest.ts` and `teacher.ts` exclude these stories, and a test fails if any sealed file changes.
+
+## 2026-11-20 — Realignment 1.4: guard census and control set
+
+**Census** (`eval/guard-census.ts`): every `throw new Error(<literal>)` in `src/tools` made into a pattern and matched
+against the refused tool results of 1,689 kept sessions. 91 refusals parsed (2 with no literal message), 2,366
+refused results unmatched (render script output, ENOENT, wordings since changed). Most fired: `fs.ts:597` ambiguous
+old_text 514, `fs.ts:487` reread 376, `fs.ts:586` no-op edit 272, `storyboard.ts:137` 136, `fs.ts:262` 120.
+
+**Control set** (`eval/guard-control.ts`, Tom REMI §4 "test checkers on true claims"): the 290 gold runs, each final
+`beat.mjs` written whole into a fresh beat through the craft `write_file`, each `STORYBOARD.md` through the Gate 2
+check. **0 refusals of 290 + 290.** Mutation: a `hasDefaultExport` that refuses any `const` makes all 290 beats red.
+
+**Removed, never fired, and caught downstream by a guard that does fire** (the existing tests now assert the
+downstream refusal; each goes red when that downstream guard is disabled):
+- `fs.ts:670` (a `"null"`/empty beat write, 2026-11-08): 0 fires in 795 craft sessions; the `export default` check
+  right after it refuses the same content and writes nothing.
+- `gestures.ts:245` (`"whole"` as a mark, 2026-11-13): 0 fires; the name-not-drawn refusal (`gestures.ts:283`, 112
+  fires) refuses it with the closest drawn names, and drops the gesture on a second try.
+
+**Changed: edit size.** `fs.ts:581/706` refused 43 edits, 19 inside gold sessions. Of the 128 recorded refusals
+(with repeats), 123 were edits already generated and under 12,000 characters together, the bound a whole write
+already has. The old 1,500 / 3,000 split is replaced by old_text + new_text ≤ `MAX_WRITE`; a test applies the gold
+session's 3,102 / 3,110 edit and goes red under the old split.
+
+**Kept, never fired:** the safety and input-contract refusals (erase, not yours, outside the story, run/deliver/
+palette/review input, empty gesture list, unknown gesture, a video's three gestures, no zone adapter), and four
+steering guards with nothing downstream: `storyboard.ts:463` (a takeaway naming a data column: the journalist's own
+claim-shape answer passes the verbatim check), `:610` (journalist's named format kept), `:451` (a "yes" to the
+reading is not a takeaway; 83 storyboard sessions of exposure only). The 2026-11-20 need/family guards are too new to
+judge. Suite: 2,420 pass, 0 fail.
+
+## 2026-11-20 — Realignment 1.5: Gate 3 on a review page
+
+`src/review-page.ts`: the beat is approved on a page served on 127.0.0.1 (random port) that shows every render
+(images, video, the web page in a frame), the designer's review, and the sha256 digest of the `renders/` files.
+Its form carries a one-time nonce. The page refuses an approval with no nonce, another nonce or a used one (403),
+and an approval of renders that changed after the page showed them (409). `driver.ts` no longer reads the typed
+answer with `/^(yes|oui|approved?|ok)/`: it opens the page, hands the URL to the journalist
+(`Journalist.review`), and writes `OUTPUT-REVIEW.json` only from the page's decision, with the digest that page
+showed. A request for changes writes its notes to `FEEDBACK.md`; no decision in `SPLASH_REVIEW_MINUTES` (60)
+approves nothing. The person at the terminal gets the URL and their browser opens (open / explorer.exe /
+xdg-open). The sheet's journalist reads the page and submits its form with that page's nonce, like a person.
+13 tests (mutations: nonce check off → 3 red; render recheck off → 1 red). Live: a Qwen web beat served, its
+page opened in Chrome, "Approve" clicked → `approve`, digest `sha256:774303c7…`.
+
+## 2026-11-20 — Realignment 1.1: the storyboard floor, measured
+
+Storyboard phase only (`SPLASH_STOP_AFTER=storyboard`), one cell at a time on Osaurus, after 1.1 (core + step text),
+1.2 (provider errors counted) and 1.3 (honest stops). Wall clock is the storyboard sessions' first to last timestamp.
+"Before" is the median of the earlier kept runs of the same story and arm.
+
+| story | arm | before (s, n) | now (s) | sessions | refusals | stops before done |
+|---|---|---|---|---|---|---|
+| stress-p-transport-ridership | 12B | 1000 (4, 412–1749) | 1045 | 3 | 4 | hidden reasoning cut 3x; no new record in 12 turns |
+| stress-p-transport-ridership | Qwen | 909 (5) | 595 | 1 | 6 | — |
+| stress-v-top-emitters | 12B | 992 (2) | 488 | 2 | 6 | no new record in 12 turns |
+| stress-v-top-emitters | Qwen | 1220 (3) | 1067 | 3 | 17 | no new record; same failure 3x (provider: empty output, aborted) |
+| stress-ad-polish-hospital-beds | 12B | 989 (2) | 1107 | 4 | 13 | no new record x2; same failure 3x (provider aborted) |
+| stress-ad-polish-hospital-beds | Qwen | 1206 (2) | 468 | 1 | 3 | — |
+| stress-t-europe-recycling.static-map | 12B | 1403 (1) | 334 | 1 | 6 | — |
+| stress-t-europe-recycling.static-map | Qwen | 552 (2) | 534 | 1 | 9 | — |
+
+- **8/8 storyboards closed.** Sum of medians before → now: 12B 4,384 → 2,974 s (−32 %), Qwen 3,887 → 2,664 s (−31 %).
+  One run per cell against a spread like 412–1,749 s on the same cell: the direction is credible, the size is not.
+- **1.2 seen live:** two provider errors on Qwen stress-v ("empty output after tool execution", "operation was
+  aborted") were counted as such and the stall rule stopped the session after three, instead of the model burning turns.
+- **1.3:** every stop printed its reason and the driver restarted the session; no cell gave up, so `NEXT:` and
+  `report.next` were not exercised live (they are covered by `test/stops.test.ts`).
+- **Still weak:** the 12B's "hidden reasoning cut" (stress-p) and "no new record in 12 turns" restarts. Each restart
+  re-reads STORYBOARD.md and resumes, so they cost time, not the storyboard.
+
+## 2026-11-20 — Realignment 2.1: the teacher on the Mac (Gemma 4 26B-A4B OptiQ 4-bit, Osaurus)
+
+Calibration set: the five stories where both students fail craft in the kept runs. Each was seeded from a student
+storyboard and stopped after craft. Settings: arm `osaurus-26b`, fallback off, 45 min cap, one cell at a time.
+
+| Story (format) | Final render | Headline drawn | Gold gates | Craft time | Note |
+|---|---|---|---|---|---|
+| gx-bullet (static) | exit 0 | yes | pass | 504 s | render matches data.json |
+| gx-proportional-symbol bubble map (static) | exit 0 | **no** | fail: headline | 290 s | the model wrote the full takeaway as `title[0]`; the map kit's narrow column fell back to `title[1]` (kit defect "titres longs raccourcis", open since 2026-10-26); the kit also counts 69 sites, not 72 (same open list) |
+| gx-stacked-bar (static) | exit 0 | yes | pass | 183 s | stray comparison bracket under Espagne, detached note leader: gates do not see them |
+| gx-connected-scatter (web, held out) | exit 0 | yes | pass | 411 s | calibration only, never harvested |
+| gx-small-multiples (web, held out) | exit 0 | yes | pass | 1905 s | first session hit the 15 min cap on a chart-web check; the restart rendered clean |
+
+- **Verdict:** 4 out of 5 cells pass every gate, and the fifth failed on a kit defect, not on the model's work. Under the plan's decision rule, the 26B on
+  the Mac takes the teacher role; OpenRouter is not needed for this set.
+- **Environment, not model:** the first two bubble-map attempts failed at the bake because no MapTiler key reached the
+  run. Map cells need `MAPTILER_KEY` exported; the private `.env` names it `VITE_MAPTILER_KEY`.
+- **What the gates miss:** the stacked-bar bracket and the bubble-map count are visible defects in renders that pass.
+  The gate-3 review page (1.5) is where a person catches them; the teacher's gold still goes through that page before
+  it trains anything.
+- **Fix before teacher data:** the map kit's title fallback should refuse rather than silently draw a headline that
+  is not the confirmed takeaway.
+- **Correction (same day):** the bubble map's short headline is not a silent fallback. The kit walks its form ladder
+  (`GestureGeoPointStaticSymbol.tsx`, rungs per title form). The form it drew had already passed `claimKept`
+  (`_shared/guards.mjs`), so it keeps the takeaway's figures and key words. `harvest.ts` rejects it as gold anyway,
+  because gold asks for the takeaway itself. No wrong row reaches teacher data. Whether a map may print a shorter form
+  is the open decision of 2026-10-26 (long takeaways on map kits), not a kit bug. The kit is unchanged.
+
+## 2026-11-20 — Realignment 2.2: the tune list, counted on both students
+
+Kept runs since 2026-11-14 on Osaurus OptiQ 4-bit, split by arm, sealed stories excluded:
+
+| | Gemma 4 12B | Qwen3.5-9B |
+|---|---|---|
+| Runs / sessions | 203 / 262 | 181 / 229 |
+| Craft legs gold-gated | 164 / 187 (88 %) | 148 / 167 (89 %) |
+| Rejected: render / headline / repair / thinking | 11 / 12 / 5 / 0 | 7 / 9 / 3 / 2 |
+| Craft stops: same failure, cap, no first record | 67 / 30 / 0 | 73 / 8 / 12 |
+| No-op edit or write refusals (T1) | 244 | 49 |
+| Refused rereads (T9) | 36 | 208 |
+| Prose claims of a record (T2) | 3 turns | 2 turns |
+
+Each refusal was classed by the beat's state when it fired (`TUNE.md`, re-triage 2026-11-20):
+- **Most T1 and T9 refusals fire after a refused render:** 121 of the 12B's T1 and 95 of Qwen's T9.
+- **The harness already says what to do there.** One competence is missing: turning a named refusal into the edit that
+  changes it.
+- **After a passing render, the 12B mostly recovers in one call.** It calls `render_beat` next 44 times out of 58.
+
+The "same failure" restarts have no shared cause, and each is a kit or harness fix.
+
+**Verdict:** the tune list shrinks to that one repair competence plus T3 for Qwen. T2 is closed. A broad procedure SFT
+is not justified by these counts. Phase 3 (the need-pick tune) proceeds unchanged.

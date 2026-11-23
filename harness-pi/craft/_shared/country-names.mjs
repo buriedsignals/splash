@@ -39,3 +39,27 @@ export function codeFor(name, features) {
   const closest = [...names.keys()].sort((a, b) => distance(n, a) - distance(n, b))[0];
   return closest === undefined ? undefined : { code: names.get(closest), exact: false, closest };
 }
+
+// English country name (normalised) → its names in the languages a page is written in, by Intl's region names: a French
+// subject ("la Russie") named no row of data.json's English names (gx-cartogram, Qwen3.5-9B, 2026-11-23).
+let locals;
+export function localNames(name) {
+  if (!locals) {
+    locals = new Map();
+    const en = new Intl.DisplayNames(["en"], { type: "region" });
+    const others = ["fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    for (let i = 0; i < 26; i++)
+      for (let j = 0; j < 26; j++) {
+        const code = String.fromCharCode(65 + i, 65 + j);
+        const english = en.of(code);
+        if (!english || english === code) continue;
+        const set = locals.get(norm(english)) ?? new Set();
+        for (const d of others) {
+          const local = d.of(code);
+          if (local && local !== code) set.add(local);
+        }
+        locals.set(norm(english), set);
+      }
+  }
+  return [...(locals.get(norm(name)) ?? [])];
+}

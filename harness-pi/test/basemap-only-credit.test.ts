@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 // @ts-expect-error untyped kit module
-import { refuseBasemapOnlyCredit } from "../craft/_shared/source-forms.mjs";
+import { creditDataInEveryForm, refuseBasemapOnlyCredit } from "../craft/_shared/source-forms.mjs";
 
 // gx-proportional-symbol video (Qwen3.5-9B, mvq70): the last form was « © MapTiler © OpenStreetMap » alone; the
 // longer forms found no corner of open sea, so the video credited the basemap and never the data.
@@ -23,5 +23,17 @@ describe("a credit form that names only the basemap", () => {
     expect(() =>
       refuseBasemapOnlyCredit(["Source : Ember, via OWID · © MapTiler © OpenStreetMap", "© MapTiler © OpenStreetMap"]),
     ).toThrow(/"Ember, via OWID · © MapTiler © OpenStreetMap"/);
+  });
+
+  it("should write the data's name into a basemap-only form when a longer form names it", () => {
+    expect(creditDataInEveryForm(FORMS)[2]).toBe("WRI · © MapTiler © OpenStreetMap");
+  });
+
+  it("should not take a date stamp for the data's name (contour-isoline replay)", () => {
+    expect(creditDataInEveryForm(["Données au 27/10/2026 · © MapTiler © OpenStreetMap", "© MapTiler © OpenStreetMap"])[1]).toBe("© MapTiler © OpenStreetMap");
+  });
+
+  it("should leave a form no earlier one names the data for", () => {
+    expect(creditDataInEveryForm(["© MapTiler © OpenStreetMap"])).toEqual(["© MapTiler © OpenStreetMap"]);
   });
 });

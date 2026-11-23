@@ -109,36 +109,3 @@ const TALK: readonly OwnerId[] = ["persona:editor", "skill:storyboard", "persona
 export function outputCap(owner: OwnerId, modelMax: number): number {
   return TALK.includes(owner) ? Math.min(2_048, modelMax) : modelMax;
 }
-
-export interface TurnOutcome {
-  text: string;
-  toolErrors: string[];
-  looked: boolean;
-}
-
-/** Run one prompt to the point where Pi will not continue on its own, and report what happened. */
-export async function runTurn(
-  session: AgentSession,
-  prompt: string,
-): Promise<TurnOutcome> {
-  const toolErrors: string[] = [];
-  let looked = false;
-  const off = session.subscribe((event) => {
-    if (event.type === "tool_execution_end") {
-      if (event.isError) toolErrors.push(event.toolName);
-      if (event.toolName === "look" && !event.isError) looked = true;
-    }
-  });
-  try {
-    await session.prompt(prompt);
-    await session.waitForIdle();
-  } finally {
-    off();
-  }
-  // A provider failure (server down, context overflow) still resolves prompt(); surface it.
-  const last = [...session.messages].reverse().find((m) => m.role === "assistant");
-  if (last && "stopReason" in last && last.stopReason === "error") {
-    throw new Error(`model turn failed: ${last.errorMessage ?? "unknown provider error"}`);
-  }
-  return { text: session.getLastAssistantText() ?? "", toolErrors, looked };
-}

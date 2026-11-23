@@ -309,23 +309,31 @@ describe("look tool", () => {
 });
 
 describe("edit size limits", () => {
-  it("should refuse an edit whose old text exceeds the limit, asking for smaller edits", async () => {
+  it("should refuse an edit larger than a whole write, asking for smaller edits", async () => {
     const { writeFile: write, editFile } = fsTools(bases);
-    await call(write, { path: "stories/demo/big.md", content: "x".repeat(2_000) });
+    await call(write, { path: "stories/demo/big.md", content: "x".repeat(9_000) });
     await expect(
-      call(editFile, { path: "stories/demo/big.md", old_text: "x".repeat(1_600), new_text: "y" }),
+      call(editFile, { path: "stories/demo/big.md", old_text: "x".repeat(7_000), new_text: "y".repeat(6_000) }),
     ).rejects.toThrow(/edit too large .*split it into smaller edits/);
+  });
+
+  // A gold session's edit (old 3,102, new 3,110 characters) was refused at the old 1,500/3,000 split (2026-11-20).
+  it("should apply an edit the old split refused, once it fits a whole write", async () => {
+    const { writeFile: write, editFile } = fsTools(bases);
+    await call(write, { path: "stories/demo/mid.md", content: "a".repeat(3_102) });
+    await call(editFile, { path: "stories/demo/mid.md", old_text: "a".repeat(3_102), new_text: "b".repeat(3_110) });
+    expect(readFileSync(join(bases.storyDir, "mid.md"), "utf8")).toBe("b".repeat(3_110));
   });
 
   // gx-proportional-symbol web (Qwen3.5-9B, q6, 2026-11-13): edit_file's refusal said "or write the whole file again
   // with write_file", write_file refused the 7 296-character file and pointed back to edit_file, and the pass spent its
   // fifteen minutes between the two.
-  it("should give write_file's limit when an edit is too large", async () => {
+  it("should give the size that works when an edit is too large", async () => {
     const { writeFile: write, editFile } = fsTools(bases);
-    await call(write, { path: "stories/demo/big-limit.md", content: "x".repeat(2_000) });
+    await call(write, { path: "stories/demo/big-limit.md", content: "x".repeat(9_000) });
     await expect(
-      call(editFile, { path: "stories/demo/big-limit.md", old_text: "x".repeat(1_600), new_text: "y" }),
-    ).rejects.toThrow(/write_file only for a whole file of at most 12000 characters/);
+      call(editFile, { path: "stories/demo/big-limit.md", old_text: "x".repeat(7_000), new_text: "y".repeat(6_000) }),
+    ).rejects.toThrow(/at most 12000 together/);
   });
 
   it("should refuse to rewrite an existing file with long content, pointing to edit_file", async () => {

@@ -238,12 +238,6 @@ export function gestureTools(
           'gestures: give at least one gesture, e.g. [{ do: "highlight", mark: "<a drawn name>" }]',
         );
       const known = new Set(names.map(fold));
-      // "whole" is what a bracket measures against, never a mark: accepted as one, the render refused it.
-      list.forEach((g, i) => {
-        const marks = [...(Array.isArray(g.mark) ? g.mark : g.mark !== undefined ? [g.mark] : []), ...(g.marks ?? [])];
-        if (marks.some((m: string) => fold(String(m)) === "whole"))
-          throw new Error(`gestures[${i}].mark: "whole" is not a mark — a bracket takes it as of: "whole"; name a drawn mark, e.g. ${closest("", names).slice(0, 1).map((c) => JSON.stringify(c)).join("") || "a drawn name"}`);
-      });
       const dropped: string[] = [];
       const filled: string[] = [];
       const kept = list.filter((g, i) => {

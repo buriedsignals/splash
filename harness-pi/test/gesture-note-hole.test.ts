@@ -123,8 +123,8 @@ describe("a note with a hole where its figure was", () => {
 
   // gx-choropleth video (Qwen3.5-9B, mvq69): `${format(v)} %` where format already ends in " %" gave "100 % %"; the
   // second unit was taken for a hole and the value that works read "100 % 100 %".
-  it("should refuse a unit written twice after its figure, saying to write it once", () => {
-    expect(() =>
+  it("should print a unit written twice once, without a turn of the model", () => {
+    expect(
       validateGestures({
         ...LEVEL,
         gestures: [
@@ -134,8 +134,8 @@ describe("a note with a hole where its figure was", () => {
             note: "La France, 483 TWh TWh : la plus haute",
           },
         ],
-      }),
-    ).toThrow(/written twice.*write "La France, 483 TWh : la plus haute"/);
+      }).gestures[0].note,
+    ).toBe("La France, 483 TWh : la plus haute");
   });
 
   it("should repair a unit written twice to one unit", () => {

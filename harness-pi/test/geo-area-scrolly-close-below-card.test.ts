@@ -43,3 +43,16 @@ describe("an area map scrolly's whole view", () => {
     expect(wholeView({ box: { x: 40, y: 40, width: 90, height: 90 }, W, H })).toEqual({ vx: 0, vy: 0, vw: W, vh: H });
   });
 });
+
+// gx-choropleth scrolly (repair replay, 2026-11-22): the close-up padded every focus by 8 % of the frame (72 px), more
+// than a small country itself, so even Albania alone stood ×1.3 — no zoom could pass the magnification guard.
+describe("an area map scrolly's close-up on one small place", () => {
+  const { closeUpBox } = require("../craft/_shared/gesture-geo-area-shapes.mjs");
+  const cells = [{ key: "ALB", seat: { x: 520, y: 400 }, size: 14 }, { key: "FRA", seat: { x: 300, y: 250 }, size: 120 }];
+  it("should magnify it at least twice", () => {
+    expect(W / closeView({ box: closeUpBox(cells, ["ALB"]), W, H }).vw).toBeGreaterThanOrEqual(2);
+  });
+  it("should still frame the whole of a large place", () => {
+    expect(closeUpBox(cells, ["FRA"]).width).toBeGreaterThanOrEqual(120);
+  });
+});

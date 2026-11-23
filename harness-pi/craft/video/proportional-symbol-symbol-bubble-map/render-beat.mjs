@@ -18,7 +18,7 @@ import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertFigureMatchesValue, assertHeadlineNumbersDrawn, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart } from "./guards.mjs";
 import { mapTilerKey, measureMap, renderMapVideo } from "./map-video.mjs";
 import { assertEventFramesReadable, pickDirection, plain, refusing } from "./video.mjs";
-import { refuseBasemapOnlyCredit } from "./source-forms.mjs";
+import { creditDataInEveryForm, refuseBasemapOnlyCredit } from "./source-forms.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NB = " ";
@@ -57,6 +57,7 @@ await refusing(HERE, async () => {
   const shareAfter = (k) => (k === TOP ? r1(subject.cumulative[k - 1]) : k === 0 ? 0 : Math.round(subject.cumulative[k - 1]));
   const top = (k) => words(beat.count(k, shareAfter(k), k === TOP));
   const restShare = r1(100 - subject.shareTop);
+  if (beat.source !== undefined) beat.source = creditDataInEveryForm([beat.source].flat().map(String));
   const copy = {
     eyebrow: words(beat.eyebrow),
     title: [beat.title].flat().map(words),

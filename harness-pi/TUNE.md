@@ -7,6 +7,54 @@ file holds such misses (plan K9); nothing below is proved untunable yet.
 Source: `bun eval/replay-scan.ts --since 2026-10-28` (92 sessions, 58 kept runs, local 12B, route
 `llama-server`), 2026-11-07. "Next call succeeds" = the refusal's feedback worked, through any tool.
 
+## Re-triage 2026-11-20 (realignment 2.2): counts on both students
+
+Source: `eval/replay-scan.ts` and `eval/harvest.ts` over the kept runs since 2026-11-14 (Osaurus, MLX OptiQ 4-bit),
+split by arm, sealed stories excluded. Gemma 4 12B: 203 runs, 262 sessions, 187 craft legs. Qwen3.5-9B: 181 runs,
+229 sessions, 167 craft legs.
+
+**The outcome is not what tuning would fix.** Gold-gated craft legs: 12B 164 of 187 (88 %), Qwen 148 of 167 (89 %).
+Rejections: render 11/7, headline 12/9, repair 5/3 (and 2 thinking for Qwen). The "same failure" restarts (67 on the 12B, 73 on Qwen) do not share a dominant cause: place spellings, a Remotion still, a missing
+column, a kit stack trace. Each of those is a harness or kit fix, not a training row. What remains for Tune is
+**wasted turns**, not wrong visuals. Phase 4 (the procedure tune, RunPod) is justified only for the one competence below, not for a broad SFT. Phase 3 (the narrow need-pick tune) is
+unaffected.
+
+| # | What a tuned model must do differently | 12B | Qwen | Sealed stories that score it |
+|---|---|---|---|---|
+| T1 | After a refusal, change what the refusal names; after a render that passes, stop. Never re-send an edit or write that changes nothing | 208 no-op `edit_file` in 71 sessions (61 recovered next call) + 36 no-op `write_file` in 21 | 32 in 26 + 17 in 14 | all eight: count no-op edits/writes per craft session |
+| T9 (new) | Read each file once, and open only paths the harness listed | 32 re-reads of data.json in 12 sessions | 183 re-reads of unchanged files (up to 77 sessions), 62 reads of paths that do not exist (it guesses `beats/<id>/…` names) | all eight: count "already read" and "does not exist" refusals per session |
+| T3 | Write the first `beat.mjs` instead of reasoning silently | 2 hidden-reasoning cuts | 12 "no first record" stops | all eight: count sessions cut before the first write |
+| T2 | (closed for Tune) Prose claims a record no tool made | 3 turns in 2 sessions | 2 turns in 1 session | — the harness nudge holds; reopen if a sealed run shows it |
+| T6 | (watch) Names a mark the beat does not draw | ~8 refusals, most recovered | 6 refusals | sealed-cm-map-2024, sealed-itu-online-extremes (named places) |
+
+T1 is the 12B's miss; T9 and T3 are Qwen's. Offered to the harness first (Tom's triage), measured by the beat's state when
+each refusal fired (last render passed and unchanged since / last render refused / no render yet):
+
+| Refusal | Student | after a passing render | after a refused render | before any render | edited since |
+|---|---|---|---|---|---|
+| no-op edit or write (T1) | 12B | 58 | 121 | 19 | 46 |
+| no-op edit or write (T1) | Qwen | 11 | 27 | 9 | 3 |
+| refused reread (T9) | 12B | 0 | 21 | 7 | 8 |
+| refused reread (T9) | Qwen | 25 | 95 | 85 | 3 |
+
+**After a passing render, the harness is already enough.** The 12B calls render_beat next 44 times out of 58. Ending the
+session there would save one turn per case, so no change.
+
+**What remains is one competence: acting on a refused render.** Both students loop when a render was refused:
+- the 12B re-sends the same text;
+- Qwen re-reads files instead of editing.
+
+Qwen also re-reads files before its first write, which is T3 again. Both refusals already name the step to take (`fs.ts`
+`NOTHING_CHANGED`, `insteadOfReread`), and the harness keeps showing a file that dropped out of context (`stillInContext`).
+No further harness rule would add information the refusal does not already give.
+
+**Tune target (phase 4, if Rémy goes):** given a refused render and its named field, the next call is an edit that changes
+that field.
+- **Rows:** the teacher's repair turns after a refused render, gated (the repair ends in a passing render, and the
+  edit touches the named text).
+- **Score on the eight sealed stories:** turns from a refused render to the next passing one, and the count of no-op and
+  reread refusals per craft session.
+
 ## For Tom: the tune list as of 2026-11-15 (after stability steps 1–3)
 
 Measured on Osaurus (MLX OptiQ 4-bit), both students: Gemma 4 12B and Qwen3.5-9B. Step 1–2b: every family renders in

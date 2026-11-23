@@ -218,6 +218,16 @@ export function seatsBox(cells, keys, pad = 40) {
 }
 
 /**
+ * The box a close-up frames: the places' seats padded by their own size, not a fixed share of the frame. A fixed 8 %
+ * pad (72 px on a 900 px scrolly) was wider than a small country, so Albania alone stood ×1.3 (gx-choropleth, 2026-11-22).
+ */
+export function closeUpBox(cells, keys, margin = 16) {
+  const mine = cells.filter((c) => keys.includes(c.key));
+  if (!mine.length) return null;
+  return seatsBox(mine, keys, Math.max(...mine.map((c) => (c.size ?? 0) / 2)) + margin);
+}
+
+/**
  * The scrolly close-up on a box: the prose card rests at 42–63 % of the stage, so the focus is framed in the band
  * below it (66–97 % of the view's height), never centred under the card (gx-hex-grid scrolly, mvg125).
  */

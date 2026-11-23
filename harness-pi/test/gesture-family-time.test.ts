@@ -1,3 +1,4 @@
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -131,7 +132,7 @@ const staticPlate = (t: { model: any; claim: any }, gestures: any[]) => {
 };
 const refusalOf = (fn: () => unknown) => {
   try {
-    fn();
+    strictly(fn);
   } catch (error) {
     if (error instanceof GestureRefusal) return error;
     throw error;

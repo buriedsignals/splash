@@ -22,22 +22,77 @@ export function agentDir(): string {
 }
 
 /** The model arms a run can name with --model: the local student and the OpenRouter teacher. */
-export const ARMS: Record<string, { provider: string; id: string; modelsPath: string; tier: Tier }> = {
-  stock: { provider: "splash-local", id: "gemma-4-12b", modelsPath: join(SERVE_DIR, "models.json"), tier: "12b" },
+export const ARMS: Record<
+  string,
+  { provider: string; id: string; modelsPath: string; tier: Tier }
+> = {
+  stock: {
+    provider: "splash-local",
+    id: "gemma-4-12b",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "12b",
+  },
   // The same 12B as MLX OptiQ 4-bit under Osaurus, Tom's launch runner (REMI §6): SPLASH_PORT=1337 SPLASH_ROUTE=osaurus.
-  osaurus: { provider: "splash-local", id: "gemma-4-12b-it-optiq-4bit", modelsPath: join(SERVE_DIR, "models.json"), tier: "12b" },
+  osaurus: {
+    provider: "splash-local",
+    id: "gemma-4-12b-it-optiq-4bit",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "12b",
+  },
   // The ladder's next rung down (Tom, REMI: shrink step by step), same runner and quantisation as the 12B.
-  "osaurus-e4b": { provider: "splash-local", id: "gemma-4-e4b-it-optiq-4bit", modelsPath: join(SERVE_DIR, "models.json"), tier: "12b" },
+  "osaurus-e4b": {
+    provider: "splash-local",
+    id: "gemma-4-e4b-it-optiq-4bit",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "12b",
+  },
   // Tom's shipped main model (going-sovereign: Qwen3.5-9B beat a 4B and another 9B on his hardest phase); sampling is the
   // model card's non-thinking setting.
-  "osaurus-qwen": { provider: "splash-local", id: "qwen3.5-9b-optiq-4bit", modelsPath: join(SERVE_DIR, "models.json"), tier: "12b" },
+  "osaurus-qwen": {
+    provider: "splash-local",
+    id: "qwen3.5-9b-optiq-4bit",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "12b",
+  },
   // The 26B-A4B on the local server (T3 run locally first, 2026-11-07: free, and the Mac is the target).
-  local26: { provider: "splash-local", id: "gemma-4-26b", modelsPath: join(SERVE_DIR, "models.json"), tier: "26b" },
+  local26: {
+    provider: "splash-local",
+    id: "gemma-4-26b",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "26b",
+  },
+  // The teacher on the Mac (realignment 2.1, Rémy 2026-11-20): Tom's teacher model, same runner and quantisation as the students.
+  "osaurus-26b": {
+    provider: "splash-local",
+    id: "gemma-4-26b-a4b-it-optiq-4bit",
+    modelsPath: join(SERVE_DIR, "models.json"),
+    tier: "26b",
+  },
   // The teacher is Gemma 4 26B-A4B (Tom, REMI §2/§8); the 31B stays for a gate the 26B fails.
-  teacher: { provider: "splash-teacher", id: "google/gemma-4-26b-a4b-it", modelsPath: join(SERVE_DIR, "models.teacher.json"), tier: "26b" },
-  "teacher-free": { provider: "splash-teacher", id: "google/gemma-4-26b-a4b-it:free", modelsPath: join(SERVE_DIR, "models.teacher.json"), tier: "26b" },
-  teacher31: { provider: "splash-teacher", id: "google/gemma-4-31b-it", modelsPath: join(SERVE_DIR, "models.teacher.json"), tier: "31b" },
-  "teacher31-free": { provider: "splash-teacher", id: "google/gemma-4-31b-it:free", modelsPath: join(SERVE_DIR, "models.teacher.json"), tier: "31b" },
+  teacher: {
+    provider: "splash-teacher",
+    id: "google/gemma-4-26b-a4b-it",
+    modelsPath: join(SERVE_DIR, "models.teacher.json"),
+    tier: "26b",
+  },
+  "teacher-free": {
+    provider: "splash-teacher",
+    id: "google/gemma-4-26b-a4b-it:free",
+    modelsPath: join(SERVE_DIR, "models.teacher.json"),
+    tier: "26b",
+  },
+  teacher31: {
+    provider: "splash-teacher",
+    id: "google/gemma-4-31b-it",
+    modelsPath: join(SERVE_DIR, "models.teacher.json"),
+    tier: "31b",
+  },
+  "teacher31-free": {
+    provider: "splash-teacher",
+    id: "google/gemma-4-31b-it:free",
+    modelsPath: join(SERVE_DIR, "models.teacher.json"),
+    tier: "31b",
+  },
 };
 
 /**
@@ -47,7 +102,9 @@ export const ARMS: Record<string, { provider: string; id: string; modelsPath: st
 export function routeOf(arm: string): string {
   const a = ARMS[arm];
   if (!a) return "unknown";
-  return a.provider === "splash-teacher" ? "openrouter" : process.env.SPLASH_ROUTE ?? "llama-server";
+  return a.provider === "splash-teacher"
+    ? "openrouter"
+    : (process.env.SPLASH_ROUTE ?? "llama-server");
 }
 
 export async function loadModel({
@@ -87,9 +144,7 @@ export function fixedResources(systemPrompt: string): ResourceLoader {
   };
 }
 
-export async function serverIsUp(
-  baseUrl = LOCAL_SERVER,
-): Promise<boolean> {
+export async function serverIsUp(baseUrl = LOCAL_SERVER): Promise<boolean> {
   try {
     const res = await fetch(`${baseUrl}/health`, {
       signal: AbortSignal.timeout(2000),

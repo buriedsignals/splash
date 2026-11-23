@@ -256,12 +256,12 @@ describe("record_gestures and the render's names", () => {
     await expect((recordGestures as any).execute("1", { gestures: [{ do: "highlight", mark: "site 1" }] })).resolves.toBeDefined();
   });
 
-  it("should refuse whole as a mark, naming of as its place", async () => {
+  it("should refuse whole as a mark as a name the beat does not draw (its own guard never fired and was removed 2026-11-20)", async () => {
     const { root, storyDir, beatDir } = story("claimShape: none");
     const { recordGestures, refresh } = gestureTools({ root, storyDir }, { beat: "1", gestures: ["highlight"] });
     writeFileSync(join(beatDir, "beat.mjs"), `export default { rows: [{ name: "Pologne" }] };`);
     refresh();
-    await expect((recordGestures as any).execute("1", { gestures: [{ do: "highlight", mark: "whole" }] })).rejects.toThrow(/"whole" is not a mark.*of: "whole"/);
+    await expect((recordGestures as any).execute("1", { gestures: [{ do: "highlight", mark: "whole" }] })).rejects.toThrow(/"whole" is not a name the beat draws/);
   });
 
   it("should keep whole as a bracket's of", async () => {

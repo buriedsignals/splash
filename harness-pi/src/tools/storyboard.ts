@@ -13,6 +13,7 @@ import {
   mutateStoryboard,
   writeStoryboardAtomic,
 } from "../../../skills/storyboard/scripts/storyboard.mjs";
+import { stepText } from "../storyboard-text.ts";
 import { recordSurveyedSubjects } from "../../../skills/deliver/scripts/other-subjects.mjs";
 import {
   confirmFormatReachable,
@@ -323,7 +324,21 @@ export function formatCode(words: string): string {
   return words.trim();
 }
 
-export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allowedSlots = ["1"] }: { slots?: string[] } = {}) {
+export function storyboardTools(
+  bases: Bases,
+  dialogue: Dialogue,
+  {
+    slots: allowedSlots = ["1"],
+    exchange,
+    delivered = new Set<string>(),
+  }: {
+    slots?: string[];
+    /** references/exchange.md: when given, a record result carries the section of the movement it opens (plan 1.1). */
+    exchange?: string;
+    /** The movements this session was already given, shared with the driver's first message. */
+    delivered?: Set<string>;
+  } = {},
+) {
   const path = join(bases.storyDir, "STORYBOARD.md");
 
   async function ensureFile() {
@@ -415,7 +430,7 @@ export function storyboardTools(bases: Bases, dialogue: Dialogue, { slots: allow
     if (!gaps.length && !existsSync(join(bases.storyDir, "SUBJECTS.md")))
       gaps.push("the survey of other subjects is open — propose ONE other angle this data supports to the journalist, then record it with record_subject");
     return gaps.length
-      ? `Still open (${gaps.length}): ${gaps.slice(0, 4).join(" | ")}`
+      ? `Still open (${gaps.length}): ${gaps.slice(0, 4).join(" | ")}${exchange ? stepText(exchange, gaps[0], delivered) : ""}`
       : "Gate 2 can close: every field is recorded.";
   };
 

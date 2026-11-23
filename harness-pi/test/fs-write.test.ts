@@ -32,11 +32,11 @@ describe("the stock model's output cap", () => {
 });
 
 describe("write_file with no content", () => {
-  it("should refuse a first write of \"null\", leaving no beat.mjs (real-gwis wrote 4 characters after an aborted generation)", async () => {
+  it("should refuse a first write of \"null\" as a module with no export default, leaving no beat.mjs (real-gwis wrote 4 characters after an aborted generation; the own guard for it never fired in 795 craft sessions and was removed 2026-11-20)", async () => {
     const fresh = join(storyDir, "beats", "2", "beat.mjs");
     mkdirSync(join(storyDir, "beats", "2"), { recursive: true });
     const write2 = beatTools({ root, storyDir }, "2").writeFile as any;
-    await expect(write2.execute("1", { content: "null" })).rejects.toThrow(/no content/);
+    await expect(write2.execute("1", { content: "null" })).rejects.toThrow(/no export default/);
     expect(existsSync(fresh)).toBe(false);
   });
 });

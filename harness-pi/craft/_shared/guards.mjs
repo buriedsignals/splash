@@ -218,8 +218,13 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // A title may drop whole clauses of the takeaway that state a figure: the headline guard offers that form when the
   // figure is not one the plate draws, and demanding the clause back here left no title that passes both (gx-cartogram
   // web, 12B, 2026-11-14). Kept clauses stay the journalist's words, in order.
-  else if (takeaway && headline !== undefined && norm(headline) !== norm(takeaway) && !droppedFigureClauses(norm(takeaway), norm(headline)))
-    throw new Error(`title's first form must be the journalist's takeaway copied as a literal string, not computed. It renders as: "${norm(headline)}" — it must be: "${takeaway}"`);
+  // Any other first form is not the journalist's sentence, and the one that works is known: the takeaway itself. The
+  // professor copied it for the student in the 2026-11-21 repair replay (diverging-bar, a title computed from the rows);
+  // the plate prints it and says so (Tom: code before model).
+  else if (takeaway && headline !== undefined && norm(headline) !== norm(takeaway) && !droppedFigureClauses(norm(takeaway), norm(headline))) {
+    console.log(`NOTE — title: its first form "${norm(headline)}" is not the journalist's takeaway; the plate prints the takeaway, word for word`);
+    beat[title] = Array.isArray(beat[title]) ? [takeaway, ...beat[title].slice(1)] : takeaway;
+  }
   // The plate's own words print the typographic apostrophe: Qwen3.5-9B typed "dans l'électricité" on a video's axis
   // (gx-bullet, 2026-11-13). The title and the credit are the journalist's, and a data cell keeps its spelling for joins.
   {
@@ -447,6 +452,18 @@ export function runCheck(beat) {
     // The same figure twice ("99.5%, expected 99.5%"): an exact === on a computed value that only rounds to it.
     const figures = (message.match(/\d+(?:[.,]\d+)?/g) ?? []).map((d) => d.replace(",", "."));
     const sameTwice = figures.some((f, i) => f.includes(".") && figures.indexOf(f) !== i);
+    // A computed value against the takeaway's rounded figure ("681.8123 km, not 682"): equal at the figure's own
+    // precision, so the data agrees with the takeaway and only the comparison was exact (contour-isoline, 2026-11-21
+    // repair replay). Rémy: leave a rounding margin. The check passes and says so; a real gap still refuses.
+    const rounds = (raw, to) => {
+      const d = (to.split(".")[1] ?? "").length;
+      return raw.includes(".") && (raw.split(".")[1] ?? "").length > d && Math.abs(Number(raw) - Number(to)) <= 0.5 * 10 ** -d;
+    };
+    const pair = figures.length === 2 ? (rounds(figures[0], figures[1]) ? figures : rounds(figures[1], figures[0]) ? [figures[1], figures[0]] : null) : null;
+    if (pair) {
+      console.log(`NOTE — check(): ${pair[0]} rounds to ${pair[1]}, the takeaway's figure, so the data agrees with it; compare at that precision (Math.round), never ===`);
+      return;
+    }
     if (sameTwice)
       throw new Error(`check() threw: ${message}. Both sides print the same figure: the computed value only rounds to it, so compare with a tolerance, e.g. Math.abs(value - expected) > 0.05, never ===`);
     throw new Error(`check() threw: ${message}. If that is what the takeaway says, check() is inverted: it must throw only when the data contradicts the takeaway — fix its condition, not the data`);

@@ -542,7 +542,7 @@ export function timeHooks(model) {
       const text = Math.abs(best).toFixed(n.decimals).replace(".", n.separator === "," || n.decimalMark === "," ? "," : ".");
       // n.raw carries its sign, so the replacement carries best's: "-48%" was offered as "68%", a fall printed as a rise.
       const fixed = g.note.slice(0, n.index) + (best < 0 ? (n.sign === "\u2212" ? "\u2212" : "-") : n.sign === "+" ? "+" : "") + text + g.note.slice(n.index + n.raw.length);
-      throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the readings this ${g.do} draws give ${text}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } });
+      throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the readings this ${g.do} draws give ${text}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
     }
   }
 

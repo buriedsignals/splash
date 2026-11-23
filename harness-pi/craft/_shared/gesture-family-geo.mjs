@@ -20,6 +20,7 @@
 // Browser-safe: no Node module (the video bundle and the scrolly drive import it).
 import { figuresIn, formatLike, GestureRefusal } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
+import { areaWeightedMean } from "./country-areas.mjs";
 
 // ââ the family ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 
@@ -230,6 +231,12 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
     const s = { ...state, rings: [...state.rings], named: [...state.named], notes: [...state.notes] };
     switch (g.do) {
       case "highlight":
+        // A highlight on every drawn place sets none apart: its note is the set's ("Moyenne par pays"), on no place.
+        // Its first row was accented and named, so the scrolly camera pulled out ×2.4 (gx-cartogram, 2026-11-23).
+        if (keys.length > 1 && marks.every((m) => m.value === null || keys.includes(m.key))) {
+          if (g.note) s.notes.push({ text: g.note, kind: "note" });
+          break;
+        }
         // One accent carries the subject; a highlight on any other place rings it in ink (emphasis by ring) and names
         // it with its value: stress-t on Osaurus (2026-11-12) ringed Macedonia, the title's lowest, and left it unread.
         if (g.subject !== undefined && keys[0] !== resolve(g.subject)) {
@@ -383,8 +390,10 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
       // The whole map's own readings: how many places, how many classes, and the mean of the places (each place
       // counted once â the tile cartogram's reading, not a territory-weighted one).
       const mean = marks.reduce((t, m) => t + m.value, 0) / (marks.length || 1);
-      if (g.do === "reveal") return [classes.length, ...BREAKS, marks.length, mean];
-      if (g.do === "pull-back") return [marks.length, mean];
+      // And the same places weighted by their land area: a cartogram's "au kilomètre carré", the title's other figure.
+      const byArea = areaWeightedMean(marks.filter((m) => m.value !== null)) ?? mean;
+      if (g.do === "reveal") return [classes.length, ...BREAKS, marks.length, mean, byArea];
+      if (g.do === "pull-back") return [marks.length, mean, byArea];
       return [];
     },
     /** Geo conflicts: a gesture this variant does not draw, a reference off the class floors, a filter keeping all. */
@@ -420,7 +429,7 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
         const why = t.low < t.n.value ? `a kept place sits at ${t.low.toFixed(t.n.decimals + 1)} %, under it` : `a place left out reaches ${t.high.toFixed(t.n.decimals + 1)} %`;
         throw new GestureRefusal(`gestures[${i}].note`, `states ${t.n.raw} % as a threshold, but ${why}: write "${fixed}"`, {
           set: { index: i, field: "note", value: fixed },
-        });
+        }, { safe: true });
       }
       // A filter's count is the number of places it keeps: the core would also accept a kept place's RANK, and "7
       // countries above 94 %" passed on a filter keeping ten.
@@ -433,7 +442,7 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
           const fixed = g.note.slice(0, n.index) + String(names.length) + g.note.slice(n.index + n.raw.length);
           throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the filter keeps ${names.length} places: write "${fixed}"`, {
             set: { index: i, field: "note", value: fixed },
-          });
+          }, { safe: true });
         }
       }
       // The core lets a family's figures stand as percentages; a count (places kept, classes) never is one: "10 %"

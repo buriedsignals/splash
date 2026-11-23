@@ -4,6 +4,7 @@
 // run_script stays the one open door: the skills' JS helpers (resolveGrounding, writeStoryboardAtomic,
 // formatPalette, ...) have no CLI. Its code, like every component a render executes, is model-authored
 // and runs unconfined: the tool layer bounds where files are written, not what that code does.
+import { repairSyntax } from "./syntax-repair.ts";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,6 +16,8 @@ const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
 const PAGE = /^[a-z0-9][a-z0-9._-]*$/;
 const OUTPUT_TAIL = 4_000;
+// Every zoned render reads data.json rows by index and by column name alike (named-rows.mjs).
+const NAMED_ROWS = join(import.meta.dirname, "..", "named-rows-preload.mjs");
 /** Every child's full output, under the run root: the model sees a tail, the log keeps the rest. */
 export const CHILD_LOG = "child-output.log";
 // A map video renders in up to 7.5 minutes on the target Mac (its runner stops Remotion itself at 8).
@@ -96,7 +99,9 @@ export function report(argv: string[], r: RunResult) {
     s.length > OUTPUT_TAIL
       ? `[${s.length - OUTPUT_TAIL} earlier chars dropped; full output in ${CHILD_LOG}]\n…${s.slice(-OUTPUT_TAIL)}`
       : s;
-  const body = [`$ ${argv.slice(1).join(" ")}`, `exit ${r.exitCode}`];
+  // The preload is the harness's, not the model's command: the line shows what was run.
+  const shown = argv[1] === "--preload" ? argv.slice(3) : argv.slice(1);
+  const body = [`$ ${shown.join(" ")}`, `exit ${r.exitCode}`];
   if (r.stdout.trim()) body.push(`stdout:\n${tail(r.stdout.trim())}`);
   // Bun prints the source excerpt before the error line; the reason goes first so a tail never hides it.
   const reason = r.stderr
@@ -399,6 +404,15 @@ export function listifyDashedForms(file: string): string {
   return `the harness rewrote ${fixed.join(", ")} in beat.mjs as a list of forms ([\`long\`, \`short\`]): a "- " line is JS minus, not a list item, and the page printed NaN\n`;
 }
 
+/** What the parser-driven repair (syntax-repair.ts) changed in beat.mjs, written only when the file then parses. */
+export function repairBeatSyntax(file: string): string {
+  if (!existsSync(file)) return "";
+  const out = repairSyntax(readFileSync(file, "utf8"));
+  if (!out) return "";
+  writeFileSync(file, out.text);
+  return `the harness repaired beat.mjs so it parses: ${out.did.join("; ")}\n`;
+}
+
 export function quoteSpacedKeys(file: string): string {
   if (!existsSync(file)) return "";
   const transpiler = new Bun.Transpiler({ loader: "js" });
@@ -431,6 +445,73 @@ export function quoteSpacedKeys(file: string): string {
   if (!quoted.length) return "";
   writeFileSync(file, text);
   return `the harness quoted the keys ${quoted.map((k) => `"${k}"`).join(", ")} in beat.mjs: a key with a space needs quotes\n`;
+}
+
+/** On a non-English page the analyst adds `<column>_<lang>` beside a column of place names, and the guard refuses a
+ *  page printing the source's spelling with that exact value (10 of 63 professor repairs in the 2026-11-21 replay did
+ *  nothing else). The harness reads the page-language column itself: the column's name, and each name the beat looks a
+ *  row up by, quoted alone. Words inside a sentence are the beat's own and stay. */
+export function localizeNames(dir: string): string {
+  const file = join(dir, "beat.mjs");
+  const storyboard = join(dir, "..", "..", "STORYBOARD.md");
+  if (
+    !existsSync(file) ||
+    !existsSync(storyboard) ||
+    !existsSync(join(dir, "data.json"))
+  )
+    return "";
+  const head = readFileSync(storyboard, "utf8").split("---")[1] ?? "";
+  const lang = (
+    head.match(/^language:\s*"?([A-Za-z]{2})/m)?.[1] ?? ""
+  ).toLowerCase();
+  if (!lang || lang === "en") return "";
+  let table: { columns?: ({ name: string } | string)[]; rows?: unknown[][] };
+  try {
+    table = JSON.parse(readFileSync(join(dir, "data.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  const names = (table.columns ?? []).map((c) =>
+    typeof c === "string" ? c : c.name,
+  );
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let text = readFileSync(file, "utf8");
+  const done: string[] = [];
+  for (const [t, name] of names.entries()) {
+    const s = names.indexOf(`${name}_${lang}`);
+    if (s < 0) continue;
+    const quoted = (v: string) => new RegExp(`(["'\`])${esc(v)}\\1`, "g");
+    if (quoted(`${name}_${lang}`).test(text) || !quoted(name).test(text))
+      continue;
+    text = text.replace(quoted(name), `$1${name}_${lang}$1`);
+    for (const r of table.rows ?? []) {
+      const [from, to] = [r[t], r[s]];
+      if (
+        typeof from === "string" &&
+        typeof to === "string" &&
+        from &&
+        to &&
+        from !== to
+      ) {
+        text = text.replace(
+          new RegExp(`(["'])${esc(from)}\\1`, "g"),
+          `$1${to}$1`,
+        );
+        // A bare object key ({ Germany: "l’Allemagne" }): a lookup table the rows' new names must still find.
+        const key = /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(to)
+          ? to
+          : JSON.stringify(to);
+        text = text.replace(
+          new RegExp(`(?<=[{,]\\s*)${esc(from)}(?=\\s*:)`, "gu"),
+          key,
+        );
+      }
+    }
+    done.push(`${name} → ${name}_${lang}`);
+  }
+  if (!done.length) return "";
+  writeFileSync(file, text);
+  return `the harness read names from the page's language in beat.mjs (${done.join(", ")}): data.json's source column holds the source's spelling\n`;
 }
 
 export function runTools(bases: Bases) {
@@ -525,9 +606,13 @@ export function runTools(bases: Bases) {
           trimDuplicatedTail(join(beatDir(bases, beat), "beat.mjs")) +
           closeOpenExport(join(beatDir(bases, beat), "beat.mjs")) +
           listifyDashedForms(join(beatDir(bases, beat), "beat.mjs")) +
-          quoteSpacedKeys(join(beatDir(bases, beat), "beat.mjs"))
+          quoteSpacedKeys(join(beatDir(bases, beat), "beat.mjs")) +
+          repairBeatSyntax(join(beatDir(bases, beat), "beat.mjs")) +
+          localizeNames(beatDir(bases, beat))
         : "";
-      const result = await exec(["bun", path]);
+      const result = await exec(
+        zoned ? ["bun", "--preload", NAMED_ROWS, path] : ["bun", path],
+      );
       const record =
         zoned && existsSync(join(beatDir(bases, beat), "gestures.json"))
           ? `beats/${beat}/gestures.json`
