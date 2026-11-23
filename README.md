@@ -166,23 +166,8 @@ Managed journalist install is Indicator Labs on Mac or Windows. Join at
 [buriedsignals.com/join](https://buriedsignals.com/join). Indicator Labs adds
 guided setup, credential management, repair, and automatic updates.
 
-Agent-led manual installation uses the same Engine through its public signed
-standalone release. Fetch the JSON response for the host platform:
-
-```text
-https://navigator.indicator.media/api/artifacts/bootstrap/bsig/<platform>
-```
-
-`<platform>` is `darwin-arm64`, `darwin-amd64`, `linux-arm64`,
-`linux-amd64`, or `windows-amd64`. Download the returned archive, checksum,
-signature, and public key; verify both SHA-256 and Minisign before extracting
-or executing `bsig`. Then run `bsig catalog sync`.
-
-Windows 11 amd64 is a **prepared host**: Engine does not install Goose Desktop,
-Git, Bun, Docker, or Node. Missing tools fail at plan time. An agent installs
-the catalog-pinned release with `bsig plan install splash`, reviews the emitted
-plan, and applies that exact `plan.json`. After doctor is green, launch Goose
-from the Start menu. Do not run `install.sh` on Windows.
+Self-installs follow [Install from source (agents)](#install-from-source-agents)
+below; Engine is not required.
 
 Contributor / development checkout on macOS or Linux:
 

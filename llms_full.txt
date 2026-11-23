@@ -43,21 +43,9 @@ Indicator Labs provides guided setup, credential management, repair, and automat
 
 https://indicator.media/indicator-lab
 
-### Agent-led installation
+### Self-install
 
-An open-source or agent-led installation uses Engine's public signed standalone release. The agent:
-
-1. fetches the platform descriptor from `https://navigator.indicator.media/api/artifacts/bootstrap/bsig/<platform>`
-2. downloads the archive, checksum, Minisign signature, and public key before the grant expires
-3. verifies SHA-256 and Minisign
-4. runs `bsig catalog sync`
-5. creates and reviews the Splash install plan
-6. applies the exact sealed `plan.json`
-7. runs `bsig doctor --product splash`
-
-Supported standalone platform identifiers are `darwin-arm64`, `darwin-amd64`, `linux-arm64`, `linux-amd64`, and `windows-amd64`.
-
-Windows 11 amd64 is a prepared host. Engine does not install Goose Desktop, Git, Bun, Docker, or Node there. Missing prerequisites fail at plan time. The agent uses `bsig plan install splash`; the Bash contributor installer is not the Windows path.
+An agent can install Splash from source without Engine: see https://github.com/buriedsignals/splash/blob/main/README.md#install-from-source-agents. Credentials come from the process environment.
 
 A macOS or Linux contributor can adopt a direct checkout:
 

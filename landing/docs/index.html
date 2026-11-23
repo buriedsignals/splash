@@ -399,21 +399,11 @@
   <p>Indicator Labs on Mac or Windows, with guided setup, credential
   management, repair and automatic updates.
   <a href="https://indicator.media/indicator-lab" target="_blank" rel="noopener" style="color:var(--amber)">Join Indicator Lab &rarr;</a></p>
-  <h3>Agent-led manual install</h3>
-  <p>The same Engine, through its public signed standalone release. Fetch the
-  bootstrap JSON for your platform, verify <b>both</b> the SHA-256 and the
-  Minisign signature before extracting or executing <code>bsig</code>, then sync
-  the catalog.</p>
-<pre><code>https://navigator.indicator.media/api/artifacts/bootstrap/bsig/&lt;platform&gt;
-# darwin-arm64 · darwin-amd64 · linux-arm64 · linux-amd64 · windows-amd64
-
-bsig catalog sync
-bsig plan install splash</code></pre>
-  <p>Windows 11 amd64 is a <b>prepared host</b>: Engine does not install Goose
-  Desktop, Git, Bun, Docker or Node, and anything missing fails at plan time.
-  Review the emitted plan, apply that exact <code>plan.json</code>, and launch
-  Goose from the Start menu once doctor is green. Do not run
-  <code>install.sh</code> on Windows.</p>
+  <h3>Self-install</h3>
+  <p>Point your agent at the repository. It installs the runtime and skills
+  from source and runs Splash directly; you manage credentials, dependencies
+  and updates.
+  <a href="https://github.com/buriedsignals/splash#install-from-source-agents" target="_blank" rel="noopener" style="color:var(--amber)">Install from source &rarr;</a></p>
 </section>
 
 <section class="ch" id="faq">

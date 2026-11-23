@@ -55,14 +55,13 @@ Spotlight handles investigation casework; Anomaly helps obtain and check structu
 - Stories, source material, beats, approvals, exports, and newsroom configuration stay in journalist-owned local paths.
 - Credentials stay in Engine's operating-system credential broker, never in chat, MCP arguments, committed files, or Splash's loopback pages.
 - Indicator Labs manages credentials for desktop installations.
-- Open-source and agent-led installations use the same signed Engine lifecycle and protected `bsig` stdin/keychain flow.
+- Self-installs read credentials from the process environment; Engine is not required.
 - Splash Readiness reports exact credential IDs, provider links, stored state, and validation status but never accepts secret values.
 
 ## Installation
 
 - [Managed installation](https://indicator.media/indicator-lab): Indicator Labs on macOS or Windows
-- [Agent-led installation](https://github.com/buriedsignals/splash/blob/main/README.md#install): signed standalone Engine, catalog sync, reviewed plan, exact apply, and doctor
-- Windows uses a prepared host and `bsig plan install splash`; do not run the Bash contributor installer there.
+- [Self-install](https://github.com/buriedsignals/splash/blob/main/README.md#install-from-source-agents): sparse checkout, `bun install`, and direct launch; Engine is not required
 - A macOS/Linux contributor checkout can be adopted through `bash installer/install.sh --bsig /absolute/path/to/bsig`.
 
 ## Skill contracts
