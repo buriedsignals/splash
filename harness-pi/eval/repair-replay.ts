@@ -4,6 +4,7 @@
 // the same session until a render passes or the cap. Free: one local model, nothing paid.
 // A case whose rebuilt beat now renders is skipped (the harness already fixed it); sealed and held-out stories never yield rows.
 // Usage: bun eval/repair-replay.ts --since 2026-11-14 --limit 10 [--model osaurus-26b] [--calls 12] [--out <jsonl>]
+import { idleRender } from "./idle-render.ts";
 import {
   appendFileSync,
   cpSync,
@@ -178,15 +179,10 @@ async function replay(
   // The second idle edit or write in a row renders through the same tool the model has (declared below).
   const bt = beatTools(bases, c.beat, {
     render: async () => {
-      try {
-        const out = await (render.execute as any)("idle", { beat: c.beat, format });
-        idleRenders.push("passed");
-        passed = true;
-        return out.content[0].text;
-      } catch (e) {
-        idleRenders.push(String((e as Error).message).slice(-300));
-        return String((e as Error).message);
-      }
+      const v = await idleRender(() => (render.execute as any)("idle", { beat: c.beat, format }));
+      idleRenders.push(v.passed ? "passed" : v.text.slice(-300));
+      if (v.passed) passed = true;
+      return v.text;
     },
   });
   const cf = fsTools({

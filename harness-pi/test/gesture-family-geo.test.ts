@@ -810,6 +810,44 @@ describe("a scrolly card whose map does not change", () => {
   });
 });
 
+// gx-cartogram scrolly, Gemma 12B replay (2026-11-23): the card before already ended on the pull-back's sentence, and
+// the fold printed it twice ("… 44,9 %. Si l'on compte … 44,9 %.").
+describe("a fold whose words the card before already says", () => {
+  const geo = choropleth();
+  const claim = { ...LOWCARBON, facts: {} };
+  const gestures = [
+    { do: "name", mark: "ALB", card: ["Albania. Counted by area, it falls."] },
+    { do: "pull-back", card: ["Counted by area, it falls."] },
+  ];
+  const e = refusalOf(() => scheduleGeoScrolly({ valid: stageGeo({ gestures, geo, format: "scrolly", claim }).valid, geo, claim }));
+
+  it("should not repeat the sentences the card before already holds", () => {
+    expect((applyFix(gestures, e.fix) as any[]).map((g) => g.card[0])).toEqual(["Albania. Counted by area, it falls."]);
+  });
+
+  // Gemma 12B, full replay (2026-11-23): the fix then said "set the card to what it already is, then drop gestures[3]",
+  // and the student made no-op edits until its turns ran out. Nothing is lost by the drop: the harness makes it.
+  it("should be a safe refusal whose fix is the drop alone", () => {
+    expect([e.safe, e.fix]).toEqual([true, { remove: 1 }]);
+  });
+
+  it("should have the staging apply a safe refusal outside repair mode", () => {
+    let calls = 0;
+    const staged = stageGeo({
+      gestures,
+      geo,
+      format: "scrolly",
+      claim,
+      stage: (valid: any) => {
+        calls += 1;
+        if (valid.length > 1) throw new GestureRefusal("gestures[1]", "nothing new", { remove: 1 }, { safe: true });
+        return valid;
+      },
+    });
+    expect(staged.gestures.map((g: any) => g.do)).toEqual(["name"]);
+  });
+});
+
 // gx-cartogram scrolly, Qwen3.5-9B replay 3 (2026-11-23): repaired, but the filter's card was the highlight's card
 // word for word — the reader scrolls and reads the same paragraph twice.
 describe("a scrolly card that repeats an earlier card", () => {

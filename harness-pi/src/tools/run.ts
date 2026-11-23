@@ -413,6 +413,30 @@ export function repairBeatSyntax(file: string): string {
   return `the harness repaired beat.mjs so it parses: ${out.did.join("; ")}\n`;
 }
 
+// gx-flow-map, Gemma 12B (2026-11-23): a whole-file rewrite dropped its import lines and the beat failed on
+// "readFileSync is not defined" for 2 439 s. A Node name called bare, with nothing binding it, gets its import back.
+const NODE_IMPORTS: [string, string][] = [
+  ["readFileSync", "node:fs"],
+  ["existsSync", "node:fs"],
+  ["join", "node:path"],
+  ["dirname", "node:path"],
+  ["resolve", "node:path"],
+  ["fileURLToPath", "node:url"],
+];
+export function restoreNodeImports(file: string): string {
+  if (!existsSync(file)) return "";
+  const text = readFileSync(file, "utf8");
+  const bound = (name: string) =>
+    new RegExp(`import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}|\\b(?:const|let|var|function)\\s+${name}\\b|[{,]\\s*${name}\\s*[,}=]`).test(text);
+  const missing = NODE_IMPORTS.filter(([name]) => new RegExp(`(?<![.\\w$])${name}\\(`).test(text) && !bound(name));
+  if (!missing.length) return "";
+  const byModule = new Map<string, string[]>();
+  for (const [name, mod] of missing) byModule.set(mod, [...(byModule.get(mod) ?? []), name]);
+  const lines = [...byModule].map(([mod, names]) => `import { ${names.join(", ")} } from "${mod}";`);
+  writeFileSync(file, `${lines.join("\n")}\n${text}`);
+  return `the harness restored the import of ${missing.map(([n]) => n).join(", ")} in beat.mjs (a rewrite had dropped it)\n`;
+}
+
 export function quoteSpacedKeys(file: string): string {
   if (!existsSync(file)) return "";
   const transpiler = new Bun.Transpiler({ loader: "js" });
@@ -608,6 +632,7 @@ export function runTools(bases: Bases) {
           listifyDashedForms(join(beatDir(bases, beat), "beat.mjs")) +
           quoteSpacedKeys(join(beatDir(bases, beat), "beat.mjs")) +
           repairBeatSyntax(join(beatDir(bases, beat), "beat.mjs")) +
+          restoreNodeImports(join(beatDir(bases, beat), "beat.mjs")) +
           localizeNames(beatDir(bases, beat))
         : "";
       const result = await exec(

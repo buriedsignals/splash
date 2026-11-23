@@ -5,7 +5,7 @@
 // and every note with the places it is written on. The per-type executor (a baked plan, an SVG grid) realises it.
 // A temporal gesture (reveal, pull-back) draws its end state; a still has no zoom (the registry refuses it).
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, GestureRefusal, implicitAccent, isStrict, validateGestures } from "./gesture-core.mjs";
 
 /**
  * Validates a list for a geo beat, applying each refusal's fix when `repair` is on (SPLASH_GESTURE_REPAIR=1), and
@@ -23,7 +23,9 @@ export function stageGeo({ gestures, geo, format, claim, repair = false, steps =
       const entities = checked.entities;
       return { gestures: list, valid, entities, staged: stage(valid), repairs };
     } catch (error) {
-      if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
+      // A safe fix (the staging's own, nothing lost) is applied outside repair mode too, as validateGestures does.
+      if (!(error instanceof GestureRefusal) || !(repair || (error.safe && !isStrict())) || step >= steps) throw error;
+      if (!repair) console.log(`NOTE — ${error.message} — the harness applied it`);
       repairs.push(`${error.message} → ${JSON.stringify(error.fix)}`);
       list = applyFix(list, error.fix);
     }

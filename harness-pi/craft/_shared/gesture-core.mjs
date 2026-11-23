@@ -188,6 +188,8 @@ const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u0
  * refusal that is a choice (which row, which words) still reaches the beat.
  */
 let strict = false;
+/** Whether refusals reach the caller unapplied (inside strictly): a kit's own staging loop honours it too. */
+export const isStrict = () => strict;
 /** Runs fn with every refusal reaching the caller, the safe ones too: how a test reads the fix a refusal carries. */
 export function strictly(fn) {
   const was = strict;
@@ -342,6 +344,13 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     }
 
     // marks
+    // A whole-chart gesture acts on every row: a mark that says so ("ALL", "tout") is no row to resolve, and the closest
+    // row offered in its place ("2015") sent a 12B editing around it until it ran out of turns (gx-waterfall, 2026-11-23).
+    const everyRow = (m) => typeof m === "string" && !named(m) && /^\s*(?:all|\*|every(?:thing)?|tout(?:es?)?|tous|alle|todos?|todas?|tutti|tutte)\s*$/i.test(m);
+    if (WHOLE_CHART.has(g.do) && (everyRow(g.mark) || (Array.isArray(g.marks) ? g.marks.length === 1 && everyRow(g.marks[0]) : everyRow(g.marks)))) {
+      const field = everyRow(g.mark) ? "mark" : "marks";
+      throw new GestureRefusal(`gestures[${i}].${field}`, `a ${g.do} acts on every row: it takes no ${field}`, { set: { index: i, field, value: undefined } }, { safe: true });
+    }
     let marks = [];
     // A list given as `mark` is the gesture's marks (a 12B China scrolly wrote mark: [the next five]).
     // A null mark names no row (Qwen wrote { do: "pull-back", mark: null } and was offered a row in its place).

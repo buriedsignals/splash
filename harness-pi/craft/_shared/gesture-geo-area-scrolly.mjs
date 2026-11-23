@@ -31,9 +31,23 @@ function foldInto(valid, at) {
   if (at < 1 || !words.length) return { remove: at };
   const before = formsOf(valid[at - 1].card).length ? formsOf(valid[at - 1].card) : valid[at - 1].note ? [String(valid[at - 1].note)] : [];
   if (!before.length) return { remove: at };
-  const card = [...new Set([`${before[0]} ${words[0]}`, `${before.at(-1)} ${words.at(-1)}`])];
+  // Sentences the card before already says are not said twice (gx-cartogram scrolly, Gemma 12B, 2026-11-23).
+  const join = (a, b) => {
+    const said = new Set(a.split(/(?<=[.!?…])\s+/).map((t) => t.trim()));
+    const fresh = b.split(/(?<=[.!?…])\s+/).filter((t) => !said.has(t.trim())).join(" ").trim();
+    return fresh ? `${a} ${fresh}` : a;
+  };
+  const card = [...new Set([join(before[0], words[0]), join(before.at(-1), words.at(-1))])];
+  if (card.length === before.length && card.every((t, k) => t === before[k])) return { remove: at };
   return [{ set: { index: at - 1, field: "card", value: card } }, { remove: at }];
 }
+
+/** A card whose map does not change, and whose words the card before already says: dropping it loses nothing. */
+const sameMap = (valid, at) => {
+  const fix = foldInto(valid, at);
+  const lossless = !Array.isArray(fix) && formsOf(valid[at].card).length > 0 && at > 0;
+  return new GestureRefusal(`gestures[${at}]`, `${valid[at].do} leaves the map as the card before left it: drop it, or fold its words into that card`, fix, { safe: lossless });
+};
 
 export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ vx: 0, vy: 0, vw: 1, vh: 1 }) }) {
   const accent = accentKey(geo, valid);
@@ -46,7 +60,7 @@ export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ v
     s = geo.apply(s, g);
     // A card whose map is the card before's gives the reader nothing to see change (the scaffold refuses it too).
     if (i > 0 && geo.equal(before, s))
-      throw new GestureRefusal(`gestures[${i}]`, `${g.do} leaves the map as the card before left it: drop it, or fold its words into that card`, foldInto(valid, i));
+      throw sameMap(valid, i);
     const prose = formsOf(g.card).length ? formsOf(g.card) : g.note ? [String(g.note)] : [];
     if (!prose.length)
       throw new GestureRefusal(`gestures[${i}].card`, `every scrolly gesture carries the words of its card: give card (forms, longest first)`, {
@@ -100,7 +114,7 @@ export function scheduleGeoScrolly({ valid, geo, claim = {}, viewOf = () => ({ v
       cards[cards.length - 1].limits = true;
       break;
     }
-    throw new GestureRefusal(`gestures[${at}]`, `${valid[at].do} leaves the map as the card before left it: drop it, or fold its words into that card`, foldInto(valid, at));
+    throw sameMap(valid, at);
   }
   return { cards, states };
 }

@@ -33,6 +33,12 @@ export function creditDataInEveryForm(forms) {
     console.log(`NOTE — source[${i}]: "${form}" named only the basemap; the frame prints "${fixed}"`);
     return fixed;
   });
+  // A name that is a whole method phrase can make the last form too long for any row of sea: a last form that keeps
+  // only the phrase's head (up to its first preposition) still names the data (gx-contour-isoline, 2026-11-22).
+  const last = out.at(-1);
+  const name = last !== forms.at(-1) ? dataName(last) : undefined;
+  const head = name?.split(/\s(?:sur|en|dans|de|du|des|par|à|on|in|of|from|by|at)\s|\s\(/)[0].trim();
+  if (head && head.length < name.length && head.split(/\s+/).length >= 2) out.push(`${head} · ${ATTRIBUTION}`);
   return [...new Set(out)];
 }
 

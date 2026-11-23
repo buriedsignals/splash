@@ -988,3 +988,16 @@ export function assertPairedReadingsDiffer(model, moments) {
   const [a, b] = moments.map(String);
   throw new Error(`rows: every row's from equals its to (${model.rows[0].name}: ${model.rows[0].from} and ${model.rows[0].to}), so ${a} and ${b} were read from the same data.json row; read from at ${a} and to at ${b}, each from its own rows of data.json (keep the rows whose year is ${a} for from, those whose year is ${b} for to)`);
 }
+
+/**
+ * Every row drawn from 0 when data.json holds no 0: a change drawn as a range from nothing to get its figure past the
+ * headline guard (gx-dumbbell-range-plot, Gemma 26B, 2026-11-22). The change is already read as the move between the
+ * two readings; refuse with that.
+ */
+export function assertPairedFromIsRead(model, moments, cells = []) {
+  if (model.shape !== "paired" || model.rows.length < 2) return;
+  if (model.rows.some((r) => r.from !== 0) || cells.some((v) => v === 0)) return;
+  const [a, b] = moments.map(String);
+  const r = model.rows[0];
+  throw new Error(`rows: every row's from is 0, and data.json holds no 0 — ${r.name} is not at 0 at ${a}. Read from at ${a} and to at ${b} from data.json: the change a title states (${r.name}: ${Math.round(r.to * 100) / 100}) is then the move between the two readings, which the marks already carry`);
+}

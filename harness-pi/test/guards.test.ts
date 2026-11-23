@@ -851,6 +851,28 @@ describe("applyStoryboard on the title's shorter forms", () => {
     );
   });
 
+  // gx-waterfall video, Gemma 12B (2026-11-23): a note that copies the credit ("Source : Ember, Energy Institute —
+  // Statistical Review of World Energy (2025)…") is names and a title, not words to translate; the student could not.
+  it("should not refuse a string that is the beat's own credit", () => {
+    const credit = "Source : Ember, Energy Institute — Statistical Review of World Energy (2025), via Our World in Data";
+    const b = {
+      title: [TAKEAWAY],
+      source: credit,
+      gestures: [{ do: "pull-back", note: credit }],
+    };
+    expect(() => applyStoryboard(b, storyIn("fr"))).not.toThrow(/storyboard's language/);
+  });
+
+  it("should not refuse the storyboard's credit behind a label, as the student wrote it", () => {
+    const credit = "Ember, Energy Institute — Statistical Review of World Energy (2025), via Our World in Data";
+    const story = mkdtempSync(join(tmpdir(), "splash-language-"));
+    const dir = join(story, "beats", "1");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(story, "STORYBOARD.md"), `---\ntakeaway: "${TAKEAWAY}"\nlanguage: fr\ncredit: "${credit}"\n---\n`);
+    const b = { title: [TAKEAWAY], source: `Source : ${credit}`, gestures: [{ do: "pull-back", note: `Source : ${credit}` }] };
+    expect(() => applyStoryboard(b, dir)).not.toThrow(/storyboard's language/);
+  });
+
   it("should name every foreign string of the plate in one refusal, not one per render", () => {
     const b = {
       title: [

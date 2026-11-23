@@ -305,8 +305,12 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   const dataPath = join(here, "data.json");
   const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : {};
   const cells = new Set([...(table.columns ?? []).map((c) => String(c.name)), ...(table.rows ?? []).flat().map(String)]);
+  // The beat's own credit, copied into a note, is names and a publication's title: nothing to translate (gx-waterfall).
+  const credited = [beat[source] ?? [], credit ?? []].flat().map((f) => String(f).trim()).filter(Boolean);
+  const unlabelled = (t) => String(t).trim().replace(/^(?:sources?|données|data|fuentes?|quellen?|fonti?|fontes?|bron(?:nen)?)\s*:\s*/i, "");
   const isForeign = (text) => {
     if (cells.has(text)) return false;
+    if (unlabelled(text).length >= 12 && credited.some((c) => c.includes(unlabelled(text)))) return false;
     const said = languageOf(text);
     if (said) return said !== language;
     // A note too short for languageOf ("214 contra 96", "de 394": Qwen3.5-9B on an English plate, stress-p 2026-11-13)
@@ -387,6 +391,29 @@ export function assertLegibleLabels(values, format) {
   const distinct = new Set(values).size;
   if (labels.size < Math.min(distinct, values.length) * 0.75)
     throw new Error(`format() prints ${distinct} different values as only ${labels.size} labels (${[...labels].slice(0, 3).join(", ")}): show enough decimals, or rescale, so different marks read differently`);
+}
+
+/**
+ * The beat's format with a value of eight digits or more printed in millions or billions: "458 017 860 passagers" reads
+ * "458,0 M passagers". The scale is the kit's to choose, not a refusal (gx-bump-ranking-over-time, 2026-11-22: the
+ * student was asked to divide by 1e6). The beat's decimal mark and its words around the figure are kept.
+ */
+export function compactLarge(format) {
+  if (typeof format !== "function" || format.compacted) return format;
+  const out = (v) => {
+    const s = String(format(v));
+    const n = Number(v);
+    if (!Number.isFinite(n) || Math.abs(n) < 1e7) return s;
+    const run = /-?\d{1,3}(?:[\s\u00a0\u202f.,'’]\d{3}){2,}(?:[.,]\d+)?|-?\d{8,}(?:[.,]\d+)?/.exec(s);
+    if (!run || (run[0].match(/\d/g) ?? []).length < 8) return s;
+    const comma = /\d,\d{1,2}(\D|$)/.test(String(format(1.5))) || /\d[\s\u00a0\u202f.]\d{3}/.test(run[0]);
+    const [scale, word] = Math.abs(n) >= 1e9 ? [1e9, comma ? "Md" : "B"] : [1e6, "M"];
+    const x = n / scale;
+    const figure = x.toFixed(Math.abs(x) < 100 ? 2 : 1).replace(".", comma ? "," : ".");
+    return `${s.slice(0, run.index)}${figure}${comma ? "\u00a0" : ""}${word}${s.slice(run.index + run[0].length)}`;
+  };
+  out.compacted = true;
+  return out;
 }
 
 /**
@@ -835,6 +862,33 @@ function undefinedField(e) {
   return `${e.message}${beatLine(e)}: ${list}[0].${field} is undefined — CONTRACT.md: \`${list}\` = ${said}. Read ${list}[0] in that shape (no .${field} unless the contract names it)`;
 }
 
+/**
+ * A number method called on the readings object (gx-scatter scrolly, Gemma 12B, 2026-11-23: the example's times(x)
+ * copied into a card with x replaced by r; "r.toFixed is not a function" alone, five rewrites never touched it). The
+ * value that works is the reading CONTRACT.md names that the same line already uses.
+ */
+function numberMethodOnReadings(e) {
+  const call = /^(\w+)\.(toFixed|toPrecision|toLocaleString)\b.*is not a function/.exec(String(e?.message ?? ""));
+  const at = /(\/[^\s()]*\/beat\.mjs):(\d+)/.exec(String(e?.stack ?? ""));
+  if (!call || !at) return null;
+  const [, name, method] = call;
+  let text = "";
+  let contract = "";
+  try {
+    text = readFileSync(at[1], "utf8").split("\n")[Number(at[2]) - 1] ?? "";
+    contract = readFileSync(join(dirname(at[1]), "CONTRACT.md"), "utf8");
+  } catch {
+    return null;
+  }
+  const esc = name.replace(/[$]/g, "\\$&");
+  const named = new Set([...contract.matchAll(new RegExp("`" + esc + "\\.([\\w.]+)`", "g"))].map((m) => m[1]));
+  if (!named.size) return null;
+  const used = [...text.matchAll(new RegExp("(?<![\\w.$])" + esc + "\\.([\\w.]+)", "g"))].map((m) => m[1]).find((f) => named.has(f));
+  const args = new RegExp(esc + "\\." + method + "\\(([^)]*)\\)").exec(text)?.[1] ?? "";
+  const pick = used ?? [...named][0];
+  return `${e.message}${beatLine(e)}: ${name} is the readings object (${[...named].slice(0, 8).map((f) => `${name}.${f}`).join(", ")}), not a number — call ${method} on one of its readings, every ${name} in that expression too — a value that works: ${name}.${pick}.${method}(${args})`;
+}
+
 /** " (beat.mjs line N: "<its text>")" from a runtime error's stack, or "". */
 function beatLine(e) {
   const at = /(\/[^\s()]*\/beat\.mjs):(\d+)/.exec(String(e?.stack ?? ""));
@@ -936,8 +990,29 @@ export function emptyListHint(field, here) {
   return `${field} is empty: the rows that fill it matched nothing in data.json (${rows.length} rows${said ? `; ${said}` : ""}) — a value that works: filter on values data.json holds`;
 }
 
+/**
+ * A gesture refusal's fix said as the value that works: the set value, the added gesture, the fold (a card before
+ * takes these words, then this gesture goes), or the gesture to drop. Empty when the message already says it.
+ */
+export function fixHint(error) {
+  const { fix, message } = error ?? {};
+  if (fix === undefined || fix === null || /a value that works/.test(String(message))) return "";
+  if (Array.isArray(fix)) {
+    const set = fix.find((f) => "set" in f)?.set;
+    const drop = fix.find((f) => "remove" in f)?.remove;
+    if (set) return ` — a value that works: gestures[${set.index}].${set.field} = ${JSON.stringify(set.value)}${drop !== undefined ? `, then drop gestures[${drop}]` : ""}`;
+    return drop !== undefined ? ` (drop gestures[${drop}])` : "";
+  }
+  if ("remove" in fix) return " (drop that gesture)";
+  const value = "set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined;
+  return value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
+}
+
 export function errorText(error) {
   const one = (e) => {
+    // A gesture refusal carries its fix: outside repair mode it is the only way the student sees the value that works
+    // (gx-cartogram scrolly, Qwen3.5-9B, 2026-11-23: a fold refusal reached it with no card to write).
+    if (e?.fix !== undefined && typeof e?.field === "string") return `${e.message}${fixHint(e)}`;
     // The video credit's only refusal (chart-video shots.mjs sourceCreditFor) names no field: the field is source.
     const credit = /^no form wraps into (\d+) lines? of ([\d.]+)px in .+? ([\d.]+)px$/.exec(String(e?.message ?? ""));
     if (credit) {
@@ -958,6 +1033,8 @@ export function errorText(error) {
       const hint = emptyListHint(emptyList[1], dirname(process.argv[1]));
       if (hint) return hint;
     }
+    const readings = numberMethodOnReadings(e);
+    if (readings) return readings;
     const shape = undefinedField(e);
     if (shape) return shape;
     const miss = tableMiss(e);
@@ -1269,6 +1346,7 @@ export async function importBeat(here) {
   beat.check = claimCheck(here);
   const month = offMonth(here, beat);
   if (month) throw new Error(`${month} — ${readingHint(here)}`);
+  if (typeof beat.format === "function") beat.format = compactLarge(beat.format);
   return printable(beat);
 }
 

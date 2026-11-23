@@ -37,3 +37,21 @@ describe("a credit form that names only the basemap", () => {
     expect(creditDataInEveryForm(["© MapTiler © OpenStreetMap"])).toEqual(["© MapTiler © OpenStreetMap"]);
   });
 });
+
+// gx-contour-isoline video (26B replay, 2026-11-22): the data is measured from the map, so its only name is the method
+// phrase; the basemap-only form took that whole phrase, no form fitted a row of sea, and the student invented "WRI".
+describe("a basemap-only form whose data is named by a long method phrase", () => {
+  const forms = [
+    "Fond de carte MapTiler · champ mesuré sur une grille de 6 km en projection équivalente (LAEA) · © MapTiler © OpenStreetMap",
+    "Fond de carte MapTiler · © MapTiler © OpenStreetMap",
+  ];
+  it("should end on a form that names the phrase's head only", () => {
+    expect(creditDataInEveryForm(forms).at(-1)).toBe("champ mesuré · © MapTiler © OpenStreetMap");
+  });
+  it("should keep the full phrase in a longer form", () => {
+    expect(creditDataInEveryForm(forms)).toContain("champ mesuré sur une grille de 6 km en projection équivalente (LAEA) · © MapTiler © OpenStreetMap");
+  });
+  it("should add nothing when the name is already short", () => {
+    expect(creditDataInEveryForm(FORMS)).toHaveLength(3);
+  });
+});

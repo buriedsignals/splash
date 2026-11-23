@@ -11,7 +11,7 @@ import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, rowFacts, runCheck } from "./guards.mjs";
 
 export const AREA_VARIANTS = ["choropleth", "cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram", "dot-density"];
 
@@ -27,15 +27,7 @@ export function storyFront(here) {
 /** A refusal as the 12B reads it: the field, what is wrong, and a value that works. */
 export function refusalText(error) {
   if (!(error instanceof GestureRefusal)) return errorText(error);
-  const { fix } = error;
-  // A fold: the card before takes these words, then this gesture goes.
-  if (Array.isArray(fix)) {
-    const set = fix.find((f) => "set" in f)?.set;
-    return `${error.message} — a value that works: gestures[${set.index}].card = ${JSON.stringify(set.value)}, then drop gestures[${fix.find((f) => "remove" in f).remove}]`;
-  }
-  const value = fix && ("set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined);
-  const hint = "remove" in (fix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
-  return `${error.message}${hint}`;
+  return `${error.message}${fixHint(error)}`;
 }
 
 /** Runs a kit body, printing REFUSED and exiting 1 on any refusal. */
