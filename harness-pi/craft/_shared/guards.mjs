@@ -530,7 +530,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const hi = Math.max(Math.max(...values) * 2, total * 1.2);
   // A digit glued to letters is part of a name (CO2, PM2.5, H2O), not a figure the title states.
   const places = new Map();
-  const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*%)?/gu)]
+  const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*(?:%|per ?cent\b|pour ?cent\b|procent\b))?/giu)]
     // A "%" figure is usually a share of some total no mark draws, so it is left to the callers whose values ARE
     // percentages (a choropleth of shares): there it is one of the map's readings, and the cartogram's "au kilomètre
     // carré, à 44,9 %" — a figure data.json cannot give — went through unchecked (12B, 2026-11-14).

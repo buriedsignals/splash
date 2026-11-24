@@ -156,6 +156,29 @@ describe("assertHeadlineNumbersDrawn", () => {
       ),
     ).toThrow(/the title states/);
   });
+
+  // sealed-cm-africa-gap, Qwen (2026-11-23): "fell by 59 per cent … the world's 60 per cent" was read as two rates
+  // the line must draw, and the gesture kit refused three times.
+  it("should read a share spelled 'per cent' like one written with %", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn(
+        "Child mortality in Africa fell by 59 per cent, about as fast as the world's 60 per cent",
+        Array.from({ length: 35 }, (_, i) => 16.4 - i * 0.28),
+      ),
+    ).not.toThrow();
+  });
+
+  it("should read 'pour cent' and 'procent' the same way", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("La mortalité a baissé de 59 pour cent, 60 procent ailleurs", Array.from({ length: 35 }, (_, i) => 16.4 - i * 0.28)),
+    ).not.toThrow();
+  });
+
+  it("should still check a spelled-out share where the marks are shares", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("Online use reached 59 per cent", Array.from({ length: 35 }, (_, i) => 12 + i * 0.5), "marks", undefined, { percent: true }),
+    ).toThrow(/the title states 59/);
+  });
 });
 
 describe("applyStoryboard", () => {
