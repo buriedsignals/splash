@@ -7,7 +7,7 @@ function silentSession() {
   const session = {
     subscribe: () => () => {},
     prompt: async (text: string) => void prompts.push(text),
-    getLastAssistantText: () => "Would you like to proceed with the Chart medium?",
+    getLastAssistantText: () => `${"Would you like to proceed with the Chart medium?"} (turn ${prompts.length})`,
     abort: async () => {},
   };
   return { prompts, session };
@@ -56,7 +56,7 @@ describe("converse when a slot exists and nothing is chosen", () => {
     const session = {
       subscribe: () => () => {},
       prompt: async (text: string) => void prompts.push(text),
-      getLastAssistantText: () => "I cannot record Area for a Static chart. Would you like a Line chart instead?",
+      getLastAssistantText: () => `${"I cannot record Area for a Static chart. Would you like a Line chart instead?"} (turn ${prompts.length})`,
       abort: async () => {},
     };
     await converse({
@@ -89,7 +89,7 @@ describe("converse narrowing a stalled turn", () => {
     const session = {
       subscribe: () => () => {},
       prompt: async () => void offered.push([...active]),
-      getLastAssistantText: () => "Which medium would you like?",
+      getLastAssistantText: () => `Which medium would you like? (turn ${offered.length})`,
       abort: async () => {},
       getActiveToolNames: () => active,
       setActiveToolsByName: (names: string[]) => void (active = names),
@@ -367,7 +367,7 @@ describe("converse when the language is open and the journalist named one", () =
     const session = {
       subscribe: () => () => {},
       prompt: async (text: string) => void prompts.push(text),
-      getLastAssistantText: () => "The newsroom only publishes in French (`fr`) and German (`de`). Should we proceed with French (`fr`)?",
+      getLastAssistantText: () => `${"The newsroom only publishes in French (`fr`) and German (`de`). Should we proceed with French (`fr`)?"} (turn ${prompts.length})`,
       abort: async () => {},
     };
     await converse({
@@ -404,7 +404,7 @@ describe("converse after the language nudge", () => {
     const session = {
       subscribe: () => () => {},
       prompt: async () => void offered.push([...active]),
-      getLastAssistantText: () => "Should we proceed with French (`fr`)?",
+      getLastAssistantText: () => `${"Should we proceed with French (`fr`)?"} (turn ${offered.length})`,
       abort: async () => {},
       getActiveToolNames: () => active,
       setActiveToolsByName: (names: string[]) => void (active = names),
@@ -601,5 +601,45 @@ describe("converse when a refusal hands over a question the model does not ask",
 
   it("should hand the model the journalist's answer to that question", async () => {
     expect((await loop()).prompts[1]).toContain(`"${QUESTION}"`);
+  });
+});
+
+// sealed-itu-least-connected, Qwen3.5-9B (2026-11-24): the journalist answered "Video."; the model said it would
+// proceed with Video and sent that same message seven more times, never calling record_slot.
+describe("converse when the model sends the journalist the same message again", () => {
+  const SAME = "I recommend Static. However, since you've chosen Video, I'll proceed with that format. Shall we?";
+  const repeat = async () => {
+    const prompts: string[] = [];
+    const sent: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => SAME,
+      abort: async () => {},
+      getActiveToolNames: () => ["read_file", "record_slot"],
+      setActiveToolsByName: () => {},
+    };
+    const answers = ["Video.", "A chart.", "A chart."];
+    await converse({
+      session: session as never,
+      first: "Start.",
+      journalist: { answer: async (q: string) => (sent.push(q), answers[sent.length - 1] ?? "A chart.") },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => 'slot 1: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?"',
+      limits: { rounds: 3 },
+      log: [],
+      recordTools: ["record_slot"],
+    });
+    return { prompts, sent };
+  };
+
+  it("should not send the journalist the same message a second time", async () => {
+    expect((await repeat()).sent).toEqual([SAME]);
+  });
+
+  it("should hand the model the journalist's answers instead", async () => {
+    expect((await repeat()).prompts[2]).toContain('["Video."]');
   });
 });

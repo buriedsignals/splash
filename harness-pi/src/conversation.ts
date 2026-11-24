@@ -153,6 +153,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   const argsOf = new Map<string, string>();
   let lastRecord = "";
   const handedOver = new Map<string, number>();
+  let lastSent = "";
   let harnessAsks = "";
   const off = o.session.subscribe((e) => {
     if (e.type === "message_update" && /^(text_start|toolcall_start)$/.test(e.assistantMessageEvent?.type ?? "")) hush();
@@ -398,6 +399,16 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         recorded = 0;
         continue;
       }
+      // sealed-itu-least-connected, Qwen3.5-9B (2026-11-24): the journalist answered "Video."; the model said it
+      // would proceed and sent that same message seven more times, never calling record_slot.
+      if (recorded === 0 && said.trim() && said.trim() === lastSent) {
+        const answers = [o.dialogue.lastJournalist, ...(o.dialogue.history ?? []).map((h) => h.answer)].filter(Boolean).slice(0, 8).reverse();
+        prompt = `[harness] You wrote the journalist the same message as last turn, and nothing was recorded; it was not sent again. ${await o.gaps()} Their answers so far, oldest first: ${JSON.stringify(answers)}. Record what they answered with its record_ tool now, in their words.`;
+        o.log.push(`HARNESS: ${prompt}`);
+        narrow = true;
+        continue;
+      }
+      lastSent = said.trim();
       silent = recorded === 0 ? silent + 1 : 0;
       recorded = 0;
       const spoken = said.trim() || !offered ? said : `${offered}\n\nWhich one?`;
