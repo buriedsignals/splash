@@ -1179,3 +1179,29 @@ describe("a map medium for places no local map draws", () => {
     expect(meta().slots[0].medium).toBe("map");
   });
 });
+
+// sealed2-fr-europe-lowest, 12B on Osaurus (2026-11-24): the journalist answered "Static." to a medium question that
+// listed formats, record_slot took medium = "static", and every format after it was refused as "not a medium this
+// toolchain produces" — the model told the journalist static was impossible, eleven times.
+describe("record_slot medium that is not a medium", () => {
+  it("should refuse a format word as a medium and name the field it belongs to", async () => {
+    const tools = storyboardTools(bases, { lastJournalist: "Static.", lastProposal: "" } as never);
+    await expect(call(tools.recordSlot, { slot: "1", field: "medium", value: "static" })).rejects.toThrow(
+      /"static" is a format, not a medium.*field "format"/,
+    );
+  });
+  it("should refuse any other word and list the media", async () => {
+    const tools = storyboardTools(bases, { lastJournalist: "An infographic.", lastProposal: "" } as never);
+    await expect(call(tools.recordSlot, { slot: "1", field: "medium", value: "infographic" })).rejects.toThrow(
+      /chart, map or image/,
+    );
+  });
+});
+
+describe("record_slot medium in the journalist's words", () => {
+  it("should record the medium a sentence names", async () => {
+    const tools = storyboardTools(bases, { lastJournalist: "A map.", lastProposal: "" } as never);
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "A map." });
+    expect(meta().slots[0].medium).toBe("map");
+  });
+});

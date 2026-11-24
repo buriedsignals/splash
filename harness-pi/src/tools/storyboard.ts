@@ -572,6 +572,18 @@ export function storyboardTools(
           throw new Error(`slot ${slot} ${field} is already "${value}" — do not ask it again. Next: ${open[0] ?? "nothing is open on this slot"}`);
         throw new Error(`slot ${slot} ${field} is already "${value}". The journalist's last answer ${JSON.stringify(last.slice(0, 80))} answers a field still open — ${open.slice(0, 3).join(" | ")}: record it there.`);
       }
+      // A medium is what is drawn. sealed2-fr-europe-lowest (12B, Osaurus, 2026-11-24): medium = "static" was kept, and
+      // every format after it was refused as "not a medium this toolchain produces".
+      if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()])
+        value = Object.keys(MEDIUM_WORDS).find((k) => MEDIUM_WORDS[k].test(value)) ?? value;
+      if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()]) {
+        const asFormat = formatCode(value);
+        throw new Error(
+          ["static", "web", "video", "scrolly"].includes(asFormat)
+            ? `${JSON.stringify(value)} is a format, not a medium: record it with field "format" (record_slot ${slot} format ${asFormat}). The medium is what is drawn — ask the journalist whether this slot is a chart, a map or an image.`
+            : `${JSON.stringify(value)} is not a medium: the medium is what is drawn, chart, map or image — record the one the journalist names.`,
+        );
+      }
       // The medium is the journalist's: refused a format, the 12B once switched a chart slot to a map
       // nobody asked for, and looped on the same refusal.
       if (field === "medium" && MEDIUM_WORDS[value.toLowerCase()]) {
