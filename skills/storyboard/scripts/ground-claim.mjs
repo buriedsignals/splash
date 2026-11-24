@@ -1527,6 +1527,7 @@ function entityNamedIn(clause, rows) {
 }
 
 import { findYearColumn, panelShapeOf } from "./panel-shape.mjs"; // carried into intake and analyst
+import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 
 /** Every subject this panel names, as written, once each. */
 function panelEntityNames(rows, panel) {
@@ -2939,6 +2940,29 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
     within = ` within "${panel.periodColumn.name}" ${anchor}`;
   }
 
+  // A REGION IS A SLICE TOO (`regions.mjs`): "the lowest in Europe" is decided over Europe's rows,
+  // read by their ISO3 code. A region this table cannot slice is unverifiable, never the world's answer.
+  const region = regionScopeIn(sentence);
+  let members = null;
+  if (region) {
+    const iso3 = iso3ColumnOf(columns, scope);
+    const cannot = region.several
+      ? `this sentence names several regions (${region.several.join(", ")}), so which one holds the ${extremeName} is not one question`
+      : region.ambiguous
+        ? `"${region.name}" is not one set of countries — ${region.ambiguous}`
+        : iso3 === null
+          ? `this sentence scopes the ${extremeName} to ${region.name}, and the frozen table carries no ISO 3166-1 alpha-3 code column to read ${region.name}'s rows by`
+          : null;
+    if (cannot) return { claim, verdict: "unverifiable", detail: `${cannot}${refused}` };
+    members = (row) => region.members.has(String(row[iso3.name] ?? "").trim());
+    const inRegion = scope.filter(members);
+    const values = inRegion.map((r) => Number(r[valueColumn.name])).filter((v) => Number.isFinite(v));
+    if (values.length === 0)
+      return { claim, verdict: "unverifiable", detail: `no row${within} of ${region.name} carries a numeric value in column "${valueColumn.name}"${refused}` };
+    extremeValue = item.extreme === "min" ? Math.min(...values) : Math.max(...values);
+    within = `${within} among ${region.name}'s rows`;
+  }
+
   // The SENTENCE stands in for the clause when the marker's own clause is empty — a superlative can
   // sit in a clause that names nobody ("In 2023 the country with the longest ... was Monaco" puts the
   // subject after the verb), and reading the table's own keys out of the sentence is the whole point
@@ -2978,6 +3002,10 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
       detail: `row for "${resolved.name}" has no numeric value in column "${valueColumn.name}"${refused}`,
     };
   }
+  // Reading the region is a parse of the sentence; a subject outside it says the parse may be wrong
+  // as surely as the claim, so it is not called a contradiction.
+  if (members && !members(resolved.row))
+    return { claim, verdict: "unverifiable", detail: `"${resolved.name}" is not one of ${region.name}'s rows, so "the ${extremeName} in ${region.name}" cannot be about it${refused}` };
 
   const holds = value === extremeValue;
   return {
