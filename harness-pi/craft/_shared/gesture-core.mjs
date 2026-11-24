@@ -169,6 +169,7 @@ const RANK_WORDS = [
 ];
 
 /** A measure per resident, per capita or per 1,000…: its rows do not add up to a whole. */
+const SHARE = /%|per ?cent|pour ?cent|procent|\bshares?\b|\bproportion|\bone (?:\p{L}+ )?in (?:\d+|ten|five|four|three|two)\b|odsetek|pourcentage|\bpart\b|anteil/iu;
 const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u00a0]*\s*)?(resident|inhabitant|capita|person|people|head|habitant|mieszkań|einwohner|kopf|habitante|\d)|per capita|przeliczeniu|par habitant|pro kopf|\brate\b|wskaźnik/iu;
 
 // ── the core ──────────────────────────────────────────────────────────────────────────────────────
@@ -222,6 +223,11 @@ export function validateGestures(input) {
 function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   if (!rows?.length) throw new Error("the beat draws no row, so no gesture can name one: check the readings beat.mjs passes (names and values)");
   const additive = FAMILIES[family]?.additive !== false;
+  // Shares each of its own base (people online in each country) are not parts of one whole: rows that are all
+  // percentages and sum past 100 % add up to nothing. A bracket noted "796.3%" for eight countries' shares online
+  // (sealed-itu-least-connected, 12B, 2026-11-23) and was offered its own note as the fix, three times.
+  const ownShares = additive && rows.length > 1 && rows.every((r) => r.value >= 0 && r.value <= 100) && rows.reduce((t, r) => t + r.value, 0) > 100.5
+    && SHARE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
   // An empty note is no note: told to drop a note, a 12B wrote note: "" and was refused for it three times over.
   // A note is one line of type: told its note was too wide, a 12B broke it with newlines, and every family then refused
   // U+000A for 25 turns (gx-beeswarm video, mvg89).
@@ -463,6 +469,8 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (g.do === "bracket") {
       const s = sumOf(marks);
       own.push(s, ...marks.map((m) => valueOf.get(m)));
+      // How many rows the bracket holds ("the next 8") is a figure it draws.
+      if (marks.length > 1) own.push(marks.length);
       if (ofWhole) own.push((s / whole) * 100, s / whole);
       if (ofWhole) percents.push((s / whole) * 100);
       // Against a list of rows: their sum, the two together, and the marks' share of them.
@@ -584,6 +592,20 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         // 2026-11-18) printed "+30 points contre +0" for Suède's +2,1, and the 0 matched Suède's 0 TWh of oil.
         const changes = n.raw.startsWith("+") ? [...own, ...context.slice(0, context.length - facts.length)].map((f) => f * 10 ** scale) : figures;
         const pool = n.percent ? asPercent : changes.filter((f) => !gapPercents.some((p) => Math.abs(p * 10 ** scale - f) < 1e-9));
+        // Parts of one whole (a stack's cells for one country: "France · Gaz") do add: they share a key, group or series.
+        const rowOf = (m) => rows.find((r) => r.name === m) ?? {};
+        const oneWhole = ["key", "group", "series"].some((k) => marks.every((m) => rowOf(m)[k] !== undefined && String(rowOf(m)[k]) === String(rowOf(marks[0])[k])));
+        if (ownShares && !oneWhole && g.do === "bracket" && marks.length > 1 && matches(n, sumOf(marks))) {
+          const vs = marks.map((m) => valueOf.get(m));
+          const lo = formatLike(n, Math.min(...vs));
+          const hi = formatLike(n, Math.max(...vs));
+          const fixed = g.note.slice(0, n.index) + `${lo}\u2013${hi}` + g.note.slice(n.index + n.raw.length);
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `states ${n.raw}, the sum of ${marks.length} rows that are each a share of their own base: shares of different places do not add up — state their range instead: write "${fixed}"`,
+            { set: { index: i, field: "note", value: fixed } },
+          );
+        }
         if (pool.some((f) => matches(n, f))) continue;
         // A fix offers only what this gesture itself draws: a rank or a count may be stated, never substituted for a
         // figure ("4,3 beds fewer" was offered Mazowieckie's rank, "3,0").
@@ -633,6 +655,13 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             { set: { index: i, field: "note", value: undefined } },
           );
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);
+        // A fix equal to the note is no fix: the figure is drawn, but not as the kind of figure the note says.
+        if (fixed === g.note)
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `states ${n.raw}${n.percent ? " as a percentage" : ""}, and this ${g.do} draws ${n.raw} only as ${n.percent ? "a figure in the rows' own unit" : "a percentage"}: drop the note, or state a figure of its rows`,
+            { set: { index: i, field: "note", value: undefined } },
+          );
         throw new GestureRefusal(
           `gestures[${i}].note`,
           `states ${n.raw}, but the drawn rows give ${formatLike(n, best)} for this ${g.do}: write "${fixed}"`,
