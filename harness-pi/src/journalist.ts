@@ -82,6 +82,11 @@ export const SHEET_KEYS: Record<string, string> = {
 
 export type Sheet = Partial<Record<keyof typeof SHEET_KEYS, string>>;
 
+/** The classifier's model: the server's own name for the 12B (Osaurus refuses llama-server's alias). */
+export function classifierModel(env: Record<string, string | undefined>): string {
+  return env.SPLASH_LOCAL_MODEL ?? (env.SPLASH_ROUTE === "osaurus" ? "gemma-4-12b-it-optiq-4bit" : "gemma-4-12b");
+}
+
 export function scriptedJournalist(
   sheet: Sheet,
   { server = LOCAL_SERVER, timeoutMs = 120_000 } = {},
@@ -103,7 +108,7 @@ export function scriptedJournalist(
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           // llama-server ignores the name; Osaurus refuses a request without one ("Invalid request format").
-          model: process.env.SPLASH_LOCAL_MODEL ?? "gemma-4-12b",
+          model: classifierModel(process.env),
           temperature: 0,
           seed: 7,
           max_tokens: 8,
@@ -124,7 +129,14 @@ export function scriptedJournalist(
         .then((r) => r.json())
         .catch(() => ({}))) as {
         choices?: { message?: { content?: string } }[];
+        error?: { message?: string } | string;
       };
+      // A refusal is the environment, not a question nobody can classify: read as "other", it answered "I don't
+      // know." to every question of a sealed run (sealed2-fr-europe-lowest, Osaurus, 2026-11-24).
+      if (body.error)
+        throw new Error(
+          `the scripted journalist's classifier was refused by ${server}: ${typeof body.error === "string" ? body.error : body.error.message} (set SPLASH_LOCAL_MODEL to a model the server has)`,
+        );
       // The closing offers name themselves; the classifier read "another format" as the publication
       // format question and answered "Static." to it.
       const closing =

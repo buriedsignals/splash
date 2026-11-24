@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { scriptedJournalist } from "../src/journalist.ts";
+import { classifierModel, scriptedJournalist } from "../src/journalist.ts";
 
 // A local classifier that answers the way the 12B did live (gx-connected-scatter, 2026-11-11): the candidate
 // menu's last line read as the takeaway question, the survey's offer read as the subject question.
@@ -117,5 +117,36 @@ describe("scripted journalist, answers the classifier cannot override", () => {
     const ask =
       "The survey requires a secondary angle. Since your primary takeaway is about China, I propose:\n\n**Subject:** High-income vs. low-income emissions\n\nDoes this work as the survey subject?";
     expect(await j.answer(ask)).toBe("Yes.");
+  });
+});
+
+// sealed2-fr-europe-lowest on Osaurus (2026-11-24): the classifier asked for "gemma-4-12b", Osaurus answered
+// "Model 'gemma-4-12b' is not installed", the error read as "other", and the journalist said "I don't know." to the
+// takeaway question three times; the run stopped at G1 and measured nothing about the student.
+describe("classifierModel", () => {
+  it("should name the Osaurus 12B on the Osaurus route", () => {
+    expect(classifierModel({ SPLASH_ROUTE: "osaurus" })).toBe("gemma-4-12b-it-optiq-4bit");
+  });
+  it("should keep llama-server's name on the default route", () => {
+    expect(classifierModel({})).toBe("gemma-4-12b");
+  });
+  it("should let SPLASH_LOCAL_MODEL win", () => {
+    expect(classifierModel({ SPLASH_ROUTE: "osaurus", SPLASH_LOCAL_MODEL: "x" })).toBe("x");
+  });
+});
+
+describe("scripted journalist, a classifier the server refuses", () => {
+  it("should fail loud instead of answering the fallback", async () => {
+    const refusing = Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ error: { message: "Model 'gemma-4-12b' is not installed" } }, { status: 400 }),
+    });
+    try {
+      const j = scriptedJournalist({ other: "I don't know." }, { server: refusing.url.origin, timeoutMs: 2000 });
+      j.phase = "framing";
+      await expect(j.answer("If the reader keeps only one sentence, which one?")).rejects.toThrow(/not installed/);
+    } finally {
+      refusing.stop(true);
+    }
   });
 });
