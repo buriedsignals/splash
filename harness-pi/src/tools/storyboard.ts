@@ -330,6 +330,45 @@ export function formatCode(words: string): string {
   return words.trim();
 }
 
+/** One CSV line's cells, reading double-quoted cells that hold commas. */
+function csvCells(line: string): string[] {
+  const out: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) {
+      if (c === '"' && line[i + 1] === '"') (cell += '"'), i++;
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") out.push(cell.trim()), (cell = "");
+    else cell += c;
+  }
+  out.push(cell.trim());
+  return out;
+}
+
+/**
+ * The row holding the maximum or minimum of `column`, at the latest time `entity` has (the same rule as the craft's
+ * claimCheck): undefined when the data cannot say.
+ */
+export function extremeRow(csv: string, column: string, entity: string, shape: "maximum" | "minimum") {
+  const [head, ...lines] = csv.split(/\r?\n/).filter((l) => l.trim());
+  const header = csvCells(head ?? "");
+  const rows = lines.map(csvCells);
+  const col = header.indexOf(column);
+  const named = header.findIndex((_, i) => i !== col && rows.some((r) => r[i] === entity));
+  if (col < 0 || named < 0) return undefined;
+  const time = header.findIndex((c, i) => i !== col && /^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period)$/i.test(c));
+  const times = time < 0 ? [] : rows.filter((r) => r[named] === entity).map((r) => Number(r[time])).filter(Number.isFinite);
+  const now = times.length ? Math.max(...times) : undefined;
+  const live = rows.filter((r) => (now === undefined || Number(r[time]) === now) && r[col] !== "" && Number.isFinite(Number(r[col])));
+  if (!live.length) return undefined;
+  const best = live.reduce((b, r) => ((shape === "maximum" ? Number(r[col]) > Number(b[col]) : Number(r[col]) < Number(b[col])) ? r : b));
+  return { name: best[named], value: Number(best[col]), when: now === undefined ? "" : ` in ${now}` };
+}
+
 export function storyboardTools(
   bases: Bases,
   dialogue: Dialogue,
@@ -875,6 +914,16 @@ export function storyboardTools(
         if (/,|\+|\bsum\b|\btogether\b|\bcombined\b/i.test(name))
           throw new Error(`${JSON.stringify(name)} is several rows, not one: no shape compares a row with a sum of rows. Record shape none with no column, entity or versus; the takeaway keeps the journalist's words.`);
         throw new Error(`${JSON.stringify(name)} is not a row in source/data.csv: write the row's name exactly as the data spells it, or record shape none if the claim is about no single row.`);
+      }
+      // A maximum or minimum the data gives to another row the journalist named is that row's: "a minimum … in 2023:
+      // Macao" recorded as South Korea, from the takeaway, failed every render's check() (sealed2-fr-korea-lowest,
+      // 2026-11-24). Only a row the journalist named is proposed: the source may hold aggregates the analyst drops.
+      if ((shape === "maximum" || shape === "minimum") && column && entity) {
+        const top = extremeRow(csv, column, entity, shape);
+        if (top && top.name !== entity && answers.some((a) => (a ?? "").includes(top.name)))
+          throw new Error(
+            `the data does not make ${JSON.stringify(entity)} the ${shape === "maximum" ? "highest" : "lowest"} ${column}${top.when}: ${top.name} is, at ${top.value}, and the journalist named it. Do not ask again: record entity ${JSON.stringify(top.name)} with shape ${shape} and column ${column}.`,
+          );
       }
       // A measure computed from two columns (beds per resident) is code's to record, read from the journalist's
       // answer: the E4B drew absolute beds under a per-resident title (stress-ad, 2026-11-12).

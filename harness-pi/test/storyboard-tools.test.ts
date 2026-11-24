@@ -425,6 +425,27 @@ describe("claim shape", () => {
     expect(meta().claimRatio).toBeUndefined();
   });
 
+  // sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): the journalist answered "a minimum … in 2023: Macao", the model
+  // recorded South Korea from the takeaway, and the craft's check() refused every render for 15 minutes.
+  it("should refuse an extreme the data gives to the row the journalist named, and name that row", async () => {
+    dialogue.lastJournalist = "It is a maximum, about the column trips_millions in 2025: Lisboa.";
+    await expect(
+      call(storyboardTools(bases, dialogue).recordClaim, { shape: "maximum", column: "trips_millions", entity: "Porto" }),
+    ).rejects.toThrow(/Lisboa.*214.*record entity "Lisboa"/);
+  });
+
+  it("should record the extreme the data gives to the named row", async () => {
+    dialogue.lastJournalist = "It is a maximum, about the column trips_millions in 2025: Lisboa.";
+    await call(storyboardTools(bases, dialogue).recordClaim, { shape: "maximum", column: "trips_millions", entity: "Lisboa" });
+    expect(meta().claimEntity).toBe("Lisboa");
+  });
+
+  it("should leave an extreme to the craft when the row holding it is one the journalist never named", async () => {
+    dialogue.lastJournalist = "It is a maximum, about the column trips_millions: Porto.";
+    await call(storyboardTools(bases, dialogue).recordClaim, { shape: "maximum", column: "trips_millions", entity: "Porto" });
+    expect(meta().claimEntity).toBe("Porto");
+  });
+
   it("should refuse an entity that is not a row of the data", async () => {
     dialogue.lastJournalist = "A maximum, Lisbon, trips_millions.";
     await expect(
