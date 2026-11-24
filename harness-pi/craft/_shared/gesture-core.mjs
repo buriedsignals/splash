@@ -388,7 +388,14 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     const ofWhole = g.of === "whole";
     const needsMark = ["highlight", "name", "annotate", "compare", "bracket", "zoom"];
     if (needsMark.includes(g.do) && !marks.length)
-      throw new GestureRefusal(`gestures[${i}]`, `${g.do} needs the row it acts on: give mark`, {
+      throw new GestureRefusal(
+        `gestures[${i}]`,
+        // A key that is present but undefined is an expression that read nothing (`subjects[0].name` over a list of
+        // names: sealed2-fr-korea-lowest); "give mark" reads as already done, so say what the value came out as.
+        ("mark" in g && g.mark === undefined) || ("marks" in g && g.marks === undefined)
+          ? `${g.do}'s ${"mark" in g ? "mark" : "marks"} came out undefined: the expression that sets it reads a field the value does not have. Set it to a row name`
+          : `${g.do} needs the row it acts on: give mark`,
+        {
         set: { index: i, field: "mark", value: [...entities][0] ?? rows[0].name },
       });
 
