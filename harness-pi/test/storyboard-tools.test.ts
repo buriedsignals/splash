@@ -1314,3 +1314,14 @@ describe("a size recorded in the journalist's casing", () => {
     expect(meta().slots[0].size).toBe("landscape");
   });
 });
+
+describe("the format question names who decides reach", () => {
+  // sealed2-fr-korea-lowest run g (12B, Osaurus, 2026-11-24): with no propose_formats tool, the 12B told the journalist
+  // twice that a chart cannot be a video, which is false, and recorded nothing until the harness stepped in.
+  it("should tell the model that the record tool, not it, says whether a format can be drawn", async () => {
+    const { gapsForModel } = await import("../src/tools/storyboard.ts");
+    expect(gapsForModel(["slot 1: format is missing — gate 2b never closed"])[0]).toMatch(
+      /never tell the journalist a format is unavailable.*record_slot/i,
+    );
+  });
+});

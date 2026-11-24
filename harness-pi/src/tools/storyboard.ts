@@ -194,7 +194,7 @@ export function gapsForModel(gaps: string[]): string[] {
         : /proves is missing/.test(g)
           ? `${g.split(":")[0]}: proves is missing — it is filled from the takeaway once that is recorded`
           : /format is missing/.test(g)
-            ? `${g.split(":")[0]}: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?", then record_slot ${g.split(":")[0].replace("slot ", "")} format`
+            ? `${g.split(":")[0]}: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?", then record_slot ${g.split(":")[0].replace("slot ", "")} format with their answer. Offer all four and never tell the journalist a format is unavailable: there is no propose_formats tool, and record_slot answers whether their format can be drawn`
           : /never confirmed reachable/.test(g)
             ? `${g.split(":")[0]}: reachable is filled by record_slot format`
           : /size is missing/.test(g)
