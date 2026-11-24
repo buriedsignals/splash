@@ -1,0 +1,46 @@
+import { existsSync, readFileSync } from "node:fs";
+
+type Table = { columns: { name: string; type: string }[]; rows: unknown[][] };
+
+// OWID codes Kosovo OWID_KOS: a country with no ISO code, not an aggregate (same rule as guards.mjs assertNoAggregates).
+const iso = (v: unknown) => /^([A-Z]{3}|OWID_KOS)$/.test(String(v ?? ""));
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Countries and aggregates told apart by a code column, said before the model writes a line: the render refuses an
+ * aggregate among countries, and a 12B that met that refusal listed aggregates by hand and missed one, ten renders
+ * running (sealed-itu-online-extremes, 2026-11-23). An aggregate the storyboard names stays.
+ */
+function aggregateLine(table: Table, told: string): string {
+  const code = table.columns.findIndex((_, c) => table.rows.filter((r) => iso(r[c])).length >= table.rows.length * 0.6);
+  if (code < 0) return "";
+  const name = table.columns.findIndex((c, i) => i !== code && c.type !== "number");
+  if (name < 0) return "";
+  const aggregates = [...new Set(table.rows.filter((r) => !iso(r[code]) && r[name]).map((r) => String(r[name])))];
+  if (!aggregates.length) return "";
+  const lower = told.toLowerCase();
+  const named = aggregates.filter((a) => new RegExp(`(?<![\\p{L}])${escape(a.toLowerCase())}(?![\\p{L}])`, "u").test(lower));
+  const col = table.columns[code].name;
+  const shown = aggregates.slice(0, 12).map((a) => JSON.stringify(a)).join(", ") + (aggregates.length > 12 ? `, and ${aggregates.length - 12} more` : "");
+  const keep = named.length ? ` except ${named.map((a) => JSON.stringify(a)).join(", ")}, which the storyboard names — keep ${named.length > 1 ? "those rows" : "that row"} as data.json holds ${named.length > 1 ? "them" : "it"}` : "";
+  return `data.json mixes ${aggregates.length} aggregates (${shown}) with countries. Never draw an aggregate among countries${keep}: keep a country row with .filter((row) => /^([A-Z]{3}|OWID_KOS)$/.test(row[table.columns.findIndex((c) => c.name === "${col}")])), never with a list of names you write.\n`;
+}
+
+/**
+ * The few-valued text columns of data.json and their values, put in front of the craft prompt: a table with several
+ * rows per year (by location, by sex) must be filtered to one series, and the 12B twice drew all of them as one line
+ * before it read the columns.
+ */
+export function dataSummary(path: string, told: string): string {
+  if (!existsSync(path)) return "";
+  const table = JSON.parse(readFileSync(path, "utf8")) as Table;
+  const lines = table.columns.flatMap((c, i) => {
+    if (c.type === "number") return [];
+    const values = [...new Set(table.rows.map((r) => r[i]).filter((v) => v !== null && v !== "").map(String))];
+    return values.length > 1 && values.length <= 6 ? [`- ${c.name}: ${values.map((v) => JSON.stringify(v)).join(", ")}`] : [];
+  });
+  const shape = `data.json is { columns: [{ name, type }], rows: [[...]] } — each row is an ARRAY of cells in column order; read a cell as row[table.columns.findIndex((c) => c.name === "${table.columns.find((c) => c.type === "number")?.name ?? "name"}")]. Columns: ${table.columns.map((c) => c.name).join(", ")}.\n`;
+  return shape + aggregateLine(table, told) + (lines.length
+    ? `data.json has ${table.rows.length} rows, and these text columns split them into groups. For EACH column below keep ONE value — the one covering everything (a total, "all", "both"…) unless the takeaway names a group — so each year or category has exactly one row:\n${lines.join("\n")}\nRead columns by name (columns.findIndex), never by a typed index.\n\n`
+    : "\n");
+}

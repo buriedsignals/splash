@@ -27,6 +27,7 @@ import {
 } from "../../skills/deliver/scripts/output-review.mjs";
 import { craftBriefing, craftReads, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback } from "./craft-kit.ts";
 import { converse } from "./conversation.ts";
+import { dataSummary } from "./data-summary.ts";
 import { checkEditorProposals, describeProposals, editorBrief } from "./editor-check.ts";
 import type { Journalist } from "./journalist.ts";
 import { openReviewPage } from "./review-page.ts";
@@ -349,25 +350,6 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     return res.stop;
   }
 
-  /**
-   * The few-valued text columns of data.json and their values, put in front of the craft prompt: a
-   * table with several rows per year (by location, by sex) must be filtered to one series, and the
-   * 12B twice drew all of them as one line before it read the columns.
-   */
-  function dataSummary(path: string): string {
-    if (!existsSync(path)) return "";
-    const table = JSON.parse(readFileSync(path, "utf8")) as { columns: { name: string; type: string }[]; rows: unknown[][] };
-    const lines = table.columns.flatMap((c, i) => {
-      if (c.type === "number") return [];
-      const values = [...new Set(table.rows.map((r) => r[i]).filter((v) => v !== null && v !== "").map(String))];
-      return values.length > 1 && values.length <= 6 ? [`- ${c.name}: ${values.map((v) => JSON.stringify(v)).join(", ")}`] : [];
-    });
-    const shape = `data.json is { columns: [{ name, type }], rows: [[...]] } — each row is an ARRAY of cells in column order; read a cell as row[table.columns.findIndex((c) => c.name === "${table.columns.find((c) => c.type === "number")?.name ?? "name"}")]. Columns: ${table.columns.map((c) => c.name).join(", ")}.\n`;
-    return shape + (lines.length
-      ? `data.json has ${table.rows.length} rows, and these text columns split them into groups. For EACH column below keep ONE value — the one covering everything (a total, "all", "both"…) unless the takeaway names a group — so each year or category has exactly one row:\n${lines.join("\n")}\nRead columns by name (columns.findIndex), never by a typed index.\n\n`
-      : "\n");
-  }
-
   async function craftPhase(): Promise<string | null> {
     const meta = storyboardMeta(o.storyDir);
     const slot = (meta.slots ?? [])[0];
@@ -488,7 +470,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
     // The 12B often says DONE, or stops, while its beat still refuses to render. The harness renders
     // the beat itself and hands the exact refusal back in the SAME session (its context intact), up to
     // three times, instead of opening a new session that starts from nothing.
-    let prompt = `${dataSummary(join(beatDir, "data.json"))}${choice.gestures ? claimBlock(meta as unknown as Record<string, unknown>) : ""}Slot ${beat} of ${o.storyDir} is a ${slot.format ?? "static"} "${slot.chosen}" ${slot.medium ?? "chart"} beat, prepared at beats/${beat}/. The confirmed takeaway is the title, word for word${meta.takeaway ? `: "${meta.takeaway}"` : " (in STORYBOARD.md)"}. Write every word on the plate (eyebrow, labels, unit, standfirst, alt) in the story's language, "${meta.language ?? "en"}", whatever language the data's column names are in. Draw the measure the takeaway is about: a takeaway about a rate, share or ranking per resident draws that computed measure, not the raw column. Write beats/${beat}/beat.mjs as CONTRACT.md says${typedStaging ? ` — its readings and words only: no gestures and no check() (the kit computes the check from the recorded claim); then declare the staging with record_gestures, naming marks only from the names it offers` : choice.gestures ? ` with its gestures list and no check() (the kit computes the check from the recorded claim)` : ""}, render it with render_beat (beat "${beat}", format "${slot.format ?? "static"}"), look at the PNG, fix what is wrong, and reply DONE when the render is right.${craftBriefing(beatDir, beat)}`;
+    let prompt = `${dataSummary(join(beatDir, "data.json"), [meta.takeaway, meta.subject, meta.comparison].filter(Boolean).join(" "))}${choice.gestures ? claimBlock(meta as unknown as Record<string, unknown>) : ""}Slot ${beat} of ${o.storyDir} is a ${slot.format ?? "static"} "${slot.chosen}" ${slot.medium ?? "chart"} beat, prepared at beats/${beat}/. The confirmed takeaway is the title, word for word${meta.takeaway ? `: "${meta.takeaway}"` : " (in STORYBOARD.md)"}. Write every word on the plate (eyebrow, labels, unit, standfirst, alt) in the story's language, "${meta.language ?? "en"}", whatever language the data's column names are in. Draw the measure the takeaway is about: a takeaway about a rate, share or ranking per resident draws that computed measure, not the raw column. Write beats/${beat}/beat.mjs as CONTRACT.md says${typedStaging ? ` — its readings and words only: no gestures and no check() (the kit computes the check from the recorded claim); then declare the staging with record_gestures, naming marks only from the names it offers` : choice.gestures ? ` with its gestures list and no check() (the kit computes the check from the recorded claim)` : ""}, render it with render_beat (beat "${beat}", format "${slot.format ?? "static"}"), look at the PNG, fix what is wrong, and reply DONE when the render is right.${craftBriefing(beatDir, beat)}`;
     let final: { exitCode: number; stdout: string; stderr: string; timedOut?: boolean } = { exitCode: 1, stdout: "", stderr: unwrittenBeat(beatDir, beat) };
     // A still, a page or a scrolly renders in about a minute; only a video (a map video up to 7.5) needs the 12.
     const renderMinutes = String(slot?.format ?? "static") === "video" ? 12 : 6;
