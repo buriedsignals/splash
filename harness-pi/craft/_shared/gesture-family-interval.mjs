@@ -5,7 +5,7 @@
 // do not add up to a whole: `additive: false` (a bracket or count is refused by the core).
 //
 // Browser-safe: no Node module (the video bundle and the scrolly page import it).
-import { GestureRefusal } from "./gesture-core.mjs";
+import { GestureRefusal, valueSaid } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 import { keyedHooks, noteItems, placeNotes, textBox } from "./gesture-keyed.mjs";
 
@@ -55,7 +55,7 @@ export function intervalHooks({ first, last }) {
       if (g.do === "reference") {
         const v = Number(g.value);
         if (!Number.isFinite(v) || v < first || v > last + 1)
-          throw new GestureRefusal(`gestures[${ctx.index}].value`, `a reference on a gantt is a year on its axis, ${first} to ${last}; ${g.value} is not on it`, {
+          throw new GestureRefusal(`gestures[${ctx.index}].value`, `a reference on a gantt is a year on its axis, ${first} to ${last}; ${valueSaid(g.value)} is not on it`, {
             set: { index: ctx.index, field: "value", value: Math.min(last, Math.max(first, Math.round(Number.isFinite(v) ? v : first))) },
           });
       }

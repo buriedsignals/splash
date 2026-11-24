@@ -13,7 +13,7 @@
 //   · the family hooks the core runs (figures, refuse).
 //
 // Browser-safe: no Node module (the video bundle and the scrolly drive import it).
-import { GestureRefusal, applyFix, figuresIn, validateGestures } from "./gesture-core.mjs";
+import { GestureRefusal, applyFix, figuresIn, validateGestures, valueSaid } from "./gesture-core.mjs";
 import { fitCamera, registerGeoVariant, zoomFactor } from "./gesture-family-geo.mjs";
 
 /** slug → the variant's short id, as the components' `variant` prop names it. */
@@ -274,7 +274,7 @@ export function createGeoPoint({ variant, marks, bounds = null, span = { lon: 2.
         const v = Number(g.value);
         const top = field?.deepest ?? Math.max(...marks.map((m) => m.value));
         if (!(v > 0 && v < top))
-          throw new GestureRefusal(`gestures[${i}].value`, `a reference is an isoline of the field, and ${g.value} is outside it (0 to ${Math.round(top)}): give a value inside, e.g. ${Math.round(field?.median ?? top / 2)}`, {
+          throw new GestureRefusal(`gestures[${i}].value`, `a reference is an isoline of the field, and ${valueSaid(g.value)} is outside it (0 to ${Math.round(top)}): give a value inside, e.g. ${Math.round(field?.median ?? top / 2)}`, {
             set: { index: i, field: "value", value: Math.round(field?.median ?? top / 2) },
           });
       }

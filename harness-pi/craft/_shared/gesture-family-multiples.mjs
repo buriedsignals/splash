@@ -6,7 +6,7 @@
 // panels are values of different entities (a share, a rate) that do not add up to a whole: `additive: false`.
 //
 // Browser-safe: no Node module.
-import { GestureRefusal } from "./gesture-core.mjs";
+import { GestureRefusal, valueSaid } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 import { keyedHooks, noteItems, placeNotes, textBox } from "./gesture-keyed.mjs";
 
@@ -71,7 +71,7 @@ export function multiplesHooks({ panels, ceiling }) {
       if (g.do === "reference") {
         const v = Number(g.value);
         if (!Number.isFinite(v) || v < Math.min(0, ...panels.flatMap((p) => p.bars.map((b) => b.value))) || v > top * 1.25)
-          throw new GestureRefusal(`gestures[${ctx.index}].value`, `${g.value} is off the panels' one scale (0 to ${top}): a rule there would be drawn where no bar can reach`, { remove: ctx.index });
+          throw new GestureRefusal(`gestures[${ctx.index}].value`, `${valueSaid(g.value)} is off the panels' one scale (0 to ${top}): a rule there would be drawn where no bar can reach`, { remove: ctx.index });
       }
     },
   });

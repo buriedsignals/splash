@@ -13,7 +13,7 @@
 // The family's locks (GRAMMAR.md §8): the colour domain is fixed (no-let-colour-scale) — no gesture moves a break, and no
 // rescale exists here; a reorder moves only the rows the claim names (no-reorder-rows-claim), every other row keeps its
 // relative order; a calendar's order is the calendar's and never moves.
-import { figuresIn, formatLike, GestureRefusal } from "./gesture-core.mjs";
+import { figuresIn, formatLike, GestureRefusal, valueSaid } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 
 export const FAMILY = "cell";
@@ -373,18 +373,18 @@ export function cellHooks(grid) {
           throw new GestureRefusal(`gestures[${i}].value`, `a trace outlines the longest run of cells at or above a value: give value, the threshold the takeaway names`, { remove: i });
         const r = traceRun(grid, g);
         if (r.length < 1)
-          throw new GestureRefusal(`gestures[${i}].value`, `no cell${g.along ? ` along ${g.along}` : ""} reaches ${g.value}, so the trace would outline nothing: drop it, or give the threshold the takeaway names`, { remove: i });
+          throw new GestureRefusal(`gestures[${i}].value`, `no cell${g.along ? ` along ${g.along}` : ""} reaches ${valueSaid(g.value)}, so the trace would outline nothing: drop it, or give the threshold the takeaway names`, { remove: i });
         // A trace's note counts its run: a whole number it states that the run does not give is a miscount, fixed to the
         // run's own length (on a grid of many cells the core would read it as some other cell's value and drop the note).
         const datedFix = grid.variant === "calendar-heatmap" ? calendarTraceNote(grid, g, r) : null;
         if (datedFix !== null)
-          throw new GestureRefusal(`gestures[${i}].note`, `does not state the run at or above ${g.value}: it is ${r.length} days long, from ${r.from.day} ${grid.rows[r.from.r].label} to ${r.to.day} ${grid.rows[r.to.r].label}: write "${datedFix}"`, { set: { index: i, field: "note", value: datedFix } });
+          throw new GestureRefusal(`gestures[${i}].note`, `does not state the run at or above ${valueSaid(g.value)}: it is ${r.length} days long, from ${r.from.day} ${grid.rows[r.from.r].label} to ${r.to.day} ${grid.rows[r.to.r].label}: write "${datedFix}"`, { set: { index: i, field: "note", value: datedFix } });
         const own = traceFigures(grid, g);
         for (const n of grid.variant === "calendar-heatmap" ? [] : figuresIn(g.note ?? "")) {
           if (n.percent || own.some((f) => Math.abs(n.value - f) <= 0.5 * 10 ** -n.decimals + 1e-9)) continue;
           if (!Number.isInteger(n.value)) continue;
           const fixed = g.note.slice(0, n.index) + String(r.length) + g.note.slice(n.index + n.raw.length);
-          throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the run at or above ${g.value} is ${r.length} long: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
+          throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but the run at or above ${valueSaid(g.value)} is ${r.length} long: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
         }
       }
       if (g.do === "reference") {

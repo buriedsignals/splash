@@ -18,7 +18,7 @@
 // family's figures hook supplies.
 //
 // Browser-safe: no Node module (the video bundle and the scrolly drive import it).
-import { figuresIn, formatLike, GestureRefusal } from "./gesture-core.mjs";
+import { figuresIn, formatLike, GestureRefusal, valueSaid } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 import { areaWeightedMean } from "./country-areas.mjs";
 
@@ -407,8 +407,12 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
         const v = Number(g.value);
         if (!BREAKS.length)
           throw new GestureRefusal(`gestures[${i}]`, `this map has no class limits for a reference to sit on: drop it`, { remove: i });
+        if (g.value == null || g.value === "" || !Number.isFinite(v))
+          throw new GestureRefusal(`gestures[${i}].value`, `a reference needs a value, and this one has ${g.value == null || g.value === "" ? "none" : `"${valueSaid(g.value)}", not a number`}: on a map a reference is a class floor, one of the class limits (${BREAKS.join(", ")}): give value ${BREAKS[Math.floor(BREAKS.length / 2)]}`, {
+            set: { index: i, field: "value", value: BREAKS[Math.floor(BREAKS.length / 2)] },
+          });
         if (!BREAKS.some((b) => Math.abs(b - v) < 1e-9))
-          throw new GestureRefusal(`gestures[${i}].value`, `on a map a reference is a class floor, and ${g.value} is not one of the class limits (${BREAKS.join(", ")}): give value ${nearestBreak(v)}, or set breaks to include ${g.value}`, {
+          throw new GestureRefusal(`gestures[${i}].value`, `on a map a reference is a class floor, and ${valueSaid(g.value)} is not one of the class limits (${BREAKS.join(", ")}): give value ${nearestBreak(v)}, or set breaks to include ${valueSaid(g.value)}`, {
             set: { index: i, field: "value", value: nearestBreak(v) },
           });
       }

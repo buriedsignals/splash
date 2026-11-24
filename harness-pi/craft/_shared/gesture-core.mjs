@@ -112,6 +112,11 @@ const SCALES = [0, -3, -6, -9, -12, 3, 6, 9, 12, -2, 2];
 const matches = (n, f) =>
   (n.value !== 0 || f === 0) && [f, ...(n.exp ? [f / 10 ** n.exp] : [])].some((x) => Math.abs(n.value - x) <= 0.5 * 10 ** -n.decimals + 1e-9);
 
+/** A gesture's value as a refusal says it: a missing one is named missing, never printed as "undefined". */
+export function valueSaid(v) {
+  return v == null || v === "" ? "the missing value" : String(v);
+}
+
 export function formatLike(n, f) {
   const [whole, part] = Math.abs(f).toFixed(n.decimals).split(".");
   const body = n.grouped
@@ -508,7 +513,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     // A rule sits on the drawn measure's axis: one placed at another column's figure draws it as if it were that
     // measure (a 12B ruled Centro's raw count, 412, across a per-100,000 axis). Said in a note it stays true.
     if (g.do === "reference" && g.axis !== "x" && !rows.some((r) => Math.abs(r.value - Number(g.value)) < 1e-9) && Object.values(claim.facts ?? {}).flat().some((f) => Math.abs(f - Number(g.value)) < 1e-9))
-      throw new GestureRefusal(`gestures[${i}].value`, `${g.value} is a figure of another column, not of the measure the axis draws: write it in a note on its row (annotate) instead of a rule`, { remove: i });
+      throw new GestureRefusal(`gestures[${i}].value`, `${valueSaid(g.value)} is a figure of another column, not of the measure the axis draws: write it in a note on its row (annotate) instead of a rule`, { remove: i });
     if (g.do === "rescale") own.push(Number(g.value));
     // The family's own figures (a crossing, a slope, a median) and conflicts, from its kit.
     const ctx = { marks, of, valueOf, rows, claim, index: i };

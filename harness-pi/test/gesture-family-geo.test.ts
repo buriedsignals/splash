@@ -328,6 +328,20 @@ describe("choropleth", () => {
     );
     expect(e.fix).toEqual({ set: { index: 0, field: "value", value: 94 } });
   });
+  // sealed-cm-map-2024 (12B, 2026-11-23): a reference with no value was refused as "undefined is not one of the class
+  // limits … set breaks to include undefined", three times; the model never learned the value was missing.
+  it("should name a reference's missing value as missing, never as undefined", () => {
+    const e = refusalOf(() =>
+      stageGeo({ gestures: [{ do: "reference" }], geo: choropleth(), format: "static", claim: LOWCARBON }),
+    );
+    expect(e.message).not.toContain("undefined");
+  });
+  it("should offer a class limit for a reference that has no value", () => {
+    const e = refusalOf(() =>
+      stageGeo({ gestures: [{ do: "reference" }], geo: choropleth(), format: "static", claim: LOWCARBON }),
+    );
+    expect(e.message).toContain(`give value ${e.fix.set.value}`);
+  });
   it("should compose distinct plate fields for a filter, a name and a reference", () => {
     const geo = choropleth();
     const keys = above(geo, 94);
