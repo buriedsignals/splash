@@ -1151,3 +1151,31 @@ describe("candidates from the reader's need", () => {
     expect(gapsForModel(["slot 1: no narrow intent was named"])[0]).toMatch(/relationship between measures, part-to-whole, sequence or flow, or location\?/);
   });
 });
+
+describe("a map medium for places no local map draws", () => {
+  // sealed-itu-online-extremes, Qwen3.5-9B (2026-11-24): a map was recorded for Burundi and the Gulf states, and the
+  // craft stage spent 70 minutes on bubble-map kits that carry Europe and its neighbours only.
+  const world = async (takeaway: string) => {
+    writeFileSync(
+      join(bases.storyDir, "source", "data.csv"),
+      "entity,code,year,share\nBurundi,BDI,2024,8.6\nBahrain,BHR,2024,100\nFrance,FRA,2024,87\nGermany,DEU,2024,93\n",
+    );
+    dialogue.lastJournalist = takeaway;
+    await call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: takeaway });
+  };
+
+  it("should record a chart and name the places the maps do not carry", async () => {
+    await world("In 2024 the share online ranged from 8.6 per cent in Burundi to 100 per cent in Bahrain.");
+    dialogue.lastJournalist = "A map.";
+    const out = await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "medium", value: "map" });
+    expect(meta().slots[0].medium).toBe("chart");
+    expect(out.content[0].text).toMatch(/maps draw Europe and its neighbours only.*Burundi, Bahrain.*recorded medium chart instead.*tell the journalist/);
+  });
+
+  it("should record the map when every place the takeaway names is on the maps", async () => {
+    await world("In 2024 Germany stood at 93 per cent, France at 87.");
+    dialogue.lastJournalist = "A map.";
+    await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "medium", value: "map" });
+    expect(meta().slots[0].medium).toBe("map");
+  });
+});

@@ -31,6 +31,7 @@ import {
   SIZED_FORMATS,
 } from "../../../skills/splash/scripts/gate-contract.mjs";
 import { adapterFor } from "../adapters.ts";
+import { offMapPlaces } from "../map-coverage.ts";
 import { FAMILY_MENU, FAMILY_QUESTION, familyByNumber, familyFor, needMenu, needsFor, readNeeds, resolveNeed } from "../chart-choice.ts";
 import type { Bases } from "./fs.ts";
 
@@ -708,7 +709,19 @@ export function storyboardTools(
         }
       }
       if (field === "intent") familyRead.delete(slot);
+      // The local map kits carry Europe and its neighbours only: a map of Burundi and the Gulf states reached the craft
+      // stage and failed there after 70 minutes (sealed-itu-online-extremes, Qwen3.5-9B, 2026-11-24).
+      let offMap = "";
+      if (field === "medium" && String(value).toLowerCase() === "map") {
+        const m = parseStoryboard(readFileSync(path, "utf8")).meta as unknown as Record<string, unknown>;
+        const off = offMapPlaces(bases.storyDir, [m.takeaway, m.subject, m.comparison, currentSlot(slot)?.proves].map((t) => String(t ?? "")));
+        if (off.length) {
+          fields.medium = "chart";
+          offMap = `this local harness's maps draw Europe and its neighbours only, and ${off.slice(0, 4).join(", ")}${off.length > 4 ? ` and ${off.length - 4} more` : ""} are not on them: recorded medium chart instead. In your next message, tell the journalist in one sentence that the map cannot be drawn here and the slot is a chart. `;
+        }
+      }
       await mutateStoryboard(path, { slot: { id: slot, fields } });
+      if (offMap) return text(`${offMap}${await status()}`);
       return text(`recorded slot ${slot} ${field}. ${await status()}`);
     },
   });
