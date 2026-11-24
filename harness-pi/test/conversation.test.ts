@@ -551,3 +551,55 @@ describe("converse on a provider failure", () => {
     expect((await go()).prompts).toEqual(["Start the storyboard.", "Start the storyboard.", "Start the storyboard."]);
   });
 });
+
+// sealed-cm-world-fall, 12B (2026-11-23): record_hand was refused twelve times with "they wrote no date: ask them",
+// each call with another invented date, so no two refusals were the same failure; the 12B never asked, and the
+// storyboard ended on the turn cap. A refusal that hands over its question is put to the journalist by the harness
+// once the model has been told it twice.
+describe("converse when a refusal hands over a question the model does not ask", () => {
+  type Ev = { type: string; toolName?: string; isError?: boolean; result?: unknown };
+  const QUESTION = "What date is the data as of?";
+  const loop = async () => {
+    let listener: (e: Ev) => void = () => {};
+    let aborted = false;
+    let n = 0;
+    const prompts: string[] = [];
+    const asked: string[] = [];
+    const session = {
+      subscribe: (l: (e: Ev) => void) => ((listener = l), () => {}),
+      prompt: async (text: string) => {
+        prompts.push(text);
+        aborted = false;
+        for (let k = 0; k < 4 && !aborted; k++)
+          listener({
+            type: "tool_execution_end",
+            toolName: "record_hand",
+            isError: true,
+            result: { content: [{ text: `effectiveDate must be a date the journalist wrote, and they wrote no date (2024-05-2${n++}): ask the journalist "${QUESTION}", and end your turn` }] },
+          });
+      },
+      getLastAssistantText: () => "I recorded the date.",
+      abort: async () => void (aborted = true),
+    };
+    await converse({
+      session: session as never,
+      first: "Start.",
+      journalist: { answer: async (q: string) => (asked.push(q), "The data runs to 2024.") },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "effectiveDate is missing",
+      limits: { rounds: 2, toolCalls: 500 },
+      log: [],
+    });
+    return { prompts, asked };
+  };
+
+  it("should put the refusal's own question to the journalist", async () => {
+    expect((await loop()).asked[0]).toBe(QUESTION);
+  });
+
+  it("should hand the model the journalist's answer to that question", async () => {
+    expect((await loop()).prompts[1]).toContain(`"${QUESTION}"`);
+  });
+});

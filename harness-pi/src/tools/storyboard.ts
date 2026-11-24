@@ -512,7 +512,7 @@ export function storyboardTools(
           throw new Error(
             written.length
               ? `effectiveDate must be a date the journalist wrote; ${JSON.stringify(value)} is not one — the dates they wrote: ${written.map((d) => JSON.stringify(d)).join(", ")}`
-              : `effectiveDate must be a date the journalist wrote, and they wrote no date: ask them what date the data is as of, and end your turn`,
+              : `effectiveDate must be a date the journalist wrote, and they wrote no date: ask the journalist "What date is the data as of?", and end your turn`,
           );
         value = iso;
       } else if (!(field === "limits" && /^none$/i.test(value.trim())))

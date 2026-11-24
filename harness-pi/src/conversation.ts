@@ -152,6 +152,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   // list forty times between renders (G1a, 2026-11-07), and each repeat reset the bound.
   const argsOf = new Map<string, string>();
   let lastRecord = "";
+  const handedOver = new Map<string, number>();
+  let harnessAsks = "";
   const off = o.session.subscribe((e) => {
     if (e.type === "message_update" && /^(text_start|toolcall_start)$/.test(e.assistantMessageEvent?.type ?? "")) hush();
     if (e.type === "message_update" && /^(thinking|text)_delta$/.test(e.assistantMessageEvent?.type ?? "")) {
@@ -235,6 +237,13 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       failures.set(sig, (failures.get(sig) ?? 0) + 1);
       sameFailure = Math.max(sameFailure, (failures.get(sig) ?? 0) - 1);
     }
+    // A refusal that hands over the journalist's question, told twice and still not asked: the harness asks it
+    // (sealed-cm-world-fall, 12B: twelve record_hand calls, each with another invented date, none the same failure).
+    const handed = e.isError ? String(e.result?.content?.[0]?.text ?? "").match(/ask the journalist "([^"]+)"/)?.[1] : undefined;
+    if (handed && (handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 && !harnessAsks) {
+      harnessAsks = handed;
+      void o.session.abort();
+    }
     if (toolCalls >= limits.toolCalls) stop ||= "tool-call cap";
     if (sameFailure + 1 >= limits.sameFailure)
       stop ||= `same failure ${limits.sameFailure}x`;
@@ -304,6 +313,21 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
           break;
         }
         prompt = `[harness] Your last turn ${why}. ${reasoningOff ? "Thinking is off: do not reason first. " : ""}Answer the last message directly, or call the tool it needs. ${await o.gaps()}`.trimEnd();
+        o.log.push(`HARNESS: ${prompt}`);
+        continue;
+      }
+      if (harnessAsks) {
+        const question = harnessAsks;
+        harnessAsks = "";
+        handedOver.delete(question);
+        o.log.push(`HARNESS: asked the journalist itself: ${question}`);
+        const answer = await o.journalist.answer(question);
+        o.log.push(`JOURNALIST: ${answer}`);
+        if (o.dialogue.lastJournalist)
+          (o.dialogue.history ??= []).unshift({ proposal: o.dialogue.lastProposal, answer: o.dialogue.lastJournalist });
+        o.dialogue.lastProposal = question;
+        o.dialogue.lastJournalist = answer;
+        prompt = `[harness] The tools asked you twice to put ${JSON.stringify(question)} to the journalist; the harness asked it. Their answer: ${JSON.stringify(answer)}. Record it with the right tool, in their words.`;
         o.log.push(`HARNESS: ${prompt}`);
         continue;
       }

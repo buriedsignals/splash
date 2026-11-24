@@ -606,7 +606,7 @@ describe("dates", () => {
         field: "effectiveDate",
         value: "2025-05-22",
       }),
-    ).rejects.toThrow(/wrote no date: ask them/);
+    ).rejects.toThrow(/wrote no date: ask the journalist "What date is the data as of\?"/);
   });
 
   it("should record the as-of date the journalist wrote", async () => {
@@ -650,7 +650,7 @@ describe("a year as the as-of date", () => {
     dialogue.history = [];
     await expect(
       call(storyboardTools(bases, dialogue).recordHand, { field: "effectiveDate", value: "1990" }),
-    ).rejects.toThrow(/wrote no date: ask them/);
+    ).rejects.toThrow(/wrote no date: ask the journalist "What date is the data as of\?"/);
   });
 });
 
