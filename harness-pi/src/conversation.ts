@@ -497,6 +497,15 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       o.dialogue.lastJournalist = answer;
       if (o.gate?.asked) o.gate.answered = true;
       prompt = answer;
+      // sealed2-fr-korea-lowest, 12B (2026-11-24): the journalist answered "Video." eight times and the model told them,
+      // each time in other words, that video was not supported; record_slot took it at once when finally called. An
+      // answer given twice with nothing recorded (not a yes, a no or an "I don't know") is the journalist's: the record tool, not prose, says if it cannot be.
+      const before = o.dialogue.history?.[0]?.answer;
+      if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim())) {
+        prompt = `[harness] The journalist answered ${JSON.stringify(answer)} twice and nothing was recorded. ${await o.gaps()} Record ${JSON.stringify(answer)} with its record_ tool now, in their words: do not tell them it is unavailable — the tool refuses with the reason if it cannot be recorded.`;
+        o.log.push(`HARNESS: ${prompt}`);
+        narrow = true;
+      }
     }
   } catch (e) {
     stop = hung ? [stop, hung].filter(Boolean).join("; ") : stop || `error: ${(e as Error).message}`;

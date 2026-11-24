@@ -804,3 +804,40 @@ describe("unknownToolText", () => {
     expect(unknownToolText("propose_formats", ["record_slot"])).toContain("A menu is not a tool");
   });
 });
+
+// sealed2-fr-korea-lowest, 12B (2026-11-24): the journalist answered "Video." eight times; the model told them each
+// time, in slightly different words, that video was not supported, and never called record_slot, which takes it.
+describe("converse when the journalist gives the same answer twice and nothing is recorded", () => {
+  const twice = async (answer: string) => {
+    const prompts: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => `I'm sorry, video is not supported for this chart (${prompts.length}). Which format?`,
+      abort: async () => {},
+      getActiveToolNames: () => ["read_file", "record_slot"],
+      setActiveToolsByName: () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Start.",
+      journalist: { answer: async () => answer },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => 'slot 1: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?"',
+      limits: { rounds: 3 },
+      log: [],
+      recordTools: ["record_slot"],
+    });
+    return prompts;
+  };
+
+  it("should tell the model to record the repeated answer with its tool", async () => {
+    expect((await twice("Video."))[2]).toContain('"Video." twice');
+  });
+
+  it("should not treat a repeated I don't know as an answer to record", async () => {
+    expect((await twice("I don't know."))[2]).toBe("I don't know.");
+  });
+});
