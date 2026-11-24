@@ -3,6 +3,7 @@
 // gesture-shaped beat.mjs is removed, and the beat continues on the per-type kit — on this pass and every later
 // one. Measurement runs turn the fallback off (SPLASH_GESTURE_FALLBACK=0) so they judge the gesture kit alone.
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -36,6 +37,11 @@ export function craftKit(
     ...options
   }: CraftKitOptions = {},
 ): { kit: string | null; gestures: boolean; fallbackAllowed: boolean } {
+  // A fallback that failed too put the gesture beat back (restoreGestureBeat): the gesture kit, and no second fallback.
+  if (existsSync(marker(beatDir)) && JSON.parse(readFileSync(marker(beatDir), "utf8")).restored) {
+    const kit = adapterFor(chosen, format, options);
+    return { kit, gestures: kit !== null && kit === gestureKit(chosen, format, options), fallbackAllowed: false };
+  }
   if (existsSync(marker(beatDir)))
     return {
       kit: perTypeKit(chosen, format, options),
@@ -69,9 +75,31 @@ export function recordFallback(
     marker(beatDir),
     `${JSON.stringify({ from, to, refusal, at: new Date().toISOString() }, null, 2)}\n`,
   );
+  // The gesture beat is kept: if the per-type kit cannot draw the data either, it comes back (restoreGestureBeat).
+  mkdirSync(kept(beatDir), { recursive: true });
+  for (const file of ["beat.mjs", "gestures.json"])
+    if (existsSync(join(beatDir, file))) copyFileSync(join(beatDir, file), join(kept(beatDir), file));
   rmSync(join(beatDir, "beat.mjs"), { force: true });
   rmSync(join(beatDir, "gestures.json"), { force: true });
   return to;
+}
+
+const kept = (beatDir: string) => join(beatDir, ".harness", "gesture-beat");
+
+/**
+ * The per-type kit failed too: its fixed choreography may refuse data the gesture kit draws (scrolly/line refuses a
+ * series that only falls). The gesture beat comes back, and the gesture kit to render it with is returned; null when
+ * no gesture beat was kept.
+ */
+export function restoreGestureBeat(beatDir: string): string | null {
+  const fallback = fallbackOf(beatDir);
+  if (!fallback || !existsSync(join(kept(beatDir), "beat.mjs"))) return null;
+  for (const file of ["beat.mjs", "gestures.json"]) {
+    rmSync(join(beatDir, file), { force: true });
+    if (existsSync(join(kept(beatDir), file))) copyFileSync(join(kept(beatDir), file), join(beatDir, file));
+  }
+  writeFileSync(marker(beatDir), `${JSON.stringify({ ...fallback, restored: true }, null, 2)}\n`);
+  return fallback.from;
 }
 
 /** The fallback recorded for this beat, if any. */

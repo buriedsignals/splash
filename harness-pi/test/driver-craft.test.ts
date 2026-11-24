@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { claimBlock, contractText, craftKit, recordFallback, unwrittenBeat, craftBriefing, craftReads } from "../src/craft-kit.ts";
+import { claimBlock, contractText, craftKit, recordFallback, restoreGestureBeat, unwrittenBeat, craftBriefing, craftReads } from "../src/craft-kit.ts";
 
 let craft: string;
 let beatDir: string;
@@ -67,6 +67,48 @@ describe("craft kit choice", () => {
       fallback: false,
     });
     expect(choice.fallbackAllowed).toBe(false);
+  });
+});
+
+// sealed-cm-africa-gap, Qwen (2026-11-23): the gesture beat ran and was refused on a figure; the fallback moved to
+// scrolly/line, whose fixed rise-peak-fall choreography refused a falling series 17 times, and the run ended with
+// nothing where the gesture kit's own repair would have drawn the line.
+describe("a fallback that fails too", () => {
+  const gestureKit = () => join(craft, "video", "bar-and-column.gestures");
+  const fallBack = () => {
+    writeFileSync(join(beatDir, "beat.mjs"), "export default { gestures: [1] };");
+    writeFileSync(join(beatDir, "gestures.json"), "[1]");
+    recordFallback(beatDir, "Bar and column", "video", { craft, from: gestureKit(), refusal: "x" });
+    writeFileSync(join(beatDir, "beat.mjs"), "export default { perType: true };");
+  };
+
+  it("should put the gesture beat.mjs back", () => {
+    fallBack();
+    restoreGestureBeat(beatDir);
+    expect(readFileSync(join(beatDir, "beat.mjs"), "utf8")).toBe("export default { gestures: [1] };");
+  });
+
+  it("should put the gesture list back", () => {
+    fallBack();
+    restoreGestureBeat(beatDir);
+    expect(readFileSync(join(beatDir, "gestures.json"), "utf8")).toBe("[1]");
+  });
+
+  it("should name the gesture kit to render it with", () => {
+    fallBack();
+    expect(restoreGestureBeat(beatDir)).toBe(gestureKit());
+  });
+
+  it("should craft on the gesture kit afterwards, without falling back again", () => {
+    fallBack();
+    restoreGestureBeat(beatDir);
+    const choice = craftKit(beatDir, "Bar and column", "video", { craft });
+    expect([choice.kit, choice.fallbackAllowed]).toEqual([gestureKit(), false]);
+  });
+
+  it("should restore nothing when no gesture beat was kept", () => {
+    recordFallback(beatDir, "Bar and column", "video", { craft, from: gestureKit(), refusal: "x" });
+    expect(restoreGestureBeat(beatDir)).toBeNull();
   });
 });
 

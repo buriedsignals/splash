@@ -25,7 +25,7 @@ import {
   QA_RUN_SCHEMA_VERSION,
   writeOutputReview,
 } from "../../skills/deliver/scripts/output-review.mjs";
-import { craftBriefing, craftReads, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback } from "./craft-kit.ts";
+import { craftBriefing, craftReads, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
 import { checkEditorProposals, describeProposals, editorBrief } from "./editor-check.ts";
@@ -525,7 +525,17 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
       const reason = (final.stdout.match(/REFUSED.*/)?.[0] ?? final.stderr).slice(-400);
       const to = recordFallback(beatDir, String(slot.chosen), String(slot.format ?? "static"), { from: adapter, refusal: reason });
       say(`CRAFT fallback: gesture kit refused (${reason.slice(0, 160)}); continuing on ${to?.split("/craft/")[1] ?? to}`);
-      return craftPhase();
+      const after = await craftPhase();
+      if (after !== null || pngOf(beatDir)) return after;
+      // The per-type kit could not draw it either: the gesture beat comes back and renders with the kit's own repairs.
+      const back = restoreGestureBeat(beatDir);
+      if (!back) return after;
+      for (const file of readdirSync(back)) cpSync(join(back, file), join(beatDir, file));
+      final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, { SPLASH_GESTURE_REPAIR: "1" }, renderMinutes * 60_000);
+      for (const line of final.stdout.split("\n").filter((l) => l.startsWith("REPAIRED"))) say(`CRAFT ${line.slice(0, 240)}`);
+      say(`CRAFT restored gesture beat: exit ${final.exitCode}${final.exitCode ? ` ${(final.stdout.match(/REFUSED.*/)?.[0] ?? final.stderr).slice(-300)}` : ""}`);
+      if (final.exitCode !== 0) rmSync(join(beatDir, "renders"), { recursive: true, force: true });
+      return null;
     }
     return null;
   }
