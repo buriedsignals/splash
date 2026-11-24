@@ -34,6 +34,24 @@ beforeEach(async () => {
 });
 
 describe("journalist ownership", () => {
+  it("should refuse an intent that swaps the journalist's one telling word (places → categories, sealed2-fr-europe-lowest)", () => {
+    expect(() =>
+      assertJournalistOwns("intent", "Comparison between categories", {
+        lastJournalist: "Comparison between places.",
+        lastProposal: "",
+      }),
+    ).toThrow(/Comparison between places/);
+  });
+
+  it("should accept an intent recorded in the journalist's own words", () => {
+    expect(() =>
+      assertJournalistOwns("intent", "Comparison between places", {
+        lastJournalist: "Comparison between places.",
+        lastProposal: "",
+      }),
+    ).not.toThrow();
+  });
+
   it("should accept a value that is the journalist's own words", () => {
     expect(() =>
       assertJournalistOwns(
@@ -1128,7 +1146,7 @@ describe("candidates from the reader's need", () => {
     dialogue.lastJournalist = "Static.";
     await call(tools.recordSlot, { slot: "1", field: "format", value: "static" });
     dialogue.lastJournalist = "Comparison between places.";
-    await call(tools.recordSlot, { slot: "1", field: "intent", value: "comparison between categories" });
+    await call(tools.recordSlot, { slot: "1", field: "intent", value: "Comparison between places" });
     await expect(
       call(tools.showCandidates, { slot: "1", candidates: [{ type: "choropleth", why: "a" }, { type: "proportional-symbol", why: "b" }] }),
     ).rejects.toThrow(/give need: .*2\. compare named regions/);

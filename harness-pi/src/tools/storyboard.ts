@@ -113,9 +113,12 @@ const FIELD_QUESTIONS: Record<string, string> = {
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */
 export function assertJournalistOwns(field: string, value: string, d: Dialogue, { acceptProposal = true } = {}) {
   const exchanges = [{ proposal: d.lastProposal, answer: d.lastJournalist }, ...(d.history ?? [])];
+  // An intent is a few words and one of them carries it: two words of three let "Comparison between places" be
+  // recorded as "Comparison between categories", another family (sealed2-fr-europe-lowest, the 12B, 2026-11-24).
+  const enough = field === "intent" ? 1 : 0.6;
   for (const { proposal, answer } of exchanges) {
-    if (overlap(value, answer) >= 0.6) return;
-    if (acceptProposal && AFFIRMATIVE.test(answer.trim()) && overlap(value, proposal) >= 0.6) return;
+    if (overlap(value, answer) >= enough) return;
+    if (acceptProposal && AFFIRMATIVE.test(answer.trim()) && overlap(value, proposal) >= enough) return;
   }
   // The journalist's answer is inside the value, with the model's own additions around it.
   const contained =
