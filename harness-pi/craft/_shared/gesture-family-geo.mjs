@@ -289,6 +289,8 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
       default:
         throw new Error(`${g.do} is not a geo gesture`);
     }
+    // A place the state names or rings is one the claim is about: a filter never fades it (sealed2-fr-europe-lowest).
+    if (s.kept) s.kept = uniq([...s.kept, ...s.named, ...s.rings]);
     return s;
   }
 

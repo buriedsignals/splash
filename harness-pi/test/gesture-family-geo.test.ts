@@ -915,3 +915,19 @@ describe("a highlight on every place", () => {
     expect(staticGeo.accentKey(geo, [{ do: "highlight", marks: [geo.nameOf("NOR"), geo.nameOf("ALB")] }])).toBe("NOR");
   });
 });
+
+// sealed2-fr-europe-lowest (12B, 2026-11-24): a filter "Other countries." kept every European country but the three
+// the beat then named, and the map faded Ukraine, Malta and Montenegro under their own labels. A place a state names
+// is a place the claim is about: it keeps its ink whatever the filter lists.
+describe("a filter and the places a state names", () => {
+  const geo = choropleth();
+  const [a, b, c] = geo.marks.map((m: any) => m.key);
+  it("should keep a place named after the filter", () => {
+    const s = geo.fold([{ do: "filter", marks: [a, b] }, { do: "name", marks: [c] }]).at(-1);
+    expect(s.kept).toContain(c);
+  });
+  it("should keep a place named before the filter", () => {
+    const s = geo.fold([{ do: "name", marks: [c] }, { do: "filter", marks: [a, b] }]).at(-1);
+    expect(s.kept).toContain(c);
+  });
+});
