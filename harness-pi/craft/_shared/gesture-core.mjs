@@ -181,7 +181,7 @@ const RANK_WORDS = [
 
 /** A measure per resident, per capita or per 1,000…: its rows do not add up to a whole. */
 const SHARE = /%|per ?cent|pour ?cent|procent|\bshares?\b|\bproportion|\bone (?:\p{L}+ )?in (?:\d+|ten|five|four|three|two)\b|odsetek|pourcentage|\bpart\b|anteil/iu;
-const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u00a0]*\s*)?(resident|inhabitant|capita|person|people|head|habitant|mieszkań|einwohner|kopf|habitante|\d)|per capita|przeliczeniu|par habitant|pro kopf|\brate\b|wskaźnik/iu;
+const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u00a0]*\s*)?(resident|inhabitant|capita|person|people|head|habitant|mieszkań|einwohner|kopf|habitante|wom[ae]n|femme|kobiet|frau|mujer|mulher|child|enfant|household|ménage|\d)|per capita|przeliczeniu|par habitant|pro kopf|\brates?\b|\btaux\b|wskaźnik/iu;
 
 // ── the core ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -449,12 +449,26 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         set: { index: i, value: kept.length > 1 ? { ...rest, marks: kept } : { do: g.do, mark: kept[0], of: "whole", ...rest } },
       });
     }
-    if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
-      const other = rows.filter((r) => r.name !== marks[0] && Number.isFinite(r.value)).sort((a, b) => b.value - a.value)[0];
-      const pair = other ? `marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(other.name)}], or ` : "";
-      throw new GestureRefusal(`gestures[${i}].marks`, `a compare needs a second row: ${pair}of: "whole" to set ${marks[0]} against all the rest`, {
-        set: { index: i, field: "of", value: "whole" },
+    // A rate's rows add up to no whole: a compare of South Korea's fertility rate with of: "whole" drew a bar for the sum
+    // of ten countries' rates and shrank every real bar to a sliver (sealed2-fr-korea-lowest, 12B, 2026-11-24).
+    const rate = !FAMILIES[family]?.counts && RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
+    const second = () => rows.filter((r) => r.name !== marks[0] && Number.isFinite(r.value)).sort((a, b) => b.value - a.value)[0];
+    if (g.do === "compare" && ofWhole && rate && marks.length === 1 && second()) {
+      const rest = Object.fromEntries(Object.entries(g).filter(([k]) => !["mark", "marks", "of"].includes(k)));
+      throw new GestureRefusal(`gestures[${i}].of`, `the measure is a rate, and rates add up to no whole: compare ${marks[0]} with another row, marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(second().name)}]`, {
+        set: { index: i, value: { ...rest, marks: [marks[0], second().name] } },
       });
+    }
+    if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
+      const other = second();
+      const pair = other ? `marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(other.name)}]` : "";
+      throw new GestureRefusal(
+        `gestures[${i}].marks`,
+        rate && other ? `a compare needs a second row: ${pair}` : `a compare needs a second row: ${pair ? `${pair}, or ` : ""}of: "whole" to set ${marks[0]} against all the rest`,
+        rate && other
+          ? { set: { index: i, value: { ...Object.fromEntries(Object.entries(g).filter(([k]) => k !== "mark" && k !== "marks")), marks: [marks[0], other.name] } } }
+          : { set: { index: i, field: "of", value: "whole" } },
+      );
     }
     // mvq71 (Qwen3.5-9B, dot-density video) wrote the takeaway as the filter's note, with the exact count where the
     // takeaway rounds: the frame printed its title twice. Words compared without figures, so 8 872 matches 8 900.
