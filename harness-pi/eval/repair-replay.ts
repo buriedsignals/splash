@@ -120,8 +120,9 @@ async function replay(
   const m = prompt.match(/is a (\w+) "([^"]+)"/);
   if (!oldRoot || !m) return { status: "unreadable" };
   // optiq serve's image path drops the tool definitions and closes the stream unprompted (dot density,
-  // 2026-11-21); a session holding a looked-at image waits for a runner whose image path works.
-  if (all.slice(0, c.refusal).some((l) => l.includes('"type":"image"')))
+  // 2026-11-21); a session holding a looked-at image waits for a runner whose image path works. --images: the
+  // Osaurus app's does (image plus tool call answered by the 12B and Qwen, 2026-11-24).
+  if (!process.argv.includes("--images") && all.slice(0, c.refusal).some((l) => l.includes('"type":"image"')))
     return { status: "skipped-image" };
   const [, format, chosen] = m;
   const root = join(
