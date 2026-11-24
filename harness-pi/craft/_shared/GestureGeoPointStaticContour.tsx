@@ -33,6 +33,7 @@
  * publication — below the floor of two — so the beat files no family rule of its own.
  */
 
+import { cameraIn } from "./geo-camera.mjs";
 import {
   deriveFurniture,
   measureText,
@@ -316,13 +317,8 @@ export function GestureGeoPointStaticContour({
    *  The box is only as tall as the copy left it, so filling it would run the field straight through
    *  the source line, and cropping a field whose summit is the headline's own number is how this
    *  beat refused a tall frame. A whole field that is smaller is a field; a cropped strip is not. */
-  const fill = STACKED
-    ? Math.min(mapBox.width, mapBox.height * aspect)
-    : Math.max(mapBox.width, mapBox.height * aspect);
-  const mapW = fill;
-  const mapH = fill / aspect;
-  const mapX = STACKED ? mapBox.x + (mapBox.width - mapW) / 2 : mapBox.x;
-  const mapY = mapBox.y + (mapBox.height - mapH) / 2;
+  const { width: mapW, height: mapH } = cameraIn(mapBox, aspect, STACKED);
+  const { x: mapX, y: mapY } = cameraIn(mapBox, aspect, STACKED);
   /** THE CAMERA IS WHAT THE MAP ACTUALLY COVERS, which in a FIT layout is not its box.
    *
    *  `shapes.geojson` reaches well beyond the window this beat frames — Greenland, the Maghreb, the
@@ -582,7 +578,7 @@ export function GestureGeoPointStaticContour({
           x={mapX}
           y={mapY}
           width={mapW}
-          height={mapW / aspect}
+          height={mapH}
           preserveAspectRatio="none"
         />
         {/* THE BASEMAP GIVES UP ITS CONTRAST. Land outside the study area is fainter still: the

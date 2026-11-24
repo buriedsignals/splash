@@ -32,6 +32,7 @@
  * reading is one field's density.
  */
 
+import { cameraIn } from "./geo-camera.mjs";
 import {
   deriveFurniture,
   measureText,
@@ -533,15 +534,10 @@ export function GestureGeoPointStaticSymbol({
    *  filling it draws a vertical sliver at several times the frame's own width — measured at
    *  540x960, a 1126px camera in a 297px window, which resvg aborted on. A whole map that is smaller
    *  is a map; a sliver of one is not. */
-  const fill = STACKED
-    ? Math.min(mapBox.width, mapBox.height * aspect)
-    : Math.max(mapBox.width, mapBox.height * aspect);
-  const mapW = fill;
-  const mapH = fill / aspect;
+  const { width: mapW, height: mapH } = cameraIn(mapBox, aspect, STACKED);
   /** STACKED: centred in its band on both axes, because it is FIT rather than filled and a band
    *  shorter than the plate is wide leaves slack on the sides. */
-  const mapX = STACKED ? mapBox.x + (mapBox.width - mapW) / 2 : mapBox.x;
-  const mapY = mapBox.y + (mapBox.height - mapH) / 2;
+  const { x: mapX, y: mapY } = cameraIn(mapBox, aspect, STACKED);
   onLadder?.(
     `ladder: headline ${fits.rung.title + 1}, standfirst ${fits.rung.limit + 1}, reading ` +
       (fits.rung.reading < 0 ? "dropped" : `form ${fits.rung.reading + 1}`) +
@@ -763,10 +759,10 @@ export function GestureGeoPointStaticSymbol({
             exactly as it was. */}
         <image
           href={plate}
-          x={STACKED ? mapX : mapBox.x}
-          y={STACKED ? mapY : mapBox.y}
-          width={STACKED ? mapW : mapBox.width}
-          height={STACKED ? mapH : mapBox.height}
+          x={mapX}
+          y={mapY}
+          width={mapW}
+          height={mapH}
           preserveAspectRatio="none"
         />
         {shapes.map((s) => (

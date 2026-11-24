@@ -22,6 +22,7 @@
  * `the-basemap-gives-up-its-contrast`, `water-is-a-tint-not-a-grey` — as the sibling map beats.
  */
 
+import { cameraIn } from "./geo-camera.mjs";
 import {
   deriveFurniture,
   measureText,
@@ -372,15 +373,10 @@ export function GestureGeoPointStaticLocator({
    *  is sea. STACKED: FIT inside the band instead. The box is only as tall as the copy left it, so
    *  filling it would draw a 276px slice of a 1000px camera — a strip of a locator is not a
    *  locator. A whole map that is smaller still says where. */
-  const fill = STACKED
-    ? Math.min(mapBox.width, mapBox.height * aspect)
-    : Math.max(mapBox.width, mapBox.height * aspect);
-  const mapW = fill;
-  const mapH = fill / aspect;
+  const { width: mapW, height: mapH } = cameraIn(mapBox, aspect, STACKED);
   /** STACKED: centred in its band on both axes, because it is fit rather than filled and a band
    *  wider than the map would otherwise leave the whole right half of the page empty. */
-  const mapX = STACKED ? mapBox.x + (mapBox.width - mapW) / 2 : mapBox.x;
-  const mapY = mapBox.y + (mapBox.height - mapH) / 2;
+  const { x: mapX, y: mapY } = cameraIn(mapBox, aspect, STACKED);
   /** WHERE THE GROUND ACTUALLY IS — the box and the drawn camera intersected. Beside, the camera is
    *  wider than its box and this is the box; stacked, the camera is smaller and this is the camera.
    *  It is what a place name has to stay inside: a label inside the BOX but outside the MAP sits on
@@ -746,10 +742,10 @@ export function GestureGeoPointStaticLocator({
         />
         <image
           href={plate}
-          x={STACKED ? mapX : mapBox.x}
-          y={STACKED ? mapY : mapBox.y}
-          width={STACKED ? mapW : mapBox.width}
-          height={STACKED ? mapH : mapBox.height}
+          x={mapX}
+          y={mapY}
+          width={mapW}
+          height={mapH}
           preserveAspectRatio="none"
         />
         {shapes.map((s) => (
