@@ -15,6 +15,9 @@ import { join } from "node:path";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { pickDirection, plainRegisters } from "./web.mjs";
 import { errorText } from "./guards.mjs";
+import { unlistedRefusal } from "./verify-failures.mjs";
+
+const SCROLLY_WORDS = { kind: "scrolly", words: " (a card too long for the frame, a word the face cannot set)" };
 
 /** The scrolly skill's own scripts and assets, wherever the root put the skill. */
 export const scrollySkill = (here, ...parts) => skillScriptFrom(here, "scrolly", ...parts);
@@ -166,7 +169,7 @@ export async function renderBeatScrolly({ here, render, states, textPerRegister,
   }
   if (verify.exitCode !== 0) {
     if (shot?.cards[0]) console.log(`the refused page, for diagnosis —\nlook at: ${shot.cards[0]}`);
-    refuse(here, `the page rendered but the scrolly verification failed (${fails.length || "see above"}): fix the words in beat.mjs that the failures name (a card too long for the frame, a word the face cannot set), then render again`);
+    refuse(here, fails.length ? unlistedRefusal([], fails.length, SCROLLY_WORDS) : unlistedRefusal(lines, 0, SCROLLY_WORDS));
   }
   const cards = shot.cards.map((src, i) => {
     const png = join(out, `${label}-card-${i + 1}.png`);

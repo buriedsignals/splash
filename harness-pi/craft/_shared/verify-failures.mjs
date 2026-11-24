@@ -26,3 +26,14 @@ export function wordsRefusal(listed, falseReds) {
     : "";
   return `the page rendered but the chart-web verification failed (${real.length || "see above"}) — fix the words in beat.mjs that ${real.length > 1 ? "these failures name" : "this failure names"}, then render again:\n${named}${others}`;
 }
+
+/**
+ * The refusal for a verification that failed with no failure listed. A check that ran out of time in Chrome is the
+ * page's weight, not its words: sealed2-fr-world-halved drew 17,760 readings and the old refusal sent the model to
+ * "fix the words" (2026-11-24).
+ */
+export function unlistedRefusal(lines, fails, { kind = "chart-web", words = "" } = {}) {
+  if (lines.some((l) => /timed out|TimeoutError|protocolTimeout/i.test(l)))
+    return `the page rendered but is too heavy for the ${kind} verification to check in time: draw fewer marks — keep the series, rows or places the takeaway names, filter the others out of the beat's data — then render again`;
+  return `the page rendered but the ${kind} verification failed (${fails || "see above"}): fix the words in beat.mjs that the failures name${words}, then render again`;
+}
