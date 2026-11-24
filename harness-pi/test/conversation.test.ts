@@ -643,3 +643,52 @@ describe("converse when the model sends the journalist the same message again", 
     expect((await repeat()).prompts[2]).toContain('["Video."]');
   });
 });
+
+// sealed-cm-world-fall, Qwen3.5-9B (2026-11-24): with only the survey open, the model asked the journalist whether
+// they wanted other subjects, took "No, thank you." as the survey's end, and never called record_subject.
+describe("converse when only the survey of other subjects is open", () => {
+  const surveyed = async (gap: string) => {
+    const prompts: string[] = [];
+    const active: string[][] = [];
+    let tools = ["read_file", "record_subject", "record_slot"];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void (prompts.push(text), active.push([...tools])),
+      getLastAssistantText: () => `Would you like to add other subjects? (turn ${prompts.length})`,
+      abort: async () => {},
+      getActiveToolNames: () => tools,
+      setActiveToolsByName: (names: string[]) => void (tools = names),
+    };
+    await converse({
+      session: session as never,
+      first: "Start the storyboard.",
+      journalist: { answer: async () => "No, thank you." },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => gap,
+      limits: { rounds: 8 },
+      log: [],
+      recordTools: ["record_subject", "record_slot"],
+    });
+    return { prompts, active };
+  };
+  const GAP = "Still open (1): the survey of other subjects is open — propose ONE other angle this data supports to the journalist, then record it with record_subject";
+
+  it("should tell the model the survey is its own record after three silent turns", async () => {
+    expect((await surveyed(GAP)).prompts[4]).toStartWith("[harness] The survey of other subjects is yours to record");
+  });
+
+  it("should narrow that turn to the record tools", async () => {
+    expect((await surveyed(GAP)).active[4]).toEqual(["record_subject", "record_slot"]);
+  });
+
+  it("should read the driver's own wording of that gap", async () => {
+    const driver = "Still open: the survey of other subjects (record_subject) is not recorded.";
+    expect((await surveyed(driver)).prompts[4]).toStartWith("[harness] The survey of other subjects is yours to record");
+  });
+
+  it("should leave the journalist's turn alone while the slot is still open", async () => {
+    expect((await surveyed(`slot 1: format is missing | ${GAP}`)).prompts[4]).toBe("No, thank you.");
+  });
+});

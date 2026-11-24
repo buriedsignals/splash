@@ -64,6 +64,11 @@ const CLAIMED_RECORD =
 const NO_SLOT = /no slot: nothing would be produced/;
 const NOTHING_CHOSEN = /slot (\S+): nothing chosen/;
 const LANGUAGE_OPEN = /language is missing/;
+/** True when the survey of other subjects is the only gap left, in the tool's or the driver's wording. */
+const surveyOnly = (gaps: string) => {
+  const parts = gaps.replace(/^Still open(?: \(\d+\))?:\s*/, "").replace(/\.$/, "").split(" | ").filter(Boolean);
+  return parts.length > 0 && parts.every((p) => /survey of other subjects/.test(p));
+};
 /** A language as a journalist names it, in English or in its own tongue, to its tag. */
 const LANGUAGE_NAMES: [RegExp, string][] = [
   [/\b(english|anglais|englisch)\b/i, "en"],
@@ -383,6 +388,15 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         silent = 0;
         // Not narrowed: the language takes one call, and the survey it opens reads references (stress-p, qc2:
         // three read_file calls refused as "not found" in the narrowed turn ended the session).
+        continue;
+      }
+      // sealed-cm-world-fall, Qwen3.5-9B (2026-11-24): with only the survey open, the model asked the journalist
+      // whether they wanted other subjects, took "No, thank you." as the survey's end, and never called record_subject.
+      if (recorded === 0 && silent >= 3 && surveyOnly(await o.gaps())) {
+        prompt = `[harness] The survey of other subjects is yours to record, not a question for the journalist: ${silent} turns went to them with nothing recorded, and a "no" from them does not close it. Call record_subject now with ONE other angle this data supports that the takeaway does not use (id in hyphenated words, learns as the sentence a reader would learn, medium "chart" or "map", format "static"). The tool lists the data's columns if you need them.`;
+        o.log.push(`HARNESS: ${prompt}`);
+        silent = 0;
+        narrow = true;
         continue;
       }
       if (CLAIMED_RECORD.test(said) && recorded === 0) {
