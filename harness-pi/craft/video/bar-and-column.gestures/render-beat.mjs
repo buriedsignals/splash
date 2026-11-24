@@ -51,7 +51,7 @@ await refusing(HERE, async () => {
 
   // ── the words
   const lang = beat.lang ?? storyLanguage(HERE) ?? "en";
-  const format = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimals: beat.decimals, decimal: beat.decimal });
+  let format = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimals: beat.decimals, decimal: beat.decimal });
   const unitWord = plain(beat.unit).trim();
   const copy = {
     eyebrow: plain(beat.eyebrow),
@@ -102,6 +102,16 @@ await refusing(HERE, async () => {
       }
       console.log(`REPAIRED gestures: ${error.field} → ${JSON.stringify(error.fix)}`);
       gestures = applyFix(gestures, error.fix);
+    }
+  }
+  // The default format is chosen over every row before the gestures pick the drawn ones: eleven fertility rates near 6
+  // and under 1 printed as six labels and the kit refused its own default (sealed2-fr-korea-lowest, 2026-11-24). With no
+  // decimals in beat.mjs, choose them again over the drawn bars and stage once more — the kit chooses, it does not refuse.
+  if (beat.decimals === undefined) {
+    const drawn = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimal: beat.decimal, values: built.props.rows.map((r) => r.value) });
+    if (drawn.decimals !== format.decimals || drawn.small !== format.small) {
+      format = copy.format = drawn;
+      built = stage(gestures);
     }
   }
   const { props, report, direction } = built;

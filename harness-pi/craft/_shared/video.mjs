@@ -54,22 +54,7 @@ export function pickDirection(here, textPerRegister, evidenceLevels = 2) {
   return { label: labelOf(chosen.id), chosen };
 }
 
-const COMMA_LANGS = /^(fr|de|es|it|pt|nl|pl|cs|sk|sv|da|fi|nb|nn|no|ru|uk|tr|ro|hu|el|ca|hr|sl|bg|lt|lv|et|id)\b/i;
-
-/**
- * The story's number format for scene.mjs `valueText` — `{ decimals, small, below, decimal, group }`. The decimal
- * separator follows the language (`beat.decimal` overrides it); the decimals follow the worked example's rule (one
- * from 1, two under) while the largest value is under 100, none past it; `beat.decimals` overrides both.
- */
-export function numberFormat({ lang, max, decimals, decimal }) {
-  const sep = decimal ?? (COMMA_LANGS.test(lang ?? "en") ? "," : ".");
-  const group = sep === "," ? " " : ",";
-  if (decimals !== undefined) {
-    if (!(Number.isInteger(decimals) && decimals >= 0 && decimals <= 3)) throw new Error(`decimals is ${JSON.stringify(decimals)}: give a whole number from 0 to 3`);
-    return { decimals, small: decimals, below: 0, decimal: sep, group };
-  }
-  return max < 100 ? { decimals: 1, small: 2, below: 0.995, decimal: sep, group } : { decimals: 0, small: 0, below: 0, decimal: sep, group };
-}
+export { numberFormat } from "./number-format.mjs";
 
 function refuse(here, message) {
   rmSync(join(here, "renders"), { recursive: true, force: true });
