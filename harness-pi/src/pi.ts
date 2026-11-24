@@ -1,10 +1,11 @@
 // The harness owns everything Pi would otherwise discover: no ~/.pi settings, no project skills,
-// no extensions. A session sees exactly the system prompt and tools the harness gives it.
+// no extensions but the harness's own payload fix. A session sees exactly the system prompt and tools the harness gives it.
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Tier } from "./budget.ts";
 import {
   createExtensionRuntime,
+  type Extension,
   ModelRuntime,
   type ResourceLoader,
 } from "@earendil-works/pi-coding-agent";
@@ -126,10 +127,37 @@ export async function loadModel({
   return { modelRuntime, model };
 }
 
+/**
+ * optiq serve's vision frontend iterates every message's content, so an assistant turn that only
+ * calls tools (sent as content: null) crashes the request once an image is in the context.
+ */
+export function nullFreeAssistantContent<P>(payload: P): P {
+  const messages = (payload as { messages?: Array<{ role?: string; content?: unknown }> }).messages;
+  if (!Array.isArray(messages)) return payload;
+  return { ...payload, messages: messages.map((m) => (m.role === "assistant" && m.content == null ? { ...m, content: "" } : m)) };
+}
+
+// The one hook the harness itself installs; it never adds tools, prompts or skills.
+function payloadFixExtension(): Extension {
+  const path = "builtin:splash-payload-fix";
+  return {
+    path,
+    resolvedPath: path,
+    hidden: true,
+    sourceInfo: { path, source: "splash-harness", scope: "temporary", origin: "top-level" } as Extension["sourceInfo"],
+    handlers: new Map([["before_provider_request", [async (event: { payload: unknown }) => nullFreeAssistantContent(event.payload)]]]),
+    tools: new Map(),
+    messageRenderers: new Map(),
+    commands: new Map(),
+    flags: new Map(),
+    shortcuts: new Map(),
+  } as Extension;
+}
+
 export function fixedResources(systemPrompt: string): ResourceLoader {
   return {
     getExtensions: () => ({
-      extensions: [],
+      extensions: [payloadFixExtension()],
       errors: [],
       runtime: createExtensionRuntime(),
     }),
