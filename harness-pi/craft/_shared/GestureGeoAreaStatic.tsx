@@ -33,6 +33,7 @@ import {
   registerOf,
 } from "#shared/design-base/register.mjs";
 import { layoutCells } from "./gesture-geo-area-shapes.mjs";
+import { seatName } from "./geo-label-clear.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
 const FRAME = { width: 960, height: 540 };
@@ -312,35 +313,34 @@ export function GeoAreaBand({
           );
         })}
       {/* Named places: the name and the value at the seat, haloed in the ground. Grids already print the code. */}
-      {state.named.map((k) => {
-        const c = cellOf(k);
-        if (!c || c.value === null || !isShapes || isDots) return null;
-        const below = isShapes
-          ? ringR(c.size) + annot.fontSize
-          : (c.size || 20) * 0.5 + annot.fontSize;
-        const text = isDots
-          ? `${c.name} ${format(c.value)}`
-          : isShapes
-            ? `${c.name} ${format(c.value)}`
-            : format(c.value);
-        return (
-          <text
-            key={`n${k}`}
-            data-geo-name={k}
-            x={c.seat.x}
-            y={c.seat.y + (isDots ? -14 : below)}
-            textAnchor="middle"
-            {...line(annot)}
-            fontWeight={700}
-            fill={ink}
-            stroke={direction.ground}
-            strokeWidth={3}
-            paintOrder="stroke"
-          >
-            {applyCase(text, annot.transform)}
-          </text>
-        );
-      })}
+      {(() => {
+        // Each name takes the first clear seat around its ring inside the band (seatName). Grids already print the code.
+        const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+        return state.named.map((k) => {
+          const c = cellOf(k);
+          if (!c || c.value === null || !isShapes || isDots) return null;
+          const text = `${c.name} ${format(c.value)}`;
+          const w = measureText(applyCase(text, annot.transform), { fontSize: annot.fontSize, fontWeight: 700, fontFamily: annot.fontFamily });
+          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed });
+          return (
+            <text
+              key={`n${k}`}
+              data-geo-name={k}
+              x={seat.x}
+              y={seat.y}
+              textAnchor={seat.anchor as "middle" | "start" | "end"}
+              {...line(annot)}
+              fontWeight={700}
+              fill={ink}
+              stroke={direction.ground}
+              strokeWidth={3}
+              paintOrder="stroke"
+            >
+              {applyCase(text, annot.transform)}
+            </text>
+          );
+        });
+      })()}
     </g>
   );
 }
