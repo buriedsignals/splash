@@ -150,3 +150,16 @@ describe("scripted journalist, a classifier the server refuses", () => {
     }
   });
 });
+
+describe("scripted journalist, a medium the desk recommends", () => {
+  // sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): the desk recommended a chart in prose, citing the takeaway;
+  // read as a takeaway proposal, it drew "No. My takeaway is: …" and the storyboard looped for its whole 20 minutes.
+  const said =
+    "Since you aren't sure, I recommend a **chart**. A chart would be the most effective way to visualize the specific fertility rates and the significant decline for South Korea that you highlighted in your takeaway.";
+  it("should answer its medium instead of restating the takeaway", async () => {
+    reply = "confirm";
+    const j = scriptedJournalist({ takeaway: "In 2023 Macao had the lowest fertility rate.", medium: "A chart." }, { server: server.url.origin });
+    j.phase = "storyboard";
+    expect(await j.answer(said)).toBe("A chart.");
+  });
+});
