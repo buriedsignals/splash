@@ -510,6 +510,19 @@ describe("the journalist's named type outlasts a later yes", () => {
   });
 });
 
+describe("a format that is none of the four", () => {
+  // sealed2-fr-europe-lowest, the 12B (2026-11-24): the journalist answered the medium « A map. » and the student
+  // recorded format "map" three times; the refusal listed the formats but never said to ask.
+  it("should tell the student to ask the format question when it records the medium as the format", async () => {
+    const tools = storyboardTools(bases, dialogue);
+    dialogue.lastJournalist = "A map.";
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "map" });
+    await expect(call(tools.recordSlot, { slot: "1", field: "format", value: "map" })).rejects.toThrow(
+      /ask the journalist "Static, interactive web, video or scrollytelling\?".*end your turn/,
+    );
+  });
+});
+
 describe("chosen before format", () => {
   it("should record the interaction when the format arrives after the treatment", async () => {
     const tools = storyboardTools(bases, dialogue);

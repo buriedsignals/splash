@@ -566,6 +566,10 @@ export function storyboardTools(
     }),
     async execute(_id, { slot, field, value: given }) {
       let value = field === "format" ? formatCode(given) : given;
+      // The medium's answer recorded as the format ("A map." → format "map", three times: sealed2-fr-europe-lowest,
+      // the 12B, 2026-11-24). A format is one of four, and only the journalist says which.
+      if (field === "format" && !["static", "web", "video", "scrolly"].includes(value))
+        throw new Error(`format is one of static, web, video or scrolly, and ${JSON.stringify(given)} is none of them: ask the journalist "Static, interactive web, video or scrollytelling?", end your turn, then record_slot ${slot} format with their answer`);
       // A repeat of a recorded value changes nothing; the journalist's last answer belongs to a field still open.
       if (!["proves", "interaction"].includes(field) && currentSlot(slot)?.[field] !== undefined && String(currentSlot(slot)![field]).toLowerCase() === String(value).toLowerCase()) {
         const open = gapsForModel(checkStoryboard(parseStoryboard(readFileSync(path, "utf8")).meta)).filter((g) => g.startsWith(`slot ${slot}:`));
