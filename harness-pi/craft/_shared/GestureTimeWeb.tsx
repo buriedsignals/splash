@@ -754,7 +754,7 @@ export function GestureTimeWeb({
               style={{
                 ...regs.annot,
                 position: "absolute",
-                left: "8px",
+                left: "12px", // clears a ring (r 6) on the last reading
                 top: `${pct(Y(e.y), H).toFixed(3)}%`,
                 transform: "translateY(-50%)",
                 whiteSpace: "nowrap",
@@ -819,6 +819,8 @@ export function GestureTimeWeb({
 
   const plateCss = [
     `${SCOPE} [data-plate]:not([data-plate="0"]) { display: none; }`,
+    // A ring on a series' first or last reading sits on the plot's edge; the svg clipped it in half (sealed2-fr-world-halved).
+    `${SCOPE} .chart-plot svg.chart { overflow: visible; }`,
     `${SCOPE} .chart-plot .gesture-layer { position: relative; pointer-events: none; }`,
     `${SCOPE} .gesture-controls { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin-top: 4px; }`,
     `${SCOPE} .gesture-controls > fieldset { flex: 0 1 auto; max-width: 100%; }`,

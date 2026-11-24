@@ -130,7 +130,7 @@ export async function runTimeWeb(here, variant) {
         const furniture = deriveFurniture(direction.ground);
         const regs = webRegisters(direction, { ink: { ink: furniture.ink, muted: furniture.muted, accent: direction.accent } });
         const gutterPx = yTicks.length ? Math.ceil(Math.max(...yTicks.map((t) => labelBoxPx(t.label, regs.axis, measureText, { chip: false }).w)) + 16) : 8;
-        const endGutterPx = Math.min(260, Math.ceil(Math.max(0, ...ends.map((e) => labelBoxPx(e.text, { ...regs.annot, fontWeight: 700 }, measureText, { chip: false }).w)) + 18));
+        const endGutterPx = Math.min(260, Math.ceil(Math.max(0, ...ends.map((e) => labelBoxPx(e.text, { ...regs.annot, fontWeight: 700 }, measureText, { chip: false }).w)) + 22));
         const rowFloor = bumpRowFloor({
           variant,
           domain: model.domain,
