@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cappedTurn, converse, isTokenLoop } from "../src/conversation.ts";
+import { cappedTurn, converse, isTokenLoop, unknownToolText } from "../src/conversation.ts";
 
 /** A session that never calls a tool and asks the journalist something every turn, as the 12B did on China. */
 function silentSession() {
@@ -741,5 +741,39 @@ describe("cappedTurn", () => {
   });
   it("should not count a turn that stopped on its own", () => {
     expect(cappedTurn([{ role: "assistant", stopReason: "stop", content: [{ type: "text", text: "x" }] }])).toBe(false);
+  });
+});
+
+// Pi answers an invented tool with "Tool X not found" only; Qwen3.5-9B (2026-11-13/20/23) and the 12B (sealed2-fr-europe-lowest,
+// 2026-11-24) called propose_formats, a function name read off SKILL.md, and were told nothing about what exists.
+describe("converse on a call to a tool that does not exist", () => {
+  it("should tell the model which tools exist", async () => {
+    const event = { type: "tool_execution_end", toolName: "propose_formats", isError: true, result: { content: [{ text: "Tool propose_formats not found" }] } };
+    let listener: (e: unknown) => void = () => {};
+    let n = 0;
+    await converse({
+      session: {
+        subscribe: (l: (e: unknown) => void) => ((listener = l), () => {}),
+        prompt: async () => void (n++ === 0 && listener(event)),
+        getLastAssistantText: () => "Done.",
+        abort: async () => {},
+        agent: { state: { tools: [{ name: "record_slot" }, { name: "show_candidates" }] } },
+      } as never,
+      first: "Start.",
+      journalist: { answer: async () => "Yes." },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: false,
+      done: async () => true,
+      gaps: async () => "",
+      limits: { rounds: 2, toolCalls: 50 },
+      log: [],
+    });
+    expect(event.result.content[0].text).toContain("Your tools are: record_slot, show_candidates");
+  });
+});
+
+describe("unknownToolText", () => {
+  it("should send a menu tool back to the journalist's question", () => {
+    expect(unknownToolText("propose_formats", ["record_slot"])).toContain("A menu is not a tool");
   });
 });

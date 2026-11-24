@@ -55,6 +55,14 @@ export function providerError(messages: readonly unknown[] | undefined): string 
 }
 
 /** A turn the server cut at the token cap with no tool call: prose that never reached its call (26B, 2026-11-24). */
+/** What a call to a tool that does not exist is told: the tools that do, and where a menu comes from. */
+export function unknownToolText(name: string, tools: readonly string[]): string {
+  const menu = /^(propose|suggest|list|get|choose)_/.test(name)
+    ? " A menu is not a tool: ask the journalist the question the open step names, and record their answer with the record tool for it."
+    : "";
+  return `There is no tool named ${name}.${tools.length ? ` Your tools are: ${tools.join(", ")}.` : ""}${menu}`;
+}
+
 export function cappedTurn(messages: readonly unknown[] | undefined): boolean {
   const last = [...(messages ?? [])].reverse().find((m) => (m as { role?: string }).role === "assistant") as
     | { stopReason?: string; content?: { type?: string }[] }
@@ -213,6 +221,12 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     }
     if (e.type !== "tool_execution_end") return;
     toolCalls++;
+    // Pi answers a tool the model invented with "Tool X not found" and nothing else; the text is rewritten before it
+    // becomes the tool result, so the model learns which tools exist (propose_formats, read off SKILL.md's function
+    // names: Qwen3.5-9B 2026-11-13/20/23, 12B sealed2-fr-europe-lowest 2026-11-24).
+    const invented = e.isError ? String(e.result?.content?.[0]?.text ?? "").match(/^Tool (\S+) not found$/)?.[1] : undefined;
+    if (invented && e.result?.content?.[0])
+      e.result.content[0].text = unknownToolText(invented, ((o.session as { agent?: { state?: { tools?: { name: string }[] } } }).agent?.state?.tools ?? []).map((t) => t.name));
     const out = JSON.stringify(e.result?.content?.[0]?.text ?? "").slice(
       0,
       300,
