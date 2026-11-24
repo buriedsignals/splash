@@ -543,9 +543,20 @@ export function sceneOf({ model, state, frame, text }) {
     const room = Math.max(1, Math.floor(plot.height / lh));
     const byChange = [...shownRows.filter((nme) => !hidden.has(nme))].sort((p, q) => byName.get(q).change - byName.get(p).change);
     const priority = [...new Set([...shownRows.filter((nme) => !hidden.has(nme) && (accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme))), ...byChange.flatMap((nme, k) => [nme, byChange[byChange.length - 1 - k]])])];
-    const visible = priority.slice(0, room);
-    const leftY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).from) })), lh);
-    const rightY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).to) })), lh);
+    // A label a reader matches by place sits by its own point: an unmarked row whose label the dodge pushes more
+    // than a line away is drawn without its labels (sealed2-fr-world-halved: nine 1950 ends crowded between 5.6 and
+    // 7.3 pushed "4.85" 50 px under World's point). The row pushed furthest goes first, then the dodge runs again.
+    const marked = (nme) => accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme);
+    let visible = priority.slice(0, room);
+    let leftY, rightY;
+    for (;;) {
+      leftY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).from) })), lh);
+      rightY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).to) })), lh);
+      const shift = (nme) => Math.max(Math.abs(leftY.get(nme) - pos(byName.get(nme).from)), Math.abs(rightY.get(nme) - pos(byName.get(nme).to)));
+      const worst = visible.filter((nme) => !marked(nme) && shift(nme) > lh).sort((p, q) => shift(q) - shift(p))[0];
+      if (worst === undefined) break;
+      visible = visible.filter((nme) => nme !== worst);
+    }
     // Thread rows drawn last, over the context.
     const ordered = [...shownRows.filter((nme) => !accent.has(nme) && !rings.has(nme)), ...shownRows.filter((nme) => accent.has(nme) || rings.has(nme))];
     ordered.forEach((name) => {
