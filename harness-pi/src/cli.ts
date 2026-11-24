@@ -36,3 +36,7 @@ const out = join(root, ".splash-harness", "report.json");
 mkdirSync(join(root, ".splash-harness"), { recursive: true });
 writeFileSync(out, JSON.stringify({ ...report, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2));
 console.log(JSON.stringify({ outcome: report.outcome, phase: report.phase, reason: report.reason, steps: report.steps, report: out }, null, 2));
+// A turn abandoned after its abort grace (the provider never ended it) stays alive inside the SDK and keeps the event
+// loop open: sealed2-fr-europe-lowest wrote its report and then hung for an hour (2026-11-24). The report is the run's
+// whole contract, so the run ends once it is written.
+process.exit(0);
