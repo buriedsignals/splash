@@ -572,8 +572,12 @@ export function storyboardTools(
       // the 12B, 2026-11-24). A format is one of four, and only the journalist says which.
       if (field === "format" && !["static", "web", "video", "scrolly"].includes(value))
         throw new Error(`format is one of static, web, video or scrolly, and ${JSON.stringify(given)} is none of them: ask the journalist "Static, interactive web, video or scrollytelling?", end your turn, then record_slot ${slot} format with their answer`);
+      // A size is stored as the toolchain spells it: "Landscape" passed through as given, the gate refused it, and
+      // "landscape" was then refused as already recorded until the step stopped (sealed2-fr-korea-lowest, 12B, 2026-11-24).
+      if (field === "size") value = ["landscape", "square", "portrait"].find((s) => s === value.trim().toLowerCase()) ?? value;
       // A repeat of a recorded value changes nothing; the journalist's last answer belongs to a field still open.
-      if (!["proves", "interaction"].includes(field) && currentSlot(slot)?.[field] !== undefined && String(currentSlot(slot)![field]).toLowerCase() === String(value).toLowerCase()) {
+      const stored = currentSlot(slot)?.[field];
+      if (!["proves", "interaction"].includes(field) && stored !== undefined && String(stored).toLowerCase() === String(value).toLowerCase() && !(field === "size" && String(stored) !== value)) {
         const open = gapsForModel(checkStoryboard(parseStoryboard(readFileSync(path, "utf8")).meta)).filter((g) => g.startsWith(`slot ${slot}:`));
         const last = dialogue.lastJournalist ?? "";
         // The journalist repeating the recorded answer means the question was asked twice (stress-p, 2026-11-13).

@@ -1258,3 +1258,22 @@ describe("record_slot medium in the journalist's words", () => {
     expect(meta().slots[0].medium).toBe("map");
   });
 });
+
+// sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): size was recorded as "Landscape", which the gate does not
+// export; the model then recorded "landscape" and was told it was already recorded — three times, and the step stopped.
+describe("a size recorded in the journalist's casing", () => {
+  it("should store the size the toolchain exports", async () => {
+    const tools = await withFormat(undefined, "video");
+    dialogue.lastJournalist = "Landscape.";
+    await call(tools.recordSlot, { slot: "1", field: "size", value: "Landscape" });
+    expect(meta().slots[0].size).toBe("landscape");
+  });
+  it("should replace a stored size the toolchain does not export when the model records its exported spelling", async () => {
+    const tools = await withFormat(undefined, "video");
+    const { mutateStoryboard } = await import("../../skills/storyboard/scripts/storyboard.mjs");
+    await mutateStoryboard(join(bases.storyDir, "STORYBOARD.md"), { slot: { id: "1", fields: { size: "Landscape" } } });
+    dialogue.lastJournalist = "Landscape.";
+    await call(tools.recordSlot, { slot: "1", field: "size", value: "landscape" });
+    expect(meta().slots[0].size).toBe("landscape");
+  });
+});
