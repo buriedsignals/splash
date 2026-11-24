@@ -240,6 +240,28 @@ export function dropEmptyLayers(points, stacked) {
   return out.length ? out : points;
 }
 
+// The line sheet's limit (skills/chart-beat/references/types/line.md, "limit: series > 5"): past five lines, tangle.
+export const LINE_SERIES_MAX = 5;
+
+/**
+ * A line of more series than the sheet's limit draws the ones its gestures name, then the ones its claim names, at
+ * most LINE_SERIES_MAX; with none named, the first ones. Never refuses: it chooses, and says what it left out. A stack
+ * is left whole (its total needs every layer), a bump chart has its own slots.
+ */
+export function foldCrowdedLines(points, { variant, gestures = [], claim = {}, max = LINE_SERIES_MAX }) {
+  const all = [...new Set(points.map((p) => p.series))];
+  if (variant !== "line" || all.length <= max) return { points, left: [] };
+  const fold = (t) => ` ${String(t ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+  const marks = gestures.flatMap((g) => [g?.mark, ...(Array.isArray(g?.marks) ? g.marks : []), g?.series]).filter((m) => typeof m === "string");
+  const byGesture = all.filter((s) => marks.some((m) => m === s || m.endsWith(` · ${s}`) || m.startsWith(`${s} · `)));
+  const told = fold(["entity", "versus", "subject", "comparison", "takeaway"].map((k) => claim[k] ?? "").join(" "));
+  const byClaim = all.filter((s) => told.includes(fold(s)));
+  let keep = [...new Set([...byGesture, ...byClaim])].slice(0, max);
+  if (!keep.length) keep = all.slice(0, max);
+  const kept = new Set(keep);
+  return { points: points.filter((p) => kept.has(p.series)), left: all.filter((s) => !kept.has(s)) };
+}
+
 export async function loadTimeBeat(here, variant, { required = [], format: wanted = "static" } = {}) {
   const beat = await importBeat(here);
   applyStoryboard(beat, here);
@@ -251,7 +273,15 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
 
   const front = frontOf(here);
   const stacks = variant === "area-and-stacked-area" || variant === "streamgraph";
-  const points = nameLoneSeries(dropStackTotal(dropEmptyLayers(dropExcludedTimes(readPoints(beat.points, { fallbackSeries: beat.entity ?? front("subject") ?? "—", columns: dataColumns(here) }), front("limits")), stacks), stacks), beat.gestures, beat.entity);
+  const named = nameLoneSeries(dropStackTotal(dropEmptyLayers(dropExcludedTimes(readPoints(beat.points, { fallbackSeries: beat.entity ?? front("subject") ?? "—", columns: dataColumns(here) }), front("limits")), stacks), stacks), beat.gestures, beat.entity);
+  const crowd = foldCrowdedLines(named, {
+    variant,
+    gestures: beat.gestures,
+    claim: { entity: front("claimEntity") ?? beat.entity, versus: front("claimVersus"), subject: front("subject"), comparison: front("comparison"), takeaway: front("takeaway") ?? [beat.title].flat()[0] },
+  });
+  const points = crowd.points;
+  if (crowd.left.length)
+    console.log(`NOTE — a line reads at most ${LINE_SERIES_MAX} series: drew ${[...new Set(points.map((p) => p.series))].join(", ")} and left out ${crowd.left.length} other(s) (${crowd.left.slice(0, 5).join(", ")}${crowd.left.length > 5 ? ", …" : ""}); a series a gesture or the takeaway names is drawn`);
   {
     const drawn = [...new Set(points.map((p) => p.series))];
     const dropped = [...new Set(beat.points?.map?.((p) => p?.series) ?? [])].filter((n) => typeof n === "string" && !drawn.includes(n));
