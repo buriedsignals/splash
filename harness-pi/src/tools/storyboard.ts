@@ -187,6 +187,8 @@ export function gapsForModel(gaps: string[]): string[] {
   return gaps.filter((g) => !derived(g)).map((g) =>
     /^grounding is missing/.test(g)
       ? "grounding is missing — record_takeaway computes it when you record the journalist's takeaway"
+      : /^language is missing/.test(g)
+        ? `language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)`
       : /interaction is missing/.test(g)
         ? `${g.split(":")[0]}: interaction is missing — record_slot chosen records it from the journalist's choice`
         : /proves is missing/.test(g)

@@ -952,6 +952,16 @@ describe("gaps the harness fills", () => {
     expect(out).toEqual([expect.stringMatching(/^slot 1: no treatment chosen — call show_candidates/)]);
   });
 
+  // sealed2-fr-europe-lowest (the 12B on Osaurus, 2026-11-24): told only that "nobody confirmed which language", it
+  // wrote "I will record the language as fr" and never called a tool; resumed, it read story files that do not exist.
+  it("should point a missing language at the journalist's question and record_language", async () => {
+    const { gapsForModel } = await import("../src/tools/storyboard.ts");
+    const [out] = gapsForModel([
+      "language is missing — nobody confirmed which language this story's own delivery is written in (a code, `fr` or `de-CH`, chosen among NEWSROOM.md's `languages` against the article itself)",
+    ]);
+    expect(out).toMatch(/ask the journalist "In which language is this piece published\?".*record_language/);
+  });
+
   // stress-ad (Qwen3.5-9B, 2026-11-13): twelve turns of list_dir looking for the Datawrapper mapping the gate had already checked.
   it("should say the producer question needs nothing read first", async () => {
     const { gapsForModel } = await import("../src/tools/storyboard.ts");
