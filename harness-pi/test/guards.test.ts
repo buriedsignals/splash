@@ -15,6 +15,7 @@ import {
   importBeat,
   legibleFormat,
   printable,
+  titleDecimals,
   runCheck,
 } from "../craft/_shared/guards.mjs";
 
@@ -1813,5 +1814,25 @@ describe("a check() that compares a computed value with the takeaway's rounded f
   });
   it("should still refuse a message with no pair of figures", () => {
     expect(() => runCheck(throwing("Germany is not the highest"))).toThrow(/check\(\) threw/);
+  });
+});
+
+// sealed2-fr-europe-lowest (12B, 2026-11-24): format `${v}` printed "Ukraine 0.977" and "Malta 1.098" on the map under a
+// title stating 0.98 and 1.10. The kit prints a value with the decimals the title gives it, not the raw reading.
+describe("titleDecimals", () => {
+  const title = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
+  const values = [0.977, 1.098, 1.2, 1.803];
+  it("should print a raw value with the title's decimals", () => {
+    expect(titleDecimals((v: number) => `${v}`, [title], values)(1.098)).toBe("1.10");
+  });
+  it("should leave a value already as short as the title's figures", () => {
+    expect(titleDecimals((v: number) => `${v}`, [title], values)(1.2)).toBe("1.2");
+  });
+  it("should keep the decimal comma of a French title", () => {
+    expect(titleDecimals((v: number) => `${v} enfants`, ["L'Ukraine à 0,98 enfant par femme"], values)(0.977)).toBe("0,98 enfants");
+  });
+  it("should leave a format the title states no decimal figure of", () => {
+    const f = (v: number) => `${v}`;
+    expect(titleDecimals(f, ["Ukraine had the lowest rate in Europe"], values)).toBe(f);
   });
 });

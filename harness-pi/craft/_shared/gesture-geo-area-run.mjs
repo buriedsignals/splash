@@ -12,7 +12,7 @@ export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { rowsOnMap } from "./world-codes.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 export const AREA_VARIANTS = ["choropleth", "cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram", "dot-density"];
 
@@ -29,6 +29,84 @@ export function storyFront(here) {
 export function refusalText(error) {
   if (!(error instanceof GestureRefusal)) return errorText(error);
   return `${error.message}${fixHint(error)}`;
+}
+
+const mode = (xs) => {
+  const n = new Map();
+  for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+};
+
+/**
+ * The places the map draws and data.json reports that the beat's rows leave out, each with its value at the rows' own
+ * year: the code column is the one holding the rows' keys, the measure the column their values were read from, the
+ * year the one those rows share. A beat that types its own list of codes left out Spain and the United Kingdom under
+ * "the lowest rate in Europe" (sealed2-fr-europe-lowest, 12B, 2026-11-24).
+ */
+export function placesLeftOut(rows, drawable, table) {
+  const cols = table?.columns ?? [];
+  const data = table?.rows ?? [];
+  const keys = new Set(rows.map((r) => r.key));
+  const codeCol = cols.findIndex((c, i) => c.type !== "number" && data.some((d) => keys.has(String(d[i]))));
+  if (codeCol < 0) return [];
+  const nameCol = cols.findIndex((c, i) => i !== codeCol && c.type !== "number");
+  const yearCol = cols.findIndex((c) => /^(year|years|ann[ée]es?|jahr|año|anno|date)$/i.test(c.name));
+  const read = [];
+  for (const r of rows) {
+    if (r.value === null) continue;
+    for (const d of data) {
+      if (String(d[codeCol]) !== r.key) continue;
+      const i = d.findIndex((cell, j) => j !== yearCol && cols[j]?.type === "number" && Math.abs(Number(cell) - r.value) < 1e-9);
+      if (i >= 0) read.push({ col: i, year: yearCol >= 0 ? d[yearCol] : undefined });
+    }
+  }
+  const valueCol = mode(read.map((x) => x.col));
+  if (valueCol === undefined) return [];
+  const year = yearCol >= 0 ? mode(read.filter((x) => x.col === valueCol).map((x) => x.year)) : undefined;
+  const out = [];
+  for (const d of data) {
+    const key = String(d[codeCol]);
+    if (keys.has(key) || !drawable.has(key) || (yearCol >= 0 && d[yearCol] !== year)) continue;
+    const value = Number(d[valueCol]);
+    if (d[valueCol] === null || d[valueCol] === "" || !Number.isFinite(value) || out.some((p) => p.key === key)) continue;
+    out.push({ key, name: String(nameCol >= 0 ? d[nameCol] : key), value, ...(year === undefined ? {} : { year }) });
+  }
+  return out;
+}
+
+/**
+ * A takeaway about Europe as a whole (every place the Europe shapes draw), not about a union inside it: "no European
+ * country", "en Europe" are; "the European Union", "l'UE", "la zone euro", "Schengen" are not.
+ */
+export function wholeEuropeClaim(text) {
+  const t = String(text ?? "");
+  if (/\b(EU|UE|EEA|EEE|EWR|eurozone|euro ?area|zone euro|eurozona|Schengen)\b|european union|union europ|europäische union|unión europea|unione europea/i.test(t)) return false;
+  return /europ/i.test(t);
+}
+
+// The sovereign states of the UN M49 region Europe, plus Kosovo: the places a claim about "Europe" is about.
+export const EUROPE_STATES = new Set([
+  "ALB", "AND", "AUT", "BLR", "BEL", "BIH", "BGR", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN",
+  "ISL", "IRL", "ITA", "XKX", "OWID_KOS", "LVA", "LIE", "LTU", "LUX", "MLT", "MDA", "MCO", "MNE", "NLD", "MKD", "NOR",
+  "POL", "PRT", "ROU", "RUS", "SMR", "SRB", "SVK", "SVN", "ESP", "SWE", "CHE", "UKR", "GBR", "VAT",
+]);
+
+/**
+ * Rows that leave out places the Europe map draws and data.json reports: refused under a takeaway about Europe (the map
+ * would draw Spain as blank under "the lowest in Europe"), only noted under one about a union inside it. Returns the
+ * note, "" when nothing is left out.
+ */
+export function assertEuropeDrawn(rows, drawable, table, takeaway) {
+  const all = placesLeftOut(rows, drawable, table);
+  if (!all.length) return "";
+  // Only Europe's own states are owed to a claim about Europe: the window also draws Algeria, Armenia, Greenland…
+  const states = all.filter((p) => EUROPE_STATES.has(p.key));
+  const left = wholeEuropeClaim(takeaway) && states.length ? states : all;
+  const names = `${left.slice(0, 8).map((p) => p.name).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}`;
+  const year = left[0].year ?? null;
+  if (wholeEuropeClaim(takeaway) && states.length)
+    throw new Error(`rows leave out ${names}, European states data.json reports${year === null ? "" : ` for ${year}`}: the takeaway is about Europe, so add every one of them to rows — their codes: ${left.map((p) => JSON.stringify(p.key)).join(", ")}`);
+  return `NOTE — rows leave out ${names}, which data.json reports and the map draws: they are drawn as land outside the story`;
 }
 
 /** Runs a kit body, printing REFUSED and exiting 1 on any refusal. */
@@ -76,6 +154,12 @@ export async function readGeoBeat(here, variant) {
       rows = kept;
       console.log(`left out ${outside.length} rows the map does not hold (it draws ${drawable.size} places in its window): ${outside.slice(0, 12).map((r) => r.name).join(", ")}${outside.length > 12 ? "…" : ""}`);
     }
+    if (variant === "choropleth") {
+      const dataPath = join(here, "data.json");
+      const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
+      const note = assertEuropeDrawn(rows, drawable, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
+      if (note) console.log(note);
+    }
     if (variant !== "choropleth") {
       const codes = new Set(gridCodes(variant, beat.grid));
       const off = rows.filter((r) => !codes.has(r.key)).map((r) => r.key);
@@ -86,6 +170,7 @@ export async function readGeoBeat(here, variant) {
   runCheck(beat);
   const values = rows.filter((r) => r.value !== null).map((r) => r.value);
   const titles = [beat.title].flat();
+  beat.format = titleDecimals(beat.format, titles, values);
   const breaks = beat.breaks ?? undefined;
   const geo = createGeo({ variant, rows, breaks });
   // Shares in % are the map's own readings, and so is their mean (what pull-back states).

@@ -444,6 +444,31 @@ export function legibleFormat(values, format) {
 }
 
 /**
+ * The beat's format with each value printed at the decimals the title gives the same figures: `${v}` printed "Malta
+ * 1.098" under a title stating 1.10 (sealed2-fr-europe-lowest, 12B, 2026-11-24). Only a label whose first figure IS the
+ * raw value and carries more decimals than the title's is rounded; the title's decimal mark is kept. The kit chooses,
+ * it does not refuse (the never-fail rule), and a rounding that would print different values alike is not applied.
+ */
+export function titleDecimals(format, titles, values) {
+  if (typeof format !== "function" || !values.length) return format;
+  const stated = titles.flatMap((t) => [...String(t).matchAll(/(?<![\p{L}\d.,])(\d+)([.,])(\d+)(?![\p{L}\d])/gu)])
+    .map((m) => ({ n: Number(`${m[1]}.${m[3]}`), d: m[3].length, comma: m[2] === "," }))
+    .filter((s) => values.some((v) => Number(Math.abs(Number(v)).toFixed(s.d)) === s.n));
+  if (!stated.length) return format;
+  const d = Math.max(...stated.map((s) => s.d));
+  const comma = stated.some((s) => s.comma);
+  const out = (v) => {
+    const s = String(format(v));
+    const m = /-?\d+(?:[.,](\d+))?/.exec(s);
+    if (!m || (m[1]?.length ?? 0) <= d || Math.abs(Number(m[0].replace(",", ".")) - Number(v)) > 1e-9) return s;
+    return `${s.slice(0, m.index)}${Number(v).toFixed(d).replace(".", comma ? "," : ".")}${s.slice(m.index + m[0].length)}`;
+  };
+  const distinct = (f) => new Set(values.map((v) => f(v))).size;
+  // As legibleFormat: a quarter of the values printing alike is too many (a map names a few; its scale reads them all).
+  return distinct(out) < distinct(format) * 0.75 ? format : out;
+}
+
+/**
  * Each axis tick, printed, must read as its own value: a Qwen tickFormat divided by 10,000 and wrote "k", so the
  * 350,000 tick read "35k" (population-pyramid web, mvq100). A label that is not a figure (a word) is left alone.
  */

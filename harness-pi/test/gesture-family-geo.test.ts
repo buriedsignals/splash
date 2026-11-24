@@ -931,3 +931,23 @@ describe("a filter and the places a state names", () => {
     expect(s.kept).toContain(c);
   });
 });
+
+// sealed2-fr-europe-lowest (12B, 2026-11-24): subject "Ukraine and Malta, the two lowest" gave Andorra the accent,
+// its code AND read as the word "and"; the map ringed Ukraine and Malta and accented a place the story never names.
+describe("the subject answer and place codes", () => {
+  const rows = [
+    { key: "AND", name: "Andorra", value: 1.082 },
+    { key: "MLT", name: "Malta", value: 1.098 },
+    { key: "MNE", name: "Montenegro", value: 1.803 },
+    { key: "UKR", name: "Ukraine", value: 0.977 },
+  ];
+  const claim = {
+    takeaway: "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.",
+    subject: "Ukraine and Malta, the two lowest",
+  };
+  it("should accent the takeaway's first place, not a place whose code is an English word", () => {
+    const geo = createGeo({ variant: "choropleth", rows, breaks: [1.2, 1.5, 1.8] });
+    const { valid } = stageGeo({ gestures: [{ do: "name", mark: "Malta" }], geo, format: "static", claim });
+    expect(composeGeoStatic({ valid, geo }).accent).toBe("UKR");
+  });
+});

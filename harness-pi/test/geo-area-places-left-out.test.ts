@@ -1,0 +1,75 @@
+import { describe, expect, it } from "bun:test";
+import { placesLeftOut, wholeEuropeClaim } from "../craft/_shared/gesture-geo-area-run.mjs";
+
+// sealed2-fr-europe-lowest (Gemma 12B, Osaurus, 2026-11-24): the beat typed its own list of 37 codes for "the lowest
+// fertility rate in Europe" and left out Spain, the United Kingdom, Switzerland and Croatia. The map drew them as
+// blank land and nothing said so.
+const table = {
+  columns: [
+    { name: "entity", type: "text" },
+    { name: "code", type: "text" },
+    { name: "year", type: "number" },
+    { name: "fertility_rate", type: "number" },
+  ],
+  rows: [
+    ["Ukraine", "UKR", 2022, 1.2],
+    ["Ukraine", "UKR", 2023, 0.977],
+    ["Malta", "MLT", 2023, 1.098],
+    ["Spain", "ESP", 2022, 1.16],
+    ["Spain", "ESP", 2023, 1.12],
+    ["Moldova", "MDA", 2023, 0.9],
+    ["Yemen", "YEM", 2023, 3.6],
+  ],
+};
+const rows = [
+  { key: "UKR", name: "Ukraine", value: 0.977 },
+  { key: "MLT", name: "Malta", value: 1.098 },
+];
+const drawable = new Set(["UKR", "MLT", "ESP", "MDA", "VAT"]);
+
+describe("placesLeftOut", () => {
+  it("should name a place the map draws and data.json reports that rows leave out, at the rows' year", () => {
+    expect(placesLeftOut(rows, drawable, table)).toContainEqual({ key: "ESP", name: "Spain", value: 1.12, year: 2023 });
+  });
+
+  it("should not name a place data.json does not report", () => {
+    expect(placesLeftOut(rows, drawable, table).map((p) => p.key)).not.toContain("VAT");
+  });
+
+  it("should not name a place the map does not draw", () => {
+    expect(placesLeftOut(rows, drawable, table).map((p) => p.key)).not.toContain("YEM");
+  });
+});
+
+describe("wholeEuropeClaim", () => {
+  it("should read a takeaway about Europe as about every place the map draws", () => {
+    expect(wholeEuropeClaim("no European country was above Montenegro's 1.80")).toBe(true);
+  });
+
+  it("should read a takeaway about the EU as about a subset", () => {
+    expect(wholeEuropeClaim("the lowest rate in the European Union")).toBe(false);
+  });
+
+  it("should read a French takeaway about the UE as about a subset", () => {
+    expect(wholeEuropeClaim("le taux le plus bas de l'UE en Europe")).toBe(false);
+  });
+});
+
+describe("assertEuropeDrawn", () => {
+  const { assertEuropeDrawn } = require("../craft/_shared/gesture-geo-area-run.mjs");
+  it("should refuse rows that leave out a reported place under a takeaway about Europe, naming it and its code", () => {
+    expect(() => assertEuropeDrawn(rows, drawable, table, "Ukraine had the lowest rate in Europe")).toThrow(/Spain.*2023.*"ESP"/);
+  });
+  it("should only note a left-out place under a takeaway about the EU", () => {
+    expect(assertEuropeDrawn(rows, drawable, table, "Ukraine is outside the EU")).toMatch(/Spain/);
+  });
+  it("should only note a left-out neighbour the window draws that is no European state", () => {
+    const table2 = { ...table, rows: [...table.rows, ["Algeria", "DZA", 2023, 2.7]] };
+    const all = [...rows, { key: "ESP", name: "Spain", value: 1.12 }, { key: "MDA", name: "Moldova", value: 0.9 }];
+    expect(assertEuropeDrawn(all, new Set([...drawable, "DZA"]), table2, "lowest in Europe")).toMatch(/NOTE.*Algeria/);
+  });
+  it("should say nothing when rows hold every reported place", () => {
+    const all = [...rows, { key: "ESP", name: "Spain", value: 1.12 }, { key: "MDA", name: "Moldova", value: 0.9 }];
+    expect(assertEuropeDrawn(all, drawable, table, "lowest in Europe")).toBe("");
+  });
+});

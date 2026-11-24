@@ -5,7 +5,7 @@
 // and every note with the places it is written on. The per-type executor (a baked plan, an SVG grid) realises it.
 // A temporal gesture (reveal, pull-back) draws its end state; a still has no zoom (the registry refuses it).
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, GestureRefusal, implicitAccent, isStrict, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, GestureRefusal, implicitAccent, isStrict, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
 
 /**
  * Validates a list for a geo beat, applying each refusal's fix when `repair` is on (SPLASH_GESTURE_REPAIR=1), and
@@ -32,8 +32,6 @@ export function stageGeo({ gestures, geo, format, claim, repair = false, steps =
   }
 }
 
-const foldWords = (t) => ` ${String(t ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-
 /**
  * The subject the journalist named in their subject answer ("la Tchéquie") wins over the first place the takeaway
  * names: "ce n'est pas l'Allemagne : la Tchéquie…" names Germany first, and the accent belongs to Czechia. With no
@@ -41,9 +39,10 @@ const foldWords = (t) => ` ${String(t ?? "").normalize("NFKD").replace(/\p{M}/gu
  */
 function withEntity(claim, geo) {
   if (claim.entity) return claim;
-  const subj = foldWords(claim.subject);
-  const bySubject = geo.marks.find((m) => [m.name, m.key].some((w) => subj.includes(foldWords(w))));
-  return bySubject ? { ...claim, entity: bySubject.name } : claim;
+  // By name only, and only when it names one place: the code AND read as the word "and" in "Ukraine and Malta" and
+  // gave Andorra the accent (sealed2-fr-europe-lowest, 2026-11-24). Two places named leave the takeaway's first.
+  const named = rowsNamedIn(claim.subject ?? "", geo.marks);
+  return named.length === 1 ? { ...claim, entity: named[0] } : claim;
 }
 
 /** The accent a list leaves (the takeaway's subject), as a key. */
