@@ -172,10 +172,17 @@ export function scriptedJournalist(
       const recommends = /\b(?:recommend|suggest|propose)\s+(?:using\s+)?(?:a|an)\s+\**(?:chart|map|image)\b/i.test(asked);
       // A type the desk recommends after the menu ("I recommend the **Ranked Bar Chart**"): the sheet's own treatment,
       // or "Yes." when the sheet leaves the type to the desk — "I don't know." twice ran the storyboard to its cap.
+      // A publication format the desk names in bold ("I recommend going with a **static** format", or a list after
+      // "video is not available") is the format question: "Yes." to it replaced the sheet's "Video." (sealed2-fr-korea-
+      // lowest run f, 2026-11-24).
+      const formatOffer =
+        /\*\*(?:static|interactive(?: web)?|web|video|scroll\w*)\*\*/i.test(tail.slice(-600)) && /\bformats?\b/i.test(tail.slice(-600));
       const recommendsType =
-        !recommends && /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-600));
+        !recommends && !formatOffer && /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-600));
       const options = recommends
         ? "medium"
+        : formatOffer
+        ? "publication"
         : /\bstatic\b[^?]*\bvideo\b[^?]*\bscroll/i.test(asked)
         ? "publication"
         : /\blandscape\b[^?]*\bsquare\b[^?]*\bportrait\b/i.test(asked)

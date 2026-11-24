@@ -691,6 +691,10 @@ export function storyboardTools(
         }
         if (named && named !== value && type && adapterFor(type, named))
           throw new Error(`the journalist chose ${named}, and ${type} is drawn in ${named}: keep format ${named} and record chosen ${type}; do not move them to another format.`);
+        // No type named yet: the journalist's format stands whenever the harness draws this medium in it. A 12B told
+        // them video was unavailable (no tool said so) and recorded static on their "Yes." (sealed2-fr-korea-lowest).
+        if (named && named !== value && !type && LOCAL_MENU(named, medium0))
+          throw new Error(`the journalist chose ${named}, and this harness draws a ${medium0} in ${named}: record format ${named}. Do not tell them a format is unavailable unless a tool said so.`);
       }
       if (field === "chosen" && answers.some((a) => sameTreatment(value, a, String(currentSlot(slot)?.medium ?? "chart")))) {
         // The journalist named this treatment, in whatever spelling.

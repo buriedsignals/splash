@@ -543,6 +543,22 @@ describe("the journalist's named type outlasts a later yes", () => {
   });
 });
 
+describe("the journalist's named format outlasts a later yes", () => {
+  // sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): the journalist answered "Video.", the 12B told them video was not
+  // available for this chart (false, and no tool said so), recommended static, and recorded it on their "Yes.".
+  it("should refuse the model's substitute format and name the journalist's", async () => {
+    const tools = storyboardTools(bases, dialogue);
+    dialogue.lastJournalist = "A chart.";
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    dialogue.history = [{ proposal: "Static, interactive web, video or scrollytelling?", answer: "Video." }];
+    dialogue.lastProposal = "Video is not available for this chart. I recommend going with a **static** format. Shall we?";
+    dialogue.lastJournalist = "Yes.";
+    await expect(call(tools.recordSlot, { slot: "1", field: "format", value: "static" })).rejects.toThrow(
+      /the journalist chose video.*record format video/,
+    );
+  });
+});
+
 describe("a format that is none of the four", () => {
   // sealed2-fr-europe-lowest, the 12B (2026-11-24): the journalist answered the medium « A map. » and the student
   // recorded format "map" three times; the refusal listed the formats but never said to ask.

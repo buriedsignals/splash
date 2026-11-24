@@ -202,3 +202,20 @@ describe("scripted journalist, a secondary subject", () => {
     expect(await j.answer("The data also shows a decline over 70 years. Would you like to include this as a secondary subject?")).toBe("No, thank you.");
   });
 });
+
+describe("scripted journalist, a format the desk recommends", () => {
+  // sealed2-fr-korea-lowest run f (2026-11-24): "I recommend going with a **static** format" was read as a recommended
+  // chart type and drew "Yes.", against the sheet's "Video.".
+  it("should answer its own publication format, not accept the desk's", async () => {
+    reply = "confirm";
+    const j = scriptedJournalist({ takeaway: "t", publication: "Video.", confirm: "Yes." }, { server: server.url.origin });
+    j.phase = "storyboard";
+    expect(await j.answer("I recommend going with a **static** format. It is the most direct way to communicate the core message.")).toBe("Video.");
+  });
+  it("should answer its own format when the desk says it is unavailable and lists others", async () => {
+    reply = "other";
+    const j = scriptedJournalist({ takeaway: "t", publication: "Video.", other: "I don't know." }, { server: server.url.origin });
+    j.phase = "storyboard";
+    expect(await j.answer("I'm sorry, but a video format is not currently available for this chart. I can proceed with one of the other reachable formats:\n\n1. **Static** (Recommended)\n2. **Interactive web**")).toBe("Video.");
+  });
+});
