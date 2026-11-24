@@ -2,6 +2,9 @@ import { describe, expect, it } from "bun:test";
 import {
   dataLine,
   familiesOf,
+  hintOf,
+  openForReview,
+  settledNeed,
   needPrompt,
   sftRows,
   splitOf,
@@ -59,5 +62,28 @@ describe("need-pick SFT rows", () => {
   it("should drop a label outside the row's family", () => {
     const { train, valid } = sftRows([row("a", "train", 999)]);
     expect(train.length + valid.length).toBe(0);
+  });
+});
+
+// 2026-11-24: the 156 rows the votes did not settle were all decided `by: "26B"`, and the page hid every row already
+// in review.jsonl, so Rémy's review page was empty. Only Rémy's decision closes a row; the 26B's is a shown hint.
+describe("the review of unsettled rows", () => {
+  const rows = [{ id: "a", review: true }, { id: "b", review: true }, { id: "c", review: false, label: 4 }];
+  const decisions = [{ id: "a", need: 5, by: "26B" }, { id: "b", need: 5, by: "26B" }, { id: "b", need: 3 }];
+
+  it("should keep a row the 26B alone decided open for Rémy", () => {
+    expect(openForReview(rows, decisions).map((r: { id: string }) => r.id)).toEqual(["a"]);
+  });
+
+  it("should label a row with Rémy's decision over the 26B's", () => {
+    expect(settledNeed("b", decisions)).toBe(3);
+  });
+
+  it("should keep the 26B's decision while Rémy has not ruled", () => {
+    expect(settledNeed("a", decisions)).toBe(5);
+  });
+
+  it("should show the 26B's pick as a hint on an open row", () => {
+    expect(hintOf("a", decisions)).toBe(5);
   });
 });

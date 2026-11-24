@@ -313,17 +313,35 @@ const esc = (s: string) =>
   );
 
 /** The label a row ends with: its votes' agreement, or Rémy's decision (0 discards the row). */
+type Decision = { id: string; need: number; by?: string };
+/** Rémy's decisions carry no `by`; a model's (the 26B pass of 2026-11-20) carries its name and is only a hint. */
+const byRemy = (d: Decision) => !d.by;
+
+/** The need a reviewed row ends with: Rémy's last decision, else the model's, else none. */
+export function settledNeed(id: string, decisions: Decision[]): number | undefined {
+  const mine = decisions.filter((d) => d.id === id);
+  return (mine.filter(byRemy).at(-1) ?? mine.at(-1))?.need;
+}
+
+/** What a model chose for a row Rémy has not ruled on, shown on the page, never closing the row. */
+export function hintOf(id: string, decisions: Decision[]): number | undefined {
+  return decisions.filter((d) => d.id === id && !byRemy(d)).at(-1)?.need;
+}
+
+/** The rows still waiting for Rémy: flagged for review, and not yet decided by him. */
+export function openForReview<R extends { id: string; review?: boolean }>(rows: R[], decisions: Decision[]): R[] {
+  const ruled = new Set(decisions.filter(byRemy).map((d) => d.id));
+  return rows.filter((r) => r.review && !ruled.has(r.id));
+}
+
 export function finalLabels() {
-  const decided = new Map(
-    read(REVIEW).map(
-      (r: { id: string; need: number }) => [r.id, r.need] as const,
-    ),
-  );
+  const decisions: Decision[] = read(REVIEW);
+  const ruled = new Set(decisions.filter(byRemy).map((d) => d.id));
   return read(LABELS)
     .map((r) => ({
       ...r,
-      label: r.label ?? decided.get(r.id) ?? null,
-      reviewed: decided.has(r.id),
+      label: r.label ?? settledNeed(r.id, decisions) ?? null,
+      reviewed: ruled.has(r.id),
     }))
     .filter((r) => r.label);
 }
@@ -362,9 +380,9 @@ const FAMILY_FR: Record<string, string> = {
 };
 
 function review() {
-  const decided = () => new Set(read(REVIEW).map((r: { id: string }) => r.id));
   const page = () => {
-    const open = read(LABELS).filter((r) => r.review && !decided().has(r.id));
+    const decisions: Decision[] = read(REVIEW);
+    const open = openForReview(read(LABELS), decisions);
     const cards = open
       .map((r) => {
         const opts = FAMILIES[r.family]
@@ -373,6 +391,7 @@ function review() {
               r.written === n ? "auteur" : "",
               r.teacher === n ? "26B" : "",
               r.second === n ? "Qwen" : "",
+              hintOf(r.id, decisions) === n ? "<b>choix provisoire du 26B</b>" : "",
             ]
               .filter(Boolean)
               .join(", ");
