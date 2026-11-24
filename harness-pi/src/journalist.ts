@@ -151,11 +151,14 @@ export function scriptedJournalist(
       // additional subjects also name themselves: the classifier read the menu's "keep" as the takeaway question
       // and the survey as the subject question (gx-connected-scatter, 2026-11-11: ten minutes of storyboard lost).
       const tail = said.slice(-1500);
+      // A numbered menu ("1. **Ranked Bar Chart**: …") asking first is the menu too (sealed2-fr-korea-lowest, 2026-11-24).
       const menu =
-        (tail.match(/^\s*- \*\*[^*\n]+\*\* \(/gm)?.length ?? 0) >= 2 &&
-        /\bwhich (one|treatment|chart|candidate)\b/i.test(tail.slice(-200));
+        ((tail.match(/^\s*- \*\*[^*\n]+\*\* \(/gm)?.length ?? 0) >= 2 &&
+          /\bwhich (one|treatment|chart|candidate)\b/i.test(tail.slice(-200))) ||
+        ((tail.match(/^\s*(?:- |\d+[.)]\s+)\*\*[^*\n]+\*\*\s*[(:—-]/gm)?.length ?? 0) >= 2 &&
+          /\bwhich (one|treatment|chart|candidate|type)\b/i.test(tail.slice(-800)));
       const survey =
-        /\b(additional|extra|other) (subjects?|angles?)\b/i.test(tail) && !menu;
+        /\b(additional|extra|other) (subjects?|angles?)\b|\bsecondary subjects?\b/i.test(tail) && !menu;
       // The format and size questions name their options; the classifier read "Static, interactive web, video or
       // scrollytelling?" after "for a chart" as the medium question and answered "A chart." (stress-ad, 2026-11-13).
       const asked = tail.slice(-300);
@@ -166,6 +169,10 @@ export function scriptedJournalist(
       // that you highlighted in your takeaway" drew the takeaway rebuttal, and the storyboard looped for its whole
       // 20 minutes (sealed2-fr-korea-lowest, 2026-11-24).
       const recommends = /\b(?:recommend|suggest|propose)\s+(?:using\s+)?(?:a|an)\s+\**(?:chart|map|image)\b/i.test(asked);
+      // A type the desk recommends after the menu ("I recommend the **Ranked Bar Chart**"): the sheet's own treatment,
+      // or "Yes." when the sheet leaves the type to the desk — "I don't know." twice ran the storyboard to its cap.
+      const recommendsType =
+        !recommends && /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-600));
       const options = recommends
         ? "medium"
         : /\bstatic\b[^?]*\bvideo\b[^?]*\bscroll/i.test(asked)
@@ -182,6 +189,8 @@ export function scriptedJournalist(
           ? "closing"
           : options && keys.includes(options)
             ? options
+          : recommendsType
+            ? sheet.treatment !== undefined && keys.includes("treatment") ? "treatment" : "confirm"
           : menu && keys.includes("treatment")
             ? "treatment"
             : survey
@@ -195,6 +204,7 @@ export function scriptedJournalist(
       // the survey open until the step stopped (stress-v, 2026-11-12).
       const proposesTakeaway =
         key === "confirm" &&
+        !recommendsType &&
         !/\bsurvey\b/i.test(tail.slice(-300)) &&
         /\btakeaway\b|\bsentence\b|\bframing\b/i.test(said) &&
         sheet.takeaway &&
@@ -204,6 +214,7 @@ export function scriptedJournalist(
       const creditHead = (sheet.credit ?? "").split(/[,.]/)[0].trim().toLowerCase();
       const proposesCredit =
         key === "confirm" &&
+        !recommendsType &&
         /\b(credit|source|attribut)/i.test(tail.slice(-400)) &&
         creditHead.length > 0 &&
         !tail.toLowerCase().includes(creditHead);

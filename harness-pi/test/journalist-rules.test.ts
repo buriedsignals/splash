@@ -163,3 +163,37 @@ describe("scripted journalist, a medium the desk recommends", () => {
     expect(await j.answer(said)).toBe("A chart.");
   });
 });
+
+describe("scripted journalist, a numbered menu and the type the desk then recommends", () => {
+  // sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): a numbered menu ("1. **Ranked Bar Chart**: …") was not read as
+  // the menu, and the type the desk then recommended drew "I don't know." twice, until the storyboard's cap.
+  const menu =
+    "I've identified two potential ways to visualize this story. Which one would you like to proceed with?\n\n1. **Ranked Bar Chart**: This clearly shows the ranking.\n2. **Lollipop Chart**: A lighter mark for the same ranking.";
+  const recommendation =
+    "Since you aren't sure which works best, I recommend the **Ranked Bar Chart**. It is the most direct way to show the comparison you highlighted. Shall we go with it?";
+  const journalist = (sheet: object) => {
+    reply = "other";
+    const j = scriptedJournalist({ takeaway: "In 2023 Macao had the lowest fertility rate.", confirm: "Yes.", other: "I don't know.", ...sheet }, { server: server.url.origin });
+    j.phase = "storyboard";
+    return j;
+  };
+  it("should answer a numbered menu with its own treatment", async () => {
+    expect(await journalist({ treatment: "Bar and column." }).answer(menu)).toBe("Bar and column.");
+  });
+  it("should accept the type the desk recommends when the sheet leaves the type to the desk", async () => {
+    expect(await journalist({}).answer(recommendation)).toBe("Yes.");
+  });
+  it("should answer a recommended type with its own treatment when the sheet has one", async () => {
+    expect(await journalist({ treatment: "Bar and column." }).answer(recommendation)).toBe("Bar and column.");
+  });
+});
+
+describe("scripted journalist, a secondary subject", () => {
+  // Same run: "Would you like to include this as a secondary subject?" was read as the subject question.
+  it("should answer the survey's secondary subject as an offer", async () => {
+    reply = "subject";
+    const j = scriptedJournalist({ takeaway: "t", subject: "Macao.", closing: "No, thank you." }, { server: server.url.origin });
+    j.phase = "storyboard";
+    expect(await j.answer("The data also shows a decline over 70 years. Would you like to include this as a secondary subject?")).toBe("No, thank you.");
+  });
+});
