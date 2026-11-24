@@ -18,6 +18,9 @@ const table = {
     ["Burundi", "BDI", 2024, 8.6],
     ["Chad", "TCD", 2024, 12.6],
     ["Niger", "NER", 2024, 16.9],
+    ["Malawi", "MWI", 2024, 17.9],
+    ["Uganda", "UGA", 2024, 8.9],
+    ["Somalia", "SOM", 2024, 19.9],
     ["Africa", "", 2024, 38.2],
     ["East Asia and Pacific (WB)", "", 2024, 77.0],
   ],
@@ -42,6 +45,6 @@ describe("the data summary in front of the craft prompt", () => {
   });
 
   it("should say nothing of aggregates when the table holds none", () => {
-    expect(dataSummary(write({ ...table, rows: table.rows.slice(0, 4) }), "")).not.toContain("aggregate");
+    expect(dataSummary(write({ ...table, rows: table.rows.slice(0, 7) }), "")).not.toContain("aggregate");
   });
 });
