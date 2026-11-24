@@ -24,6 +24,10 @@ describe("nextAction", () => {
     expect(nextAction("20 min cap")).toContain("Nothing is lost");
   });
 
+  it("should tell the member to restart a server that ignored the abort", () => {
+    expect(nextAction("30 min cap; the provider did not end the turn 60 s after the abort")).toContain("Restart the server");
+  });
+
   it("should give no action when the session is done", () => {
     expect(nextAction("done")).toBe("");
   });

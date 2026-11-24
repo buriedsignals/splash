@@ -28,6 +28,8 @@ export interface ConverseOptions {
     hiddenReasoningSeconds?: number;
     /** Seconds a turn may go from its request to its first word or tool call before it is cut and asked again. */
     silentTurnSeconds?: number;
+    /** Seconds a turn may go on after an abort before the session gives up on the provider. */
+    abortGraceSeconds?: number;
   };
   log: string[];
   /** The record tools a stalled turn is narrowed to (Spotlight's last-turn narrowing); none narrows nothing. */
@@ -128,7 +130,32 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     sameFailure: 3,
     hiddenReasoningSeconds: 90,
     silentTurnSeconds: 300,
+    abortGraceSeconds: 60,
     ...o.limits,
+  };
+  // sealed2-fr-europe-lowest, the 12B on Osaurus (2026-11-24): the silence cut and the time cap both sent their
+  // abort and prompt() never returned; the server no longer answered even a five-token request. An abort that
+  // does not end the turn within the grace ends the session, labelled, instead of hanging the run.
+  let giveUp: ((e: Error) => void) | undefined;
+  let grace: ReturnType<typeof setTimeout> | undefined;
+  let hung = "";
+  const abort = () => {
+    void o.session.abort();
+    if (giveUp && !grace)
+      grace = setTimeout(() => {
+        hung = `the provider did not end the turn ${limits.abortGraceSeconds} s after the abort`;
+        giveUp?.(new Error(hung));
+      }, limits.abortGraceSeconds * 1000);
+  };
+  const send = async (text: string) => {
+    const abandoned = new Promise<never>((_, reject) => (giveUp = reject));
+    try {
+      await Promise.race([o.session.prompt(text), abandoned]);
+    } finally {
+      giveUp = undefined;
+      clearTimeout(grace);
+      grace = undefined;
+    }
   };
   // With thinking off, the MLX 12B under Osaurus still opened its thought channel and ran 16,384 hidden tokens
   // (over ten minutes, nothing streamed) in one storyboard turn. llama-server's --reasoning-budget 400 cut that;
@@ -185,7 +212,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         if (isTokenLoop(tail)) {
           o.log.push(`HARNESS: token loop seen ${Math.round((Date.now() - turnAt) / 1000)} s into the turn, abort sent`);
           cut = cutLoop = true;
-          void o.session.abort();
+          abort();
         }
       }
     }
@@ -199,7 +226,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         hidden = setTimeout(() => {
           o.log.push(`HARNESS: hidden reasoning cut ${Math.round((Date.now() - turnAt) / 1000)} s into the turn, abort sent`);
           cut = true;
-          void o.session.abort();
+          abort();
         }, limits.hiddenReasoningSeconds * 1000);
       else if (t === "text_start" || t === "toolcall_start") disarm();
       return;
@@ -216,7 +243,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       sinceRecord++;
       if (!everRecorded && sinceRecord >= FIRST_RECORD_TURNS) stop ||= `no first record in ${FIRST_RECORD_TURNS} model turns`;
       if (everRecorded && sinceRecord >= NEXT_RECORD_TURNS) stop ||= `no new record in ${NEXT_RECORD_TURNS} model turns`;
-      if (stop) void o.session.abort();
+      if (stop) abort();
       return;
     }
     if (e.type !== "tool_execution_end") return;
@@ -270,16 +297,16 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     const handed = e.isError ? String(e.result?.content?.[0]?.text ?? "").match(/ask the journalist "([^"]+)"/)?.[1] : undefined;
     if (handed && (handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 && !harnessAsks) {
       harnessAsks = handed;
-      void o.session.abort();
+      abort();
     }
     if (toolCalls >= limits.toolCalls) stop ||= "tool-call cap";
     if (sameFailure + 1 >= limits.sameFailure)
       stop ||= `same failure ${limits.sameFailure}x`;
-    if (stop) void o.session.abort();
+    if (stop) abort();
   });
   const timer = setTimeout(() => {
     stop = `${limits.minutes} min cap`;
-    void o.session.abort();
+    abort();
   }, limits.minutes * 60_000);
 
   let prompt = o.first;
@@ -297,18 +324,18 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       mute = setTimeout(() => {
         o.log.push(`HARNESS: silence cut ${limits.silentTurnSeconds} s into the turn, abort sent`);
         cut = cutSilent = true;
-        void o.session.abort();
+        abort();
       }, limits.silentTurnSeconds * 1000);
       if ((narrow || (lastRound && rounds > 0)) && o.recordTools?.length) {
         const all = o.session.getActiveToolNames();
         o.session.setActiveToolsByName(all.filter((t) => o.recordTools?.includes(t)));
         o.log.push(`HARNESS: tools narrowed to ${o.recordTools.join(", ")}`);
         try {
-          await o.session.prompt(prompt);
+          await send(prompt);
         } finally {
           o.session.setActiveToolsByName(all);
         }
-      } else await o.session.prompt(prompt);
+      } else await send(prompt);
       narrow = false;
       // A provider failure (server down, context overflow, a request the server rejected) resolves prompt() like a
       // turn that said nothing. Counted as its own form (plan 1.2, REMI §7), never as hidden reasoning: retried as
@@ -472,7 +499,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       prompt = answer;
     }
   } catch (e) {
-    stop ||= `error: ${(e as Error).message}`;
+    stop = hung ? [stop, hung].filter(Boolean).join("; ") : stop || `error: ${(e as Error).message}`;
   } finally {
     clearTimeout(timer);
     hush();

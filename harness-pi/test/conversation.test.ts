@@ -427,6 +427,33 @@ describe("converse after the language nudge", () => {
 
 // gx-dot-strip static (the 12B, 2026-11-14): one craft turn streamed "<|channel>thought\n" over and over, 9 196
 // characters in 454 s, and only the silence cut ended it. A short unit repeated that many times is no reasoning.
+// sealed2-fr-europe-lowest, the 12B on Osaurus (2026-11-24): a craft turn hung, the silence cut and the 15-minute
+// cap both sent their abort, and prompt() never returned; the run sat for over an hour on a server that no longer
+// answered even a five-token request.
+describe("converse when the provider ignores the abort", () => {
+  it("should end the session a short grace after the abort instead of waiting on the turn forever", async () => {
+    const session = {
+      subscribe: () => () => {},
+      prompt: () => new Promise<void>(() => {}),
+      getLastAssistantText: () => "",
+      abort: async () => {},
+      messages: [],
+    };
+    const res = await converse({
+      session: session as never,
+      first: "Write the beat.",
+      journalist: { answer: async () => "Yes." },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: false,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { silentTurnSeconds: 0.05, abortGraceSeconds: 0.05 },
+      log: [],
+    });
+    expect(res.stop).toContain("did not end the turn");
+  }, 5000);
+});
+
 describe("converse cutting a token loop", () => {
   const looping = async (unit: (k: number) => string) => {
     const prompts: string[] = [];

@@ -13,6 +13,10 @@ export function nextAction(stop: string, openGap?: string): string {
     return `The model talked without recording anything. Answer its open question in one sentence of your own words, then run the story again.${gap}`;
   if (/tool calls refused in a row|^same failure/.test(stop))
     return `The model kept repeating a call the tools refused. Read the last refusal in the transcript: it names the field and a value that works. Give that value when the run asks, then run the story again.${gap}`;
+  if (stop.includes("did not end the turn"))
+    return "The model server stopped answering: it ignored the abort and no longer serves even a short request. Restart the server (for Osaurus, quit and reopen it), then run the story again: it resumes where it stopped.";
+  if (stop.startsWith("token cap"))
+    return `The model kept writing prose past the server's token cap without calling a tool. Run the story again; if it stops here again, run it with the other student model.${gap}`;
   if (stop.startsWith("hidden reasoning cut"))
     return "The model went silent several turns in a row. Run the story again with thinking off, or with the other student model.";
   if (/min cap$|^round cap$|^tool-call cap$/.test(stop))
