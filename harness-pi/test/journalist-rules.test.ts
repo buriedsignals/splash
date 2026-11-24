@@ -180,6 +180,11 @@ describe("scripted journalist, a numbered menu and the type the desk then recomm
   it("should answer a numbered menu with its own treatment", async () => {
     expect(await journalist({ treatment: "Bar and column." }).answer(menu)).toBe("Bar and column.");
   });
+  it("should answer the tool's menu when the desk asks which of these to produce", async () => {
+    const tool =
+      "Here are the candidate treatments:\n\n- **Bar and column** (video) — One value per category.\n  Why here: ranks the places.\n- **Pictogram** (video) — Countable icons.\n  Why here: a short count.\n\nWhich of these should Splash produce?";
+    expect(await journalist({ treatment: "Bar and column." }).answer(tool)).toBe("Bar and column.");
+  });
   it("should accept the type the desk recommends when the sheet leaves the type to the desk", async () => {
     expect(await journalist({}).answer(recommendation)).toBe("Yes.");
   });

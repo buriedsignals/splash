@@ -154,9 +154,10 @@ export function scriptedJournalist(
       // A numbered menu ("1. **Ranked Bar Chart**: …") asking first is the menu too (sealed2-fr-korea-lowest, 2026-11-24).
       const menu =
         ((tail.match(/^\s*- \*\*[^*\n]+\*\* \(/gm)?.length ?? 0) >= 2 &&
-          /\bwhich (one|treatment|chart|candidate)\b/i.test(tail.slice(-200))) ||
+          /\bwhich (one|treatment|chart|candidate|of these)\b/i.test(tail.slice(-200))) ||
         ((tail.match(/^\s*(?:- |\d+[.)]\s+)\*\*[^*\n]+\*\*\s*[(:—-]/gm)?.length ?? 0) >= 2 &&
-          /\bwhich (one|treatment|chart|candidate|type)\b/i.test(tail.slice(-800)));
+          /\bwhich (one|treatment|chart|candidate|type|of these)\b/i.test(tail.slice(-800)) &&
+          !/\b(additional|extra|secondary) (subjects?|angles?)\b/i.test(tail));
       const survey =
         /\b(additional|extra|other) (subjects?|angles?)\b|\bsecondary subjects?\b/i.test(tail) && !menu;
       // The format and size questions name their options; the classifier read "Static, interactive web, video or
