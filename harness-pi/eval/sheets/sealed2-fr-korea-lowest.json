@@ -1,0 +1,23 @@
+{
+  "placement": "The video opens the piece.",
+  "credit": "Human Fertility Database (2026); UN, World Population Prospects (2024), with major processing by Our World in Data; last updated 22 October 2025.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Video.",
+  "intent": "Comparison between categories.",
+  "restitution": "Yes, that is the piece: the places where the fewest children are born.",
+  "takeaway": "In 2023 Macao, Hong Kong and South Korea had the lowest fertility rates in the data, all under 0.75 children per woman; South Korea's was 4.46 in 1970.",
+  "claim": "It is a minimum, about the column fertility_rate_hist in 2023: Macao.",
+  "subject": "Macao, Hong Kong and South Korea.",
+  "comparison": "The next seven lowest in 2023.",
+  "limits": "Macao and Hong Kong are territories, not countries. A period rate, not completed family size. Only places with a 2023 figure are ranked."
+}

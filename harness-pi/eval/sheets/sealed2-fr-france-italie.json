@@ -1,0 +1,23 @@
+{
+  "placement": "Le scrolly porte le milieu de l'article, entre les deux entretiens.",
+  "credit": "Human Fertility Database (2026) ; ONU, World Population Prospects (2024), traitement majeur par Our World in Data ; mis à jour le 22 octobre 2025.",
+  "language": "Français.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "Un graphique.",
+  "publication": "Scrollytelling.",
+  "intent": "Évolution dans le temps.",
+  "restitution": "Oui, c'est bien le sujet : la France et l'Italie, deux pays voisins dont la fécondité a divergé.",
+  "takeaway": "Depuis 1979, la France a chaque année un taux de fécondité supérieur à celui de l'Italie : 1,64 enfant par femme en 2023, contre 1,20.",
+  "claim": "Aucune de ces formes : c'est un écart dans le temps entre deux pays.",
+  "subject": "La France.",
+  "comparison": "L'Italie, sur le même axe.",
+  "limits": "Un taux conjoncturel, pas la descendance finale. 2,1 est le seuil de renouvellement sans migration."
+}

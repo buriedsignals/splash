@@ -1,0 +1,23 @@
+{
+  "placement": "The interactive goes after the second paragraph.",
+  "credit": "Human Fertility Database (2026); UN, World Population Prospects (2024), with major processing by Our World in Data; last updated 22 October 2025.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Interactive web.",
+  "intent": "Change over time.",
+  "restitution": "Yes, that is the piece: the world's fertility rate halving since 1950, and Africa still well above it.",
+  "takeaway": "The world's fertility rate more than halved between 1950 and 2023, from 4.85 to 2.25 children per woman, while Africa's was still 4.06.",
+  "claim": "None of those: it is a fall over time, the world against one continent.",
+  "subject": "The world's fertility rate.",
+  "comparison": "Africa and Asia as Our World in Data groups them, on the same axis.",
+  "limits": "A period rate, not completed family size. Continents are Our World in Data's groupings. Recent years for many countries are UN estimates."
+}

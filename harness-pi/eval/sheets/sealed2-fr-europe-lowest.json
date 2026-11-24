@@ -1,0 +1,23 @@
+{
+  "placement": "The map goes under the paragraph that names Ukraine and Malta.",
+  "credit": "Human Fertility Database (2026); UN, World Population Prospects (2024), with major processing by Our World in Data; last updated 22 October 2025.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Static.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: how few children are born across Europe, country by country, in 2023.",
+  "takeaway": "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10, and no European country was above Montenegro's 1.80.",
+  "claim": "It is a minimum, about the column fertility_rate_hist in 2023: Ukraine.",
+  "subject": "Ukraine and Malta, the two lowest.",
+  "comparison": "Every other European country on the same class scale.",
+  "limits": "A period rate: it is not what any woman alive has actually had. Ukraine's 2023 figure is a wartime estimate. 2.1 is the rate that keeps a population steady without migration."
+}
