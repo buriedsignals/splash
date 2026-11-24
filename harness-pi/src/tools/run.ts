@@ -214,6 +214,30 @@ function balanced(src: string, at: number): string {
 /** A data.json row is a list: read by a column name it is undefined. Qwen3.5-9B read r["entity_fr"] and its own check
  *  then refused "CHN has no French name in data.json" twice (gx-lollipop scrolly, 2026-11-17), searching data.json
  *  instead of its access. Rows are the parameters of data.rows' callbacks and loops; returns "" when none is read so. */
+/** A failed render whose beat looks a column up by a name data.json does not carry: the lookup gives -1, every value
+ *  NaN, and the NaN refusal cannot say which name (area chart, 26B, 2026-11-24: ten identical edits). */
+export function unknownColumnHint(dir: string): string {
+  const beat = join(dir, "beat.mjs");
+  const data = join(dir, "data.json");
+  if (!existsSync(beat) || !existsSync(data)) return "";
+  let columns: string[];
+  try {
+    columns = (JSON.parse(readFileSync(data, "utf8")).columns ?? []).map((c: { name: string } | string) =>
+      typeof c === "string" ? c : c.name,
+    );
+  } catch {
+    return "";
+  }
+  const src = readFileSync(beat, "utf8");
+  const asked = [
+    ...src.matchAll(/\bcol\w*\(\s*(["'`])([^"'`]+)\1\s*\)/g),
+    ...src.matchAll(/\.name\s*===?\s*(["'`])([^"'`]+)\1/g),
+  ].map((m) => m[2]);
+  const missing = [...new Set(asked.filter((n) => !columns.includes(n)))];
+  if (!missing.length) return "";
+  return `\n${missing.map((n) => JSON.stringify(n)).join(", ")} ${missing.length > 1 ? "are not columns" : "is not a column"} of data.json, so its lookup gives -1 and every value read through it is undefined: its columns are ${columns.map((c) => JSON.stringify(c)).join(", ")} — read each by exactly that name`;
+}
+
 export function rowByNameHint(dir: string): string {
   const beat = join(dir, "beat.mjs");
   const data = join(dir, "data.json");
@@ -668,7 +692,8 @@ export function runTools(bases: Bases) {
           !zoned || drawsLastLimits(beatDir(bases, beat)),
         ) +
         (zoned && failed
-          ? rowByNameHint(beatDir(bases, beat)) +
+          ? unknownColumnHint(beatDir(bases, beat)) +
+            rowByNameHint(beatDir(bases, beat)) +
             quotedTemplateHint(beatDir(bases, beat))
           : "");
       // Name every PNG the render wrote by its full path, so the next call can look at it.
