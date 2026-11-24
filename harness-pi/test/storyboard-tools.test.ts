@@ -306,6 +306,18 @@ describe("storyboard tools", () => {
       }),
     ).rejects.toThrow(/field must be one of/);
   });
+
+  // sealed2-fr-world-halved (12B, 2026-11-24): record_slot effectiveDate was refused with the slot vocabulary only,
+  // and the turn ended on an apology instead of record_hand.
+  it("should name record_hand when record_slot is given a hand field", async () => {
+    await expect(
+      call(storyboardTools(bases, dialogue).recordSlot, {
+        slot: "1",
+        field: "effectiveDate",
+        value: "22 October 2025",
+      }),
+    ).rejects.toThrow(/record_hand with field "effectiveDate"/);
+  });
 });
 
 describe("claim shape", () => {

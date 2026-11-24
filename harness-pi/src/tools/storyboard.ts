@@ -611,6 +611,8 @@ export function storyboardTools(
         return text(`interaction is already recorded as ${currentSlot(slot)!.interaction} (it follows the chosen treatment and format); nothing to change. ${await status()}`);
       if (field === "interaction")
         throw new Error("interaction is recorded automatically when you record the journalist's chosen treatment; record chosen");
+      if ((HAND as readonly string[]).includes(field))
+        throw new Error(`${field} belongs to the journalist's hand, not to a slot: call record_hand with field "${field}" and the same value`);
       if (!all.includes(field))
         throw new Error(`field must be one of ${all.join(", ")}`);
       const answers = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)];
