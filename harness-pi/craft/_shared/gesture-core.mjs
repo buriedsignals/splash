@@ -3,6 +3,7 @@
 // gesture serves the confirmed takeaway, refuses conflicts and the format's limits. A refusal names the field and
 // carries a fix that, applied, moves toward an accepted list — the 12B is told what works, never only what failed.
 // Browser-safe: no Node module.
+import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { localNames } from "./country-names.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
@@ -70,6 +71,16 @@ export function rowsNamedIn(text, rows) {
 const NUMBER = /(?<![\p{L}\d])([-\u2212+](?=\d))?(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:\.\d+)?(?![.,]?\d)|\d{1,3}(?:[. \u00a0\u202f]\d{3})+,\d+(?![.,]?\d)|\d+(?:[.,]\d+)?)(?!\d|(?:st|nd|rd|th)\b)/gu;
 
 /** Every number a text states, with its sign and precision; years and unit bases (100, 1,000, 100,000…) are not figures. */
+const COUNT_BEFORE = /(?<![\p{L}])(?:top|next|bottom|first|last|other|the|these|those|les|des|ces|autres|premiers|premières|derniers|dernières)\s+$/iu;
+const COUNT_AFTER = /^\s+(?:(?:other|more|further|autres|derniers|dernières|premiers|premières|suivants|suivantes)\s+)?(?:lowest|highest|largest|smallest|biggest|countries|places|regions|states|territories|nations|cities|pays|régions|territoires|villes|états|plus)(?![\p{L}])/iu;
+
+/** True when the figure `n` read in `text` counts places ("next 7 lowest", "7 countries", "les 7 pays"). */
+export function countsPlaces(text, n) {
+  const before = String(text).slice(Math.max(0, n.index - 12), n.index);
+  const after = String(text).slice(n.index + n.raw.length, n.index + n.raw.length + 40);
+  return COUNT_AFTER.test(after) || (COUNT_BEFORE.test(before) && /^\s*(?:[:(]|$|\s+\p{L})/u.test(after));
+}
+
 export function figuresIn(text) {
   const out = [];
   for (const m of String(text ?? "").matchAll(NUMBER)) {
@@ -614,6 +625,18 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           );
         }
         if (pool.some((f) => matches(n, f))) continue;
+        // A whole number that counts places is a count, not a figure of the rows: "Next 7 lowest: Taiwan, Singapore…"
+        // was refused for its 7 and the repair dropped the note (sealed2-fr-korea-lowest video, 12B, 2026-11-24).
+        // A true count only: the gesture's marks, the places the note names, or the marks no earlier gesture showed.
+        if (!n.percent && !n.sign && Number.isInteger(n.value) && n.value >= 1 && countsPlaces(read, n)) {
+          const earlier = new Set(out.flatMap((o) => o.marks ?? []));
+          const named = rows.filter((r) => String(g.note).includes(String(r.name))).length;
+          if ([marks.length, named, marks.filter((m) => !earlier.has(m)).length].includes(n.value)) continue;
+        }
+        // A bound every row the gesture acts on keeps is true as written: "Les 7 pays suivants restent sous 1,2".
+        const lead = read.slice(Math.max(0, n.index - 30), n.index);
+        const markValues = marks.map((m) => valueOf.get(m)).filter(Number.isFinite).map((v) => v * 10 ** scale);
+        if (!n.percent && markValues.length && ((BOUND_BELOW.test(lead) && markValues.every((v) => v < n.value)) || (BOUND_ABOVE.test(lead) && markValues.every((v) => v > n.value)))) continue;
         // A fix offers only what this gesture itself draws: a rank or a count may be stated, never substituted for a
         // figure ("4,3 beds fewer" was offered Mazowieckie's rank, "3,0").
         const drawn = n.percent && percents.length ? percents : [...own, ...(ofWhole ? [whole] : [])].map((x) => x * 10 ** scale).filter((x) => n.percent || !gapPercents.some((p) => Math.abs(p * 10 ** scale - x) < 1e-9));

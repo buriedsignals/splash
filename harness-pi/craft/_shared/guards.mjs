@@ -1,6 +1,7 @@
 // The refusals every zone kit shares, each one learned from a 12B run. A kit's render-beat.mjs calls
 // them before it draws; the harness copies this folder into the beat beside the kit. A refusal names
 // what to change in beat.mjs — the model's only file.
+import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { codeFor, norm } from "./country-names.mjs";
@@ -613,8 +614,6 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
     throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
 }
 
-const BOUND_BELOW = /\b(?:under|below|less than|fewer than|at most|up to|sous|moins de|en dessous de|inférieure?s? à)\s*$/iu;
-const BOUND_ABOVE = /\b(?:over|above|more than|at least|beyond|plus de|au-dessus de|au moins|supérieure?s? à)\s*$/iu;
 const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const cellNumber = (v) => (typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
 const isYear = (v) => Number.isInteger(cellNumber(v)) && cellNumber(v) >= 1700 && cellNumber(v) <= 2100;
