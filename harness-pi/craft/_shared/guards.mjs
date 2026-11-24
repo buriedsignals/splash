@@ -555,6 +555,8 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const hi = Math.max(Math.max(...values) * 2, total * 1.2);
   // A digit glued to letters is part of a name (CO2, PM2.5, H2O), not a figure the title states.
   const places = new Map();
+  // A figure after "under", "over", "at least"… is a bound the marks sit past, not a value one of them holds.
+  const bounds = new Map();
   const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*(?:%|per ?cent\b|pour ?cent\b|procent\b))?/giu)]
     // A "%" figure is usually a share of some total no mark draws, so it is left to the callers whose values ARE
     // percentages (a choropleth of shares): there it is one of the map's readings, and the cartogram's "au kilomètre
@@ -564,6 +566,9 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
       const text = m[1].replace(/[ ,  ](?=\d{3}\b)/g, "").replace(",", ".");
       const n = Number(text);
       places.set(n, Math.max(places.get(n) ?? 0, text.split(".")[1]?.length ?? 0));
+      const before = String(headline).slice(Math.max(0, m.index - 30), m.index);
+      if (BOUND_BELOW.test(before)) bounds.set(n, "below");
+      else if (BOUND_ABOVE.test(before)) bounds.set(n, "above");
       return n;
     })
     .filter((n) => !(Number.isInteger(n) && n >= 1700 && n <= 2100) && n >= lo && n <= hi);
@@ -590,7 +595,10 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   // An alt counts the places past a threshold ("7 atteignent 94 % ou plus", gx-choropleth, 2026-11-14): a whole number
   // no larger than the marks drawn is a count of some of them.
   const counted = (n) => counts && Number.isInteger(n) && n <= signed.length;
-  const derivable = (n) => allowed.some((v) => near(v, n)) || near(mean, n) || (pairsMean && pairs(n)) || counted(n);
+  // A bound holds when a drawn mark sits past it ("all under 0.75" over bars of 0.66 to 0.97: sealed2-fr-korea-lowest).
+  const bounded = (n) => (bounds.get(n) === "below" && Math.min(...signed) < n) || (bounds.get(n) === "above" && Math.max(...signed) > n);
+  const derivable = (n) =>
+    allowed.some((v) => near(v, n)) || near(mean, n) || (pairsMean && pairs(n)) || counted(n) || bounded(n) || namedDatum(n, headline, dataPath, near);
   const missing = stated.filter((n) => !derivable(n));
   // The value that works: the title without the clauses that state the missing figures, when any clause is left.
   const clauses = String(headline).split(/\s*;\s*/u);
@@ -602,7 +610,40 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   if (close !== undefined)
     throw new Error(`the ${field} states ${close}; the drawn ${label} average ${mean.toFixed(2)}, close to it but not it: each mark's measure differs from the one the takeaway counts. Check the columns each mark sums or divides by (one left out, or one too many) until the ${label} average ${close}. The title stays word for word`);
   if (missing.length)
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+}
+
+const BOUND_BELOW = /\b(?:under|below|less than|fewer than|at most|up to|sous|moins de|en dessous de|inférieure?s? à)\s*$/iu;
+const BOUND_ABOVE = /\b(?:over|above|more than|at least|beyond|plus de|au-dessus de|au moins|supérieure?s? à)\s*$/iu;
+const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const cellNumber = (v) => (typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
+const isYear = (v) => Number.isInteger(cellNumber(v)) && cellNumber(v) >= 1700 && cellNumber(v) <= 2100;
+/** Whether a row's place (a text cell) and its year are both named in the text. */
+function rowNamed(row, said) {
+  const text = fold(said);
+  const word = (w) => new RegExp(`(?<![\\p{L}\\d])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d])`, "u").test(text);
+  const place = row.some((v) => typeof v === "string" && Number.isNaN(cellNumber(v)) && v.trim().length >= 3 && word(fold(v.trim())));
+  const year = row.some((v) => isYear(v) && word(String(cellNumber(v))));
+  return { place, year };
+}
+const tables = new Map();
+/**
+ * Whether data.json holds the figure for a row whose place and year the title both name: "South Korea's was 4.46 in
+ * 1970" over bars of 2023 is a datum the title says, not one the bars must draw (sealed2-fr-korea-lowest, 2026-11-24).
+ */
+function namedDatum(n, headline, dataPath, near) {
+  if (!tables.has(dataPath)) {
+    try {
+      tables.set(dataPath, JSON.parse(readFileSync(dataPath, "utf8")).rows ?? []);
+    } catch {
+      tables.set(dataPath, []);
+    }
+  }
+  return tables.get(dataPath).some((row) => {
+    if (!Array.isArray(row) || !row.some((v) => !isYear(v) && Number.isFinite(cellNumber(v)) && near(Math.abs(cellNumber(v)), n))) return false;
+    const { place, year } = rowNamed(row, headline);
+    return place && year;
+  });
 }
 
 /**
@@ -628,7 +669,7 @@ export function computedHint(missing, dataPath) {
  * holds this one. r8 on Osaurus (2026-11-11): told only to "read its other columns", the 12B rewrote the beat for 25
  * minutes on the inside-built-up-areas rows while 214 sat in the all-locations row of the same column.
  */
-export function locateStated(missing, stated, dataPath) {
+export function locateStated(missing, stated, dataPath, headline = "") {
   let data;
   try {
     data = JSON.parse(readFileSync(dataPath, "utf8"));
@@ -647,7 +688,11 @@ export function locateStated(missing, stated, dataPath) {
   if (!scored.length) return undefined;
   const { j, name } = scored[0];
   const n = missing.find((m) => hits(j, m).length);
-  const row = hits(j, n)[0];
+  // The row whose place the title names, before the first row that merely holds the figure (the Cayman Islands in
+  // 1951 for South Korea's 4.46 of 1970: sealed2-fr-korea-lowest).
+  const named = (r) => rowNamed(r, headline);
+  const found = hits(j, n);
+  const row = found.find((r) => named(r).place && named(r).year) ?? found.find((r) => named(r).place) ?? found[0];
   // The cells that tell this row from the others: the year, and every text column with more than one value.
   const keys = columns
     .map((c, k) => ({ c, k }))

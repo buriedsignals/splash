@@ -1,0 +1,88 @@
+// sealed2-fr-korea-lowest video (12B, Osaurus, 2026-11-24): the takeaway "In 2023 Macao, Hong Kong and South Korea
+// had the lowest fertility rates in the data, all under 0.75 children per woman; South Korea's was 4.46 in 1970" over
+// bars of 2023 was refused four times: 0.75 is a bound, not a value, and 4.46 is South Korea's 1970 row, which the
+// title itself names. The refusal then sent the model to draw the Cayman Islands in 1951, the first row holding 4.46.
+import { afterAll, describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  assertHeadlineNumbersDrawn,
+  locateStated,
+} from "../craft/_shared/guards.mjs";
+
+const dir = mkdtempSync(join(tmpdir(), "said-figures-"));
+const dataPath = join(dir, "data.json");
+writeFileSync(
+  dataPath,
+  JSON.stringify({
+    columns: [
+      { name: "entity" },
+      { name: "code" },
+      { name: "year" },
+      { name: "fertility_rate_hist" },
+    ],
+    rows: [
+      ["Cayman Islands", "CYM", 1951, 4.46],
+      ["South Korea", "KOR", 1970, 4.46],
+      ["South Korea", "KOR", 2023, 0.721],
+      ["Macao", "MAC", 2023, 0.662],
+      ["Hong Kong", "HKG", 2023, 0.75],
+      ["Taiwan", "TWN", 2023, 0.865],
+      ["Singapore", "SGP", 2023, 0.97],
+    ],
+  }),
+);
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+const drawn = [0.662, 0.721, 0.75, 0.865, 0.97];
+const title = (tail: string) =>
+  `In 2023 Macao, Hong Kong and South Korea had the lowest fertility rates in the data, ${tail}`;
+
+describe("figures a title says without drawing them", () => {
+  it("should pass a figure the data holds for a place and a year the title names", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn(
+        title("South Korea's was 4.46 in 1970."),
+        drawn,
+        "bars",
+        dataPath,
+      ),
+    ).not.toThrow();
+  });
+  it("should still refuse a figure no row the title names holds", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn(
+        title("South Korea's was 4.46 in 1980."),
+        drawn,
+        "bars",
+        dataPath,
+      ),
+    ).toThrow(/4\.46/);
+  });
+  it("should pass a bound some drawn value sits under", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn(
+        title("all under 0.73 children per woman."),
+        drawn,
+        "bars",
+        dataPath,
+      ),
+    ).not.toThrow();
+  });
+  it("should refuse a bound no drawn value sits under", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn(
+        title("all under 0.6 children per woman."),
+        drawn,
+        "bars",
+        dataPath,
+      ),
+    ).toThrow(/0\.6/);
+  });
+  it("should point at the row whose place the title names, not the first row holding the figure", () => {
+    expect(
+      locateStated([4.46], [4.46], dataPath, "South Korea's was 4.46"),
+    ).toContain('"South Korea"');
+  });
+});
