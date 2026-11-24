@@ -2610,3 +2610,105 @@ The "same failure" restarts have no shared cause, and each is a kit or harness f
 
 **Verdict:** the tune list shrinks to that one repair competence plus T3 for Qwen. T2 is closed. A broad procedure SFT
 is not justified by these counts. Phase 3 (the need-pick tune) proceeds unchanged.
+
+## Sealed baseline 2026-11-23/24
+
+One run per sealed story per student (Osaurus route: optiq serve, MLX OptiQ 4-bit), scored only; results in
+`eval/results/2026-11-23-osaurus*.jsonl` and `2026-11-24-osaurus-qwen.jsonl`. Summary and owners: `TUNE.md` § Sealed baseline.
+
+#### 12B (gemma-4-12b-it-optiq-4bit)
+
+#### 1. sealed-cm-africa-gap (chart, scrolly) — FAIL
+- stalled in production, 72 turns, 1248 s, headline false.
+- Need pick WRONG: "show two measures changing together" (right: measured trend / before-after) → connected scatter → kit refuses 2 entities (3–20) 3x → craft stop. Tune target (need pick).
+- storyboard record_hand: effectiveDate 2024-05-22 invented (journalist wrote 2026-06-09) — repaired by refusal.
+- chart-beat: render before beat.mjs (1), write without export default (1), no-op edit (1, T1), rereads of data.json (9, T9).
+
+### Side check — map headline order (gx bubble map, not sealed)
+- Trace: all 96 full-title rungs tried before any short form; 84-char takeaway fits only at share 0.42; 89–158 chars miss by ≥16 px → short form (last resort) chosen, as decided.
+- Defect seen: label "Ukraine 6 000 MW" placed over Hungary/Romania, far from its circle (bubble map static). Not fixed; Anchors come from symbols[i] (render-beat.mjs:384), same coords as the circles, so not a projection bug. Label sits left of a circle and over other circles: needs a measured re-render (log note x/y + chosen try) AFTER the sealed runs (one render at a time).
+
+#### 2. sealed-cm-map-2024 (map, web) — FAIL
+- stalled in production, 78 turns, 2942 s, headline false. Type choropleth (plausible; need "2").
+- gesture kit: gestures[1].value missing → refusal says "undefined is not one of the class limits … set breaks to include undefined" (WORDING DEFECT: names "undefined" instead of "value is missing"), same failure 3x.
+- per-type fallback (web/choropleth): beat.mjs never completed — duplicate `const YEAR`, 18 fields missing, then "hidden reasoning cut 3x" twice (T3 on the 12B).
+- edit old_text not found x4, read_file on a directory x2, read outside allowed dirs x2.
+
+#### 3. sealed-cm-niger-europe (chart, video) — PASS (delivery reached)
+- 97 turns, 1494 s, headline + credit true. Line (need pick fine after one refusal: the model pasted the whole need menu as `need`).
+- storyboard: "none" as subject/medium x3 (survey wants another angle), slot recorded before menu shown, medium not named → all repaired by refusals.
+- craft: "provider error 3x: Stream ended without finish_reason" (optiq server) yet final render exit 0.
+
+#### 4. sealed-cm-world-fall (chart) — FAIL (stalled in storyboard)
+- 119 turns, 896 s. Need/intent OK ("évolution dans le temps", Bump/Line candidates).
+- record_hand refused 12x: "effectiveDate must be a date the journalist wrote, and they wrote no date: ask them" — the 12B never asked, kept re-calling record_hand → loop until turn cap. Refusal-following failure (T-loop), candidate for code: after N identical refusals, the harness itself puts the question to the journalist.
+
+#### 5. sealed-itu-india-china (chart, scrolly) — PASS
+- 75 turns, 705 s, headline + credit true. Line.
+- craft: "gestures[1] repeats gestures[0] … drop it" refused 3x (the refusal names a safe fix: candidate for auto-apply if seen on a non-sealed run), then provider error 3x "Stream ended without finish_reason" (2nd time on optiq), final render exit 0.
+- NB: the year-as-date fix (storyboard.ts + guards.mjs) landed during this cell; storyboard.ts was already loaded (old), guards.mjs only changes year-only dates → no effect here.
+
+### Fixes landed during the sealed runs (from NON-sealed evidence only) — 7a8f5ef27
+- Year-only as-of date (gx-connected-scatter ×7, gx-small-multiples, stress-v-top-emitters): year from the answer to the date question is recorded; "données de 2025".
+- Exact repeated gesture now dropped by the harness (gx-area ×2, gx-beeswarm ×1).
+- Cells 6+ ran with gesture-core already patched (loaded per render) — note when comparing.
+- NOT fixed: the true "no date at all" loop (cell 4) — never seen outside sealed; the 7 no-date gx sheets never looped.
+
+#### 6. sealed-itu-least-connected (chart, video) — FAIL (stalled in production)
+- 122 turns, 2228 s, headline/credit false. Bar and column (need OK after one refusal: menu pasted as need again).
+- storyboard: takeaway "contradicted by its own data" refused once, then corrected.
+- craft: kit video/bar-and-column (per-type, not .gestures) → "stop: ended", then per-type fallback: hidden reasoning cut 3x ×3; final render exit 1 (an import-not-found listing of _shared files). Rereads of data.json 9 + 4 (T9), no-op edits/writes 4, missing export default 1.
+- ALSO cell 6, first craft attempt: refusal contradicts itself — `gestures[1].note: states 796.3, but the drawn rows give 796.3 … write "The next 8 lowest countries: 796.3%"` (the "fix" equals the note). Bug in gesture-core.mjs:629-635 (matches() vs formatLike disagree, likely % / scale). Seen ONLY on sealed → ask Rémy before fixing (same as "undefined").
+
+#### 7. sealed-itu-online-extremes (chart, web) — FAIL (stalled in production)
+- 101 turns, 4420 s (near the 75-min cap), headline/credit false. Bar and column (need "comparison" named no family 2x, then OK).
+- storyboard: comparison/placement not the journalist's words (repaired), slot re-asks (repaired).
+- craft: web gestures kit → render refused 10x, "same failure 3x": beat.mjs kept WB aggregates ("East Asia and Pacific (WB)") — refusal names the fix (ISO3 codes only). Fallback: hidden reasoning cut 3x, then "rows is empty: … matched nothing in data.json (5299 rows)". Data-shaping (aggregate filter) is the blocker — a code candidate if seen on non-sealed (analyst could pre-split aggregates).
+
+#### 8. sealed-itu-world-online (chart, web) — PASS
+- 101 turns, 932 s, headline + credit true. Line. Storyboard slot re-asks repaired; craft provider error 3x (optiq stream, 3rd time) yet final render exit 0.
+
+**12B total: 3/8 PASS** (niger-europe, itu-india-china, itu-world-online). Stalls: need pick 1, storyboard date loop 1, production 3 (choropleth gesture "undefined", video per-type fallback, web aggregates).
+
+### Qwen3.5-9B (qwen3.5-9b-optiq-4bit)
+
+#### 1. sealed-cm-africa-gap (chart, scrolly) — FAIL (stalled in production)
+- 132 turns, 4453 s. Need pick RIGHT (Line; the 12B picked connected scatter).
+- craft scrolly/line (per-type render-beat.mjs): refuses the data's shape — "the highest year is 1991, not after referenceYear …: card 2 draws the line ON from the reference to the peak" — a falling series has its peak at the start, so NO referenceYear works. Violates the never-fail rule (data-shape refusal). Seen only on sealed → ask Rémy. render refused 17x, rereads 8, no-op edits 4.
+
+#### 2. sealed-cm-map-2024 (map, web) — PASS
+- 136 turns, 2314 s, headline + credit true. Choropleth (12B failed this one).
+- craft: gesture "filter … does not serve the takeaway" 3x → stop; then provider error 3x (optiq stream) → final render exit 0. Storyboard: reads outside allowed dirs / missing files (6), harmless.
+
+#### 3. sealed-cm-niger-europe (chart, static) — PASS
+- 137 turns, 2816 s, headline + credit true. Slope (12B: Line, video — the journalist's format answer differs by run).
+- craft: gesture kit refused "title states 25 … not in drawn marks" → per-type fallback static/slope; provider error 3x; final render exit 0. Rereads 13 (T9).
+
+#### 4. sealed-cm-world-fall (chart, static) — FAIL (stalled in storyboard)
+- 98 turns, 2997 s. Dumbbell chosen. Results went to 2026-11-24-osaurus-qwen.jsonl (date rollover).
+- effectiveDate: "no date" 3x, then the new year-only path offered "2025" or "2026" → recorded 2026 (the fix works on a sealed story, not designed from it).
+- Then stop at G2-subjects 3x: "The model talked without recording anything … the survey of other subjects (record_subject) is not recorded". Instruction-following stall (talks, no tool call).
+
+#### 5. sealed-itu-india-china (chart, scrolly) — PASS
+- 101 turns, 1368 s, headline + credit true. Line, scrolly gestures kit; provider error 3x; final render exit 0. Deliver: reads of missing files 6 (harmless).
+
+#### 6. sealed-itu-least-connected (chart) — FAIL (stalled in storyboard, G2b format)
+- 110 turns, 2829 s. Takeaway "contradicted by its own data" refused 2x (G1 took 2 stops), then format.
+- Loop: model writes the SAME message 7x ("I recommend **Static** … However, since you've chosen **Video** …"), never calls record_slot; scripted journalist answers "A chart." each time (medium, not format). Two-sided: identical-repeat loop on Qwen + journalist answer that does not name a format. Seen only on sealed → record, no fix.
+
+### Fix landed 2026-11-24 — fd1ab75e4 (runner bug, not story-specific)
+- "provider error 3x: Stream ended without finish_reason" = optiq vision frontend crashing on assistant content:null once an image is in context → the model NEVER saw its renders on optiq. Live A/B proves it. Cells 1–6 (both students) ran WITH the bug; Qwen cells 7–8 run with the fix. Re-measure the craft-stage cells after, for a fair baseline.
+
+#### 7. sealed-itu-online-extremes (map, static) — FAIL (stalled in production) — WITH fd1ab75e4
+- 138 turns, 4261 s. Intent "location", chosen proportional symbol map (12B chose bar: different path).
+- craft: gesture kit hit the 15-min cap (render refused, beat.mjs reads data.rows as arrays: "Afghanistan","AFG",2001,…), final exit 1; per-type fallback static/proportional-symbol: "no first record in 16 model turns", exit 1.
+- Server crashes during this cell: 0 (NoneType count unchanged at 58) → the payload fix holds in a real run.
+
+#### 8. sealed-itu-world-online (chart, web) — PASS — WITH fd1ab75e4
+- 111 turns, 2075 s, headline + credit true. Line, web gestures kit, 15-min cap then final render exit 0. 0 server crashes.
+
+**Qwen total: 4/8 PASS** (map-2024, niger-europe, itu-india-china, itu-world-online). Stalls: storyboard 2 (subjects talk-without-record, format repeat loop), production 2 (scrolly/line peak refusal, bubble map data rows).
+
+**Stream bug impact:** the 6 sealed runs that hit "provider error 3x" all PASSED (final render exit 0); no failing cell hit it → pass/fail unaffected, no re-measure needed.
+
+**Union:** 5/8 stories pass on at least one student (12B-only: none; Qwen-only: map-2024; both: niger-europe, india-china, world-online). Fail on both: africa-gap, world-fall, least-connected, online-extremes.

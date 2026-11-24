@@ -7,6 +7,44 @@ file holds such misses (plan K9); nothing below is proved untunable yet.
 Source: `bun eval/replay-scan.ts --since 2026-10-28` (92 sessions, 58 kept runs, local 12B, route
 `llama-server`), 2026-11-07. "Next call succeeds" = the refusal's feedback worked, through any tool.
 
+## Sealed baseline 2026-11-23/24 (before any tune)
+
+The eight `stories/sealed-*`, one run per story per student, Osaurus route (optiq serve, MLX OptiQ 4-bit), scored only:
+nothing below was used to change the harness. Full log per cell: `eval/RESULTS.md` § Sealed baseline.
+
+| | 12B | Qwen |
+|---|---|---|
+| Reached delivery | **3/8** | **4/8** |
+| T1 no-op edit/write refusals | 8 | 8 |
+| T9 rereads / missing paths | 24 / 2 | 28 / 26 |
+| T3 hidden-reasoning cuts / "no first record" stops | 9 / 0 | 0 / 1 |
+
+5 of 8 stories pass on at least one student; africa-gap, world-fall, least-connected and online-extremes fail on both.
+
+**Owner of each failure (Tom's triage), first cause only:**
+
+| Story | Student | First cause | Owner |
+|---|---|---|---|
+| africa-gap | 12B | need pick "two measures together" → connected scatter | **Tune (phase 3, need pick)** |
+| africa-gap | Qwen | scrolly/line refuses a series whose peak is its first year | harness (never-fail rule broken) |
+| map-2024 | 12B | choropleth refusal names `undefined` instead of "value missing", 3x | harness (refusal text) |
+| world-fall | 12B | "no date" refusal 12x, never asks the journalist | harness (ask after N identical refusals) |
+| world-fall | Qwen | talks without calling record_subject until the cap | harness first, T-loop if it persists |
+| least-connected | 12B | video per-type fallback, hidden reasoning cut 3x | T3 |
+| least-connected | Qwen | same message 7x; scripted journalist answers "A chart." to the format question | harness (journalist script + repeat stop) |
+| online-extremes | 12B | WB aggregate rows kept, then "rows is empty" | harness (pre-split aggregates) |
+| online-extremes | Qwen | beat.mjs reads rows as arrays, 15-min cap, then "no first record" | harness, then T3 |
+
+**Reading.** One of nine failures is a Tune row (the need pick), and it is the phase-3 target. T1/T9 are present on
+both but end no run on their own. Six have a harness owner first. Those six were seen only on sealed stories (no
+non-sealed run or log carries them): fixing them from this evidence would contaminate the holdout, so they wait for
+Rémy's ruling — fix and re-score on a fresh holdout, or keep them as known misses.
+
+**Runner bug found and fixed during this baseline (fd1ab75e4).** "provider error 3x: Stream ended without
+finish_reason" was optiq serve crashing on an assistant turn sent as `content: null` once an image was in context: the
+model never saw its renders on that route. Live A/B: 4 crashes without the fix, 0 with it. The six sealed runs that hit
+it all reached delivery anyway, so the pass counts above stand.
+
 ## Re-triage 2026-11-20 (realignment 2.2): counts on both students
 
 Source: `eval/replay-scan.ts` and `eval/harvest.ts` over the kept runs since 2026-11-14 (Osaurus, MLX OptiQ 4-bit),
