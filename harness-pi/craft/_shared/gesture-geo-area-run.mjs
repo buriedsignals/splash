@@ -10,6 +10,7 @@ import { createGeo } from "./gesture-family-geo.mjs";
 import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
+import { rowsOnMap } from "./world-codes.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, rowFacts, runCheck } from "./guards.mjs";
 
@@ -67,6 +68,14 @@ export async function readGeoBeat(here, variant) {
   } else {
     if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { key, name, value } per place (see CONTRACT.md)");
     rows = beat.rows.map((r) => ({ key: String(r.key ?? r.iso ?? r.code ?? ""), name: String(r.name ?? r.key), value: r.value === null || r.value === undefined || r.value === "" ? null : Number(r.value) }));
+    // sealed2-fr-europe-lowest (12B, 2026-11-24): a beat that passes every country of data.json is told nothing wrong
+    // about the ones the map holds; the others are drawn nowhere and named in the render's output.
+    const drawable = new Set(variant === "choropleth" ? (readShapes(here)?.features ?? []).map((f) => f.properties?.iso) : gridCodes(variant, beat.grid));
+    const { kept, outside } = rowsOnMap(rows, drawable);
+    if (outside.length && kept.length) {
+      rows = kept;
+      console.log(`left out ${outside.length} rows the map does not hold (it draws ${drawable.size} places in its window): ${outside.slice(0, 12).map((r) => r.name).join(", ")}${outside.length > 12 ? "…" : ""}`);
+    }
     if (variant !== "choropleth") {
       const codes = new Set(gridCodes(variant, beat.grid));
       const off = rows.filter((r) => !codes.has(r.key)).map((r) => r.key);
