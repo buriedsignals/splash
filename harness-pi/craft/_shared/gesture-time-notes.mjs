@@ -82,3 +82,15 @@ export function placeNoteBeside({ width, gap, lead, fontSize, plot, placed, line
   placed.push({ x: ax + dx, y: ay + dy, width });
   return { dx, dy };
 }
+
+/**
+ * A point's note sits above it unless its own line climbs into the note's span (screen y grows downward): there the
+ * note's ground would hide the line it names. `toRight` is the side the note hangs to.
+ */
+export function noteBelow(pts, at, span, toRight) {
+  const near = pts.filter((p) => (toRight ? p.x > at.x && p.x <= at.x + span : p.x < at.x && p.x >= at.x - span));
+  if (!near.length) return false;
+  const up = at.y - Math.min(...near.map((p) => p.y));
+  const down = Math.max(...near.map((p) => p.y)) - at.y;
+  return up > down;
+}

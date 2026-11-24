@@ -29,6 +29,7 @@ import {
 } from "#shared/chart-beat/colour.mjs";
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
+import { noteBelow } from "./gesture-time-notes.mjs";
 
 const { controlChromeCss } = await import(
   skillScriptFrom(
@@ -402,6 +403,7 @@ export function GestureTimeWeb({
       y: number;
       fill: string;
       ref?: boolean;
+      below?: boolean;
     }[] = [];
     for (const r of resting.references) {
       overlay.push(
@@ -450,6 +452,10 @@ export function GestureTimeWeb({
         x: ax,
         y: ay,
         fill: q.at.series === accentSeries ? accentInk : labelInk,
+        // ~0.12 of the plot: a short note's width on a desktop plot.
+        below: lineLike
+          ? noteBelow((geometry.get(q.at.series) ?? []).filter((g) => !g.gap).map((g) => ({ x: X(g.t), y: tipOf(g) })), { x: ax, y: ay }, W * 0.12, pct(ax, W) <= 58)
+          : undefined,
       });
     }
     const restingWords = words.length;
@@ -731,7 +737,7 @@ export function GestureTimeWeb({
                   ? { right: `calc(${(100 - pct(w.x, W)).toFixed(3)}% + 8px)` }
                   : { left: `calc(${pct(w.x, W).toFixed(3)}% + 8px)` }),
                 top: `${pct(w.y, H).toFixed(3)}%`,
-                transform: w.ref ? undefined : !stackedShape && pct(w.y, H) < 18 ? "translateY(25%)" : "translateY(-110%)",
+                transform: w.ref ? undefined : w.below || (!stackedShape && pct(w.y, H) < 18) ? "translateY(25%)" : "translateY(-110%)",
               }}
             >
               {w.text}
