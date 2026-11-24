@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { converse, isTokenLoop } from "../src/conversation.ts";
+import { cappedTurn, converse, isTokenLoop } from "../src/conversation.ts";
 
 /** A session that never calls a tool and asks the journalist something every turn, as the 12B did on China. */
 function silentSession() {
@@ -690,5 +690,56 @@ describe("converse when only the survey of other subjects is open", () => {
 
   it("should leave the journalist's turn alone while the slot is still open", async () => {
     expect((await surveyed(`slot 1: format is missing | ${GAP}`)).prompts[4]).toBe("No, thank you.");
+  });
+});
+
+// Repair replay, area chart, 26B on Osaurus (2026-11-24): after a refusal that gave the value to write, the teacher
+// wrote prose for 1,666 s until the token cap, with no tool call, and the turn was read as its answer. A turn cut by
+// the token cap with no call is told so and asked for the call; three in a row stop the session on it.
+describe("converse on a turn cut by the token cap", () => {
+  const capped = () => {
+    const prompts: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => "The render was REFUSED! This is great! Wait, this means the kit computed",
+      abort: async () => {},
+      messages: [{ role: "assistant", stopReason: "length", content: [{ type: "text", text: "The render was REFUSED!" }] }],
+    };
+    return { prompts, session };
+  };
+  const go = () => {
+    const { prompts, session } = capped();
+    return converse({
+      session: session as never,
+      first: "Fix the beat.",
+      journalist: { answer: async () => "Yes." },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: false,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { rounds: 6 },
+      log: [],
+    }).then((r) => ({ r, prompts }));
+  };
+
+  it("should stop on the third capped turn", async () => {
+    expect((await go()).r.stop).toBe("token cap 3x");
+  });
+
+  it("should ask for the tool call after a capped turn", async () => {
+    expect((await go()).prompts[1]).toContain("token limit");
+  });
+});
+
+describe("cappedTurn", () => {
+  it("should not count a capped turn that called a tool", () => {
+    expect(cappedTurn([{ role: "assistant", stopReason: "length", content: [{ type: "toolCall", name: "edit_file" }] }])).toBe(false);
+  });
+  it("should count a capped turn of prose", () => {
+    expect(cappedTurn([{ role: "assistant", stopReason: "length", content: [{ type: "text", text: "x" }] }])).toBe(true);
+  });
+  it("should not count a turn that stopped on its own", () => {
+    expect(cappedTurn([{ role: "assistant", stopReason: "stop", content: [{ type: "text", text: "x" }] }])).toBe(false);
   });
 });

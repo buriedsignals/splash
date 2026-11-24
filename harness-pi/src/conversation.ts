@@ -54,6 +54,14 @@ export function providerError(messages: readonly unknown[] | undefined): string 
   return last?.stopReason === "error" ? last.errorMessage || "unknown provider error" : undefined;
 }
 
+/** A turn the server cut at the token cap with no tool call: prose that never reached its call (26B, 2026-11-24). */
+export function cappedTurn(messages: readonly unknown[] | undefined): boolean {
+  const last = [...(messages ?? [])].reverse().find((m) => (m as { role?: string }).role === "assistant") as
+    | { stopReason?: string; content?: { type?: string }[] }
+    | undefined;
+  return last?.stopReason === "length" && !(last.content ?? []).some((c) => c.type === "toolCall");
+}
+
 export const FIRST_RECORD_TURNS = 16;
 export const NEXT_RECORD_TURNS = 12;
 export const REFUSAL_STREAK = 6;
@@ -263,6 +271,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   let prompt = o.first;
   let providerErrors = 0;
   let failedInRow = 0;
+  let capped = 0;
   let rounds = 0;
   // A stalled step's next turn offers only the record tools: talk cannot be its answer.
   let narrow = false;
@@ -322,6 +331,16 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         o.log.push(`HARNESS: ${prompt}`);
         continue;
       }
+      if (cappedTurn(o.session.messages)) {
+        if (++capped >= limits.sameFailure) {
+          stop = `token cap ${capped}x`;
+          break;
+        }
+        prompt = `[harness] Your last turn ran to the token limit with no tool call, so it did nothing. Do not explain: call the tool the last message needs now. ${await o.gaps()}`.trimEnd();
+        o.log.push(`HARNESS: ${prompt}`);
+        continue;
+      }
+      capped = 0;
       if (harnessAsks) {
         const question = harnessAsks;
         harnessAsks = "";

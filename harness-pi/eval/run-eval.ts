@@ -16,6 +16,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { routeOf } from "../src/pi.ts";
 import { createRunRoot, stageStory } from "../src/run-root.ts";
+import { mapKeyMissing } from "../src/tools/run.ts";
 import { scoreRun } from "./score.ts";
 
 const CHECKOUT = resolve(import.meta.dirname, "..", "..");
@@ -137,6 +138,11 @@ export async function evaluate(story: string, arm: string, out: string, variant 
 }
 
 if (import.meta.main) {
+  const noKey = mapKeyMissing(process.env);
+  if (noKey) {
+    console.error(noKey);
+    process.exit(2);
+  }
   const args = process.argv.slice(2);
   const flag = (name: string, fallback?: string) => {
     const i = args.indexOf(`--${name}`);

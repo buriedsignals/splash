@@ -42,7 +42,7 @@ import {
   paletteTools,
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
-import { hungRender, refusalHint, runCommand, runTools } from "./tools/run.ts";
+import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
 import { type Dialogue, dropUnsizedSizes, gapsForModel, storyboardTools } from "./tools/storyboard.ts";
 export { adapterFor } from "./adapters.ts";
 import { deliverTools } from "./tools/deliver.ts";
@@ -492,7 +492,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
       // its last render and shipped the stale, wrong picture.
       if (existsSync(join(beatDir, "beat.mjs")))
         final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, {}, renderMinutes * 60_000);
-      const hung = hungRender(final, beat, renderMinutes);
+      const hung = hungRender(final, beat, renderMinutes) ?? outsideBeat(final, beat);
       if (hung) {
         say(`CRAFT final render: ${hung}`);
         sess.dispose();

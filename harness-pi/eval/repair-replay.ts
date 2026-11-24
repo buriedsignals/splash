@@ -28,6 +28,8 @@ import { PROFILES } from "../src/profiles.ts";
 import { createRunRoot, stageStory } from "../src/run-root.ts";
 import { openSession, sessionDir } from "../src/sessions.ts";
 import { ARMS } from "../src/pi.ts";
+import { cappedTurn } from "../src/conversation.ts";
+import { mapKeyMissing } from "../src/tools/run.ts";
 import { gestureTools } from "../src/tools/gestures.ts";
 import { beatTools, fsTools } from "../src/tools/fs.ts";
 import { lookTool } from "../src/tools/look.ts";
@@ -177,6 +179,7 @@ async function replay(
     : null;
   const idleRenders: string[] = [];
   let passed = false;
+  let outside = false;
   // The second idle edit or write in a row renders through the same tool the model has (declared below).
   const bt = beatTools(bases, c.beat, {
     render: async () => {
@@ -322,7 +325,10 @@ async function replay(
         : {}),
     });
     if (ev.toolName === "render_beat" && !ev.isError) passed = true;
-    if (passed || steps.length >= maxCalls) session.agent.abort();
+    // A refusal outside beat.mjs (a missing map key) ends the repair: no edit can fix it.
+    if (ev.toolName === "render_beat" && ev.isError && text(ev.result).includes("not something beat.mjs can fix"))
+      outside = true;
+    if (passed || outside || steps.length >= maxCalls) session.agent.abort();
   });
   const t0 = Date.now();
   let error = "";
@@ -335,21 +341,27 @@ async function replay(
       (x: any) => x.type === "toolCall" || (x.type === "text" && x.text.trim()),
     );
   let retries = 0;
+  let nudge = "";
   for (;;) {
     try {
-      await session.agent.continue();
+      if (nudge) await session.prompt(nudge);
+      else await session.agent.continue();
     } catch (e) {
       error = String((e as Error).message).slice(0, 300);
       console.error("continue:", error);
     }
     const msgs = session.agent.state.messages;
-    if (
-      passed ||
-      steps.length >= maxCalls ||
-      retries >= MAX_RETRIES ||
-      !empty(msgs.at(-1))
-    )
+    nudge = "";
+    if (passed || outside || steps.length >= maxCalls || retries >= MAX_RETRIES)
       break;
+    // A turn cut at the token cap with no call (area chart, 26B, 2026-11-24: 1,666 s of prose) is told so, like the driver.
+    if (cappedTurn(msgs)) {
+      retries++;
+      nudge =
+        "[harness] Your last turn ran to the token limit with no tool call, so it did nothing. Do not explain: call the tool the last message needs now.";
+      continue;
+    }
+    if (!empty(msgs.at(-1))) break;
     retries++;
     session.agent.state.messages = msgs.slice(0, -1);
   }
@@ -359,7 +371,7 @@ async function replay(
   if (existsSync(join(beatDir, "beat.mjs")))
     cpSync(join(beatDir, "beat.mjs"), join(kept, "beat.mjs"));
   return {
-    status: passed ? "repaired" : "not-repaired",
+    status: passed ? "repaired" : outside ? "outside-beat" : "not-repaired",
     error,
     retries,
     seconds: Math.round((Date.now() - t0) / 1000),
@@ -371,6 +383,11 @@ async function replay(
 }
 
 if (import.meta.main) {
+  const noKey = mapKeyMissing(process.env);
+  if (noKey && !process.argv.includes("--list")) {
+    console.error(noKey);
+    process.exit(2);
+  }
   const arg = (n: string, d?: string) => {
     const i = process.argv.indexOf(`--${n}`);
     return i > 0 ? process.argv[i + 1] : d;

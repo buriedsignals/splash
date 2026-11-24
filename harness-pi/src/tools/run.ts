@@ -93,6 +93,22 @@ export function hungRender(
     : null;
 }
 
+/** The reason a craft stops when its render refused for something outside beat.mjs (a missing map key): another
+ *  edit cannot fix it, so more renders only spend time. The kits mark such a refusal "not something beat.mjs can fix". */
+export function outsideBeat(r: RunResult, beat: string): string | null {
+  if (r.exitCode === 0) return null;
+  const line = `${r.stdout}\n${r.stderr}`.split("\n").find((l) => l.includes("not something beat.mjs can fix"));
+  return line ? `the render of beats/${beat} refused for a reason outside beat.mjs: ${line.replace(/^\s*REFUSED\s*—\s*/, "").trim()}` : null;
+}
+
+/** Why a run must not start: every map is drawn on the live MapTiler map, so a run without the key would reach its
+ *  first map render and refuse there (Rémy, 2026-11-24: a map always has a key). */
+export function mapKeyMissing(env: Record<string, string | undefined>): string | null {
+  return env.MAPTILER_KEY?.trim()
+    ? null
+    : "MAPTILER_KEY is not in the environment: every map renders on the live MapTiler map, so export it before the run (the private .env names it VITE_MAPTILER_KEY)";
+}
+
 export function report(argv: string[], r: RunResult) {
   // A tail that drops output says how much and where the rest is (Tom, REMI §4: no dropped input unsaid).
   const tail = (s: string) =>
