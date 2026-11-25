@@ -951,3 +951,55 @@ describe("the subject answer and place codes", () => {
     expect(composeGeoStatic({ valid, geo }).accent).toBe("UKR");
   });
 });
+
+// sealed2-fr-europe-lowest run 11 (Qwen3.5-9B, Osaurus, 2026-11-25): a reference had to be a class limit, so the beat
+// set breaks [0.98, 1.10], the values of the two places it named; 61 of 63 places shared one class and the map compared
+// nothing.
+describe("breaks that leave every place but the named ones in one class", () => {
+  const europe = [
+    { key: "UKR", name: "Ukraine", value: 0.977 },
+    { key: "MLT", name: "Malta", value: 1.098 },
+    ...Array.from({ length: 30 }, (_, i) => ({ key: `X${i}`, name: `Place ${i}`, value: 1.15 + i * 0.02 })),
+  ];
+  const refusal = (breaks: number[]) => {
+    try {
+      createGeo({ variant: "choropleth", rows: europe, breaks });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    return "";
+  };
+  it("should refuse them, saying how many places share one class", () => {
+    expect(refusal([0.98, 1.1])).toContain("30 of 32 places share one class");
+  });
+  it("should give round breaks over the values as the value that works", () => {
+    expect(refusal([0.98, 1.1])).toContain(`breaks: [${family.roundBreaks(europe.map((r) => r.value)).join(", ")}]`);
+  });
+  it("should accept breaks that spread the places", () => {
+    expect(refusal(family.roundBreaks(europe.map((r) => r.value)))).toBe("");
+  });
+  it("should not refuse the round breaks it draws when none are given, however skewed the values", () => {
+    const skewed = [...europe.slice(2).map((r) => ({ ...r, value: 1 + r.value / 100 })), { key: "A", name: "A", value: 9 }, { key: "B", name: "B", value: 10 }];
+    expect(() => createGeo({ variant: "choropleth", rows: skewed })).not.toThrow();
+  });
+  it("should accept one threshold that splits the places in two", () => {
+    expect(refusal([1.5])).toBe("");
+  });
+});
+
+describe("a reference at a place's own value", () => {
+  it("should be told to name the place, not to move the class limits", () => {
+    const geo = createGeo({ variant: "choropleth", rows: [
+      { key: "UKR", name: "Ukraine", value: 0.977 },
+      { key: "MLT", name: "Malta", value: 1.098 },
+      { key: "FRA", name: "France", value: 1.66 },
+    ], breaks: [1.2, 1.5] });
+    let message = "";
+    try {
+      stageGeo({ gestures: [{ do: "reference", mark: "UKR", value: 0.98, note: "Floor at 0.98" }], geo, format: "static", claim: { takeaway: "Ukraine had the lowest rate, 0.98.", subject: "Ukraine" } });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toMatch(/0\.98 is Ukraine's own value[^]*highlight or name/);
+  });
+});

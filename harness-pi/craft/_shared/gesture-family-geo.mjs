@@ -151,6 +151,17 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
   const BREAKS = [...(breaks?.length ? breaks : roundBreaks(marks.map((m) => m.value)))].map(Number);
   for (let i = 1; i < BREAKS.length; i++)
     if (!(BREAKS[i] > BREAKS[i - 1])) throw new Error(`breaks must rise: ${BREAKS.join(", ")}`);
+  // Limits set at the named places' own values leave every other place in one class, and the map compares nothing
+  // (sealed2-fr-europe-lowest run 11, Qwen3.5-9B, 2026-11-25: breaks [0.98, 1.10], 61 of 63 places in one class).
+  if (breaks?.length) {
+    const valued = marks.filter((m) => Number.isFinite(m.value));
+    const sizes = new Map();
+    for (const m of valued) sizes.set(classIndex(m.value, BREAKS), (sizes.get(classIndex(m.value, BREAKS)) ?? 0) + 1);
+    const largest = Math.max(0, ...sizes.values());
+    const spread = roundBreaks(valued.map((m) => m.value));
+    if (valued.length >= 10 && largest >= valued.length - 2 && spread.length)
+      throw new Error(`breaks: [${BREAKS.join(", ")}] leave ${largest} of ${valued.length} places share one class, so the map compares nothing — a value that works: breaks: [${spread.join(", ")}] (or leave breaks out); the places the story names are marked by gestures, not by limits`);
+  }
   const classOf = (key) => {
     const m = byKey.get(key);
     return m ? classIndex(m.value, BREAKS) : null;
@@ -413,6 +424,11 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
           throw new GestureRefusal(`gestures[${i}].value`, `a reference needs a value, and this one has ${g.value == null || g.value === "" ? "none" : `"${valueSaid(g.value)}", not a number`}: on a map a reference is a class floor, one of the class limits (${BREAKS.join(", ")}): give value ${BREAKS[Math.floor(BREAKS.length / 2)]}`, {
             set: { index: i, field: "value", value: BREAKS[Math.floor(BREAKS.length / 2)] },
           });
+        // A place's own value is not a floor: moving the limits to it empties the scale (run 11 above).
+        const decimals = String(g.value).split(".")[1]?.length ?? 0;
+        const own = !BREAKS.some((b) => Math.abs(b - v) < 1e-9) && marks.find((m) => Number.isFinite(m.value) && Math.abs(m.value - v) <= 0.5 * 10 ** -decimals + 1e-9);
+        if (own)
+          throw new GestureRefusal(`gestures[${i}]`, `${valueSaid(g.value)} is ${own.name}'s own value, not a class floor (the limits are ${BREAKS.join(", ")}): mark ${own.name} with highlight or name, and drop this reference — keep breaks as they are`, { remove: i });
         if (!BREAKS.some((b) => Math.abs(b - v) < 1e-9))
           throw new GestureRefusal(`gestures[${i}].value`, `on a map a reference is a class floor, and ${valueSaid(g.value)} is not one of the class limits (${BREAKS.join(", ")}): give value ${nearestBreak(v)}, or set breaks to include ${valueSaid(g.value)}`, {
             set: { index: i, field: "value", value: nearestBreak(v) },
