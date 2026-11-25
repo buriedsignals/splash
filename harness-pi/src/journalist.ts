@@ -89,7 +89,7 @@ export function classifierModel(env: Record<string, string | undefined>): string
 
 export function scriptedJournalist(
   sheet: Sheet,
-  { server = LOCAL_SERVER, timeoutMs = 120_000 } = {},
+  { server = LOCAL_SERVER, timeoutMs = 120_000, refusalPauseMs = 5_000 } = {},
 ): Journalist & {
   log: { said: string; key: string; answer: string }[];
 } {
@@ -124,13 +124,22 @@ export function scriptedJournalist(
           ],
         }),
       });
-      const body = (await ask()
-        .catch(() => ask())
-        .then((r) => r.json())
-        .catch(() => ({}))) as {
+      type Body = {
         choices?: { message?: { content?: string } }[];
         error?: { message?: string } | string;
       };
+      const classify = async (): Promise<Body> =>
+        (await ask()
+          .catch(() => ask())
+          .then((r) => r.json())
+          .catch(() => ({}))) as Body;
+      let body = await classify();
+      // Osaurus cancels a request while it swaps models ("Swift.CancellationError", sealed2-fr-europe-lowest on Qwen,
+      // 2026-11-25): a refusal is asked once more after a pause, and only a second refusal stops the run.
+      if (body.error) {
+        await Bun.sleep(refusalPauseMs);
+        body = await classify();
+      }
       // A refusal is the environment, not a question nobody can classify: read as "other", it answered "I don't
       // know." to every question of a sealed run (sealed2-fr-europe-lowest, Osaurus, 2026-11-24).
       if (body.error)

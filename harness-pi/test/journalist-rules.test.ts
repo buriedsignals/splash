@@ -11,7 +11,8 @@ const server = Bun.serve({
 afterAll(() => server.stop(true));
 
 const sheet = {
-  takeaway: "All 16 countries cleaned up their own electricity between 2000 and 2024",
+  takeaway:
+    "All 16 countries cleaned up their own electricity between 2000 and 2024",
   subject: "France.",
   treatment: "Connected scatter.",
   closing: "No, thank you.",
@@ -24,14 +25,24 @@ const survey =
 describe("scripted journalist, questions that name their options", () => {
   it("should answer the publication format when asked to pick among static, web, video and scrollytelling", async () => {
     reply = "medium";
-    const j = scriptedJournalist({ medium: "A chart.", publication: "Static." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { medium: "A chart.", publication: "Static." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
-    expect(await j.answer("What formats would be reachable for a chart?\n\n**Static, interactive web, video or scrollytelling?**")).toBe("Static.");
+    expect(
+      await j.answer(
+        "What formats would be reachable for a chart?\n\n**Static, interactive web, video or scrollytelling?**",
+      ),
+    ).toBe("Static.");
   });
 
   it("should answer the size when asked to pick among landscape, square and portrait", async () => {
     reply = "other";
-    const j = scriptedJournalist({ size: "Landscape." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { size: "Landscape." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     expect(await j.answer("Landscape, square or portrait?")).toBe("Landscape.");
   });
@@ -42,20 +53,30 @@ describe("scripted journalist, hand questions that name themselves", () => {
   // was read as the comparison question, and the comparison answer was recorded as the subject.
   it("should answer the subject when the desk asks who the subject is, whatever follows", async () => {
     reply = "comparison";
-    const j = scriptedJournalist({ subject: "Mazowieckie", comparison: "the other seven" }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { subject: "Mazowieckie", comparison: "the other seven" },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     expect(
-      await j.answer("**First question: In this data, who is the subject of your piece?**\n\nThe takeaway names Mazowieckie as having the most beds but third per resident, compared with Śląskie and Łódzkie."),
+      await j.answer(
+        "**First question: In this data, who is the subject of your piece?**\n\nThe takeaway names Mazowieckie as having the most beds but third per resident, compared with Śląskie and Łódzkie.",
+      ),
     ).toBe("Mazowieckie");
   });
 
   it("should answer the comparison when the desk asks what the reader compares it to", async () => {
     reply = "subject";
-    const j = scriptedJournalist({ subject: "Mazowieckie", comparison: "the other seven" }, { server: server.url.origin });
-    j.phase = "storyboard";
-    expect(await j.answer("**What does the reader compare it to — last year, the average, or these voivodeships?** The subject is Mazowieckie.")).toBe(
-      "the other seven",
+    const j = scriptedJournalist(
+      { subject: "Mazowieckie", comparison: "the other seven" },
+      { server: server.url.origin },
     );
+    j.phase = "storyboard";
+    expect(
+      await j.answer(
+        "**What does the reader compare it to — last year, the average, or these voivodeships?** The subject is Mazowieckie.",
+      ),
+    ).toBe("the other seven");
   });
 });
 
@@ -67,14 +88,25 @@ describe("scripted journalist, a credit the desk proposes", () => {
 
   it("should answer with the sheet's own credit when the desk proposes another one", async () => {
     reply = "confirm";
-    const j = scriptedJournalist({ credit: "Global Carbon Budget 2025, as of 2025-11-13.", confirm: "Yes." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      {
+        credit: "Global Carbon Budget 2025, as of 2025-11-13.",
+        confirm: "Yes.",
+      },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
-    expect(await j.answer(said)).toBe("No. Global Carbon Budget 2025, as of 2025-11-13.");
+    expect(await j.answer(said)).toBe(
+      "No. Global Carbon Budget 2025, as of 2025-11-13.",
+    );
   });
 
   it("should confirm a credit proposal that is the sheet's own", async () => {
     reply = "confirm";
-    const j = scriptedJournalist({ credit: "Unattributed, as of 2026-08-21.", confirm: "Yes." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { credit: "Unattributed, as of 2026-08-21.", confirm: "Yes." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     expect(await j.answer(said)).toBe("Yes.");
   });
@@ -82,9 +114,15 @@ describe("scripted journalist, a credit the desk proposes", () => {
 
 describe("scripted journalist, a classifier that never answers", () => {
   it("should answer the sheet's fallback instead of waiting forever", async () => {
-    const mute = Bun.serve({ port: 0, fetch: () => new Promise<Response>(() => {}) });
+    const mute = Bun.serve({
+      port: 0,
+      fetch: () => new Promise<Response>(() => {}),
+    });
     try {
-      const j = scriptedJournalist({ other: "I don't know." }, { server: mute.url.origin, timeoutMs: 200 });
+      const j = scriptedJournalist(
+        { other: "I don't know." },
+        { server: mute.url.origin, timeoutMs: 200 },
+      );
       j.phase = "storyboard";
       expect(await j.answer("Which colours?")).toBe("I don't know.");
     } finally {
@@ -112,7 +150,10 @@ describe("scripted journalist, answers the classifier cannot override", () => {
   // the journalist answered with the takeaway rebuttal, and the survey never closed.
   it("should confirm a survey subject instead of restating the takeaway", async () => {
     reply = "confirm";
-    const j = scriptedJournalist({ ...sheet, confirm: "Yes." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { ...sheet, confirm: "Yes." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     const ask =
       "The survey requires a secondary angle. Since your primary takeaway is about China, I propose:\n\n**Subject:** High-income vs. low-income emissions\n\nDoes this work as the survey subject?";
@@ -125,13 +166,17 @@ describe("scripted journalist, answers the classifier cannot override", () => {
 // takeaway question three times; the run stopped at G1 and measured nothing about the student.
 describe("classifierModel", () => {
   it("should name the Osaurus 12B on the Osaurus route", () => {
-    expect(classifierModel({ SPLASH_ROUTE: "osaurus" })).toBe("gemma-4-12b-it-optiq-4bit");
+    expect(classifierModel({ SPLASH_ROUTE: "osaurus" })).toBe(
+      "gemma-4-12b-it-optiq-4bit",
+    );
   });
   it("should keep llama-server's name on the default route", () => {
     expect(classifierModel({})).toBe("gemma-4-12b");
   });
   it("should let SPLASH_LOCAL_MODEL win", () => {
-    expect(classifierModel({ SPLASH_ROUTE: "osaurus", SPLASH_LOCAL_MODEL: "x" })).toBe("x");
+    expect(
+      classifierModel({ SPLASH_ROUTE: "osaurus", SPLASH_LOCAL_MODEL: "x" }),
+    ).toBe("x");
   });
 });
 
@@ -139,14 +184,58 @@ describe("scripted journalist, a classifier the server refuses", () => {
   it("should fail loud instead of answering the fallback", async () => {
     const refusing = Bun.serve({
       port: 0,
-      fetch: () => Response.json({ error: { message: "Model 'gemma-4-12b' is not installed" } }, { status: 400 }),
+      fetch: () =>
+        Response.json(
+          { error: { message: "Model 'gemma-4-12b' is not installed" } },
+          { status: 400 },
+        ),
     });
     try {
-      const j = scriptedJournalist({ other: "I don't know." }, { server: refusing.url.origin, timeoutMs: 2000 });
+      const j = scriptedJournalist(
+        { other: "I don't know." },
+        { server: refusing.url.origin, timeoutMs: 2000, refusalPauseMs: 0 },
+      );
       j.phase = "framing";
-      await expect(j.answer("If the reader keeps only one sentence, which one?")).rejects.toThrow(/not installed/);
+      await expect(
+        j.answer("If the reader keeps only one sentence, which one?"),
+      ).rejects.toThrow(/not installed/);
     } finally {
       refusing.stop(true);
+    }
+  });
+});
+
+// sealed2-fr-europe-lowest (Qwen, Osaurus, 2026-11-25): Osaurus answered one classification with
+// "Swift.CancellationError" while it swapped models, and the storyboard stopped at G1 on that single refusal.
+describe("scripted journalist, a refusal the server takes back", () => {
+  it("should ask once more and use the answer", async () => {
+    let calls = 0;
+    const flaky = Bun.serve({
+      port: 0,
+      fetch: () =>
+        ++calls === 1
+          ? Response.json(
+              {
+                error: {
+                  message:
+                    "The operation couldn’t be completed. (Swift.CancellationError error 1.)",
+                },
+              },
+              { status: 500 },
+            )
+          : Response.json({ choices: [{ message: { content: "takeaway" } }] }),
+    });
+    try {
+      const j = scriptedJournalist(
+        { takeaway: "In 2023 Ukraine had the lowest rate." },
+        { server: flaky.url.origin, timeoutMs: 2000, refusalPauseMs: 0 },
+      );
+      j.phase = "framing";
+      expect(
+        await j.answer("If the reader keeps only one sentence, which one?"),
+      ).toBe("In 2023 Ukraine had the lowest rate.");
+    } finally {
+      flaky.stop(true);
     }
   });
 });
@@ -158,7 +247,13 @@ describe("scripted journalist, a medium the desk recommends", () => {
     "Since you aren't sure, I recommend a **chart**. A chart would be the most effective way to visualize the specific fertility rates and the significant decline for South Korea that you highlighted in your takeaway.";
   it("should answer its medium instead of restating the takeaway", async () => {
     reply = "confirm";
-    const j = scriptedJournalist({ takeaway: "In 2023 Macao had the lowest fertility rate.", medium: "A chart." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      {
+        takeaway: "In 2023 Macao had the lowest fertility rate.",
+        medium: "A chart.",
+      },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     expect(await j.answer(said)).toBe("A chart.");
   });
@@ -173,23 +268,37 @@ describe("scripted journalist, a numbered menu and the type the desk then recomm
     "Since you aren't sure which works best, I recommend the **Ranked Bar Chart**. It is the most direct way to show the comparison you highlighted. Shall we go with it?";
   const journalist = (sheet: object) => {
     reply = "other";
-    const j = scriptedJournalist({ takeaway: "In 2023 Macao had the lowest fertility rate.", confirm: "Yes.", other: "I don't know.", ...sheet }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      {
+        takeaway: "In 2023 Macao had the lowest fertility rate.",
+        confirm: "Yes.",
+        other: "I don't know.",
+        ...sheet,
+      },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
     return j;
   };
   it("should answer a numbered menu with its own treatment", async () => {
-    expect(await journalist({ treatment: "Bar and column." }).answer(menu)).toBe("Bar and column.");
+    expect(
+      await journalist({ treatment: "Bar and column." }).answer(menu),
+    ).toBe("Bar and column.");
   });
   it("should answer the tool's menu when the desk asks which of these to produce", async () => {
     const tool =
       "Here are the candidate treatments:\n\n- **Bar and column** (video) — One value per category.\n  Why here: ranks the places.\n- **Pictogram** (video) — Countable icons.\n  Why here: a short count.\n\nWhich of these should Splash produce?";
-    expect(await journalist({ treatment: "Bar and column." }).answer(tool)).toBe("Bar and column.");
+    expect(
+      await journalist({ treatment: "Bar and column." }).answer(tool),
+    ).toBe("Bar and column.");
   });
   it("should accept the type the desk recommends when the sheet leaves the type to the desk", async () => {
     expect(await journalist({}).answer(recommendation)).toBe("Yes.");
   });
   it("should answer a recommended type with its own treatment when the sheet has one", async () => {
-    expect(await journalist({ treatment: "Bar and column." }).answer(recommendation)).toBe("Bar and column.");
+    expect(
+      await journalist({ treatment: "Bar and column." }).answer(recommendation),
+    ).toBe("Bar and column.");
   });
 });
 
@@ -197,9 +306,16 @@ describe("scripted journalist, a secondary subject", () => {
   // Same run: "Would you like to include this as a secondary subject?" was read as the subject question.
   it("should answer the survey's secondary subject as an offer", async () => {
     reply = "subject";
-    const j = scriptedJournalist({ takeaway: "t", subject: "Macao.", closing: "No, thank you." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { takeaway: "t", subject: "Macao.", closing: "No, thank you." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
-    expect(await j.answer("The data also shows a decline over 70 years. Would you like to include this as a secondary subject?")).toBe("No, thank you.");
+    expect(
+      await j.answer(
+        "The data also shows a decline over 70 years. Would you like to include this as a secondary subject?",
+      ),
+    ).toBe("No, thank you.");
   });
 });
 
@@ -208,14 +324,28 @@ describe("scripted journalist, a format the desk recommends", () => {
   // chart type and drew "Yes.", against the sheet's "Video.".
   it("should answer its own publication format, not accept the desk's", async () => {
     reply = "confirm";
-    const j = scriptedJournalist({ takeaway: "t", publication: "Video.", confirm: "Yes." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { takeaway: "t", publication: "Video.", confirm: "Yes." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
-    expect(await j.answer("I recommend going with a **static** format. It is the most direct way to communicate the core message.")).toBe("Video.");
+    expect(
+      await j.answer(
+        "I recommend going with a **static** format. It is the most direct way to communicate the core message.",
+      ),
+    ).toBe("Video.");
   });
   it("should answer its own format when the desk says it is unavailable and lists others", async () => {
     reply = "other";
-    const j = scriptedJournalist({ takeaway: "t", publication: "Video.", other: "I don't know." }, { server: server.url.origin });
+    const j = scriptedJournalist(
+      { takeaway: "t", publication: "Video.", other: "I don't know." },
+      { server: server.url.origin },
+    );
     j.phase = "storyboard";
-    expect(await j.answer("I'm sorry, but a video format is not currently available for this chart. I can proceed with one of the other reachable formats:\n\n1. **Static** (Recommended)\n2. **Interactive web**")).toBe("Video.");
+    expect(
+      await j.answer(
+        "I'm sorry, but a video format is not currently available for this chart. I can proceed with one of the other reachable formats:\n\n1. **Static** (Recommended)\n2. **Interactive web**",
+      ),
+    ).toBe("Video.");
   });
 });
