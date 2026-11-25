@@ -379,7 +379,7 @@ export function assertNumbers(entries, label = "values") {
 }
 
 /** Value labels a reader can tell apart (a per-resident rate once printed 0,004 on every bar). */
-export function assertLegibleLabels(values, format) {
+export function assertLegibleLabels(values, format, drawn = values) {
   // Rows rounded before they are drawn: a 12B wrote Math.round(beds / population * 1000), every region became 4, and
   // the plate could no longer show the subject third.
   if (values.length >= 4 && values.every(Number.isInteger) && new Set(values).size * 2 <= values.length)
@@ -392,9 +392,10 @@ export function assertLegibleLabels(values, format) {
     const [scale, word] = Math.min(...values.map(Math.abs)) >= 1e9 ? [1e9, "billions"] : [1e6, "millions"];
     throw new Error(`every value is printed to 8 digits or more (${format(values[0])}): draw them in ${word} (divide by ${scale.toExponential(0).replace("e+", "e")}) and say it in the unit (e.g. "Gt", "million"), so the labels read at a glance`);
   }
-  const labels = new Set(values.map((v) => format(v)));
-  const distinct = new Set(values).size;
-  if (labels.size < Math.min(distinct, values.length) * 0.75)
+  // Only labels printed together must read apart (`drawn`): a line's neighbouring years never are.
+  const labels = new Set(drawn.map((v) => format(v)));
+  const distinct = new Set(drawn).size;
+  if (labels.size < Math.min(distinct, drawn.length) * 0.75)
     throw new Error(`format() prints ${distinct} different values as only ${labels.size} labels (${[...labels].slice(0, 3).join(", ")}): show enough decimals, or rescale, so different marks read differently`);
 }
 

@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
-import { readPoints, timeModel } from "./gesture-family-time.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { niceTicks, readPoints, timeModel } from "./gesture-family-time.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
 export function frontOf(here) {
@@ -262,6 +262,28 @@ export function foldCrowdedLines(points, { variant, gestures = [], claim = {}, m
   return { points: points.filter((p) => kept.has(p.series)), left: all.filter((s) => !kept.has(s)) };
 }
 
+/**
+ * The readings a time plate prints side by side: each series' last reading, at its line's end, and the value axis's
+ * ticks. Neighbouring years of one series are never printed together, so they need not read apart: forty-five years
+ * of two fertility rates collapsed at two decimals and the whole beat was printed at three, "France 1,639" and an axis
+ * of "1,750" under a title stating 1,64 (sealed2-fr-france-italie, 12B, 2026-11-25).
+ */
+export function printedTogether(model, variant) {
+  if (variant === "bump-ranking-over-time") return { ends: model.marks.map((m) => model.measureOf.get(m.name)), ticks: [] };
+  const ends = model.series.map((s) => model.marks.filter((m) => m.series === s).at(-1)).filter(Boolean).map((m) => model.measureOf.get(m.name)).filter(Number.isFinite);
+  const ticks = model.domain ? niceTicks(model.domain[0], model.domain[1], 5) : [];
+  return { ends, ticks };
+}
+
+/** The beat's format, with decimals added only where readings printed together would read alike, and at the title's. */
+export function timeFormat(model, variant, raw, titles) {
+  const { ends, ticks } = printedTogether(model, variant);
+  // Each set is held apart on its own: the ends among the ticks would dilute a collapse of two ends.
+  let format = legibleFormat(ends, raw ?? ((v) => String(Math.round(v * 100) / 100)));
+  if (ticks.length) format = legibleFormat(ends, legibleFormat(ticks, format));
+  return titleDecimals(format, titles, model.marks.map((m) => model.measureOf.get(m.name)));
+}
+
 export async function loadTimeBeat(here, variant, { required = [], format: wanted = "static" } = {}) {
   const beat = await importBeat(here);
   applyStoryboard(beat, here);
@@ -300,9 +322,10 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   runCheck(beat);
 
   const measures = model.marks.map((m) => model.measureOf.get(m.name));
-  const format = legibleFormat(measures, beat.format ?? ((v) => String(Math.round(v * 100) / 100)));
+  const titleForms0 = [beat.title].flat().map(String);
+  const format = timeFormat(model, variant, beat.format, titleForms0);
   beat.format = format;
-  assertLegibleLabels(measures, format);
+  assertLegibleLabels(measures, format, printedTogether(model, variant).ends);
   assertDrawsClaimColumn(measures, here);
   assertNoAggregates(model.series, here);
   const titleForms = [beat.title].flat().map(String);
