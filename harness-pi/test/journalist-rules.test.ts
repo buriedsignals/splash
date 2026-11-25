@@ -457,6 +457,19 @@ describe("scripted journalist, a type the desk proposes as a yes/no question", (
   it("should still not know an open type question", async () => {
     expect(await journalist({}).answer("Which treatment should we use for this slot?")).toBe("I don't know.");
   });
+  // Run 13 (same story and student): the proposal cited "your confirmed takeaway" and drew "No. My takeaway is: …",
+  // then a recap of "**static** as the format" drew "Static."; the type stayed open until the storyboard's cap.
+  const takeaway = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
+  it("should agree to a proposed type that cites the takeaway", async () => {
+    const cited =
+      "Given your confirmed takeaway focuses on **ranking** (lowest to highest), a **choropleth map** is the strongest choice.\n\nWould you like to go with the choropleth map?";
+    expect(await journalist({ takeaway }).answer(cited)).toBe("Yes.");
+  });
+  it("should agree to a proposed type that recaps the format already chosen", async () => {
+    const recap =
+      "Since we've locked in **map** as the medium and **static** as the format, the treatment that honours a ranking is:\n**Bubble map** – each country shown as a bubble.\n\nWould you like to go with the bubble map?";
+    expect(await journalist({ takeaway, publication: "Static." }).answer(recap)).toBe("Yes.");
+  });
 });
 
 describe("scripted journalist, a size or producer the desk recommends", () => {

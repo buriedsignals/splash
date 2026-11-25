@@ -209,7 +209,15 @@ export function scriptedJournalist(
       // A publication format the desk names in bold ("I recommend going with a **static** format", or a list after
       // "video is not available") is the format question: "Yes." to it replaced the sheet's "Video." (sealed2-fr-korea-
       // lowest run f, 2026-11-24).
+      // A yes/no question that names a type and no format ("Would you like to go with the bubble map?") offers that
+      // type, whatever the message recaps or cites above it: "**static** as the format" drew "Static.", and "your
+      // confirmed takeaway" the takeaway rebuttal (sealed2-fr-europe-lowest run 13, Qwen, 2026-11-25).
+      const lastQuestion = tail.trim().split(/\n+/).pop() ?? "";
+      const typeQuestion =
+        /^(?:[^?]*[.!:*]\s+)?(?:would you like|shall we|should we|do you want|can we|are you happy)\b[^?]*\b(?:map|chart|plot|bars?|lollipop|scatter|choropleth|histogram|treemap|waffle)\b[^?]*\?\s*$/i.test(lastQuestion) &&
+        !/\b(?:static|web|video|scroll\w*|interactive|format)\b/i.test(lastQuestion);
       const formatOffer =
+        !typeQuestion &&
         /\*\*(?:static|interactive(?: web)?|web|video|scroll\w*)\*\*/i.test(tail.slice(-600)) && /\bformats?\b/i.test(tail.slice(-600));
       // "**Recommendation:** A **choropleth map** …" is the same offer (sealed2-fr-europe-lowest run 12, Qwen, 2026-11-25).
       const recommendsType =
@@ -282,6 +290,7 @@ export function scriptedJournalist(
       const proposesTakeaway =
         key === "confirm" &&
         !recommendsType &&
+        !typeQuestion &&
         !/\bsurvey\b/i.test(tail.slice(-300)) &&
         /\btakeaway\b|\bsentence\b|\bframing\b/i.test(said) &&
         takeawayNow &&
