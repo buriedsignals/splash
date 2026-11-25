@@ -194,7 +194,12 @@ export function scriptedJournalist(
       const asked = tail.slice(-300);
       // The subject and comparison questions name themselves too; a note after the subject question naming what is
       // compared sent the comparison answer into the subject (stress-ad, 2026-11-13). The last of them asked wins.
-      const hand = [...tail.matchAll(/\bwho is the subject\b|\bsubject of (?:your|the) piece\b|\bwhat does the reader compare\b/gi)].pop()?.[0];
+      // A reference POINT the reader uses is the comparison asked in other words; the sheet's "reference" is a visual
+      // example, and answered it twice ("No reference, thank you.") left the comparison open (sealed2-fr-europe-lowest
+      // run 10, Qwen, 2026-11-25).
+      const hand = [
+        ...tail.matchAll(/\bwho is the subject\b|\bsubject of (?:your|the) piece\b|\bwhat does the reader compare\b|\breference point\b/gi),
+      ].pop()?.[0];
       // A medium the desk recommends in prose is the medium question, whatever it cites: "I recommend a **chart** …
       // that you highlighted in your takeaway" drew the takeaway rebuttal, and the storyboard looped for its whole
       // 20 minutes (sealed2-fr-korea-lowest, 2026-11-24).
@@ -228,7 +233,7 @@ export function scriptedJournalist(
         : /\bdatawrapper\b/i.test(asked) && /\bcustom\b/i.test(asked)
           ? "producer"
           : hand
-            ? /compare/i.test(hand)
+            ? /compare|reference/i.test(hand)
               ? "comparison"
               : "subject"
             : undefined;

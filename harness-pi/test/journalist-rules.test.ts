@@ -78,6 +78,34 @@ describe("scripted journalist, hand questions that name themselves", () => {
       ),
     ).toBe("the other seven");
   });
+
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B, 2026-11-25): the comparison question in the student's words went to the
+  // sheet's "reference" key (a visual example), and "No reference, thank you." twice left comparison unanswered.
+  it("should answer the comparison when the desk asks for the reader's reference point", async () => {
+    reply = "reference";
+    const j = scriptedJournalist(
+      { comparison: "the other seven", reference: "No reference, thank you." },
+      { server: server.url.origin },
+    );
+    j.phase = "storyboard";
+    expect(
+      await j.answer(
+        "Thank you. Now, what reference point should the reader use to understand this data? For example: last year, the average across Europe, a specific target, or another country/region?",
+      ),
+    ).toBe("the other seven");
+  });
+
+  it("should still answer the reference when the desk offers a visual reference example", async () => {
+    reply = "reference";
+    const j = scriptedJournalist(
+      { comparison: "the other seven", reference: "No reference, thank you." },
+      { server: server.url.origin },
+    );
+    j.phase = "storyboard";
+    expect(await j.answer("Do you have a reference example, a published graphic you would like this to look like?")).toBe(
+      "No reference, thank you.",
+    );
+  });
 });
 
 describe("scripted journalist, a credit the desk proposes", () => {
