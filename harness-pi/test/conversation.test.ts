@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cappedTurn, converse, isTokenLoop, unknownToolText } from "../src/conversation.ts";
+import { cappedTurn, claimsRecord, converse, isTokenLoop, unknownToolText } from "../src/conversation.ts";
 
 /** A session that never calls a tool and asks the journalist something every turn, as the 12B did on China. */
 function silentSession() {
@@ -970,5 +970,21 @@ describe("converse when the model asks a recorded field again", () => {
   });
   it("should still send a question about an open field", async () => {
     expect((await reask()).asked).toEqual(["What does this data NOT let you conclude? (2)"]);
+  });
+});
+
+// sealed2-fr-france-italie (12B, 2026-11-25): "I will record that this data does not represent…" recorded nothing, the
+// limits stayed open for fourteen minutes, and the storyboard reached its cap.
+describe("a turn that says it records", () => {
+  it("should count a promise to record as a claim", () => {
+    expect(claimsRecord("That is an important distinction. I will record that this data is a period rate. Where should it go?")).toBe(true);
+  });
+
+  it("should count a past record as a claim", () => {
+    expect(claimsRecord("I have recorded the format.")).toBe(true);
+  });
+
+  it("should not count a question asking leave to record", () => {
+    expect(claimsRecord("Shall I record medium: chart?")).toBe(false);
   });
 });

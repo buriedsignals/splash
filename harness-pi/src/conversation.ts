@@ -79,7 +79,9 @@ export const NEXT_RECORD_TURNS = 12;
 export const REFUSAL_STREAK = 6;
 
 const CLAIMED_RECORD =
-  /\b(I have|I've|I)( now| also| successfully| just)? (recorded|saved|materiali[sz]ed|updated|refined|registered)\b/i;
+  /\b(I have|I've|I)( now| also| successfully| just)? (recorded|saved|materiali[sz]ed|updated|refined|registered)\b|\bI(?: will|'ll) (?:now )?(?:record|save|note)\b/i;
+/** True when a turn says it records something: done ("I have recorded") or promised ("I will record"). */
+export const claimsRecord = (said: string) => CLAIMED_RECORD.test(said);
 /** The storyboard gate's gap while no slot exists (skills/storyboard/scripts/gate-contract.mjs). */
 const NO_SLOT = /no slot: nothing would be produced/;
 const NOTHING_CHOSEN = /slot (\S+): nothing chosen/;
@@ -469,7 +471,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         narrow = true;
         continue;
       }
-      if (CLAIMED_RECORD.test(said) && recorded === 0) {
+      if (claimsRecord(said) && recorded === 0) {
         prompt = `[harness] Nothing was recorded in your last turn: no record tool succeeded. ${await o.gaps()} Record the journalist's last answer with the right tool now (their last message was: ${JSON.stringify(o.dialogue.lastJournalist)}), then continue.`;
         o.log.push(`HARNESS: ${prompt}`);
         recorded = 0;
