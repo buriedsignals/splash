@@ -94,14 +94,22 @@ export function scriptedJournalist(
   log: { said: string; key: string; answer: string }[];
 } {
   const log: { said: string; key: string; answer: string }[] = [];
-  // Once the desk shows that the data refutes part of the takeaway and the journalist asks for the correction, a
-  // rewritten sentence is theirs when it keeps every name and number of their first clause.
-  let correcting = false;
-  const firstClause = (sheet.takeaway ?? "").split(/,\s|;\s|\.\s/)[0];
-  const anchors = [...firstClause.matchAll(/\b(?:\p{Lu}[\p{L}-]+|\d[\d.,]*)/gu)]
-    .map((m) => m[0])
-    .filter((w, i) => i > 0 || /\d/.test(w));
-  const keepsFirstClause = (text: string) => anchors.length > 0 && anchors.every((w) => text.includes(w));
+  // The takeaway the journalist holds now: the sheet's, until the desk shows the data refutes part of it; then the
+  // journalist writes their own correction — the sentence without the clauses that name what the data refutes. Asked
+  // to correct it themselves, the desk wrote and recorded its own sentence (sealed2-fr-europe-lowest run 8, Qwen,
+  // 2026-11-25).
+  let takeawayNow = sheet.takeaway;
+  const names = (t: string) => [...t.matchAll(/\b\p{Lu}[\p{L}-]+/gu)].map((m) => m[0]);
+  const corrected = (takeaway: string, refutation: string) => {
+    const clauses = takeaway.replace(/\.\s*$/, "").split(/,\s|;\s/);
+    const held = new Set(names(clauses[0]));
+    const refuting = refutation
+      .split(/(?<=[.!?:])\s+/)
+      .filter((s) => /\bnot the\b|\bcontradict|\brefut|\bexceed|\bmaximum\b|\bminimum\b|\bhighest\b|\blowest\b/i.test(s))
+      .join(" ");
+    const kept = clauses.filter((c, i) => i === 0 || !names(c).some((w) => !held.has(w) && refuting.includes(w)));
+    return `${(kept.length < clauses.length ? kept : clauses.slice(0, 1)).join(", ")}.`;
+  };
   return {
     log,
     phase: undefined as string | undefined,
@@ -247,8 +255,8 @@ export function scriptedJournalist(
         !recommendsType &&
         !/\bsurvey\b/i.test(tail.slice(-300)) &&
         /\btakeaway\b|\bsentence\b|\bframing\b/i.test(said) &&
-        sheet.takeaway &&
-        !said.includes(sheet.takeaway);
+        takeawayNow &&
+        !said.includes(takeawayNow);
       // A credit the desk proposes is answered the same way: "Yes." to "unattributed" erased the sheet's source
       // (stress-v, 2026-11-13). The sheet's credit is its own when its first words appear in the proposal.
       const creditHead = (sheet.credit ?? "").split(/[,.]/)[0].trim().toLowerCase();
@@ -263,20 +271,22 @@ export function scriptedJournalist(
       // Qwen, 2026-11-25).
       const contradicted =
         /\bcontradict(?:s|ed|ion)?\b|\brefutes?\b/i.test(tail.slice(-800)) && /\boverrid/i.test(tail.slice(-800));
-      if (contradicted) {
-        correcting = true;
-        const answer = "Correct the sentence: keep what the data supports and drop what it refutes.";
+      if (contradicted && takeawayNow) {
+        takeawayNow = corrected(takeawayNow, tail.slice(-800));
+        const answer = `My corrected takeaway is: ${takeawayNow}`;
         log.push({ said: said.slice(-300), key: "contradiction", answer });
         return answer;
       }
-      const answer = proposesTakeaway && correcting && keepsFirstClause(tail)
-        ? "Yes."
-        : proposesTakeaway
-        ? `No. My takeaway is: ${sheet.takeaway}`
+      const answer = proposesTakeaway
+        ? `No. My takeaway is: ${takeawayNow}`
+        : key === "confirm" && takeawayNow !== sheet.takeaway && takeawayNow && tail.includes(takeawayNow)
+          ? "Yes."
         : proposesCredit
           ? `No. ${sheet.credit}`
         : key === "survey"
           ? (sheet.closing ?? "No, thank you.")
+          : key === "takeaway" && takeawayNow
+            ? takeawayNow
           : (sheet[key as keyof Sheet] ?? sheet.other ?? "I don't know.");
       log.push({ said: said.slice(-300), key, answer });
       return answer;

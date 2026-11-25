@@ -373,34 +373,38 @@ describe("scripted journalist, a format the desk recommends", () => {
 
 describe("scripted journalist, a takeaway the data contradicts", () => {
   // sealed2-fr-europe-lowest (Qwen, Osaurus, 2026-11-25): asked to correct or override a refuted clause, the journalist
-  // read a confirmation and said "Yes, that is the piece: …", and the storyboard recorded that as the override reason.
+  // read a confirmation and said "Yes, that is the piece: …", and the storyboard recorded that as the override reason;
+  // in run 8, asked to correct it, the desk wrote the sentence itself. A journalist writes their own correction.
   const takeaway =
-    "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, and no European country was above Montenegro's 1.80.";
+    "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10, and no European country was above Montenegro's 1.80.";
+  const kept = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
   const contradiction =
-    "The data contradicts your takeaway: Montenegro's 2023 fertility rate is 1.803, but the maximum in Europe that year was 2.11.\n\nWould you like to:\n1. Correct the sentence to match the data?\n2. Override this contradiction with your own reason?";
-  const corrected =
-    "Here is the corrected sentence: \"In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman.\" Do you confirm it?";
+    "The data contradicts your takeaway: Montenegro's 2023 fertility rate is 1.803, but the maximum in Europe that year was 2.24.\n\nWould you like to:\n1. Correct the sentence to match the data?\n2. Override this contradiction with your own reason?";
   const journalist = () => {
     reply = "confirm";
     const j = scriptedJournalist({ takeaway, confirm: "Yes, that is the piece: fertility across Europe." }, { server: server.url.origin });
     j.phase = "framing";
     return j;
   };
-  it("should ask for the correction instead of an override", async () => {
-    expect(await journalist().answer(contradiction)).toMatch(/^Correct/);
+  it("should write its own sentence without the refuted clause", async () => {
+    expect(await journalist().answer(contradiction)).toBe(`My corrected takeaway is: ${kept}`);
   });
-  it("should accept the corrected sentence that keeps its supported clause", async () => {
+  it("should accept a proposal that is its corrected sentence", async () => {
     const j = journalist();
     await j.answer(contradiction);
-    expect(await j.answer(corrected)).toBe("Yes.");
+    expect(await j.answer(`Shall I record your takeaway: "${kept}"?`)).toBe("Yes.");
   });
-  it("should still rebut a rewritten takeaway when nothing was contradicted", async () => {
-    expect(await journalist().answer(corrected)).toStartWith("No. My takeaway is:");
-  });
-  it("should rebut a correction that drops its own subject", async () => {
+  it("should rebut a desk rewrite with its corrected sentence", async () => {
     const j = journalist();
     await j.answer(contradiction);
-    expect(await j.answer("Here is the corrected sentence: \"In 2023 Malta had a low fertility rate.\" Do you confirm it?")).toStartWith("No. My takeaway is:");
+    expect(
+      await j.answer('Here is the corrected sentence: "In 2023 Ukraine was lowest at 0.98, and Montenegro had 1.803." Do you confirm it?'),
+    ).toBe(`No. My takeaway is: ${kept}`);
+  });
+  it("should still rebut with the sheet's sentence when nothing was contradicted", async () => {
+    expect(
+      await journalist().answer(`Here is the corrected sentence: "${kept}" Do you confirm it?`),
+    ).toBe(`No. My takeaway is: ${takeaway}`);
   });
 });
 
