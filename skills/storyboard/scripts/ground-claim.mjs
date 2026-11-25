@@ -1265,6 +1265,13 @@ function superlativeExtremeOf(word) {
 // Brazil's).
 const MORE_THAN_ANY_OTHER_RE = /\bmore\b[\s\S]{0,40}?\bthan\s+any\s+other\b/gi;
 const MORE_THAN_COMBINED_RE = /\bmore\b[\s\S]{0,40}?\bthan\s+(?:the\s+other|all(?:\s+the)?)\b[\s\S]{0,40}?\bcombined\b/gi;
+// "No European country was above Montenegro's 1.80" says Montenegro holds the maximum: the same question
+// as shape 8, with the subject written AFTER the comparative (sealed2-fr-europe-lowest, 2026-11-25, where
+// the clause went unread and Monaco's 2.11 with it). Group 1 is the direction; the subject is the
+// capitalised name that follows. A number in that place is a threshold, not a subject, and is not read here.
+const NO_ONE_BEYOND_RE =
+  /\b(?:no|not\s+one|none\s+of\s+the)\s+(?:other\s+)?(?:[A-Z][\p{L}-]+\s+)?(?:countr(?:y|ies)|nations?|states?|regions?|provinces?|cit(?:y|ies)|municipalit(?:y|ies)|districts?|places?)\b[^.;:]{0,40}?\b(above|over|higher\s+than|greater\s+than|more\s+than|exceeded|exceeds|topped|below|under|lower\s+than|less\s+than|fewer\s+than)\s+(?:that\s+of\s+)?(?=[A-Z])/gu;
+const NO_ONE_BEYOND_MIN_RE = /^(below|under|lower\s+than|less\s+than|fewer\s+than)$/i;
 
 // The leading capitalised phrase of the CLAUSE a shape-8/9 marker sits in — the entity the claim
 // is about, on the (measured, not invented) assumption that a short editorial sentence puts its
@@ -1948,6 +1955,25 @@ function extractComparisons(text) {
   }
   for (const m of text.matchAll(MORE_THAN_ANY_OTHER_RE)) {
     pushSuperlative({ start: m.index, end: m.index + m[0].length }, { extreme: "max" });
+  }
+  for (const m of text.matchAll(NO_ONE_BEYOND_RE)) {
+    const span = { start: m.index, end: m.index + m[0].length };
+    if (found.some((f) => overlaps(f, span))) continue;
+    const after = text.slice(span.end);
+    const named = /^[A-ZÀ-Ý][\p{L}\p{N}.-]*(?:\s+[A-ZÀ-Ý][\p{L}\p{N}.-]*)*/u.exec(after)?.[0] ?? "";
+    const subject = named.replace(/['’]s$/u, "");
+    if (!subject) continue;
+    found.push({
+      kind: "superlative",
+      entity: subject,
+      entityCandidates: [subject],
+      clause: after.slice(0, Math.max(named.length, (/[.;:]/.exec(after)?.index ?? after.length))),
+      raw: m[0].trim(),
+      extreme: NO_ONE_BEYOND_MIN_RE.test(m[1].replace(/\s+/g, " ")) ? "min" : "max",
+      polarWord: null,
+      rank: null,
+      ...span,
+    });
   }
 
   // THE OTHER THREE LANGUAGES (round five, finding X1). Tried AFTER every English pattern and after
