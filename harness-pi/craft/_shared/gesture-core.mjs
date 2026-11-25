@@ -535,6 +535,22 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         set: g.of === undefined && !("mark" in g) ? { index: i, field: "marks", value: pair } : { index: i, value: { ...rest, marks: pair } },
       });
     }
+    // A compare draws the other row's length under its subject, and only its words say whose it is: "vs. 0.80" laid
+    // Saint Barthelemy under Macao with no name (sealed2-fr-korea-lowest run n, 12B, 2026-11-25).
+    if (g.do === "compare" && family === "length" && !ofWhole && against.length === 1) {
+      const field = typeof g.card === "string" && g.card.trim() && !(typeof g.note === "string" && g.note.trim()) ? "card" : "note";
+      const text = typeof g[field] === "string" ? g[field].trim() : "";
+      const named = rowsNamedIn([g.note, ...[g.card ?? []].flat()].filter(Boolean).join(" "), rows);
+      const unnamed = against.filter((m) => !named.includes(m));
+      // Only words already written are completed: a still plate drops a second note on a row, and naming an empty one
+      // would put it back, turn after turn.
+      if (unnamed.length && text) {
+        const value = `${text} (${unnamed.join(", ")})`;
+        throw new GestureRefusal(`gestures[${i}].${field}`, `the compare lays ${unnamed.join(", ")} under ${marks[0]}, and its words never name ${unnamed.length > 1 ? "them" : "it"}: a reader cannot tell whose bar it is. Name ${unnamed.length > 1 ? "them" : "it"}: ${field}: ${JSON.stringify(value)}`, {
+          set: { index: i, field, value },
+        }, { safe: true });
+      }
+    }
     if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
       const other = second();
       const pair = other ? `marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(other.name)}]` : "";

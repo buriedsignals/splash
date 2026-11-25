@@ -532,7 +532,7 @@ describe("a note figure far from anything the gesture draws", () => {
   });
 
   it("should drop a note whose figure is far from anything drawn and not stated as a gap", () => {
-    expect(refusalOf("Mazowieckie: 9,1")?.fix).toEqual({ set: { index: 0, field: "note", value: undefined } });
+    expect(refusalOf("Mazowieckie: 9,1 vs. Łódzkie")?.fix).toEqual({ set: { index: 0, field: "note", value: undefined } });
   });
 
   it("should still offer the near figure when one is close", () => {

@@ -103,7 +103,7 @@ describe("a note with a hole where its figure was", () => {
         },
       ],
     });
-    expect(gestures[0].note).toBe("+119 TWh contre +50");
+    expect(gestures[0].note).toBe("+119 TWh contre +50 (France)");
   });
 
   it("should refuse code with no sign or unit around it, saying it prints as is", () => {
