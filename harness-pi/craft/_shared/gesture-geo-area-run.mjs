@@ -75,6 +75,29 @@ export function placesLeftOut(rows, drawable, table) {
 }
 
 /**
+ * Rows whose name is only their code ({ key: "MLT", name: "MLT" }) take the place's name from data.json, so a name
+ * gesture prints "Malta", not "MLT" (sealed2-fr-europe-lowest, Qwen3.5-9B, 2026-11-25). A name the beat wrote stays.
+ */
+export function namesFromData(rows, table) {
+  const cols = table?.columns ?? [];
+  const data = table?.rows ?? [];
+  const keys = new Set(rows.map((r) => r.key));
+  const codeCol = cols.findIndex((c, i) => c.type !== "number" && data.some((d) => keys.has(String(d[i]))));
+  if (codeCol < 0) return;
+  const nameCol = cols.findIndex((c, i) => i !== codeCol && c.type !== "number");
+  if (nameCol < 0) return;
+  const named = [];
+  for (const r of rows) {
+    if (r.name !== r.key) continue;
+    const d = data.find((x) => String(x[codeCol]) === r.key && x[nameCol] !== null && String(x[nameCol]).trim());
+    if (!d) continue;
+    r.name = String(d[nameCol]).trim();
+    named.push(`${r.key} → ${r.name}`);
+  }
+  if (named.length) console.log(`NOTE — rows named only by their code take data.json's name: ${named.slice(0, 8).join(", ")}${named.length > 8 ? "…" : ""} (write { name } to print another)`);
+}
+
+/**
  * A takeaway about Europe as a whole (every place the Europe shapes draw), not about a union inside it: "no European
  * country", "en Europe" are; "the European Union", "l'UE", "la zone euro", "Schengen" are not.
  */
@@ -154,9 +177,10 @@ export async function readGeoBeat(here, variant) {
       rows = kept;
       console.log(`left out ${outside.length} rows the map does not hold (it draws ${drawable.size} places in its window): ${outside.slice(0, 12).map((r) => r.name).join(", ")}${outside.length > 12 ? "…" : ""}`);
     }
+    const dataPath = join(here, "data.json");
+    const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
+    namesFromData(rows, table);
     if (variant === "choropleth") {
-      const dataPath = join(here, "data.json");
-      const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
       const note = assertEuropeDrawn(rows, drawable, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
       if (note) console.log(note);
     }
