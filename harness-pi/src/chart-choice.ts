@@ -121,4 +121,6 @@ export function resolveNeed(
   return best > 0 ? scored.find((x) => x.hits === best)?.need : undefined;
 }
 
-const STOP = new Set(["show", "what", "that", "this", "with", "from", "they", "their", "reader", "must", "values", "value"]);
+const STOP = new Set(["show", "what", "that", "this", "with", "from", "they", "their", "reader", "must", "values", "value",
+  // Quantifiers say how many, not which need: "several countries" is no "several series" (sealed2-wp-half-seats).
+  "several", "exactly", "many", "some"]);

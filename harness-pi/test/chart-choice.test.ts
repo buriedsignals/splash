@@ -49,6 +49,11 @@ describe("resolveNeed", () => {
   it("should read a sentence about the story as the need its words name", () => {
     expect(resolveNeed("comparison between categories", "compare Lisboa (214M), Porto (96M), and the other cities (totaling 394M) to show Lisboa's dominance.")?.title).toBe("rank or compare one value per category");
   });
+  // sealed2-wp-half-seats (12B, 2026-11-25): "compare several countries … to see where they stand" read as "compare
+  // several series across categories", on "several", and a one-value-per-country story became small multiples.
+  it("should not read a quantifier as the need it happens to share", () => {
+    expect(resolveNeed("comparison between categories", "The journalist wants to compare several countries (Alba, Brava, Corla and Delta) to see where they stand in terms of women's representation in parliament.")?.title).toBe("rank or compare one value per category");
+  });
   it("should name no need when the sentence names none of them", () => {
     expect(resolveNeed("comparison between categories", "Lisboa is big.")).toBeUndefined();
   });
