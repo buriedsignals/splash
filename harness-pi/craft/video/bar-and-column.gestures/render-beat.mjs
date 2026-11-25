@@ -96,8 +96,8 @@ await refusing(HERE, async () => {
       if (!(error instanceof GestureRefusal)) throw error;
       if (!REPAIR || step >= 12) {
         const { fix } = error;
-        const value = fix && ("set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined);
-        const hint = "remove" in (fix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
+        const lastFix = [fix].flat().at(-1); const value = lastFix && ("set" in lastFix ? lastFix.set.value : "add" in lastFix ? lastFix.add.gesture : undefined);
+        const hint = "remove" in (lastFix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
         throw new Error(`${error.message}${hint}`);
       }
       console.log(`REPAIRED gestures: ${error.field} → ${JSON.stringify(error.fix)}`);

@@ -382,8 +382,8 @@ export function setGestureNotesDrawn(valid, drawn) {
 /** A refusal as the runners print it: the field, what is wrong, and a value that works. */
 export function refusalText(error) {
   const { fix } = error;
-  const value = fix && ("set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined);
-  const hint = "remove" in (fix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
+  const lastFix = [fix].flat().at(-1); const value = lastFix && ("set" in lastFix ? lastFix.set.value : "add" in lastFix ? lastFix.add.gesture : undefined);
+  const hint = "remove" in (lastFix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
   return `${error.message}${hint}`;
 }
 

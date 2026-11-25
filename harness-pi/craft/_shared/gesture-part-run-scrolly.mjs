@@ -19,8 +19,8 @@ import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 
 const hintOf = (fix) => {
-  const value = fix && ("set" in fix ? fix.set.value : "add" in fix ? fix.add.gesture : undefined);
-  return "remove" in (fix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
+  const lastFix = [fix].flat().at(-1); const value = lastFix && ("set" in lastFix ? lastFix.set.value : "add" in lastFix ? lastFix.add.gesture : undefined);
+  return "remove" in (lastFix ?? {}) ? " (drop that gesture)" : value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
 };
 
 export async function runPartScrolly({ here, variant, Component }) {

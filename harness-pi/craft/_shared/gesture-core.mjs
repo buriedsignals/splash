@@ -248,12 +248,21 @@ export function strictly(fn) {
 
 export function validateGestures(input) {
   let gestures = input.gestures;
+  // A refusal after a safe fix names indices of the fixed list: its fix carries the applied ones first, so a kit's
+  // repair loop, which holds the beat's own list, lands on the same gesture (sealed2-fr-korea-lowest run i: a dropped
+  // repeat shifted the pull-back to gestures[1], and the loop dropped the note of the repeat, twelve times).
+  const applied = [];
   for (let step = 0; ; step++) {
     try {
       return validateOnce({ ...input, gestures });
     } catch (error) {
-      if (strict || !(error instanceof GestureRefusal) || !error.safe || step >= 8 || !Array.isArray(gestures)) throw error;
+      if (!(error instanceof GestureRefusal)) throw error;
+      if (strict || !error.safe || step >= 8 || !Array.isArray(gestures)) {
+        if (applied.length && error.fix) error.fix = [...applied, error.fix];
+        throw error;
+      }
       console.log(`NOTE — ${error.message.replace(/: write "[^"]*"$/, "")} — the harness applied it`);
+      applied.push(error.fix);
       gestures = applyFix(gestures, error.fix);
     }
   }
@@ -737,6 +746,14 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             { set: { index: i, field: "note", value: undefined } },
           );
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);
+        // The nearest drawn figure, when another figure of the note already reads it, only repeats that one: a list of
+        // seven false rates was rewritten into five 0.72s, still false (sealed2-fr-korea-lowest run i). The note goes.
+        if (stated.some((o) => o !== n && matches(o, best)))
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `states ${n.raw}, which none of the rows this ${g.do} draws gives, and its nearest drawn figure (${formatLike(n, best)}) is already another figure of the note: drop the note, or state the figures of the rows it acts on`,
+            { set: { index: i, field: "note", value: undefined } },
+          );
         // A fix equal to the note is no fix: the figure is drawn, but not as the kind of figure the note says.
         if (fixed === g.note)
           throw new GestureRefusal(
