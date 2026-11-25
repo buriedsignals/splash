@@ -516,19 +516,21 @@ export function storyboardTools(
       // Every number in it is one the journalist wrote, and an override reason is theirs too: run 8 of
       // sealed2-fr-europe-lowest (Qwen, 2026-11-25) recorded "Montenegro had 1.803" with a reason of its own.
       const written = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].join(" ");
-      const numeral = (t: string) => t.match(/\d+(?:[.,]\d+)*/g) ?? [];
+      const numeral = (t: string): string[] => t.match(/\d+(?:[.,]\d+)*/g) ?? [];
       const unsaid = numeral(sentence).filter((n) => !numeral(written).includes(n));
       if (unsaid.length)
         throw new Error(
           `the takeaway carries ${unsaid.map((n) => JSON.stringify(n)).join(", ")}, which the journalist never wrote: record their sentence exactly, or ask them to write the corrected sentence themselves and end your turn`,
         );
+      // An override reason nobody gave is not used: refusing the whole call over it looped run 9 (Qwen, 2026-11-25)
+      // into the storyboard cap while the journalist's corrected sentence needed none.
+      let unowned = false;
       if (override !== undefined)
         try {
           assertJournalistOwns("override", override, dialogue, { acceptProposal: false });
         } catch {
-          throw new Error(
-            `an override reason must be the journalist's own words, and they gave none: ask them whether they correct the sentence or keep it, and why, and end your turn`,
-          );
+          unowned = true;
+          override = undefined;
         }
       // A "yes" to the desk's reading of the article is not the sentence the reader keeps (stress-x, 2026-11-12).
       if (AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) && overlap(sentence, dialogue.lastJournalist) >= 0.6 && !/takeaway|one sentence|keep|retenir|reader/i.test(dialogue.lastProposal ?? ""))
@@ -546,7 +548,15 @@ export function storyboardTools(
       if (named.length)
         throw new Error(`that is not a takeaway: it names the data column ${named.join(", ")}. The takeaway is the one sentence the journalist wants the reader to keep; ask them for it.`);
       const resolved = resolveGrounding(sentence, profile, { csv });
-      const grounding = groundingScalar(resolved, { override });
+      let grounding: string;
+      try {
+        grounding = groundingScalar(resolved, { override });
+      } catch (e) {
+        if (!unowned) throw e;
+        throw new Error(
+          `${(e as Error).message}. The override reason you passed is not the journalist's own words, so it was not used: ask them whether they correct the sentence (they write it) or keep it, and why, and end your turn`,
+        );
+      }
       await ensureFile();
       await mutateStoryboard(path, {
         topLevel: { takeaway: sentence, grounding },

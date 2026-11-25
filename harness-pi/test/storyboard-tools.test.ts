@@ -1372,13 +1372,21 @@ describe("a takeaway the desk rewrote", () => {
       }),
     ).rejects.toThrow(/journalist's words exactly/);
   });
-  it("should refuse an override reason the journalist never gave", async () => {
+  // Run 9 (Qwen, 2026-11-25): with the journalist's own corrected sentence, the desk kept adding a reason of its own,
+  // and a refusal of the whole call ran the storyboard into its cap. An override nobody gave is not used.
+  it("should record the journalist's sentence without an override reason they never gave", async () => {
+    await call(storyboardTools(bases, dialogue).recordTakeaway, {
+      sentence: TAKEAWAY,
+      override: "The data shows Lisboa carries more than half, so the claim stands.",
+    });
+    expect(meta().grounding).not.toMatch(/overridden/);
+  });
+  it("should still refuse a contradicted sentence whose override reason the journalist never gave", async () => {
+    const wrong = "In 2025 Porto had the most trips, 96 million.";
+    dialogue.history = [{ proposal: "What should the reader keep?", answer: wrong }];
     await expect(
-      call(storyboardTools(bases, dialogue).recordTakeaway, {
-        sentence: TAKEAWAY,
-        override: "The data shows Lisboa carries more than half, so the claim stands.",
-      }),
-    ).rejects.toThrow(/override/);
+      call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: wrong, override: "Readers care about regional growth regardless." }),
+    ).rejects.toThrow(/contradicted[\s\S]*not the journalist's own words/);
   });
   it("should record the journalist's own corrected sentence", async () => {
     const corrected = "Lisboa alone carries 214 of the 394 million trips these six Portuguese city networks recorded in 2025.";

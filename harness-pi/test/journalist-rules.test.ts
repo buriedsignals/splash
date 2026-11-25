@@ -478,3 +478,46 @@ describe("scripted journalist, the intent question after a format note", () => {
     expect(await j.answer(question)).toBe("Comparison between places.");
   });
 });
+
+describe("scripted journalist, run 9 of sealed2-fr-europe-lowest", () => {
+  // Qwen on Osaurus, 2026-11-25. The rows are not the sealed story's; the desk's wording is.
+  const takeaway =
+    "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10, and no European country was above Montenegro's 1.80.";
+  const kept = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
+  const journalist = (r: string) => {
+    reply = r;
+    const j = scriptedJournalist(
+      { takeaway, medium: "A map.", confirm: "Yes.", other: "I don't know." },
+      { server: server.url.origin },
+    );
+    j.phase = "framing";
+    return j;
+  };
+  it("should keep its corrected sentence when the desk repeats the contradiction", async () => {
+    const j = journalist("confirm");
+    await j.answer("The data contradicts your sentence: Montenegro's 1.803 is not the maximum, 2.24 is. Correct it or override it?");
+    expect(
+      await j.answer(
+        "The takeaway is currently **contradicted** by the data (the claim about Montenegro being near the maximum is false). To proceed, I need you to explain why you're overriding.",
+      ),
+    ).toBe(`My corrected takeaway is: ${kept}`);
+  });
+  it("should name its medium when the desk asks it with the types", async () => {
+    const j = journalist("treatment");
+    j.phase = "storyboard";
+    expect(
+      await j.answer(
+        "Would you like to proceed with a **bar chart** or **lollipop chart** as the medium? Or do you prefer a different type of visual (map, image)?",
+      ),
+    ).toBe("A map.");
+  });
+  it("should answer a chart type proposed to a map with its medium, not its takeaway", async () => {
+    const j = journalist("confirm");
+    j.phase = "storyboard";
+    expect(
+      await j.answer(
+        "Since you're not sure, I'll recommend based on your confirmed takeaway and comparison.\n\n**Recommendation:** A **bar chart** (specifically a sorted bar chart) showing all European countries ranked by their 2023 fertility rates.\n\n**Why:** a sorted bar chart makes the ranking immediately visible, shows the gap between the lowest and the next, and lets readers see how far above it the others are, which is simple and clear for this claim.\n\nWould you like to proceed with a **bar chart**, or would you prefer something else?",
+      ),
+    ).toBe("A map.");
+  });
+});

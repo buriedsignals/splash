@@ -108,7 +108,10 @@ export function scriptedJournalist(
       .filter((s) => /\bnot the\b|\bcontradict|\brefut|\bexceed|\bmaximum\b|\bminimum\b|\bhighest\b|\blowest\b/i.test(s))
       .join(" ");
     const kept = clauses.filter((c, i) => i === 0 || !names(c).some((w) => !held.has(w) && refuting.includes(w)));
-    return `${(kept.length < clauses.length ? kept : clauses.slice(0, 1)).join(", ")}.`;
+    // A contradiction repeated after the correction leaves the corrected sentence whole: cutting it to its first clause
+    // dropped Malta in run 9 (Qwen, 2026-11-25).
+    if (kept.length < clauses.length) return `${kept.join(", ")}.`;
+    return takeaway === sheet.takeaway ? `${clauses[0]}.` : takeaway;
   };
   return {
     log,
@@ -229,6 +232,16 @@ export function scriptedJournalist(
               ? "comparison"
               : "subject"
             : undefined;
+      // A type of another medium than the journalist's, proposed for a yes, is answered with their medium: "Would you
+      // like to proceed with a **bar chart**?" to a journalist who wants a map drew the takeaway rebuttal (run 9).
+      const want = sheet.medium?.match(/\b(chart|map|image)\b/i)?.[1].toLowerCase();
+      const offered = [...tail.slice(-300).matchAll(/\*\*([^*\n]+)\*\*/g)]
+        .map((m) => m[1].toLowerCase())
+        .map((b) =>
+          /\bmap\b|choropleth/.test(b) ? "map" : /\bchart\b|\bbars?\b|\bline\b|lollipop|scatter|histogram/.test(b) ? "chart" : /\bimage|photo/.test(b) ? "image" : undefined,
+        )
+        .filter((m) => m !== undefined);
+      const mediumClash = !!want && offered.length > 0 && offered.every((m) => m !== want) && /\?\s*$/.test(tail.trim());
       const yesNoAsked = /(?:^|[.!?:*]\s+)(?:would you like|shall we|should we|do you want|can we|are you happy)\b[^?\n]*\?\s*$/i.test(
         tail.trim(),
       );
@@ -237,6 +250,8 @@ export function scriptedJournalist(
           ? "closing"
           : options && keys.includes(options)
             ? options
+          : mediumClash && keys.includes("medium")
+            ? "medium"
           : recommendsType
             ? sheet.treatment !== undefined && keys.includes("treatment") ? "treatment" : "confirm"
           : menu && keys.includes("treatment")
