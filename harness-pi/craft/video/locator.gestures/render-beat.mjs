@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderStill } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
+import { accentClearOfGround, houseAccentsAt } from "./accent-clear-of-ground.mjs";
 import { beatFacts, applicableTreatments } from "#shared/chart-beat/treatments.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";
@@ -227,7 +228,7 @@ if (unknownAreas.length)
   throw new Error(`areas names ${unknownAreas.join(", ")}, which the kit's country file does not hold. It holds ISO 3166 alpha-3 codes for Europe and its neighbours only: ${[...held].filter((c) => c !== "-99").sort().join(" ")}`);
 
 const refused = [];
-for (const { label: id, direction: picked } of chosen) {
+for (let { label: id, direction: picked } of chosen) {
   try {
     const tints = plateTints(picked, { landDose: LAND_DOSE });
     ensurePlate(id, tints.water, tints.land);
@@ -325,7 +326,10 @@ for (const { label: id, direction: picked } of chosen) {
       field,
     );
     console.log(occupancyLine(OCCUPANCY));
-    const colourProblems = guardColour(picked, plateGrounds(tints, OCCUPANCY));
+    const carried = accentClearOfGround(picked, houseAccentsAt(HERE, readPalette), (d) => guardColour(d, plateGrounds(tints, OCCUPANCY)));
+    if (carried.note) console.log(carried.note);
+    picked = carried.direction;
+    const colourProblems = carried.problems;
     if (colourProblems.length) throw new Error(`this beat's colour cannot be carried here: ${colourProblems.join("; ")}`);
 
     const facts = beatFacts([{ key: "subject", label: subject.name, value: 1 }], {

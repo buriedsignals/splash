@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderStill } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
+import { accentClearOfGround, houseAccentsAt } from "./accent-clear-of-ground.mjs";
 import { beatFacts, applicableTreatments } from "#shared/chart-beat/treatments.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";
@@ -22,6 +23,7 @@ import { composeDirections, filedDirections, guardColour, report as composeRepor
 import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { plateWaterField } from "./plate-water.mjs";
+import { pointSeats } from "./point-seats.mjs";
 import { DirectedProportionalSymbol, minMapShare, worstCellInk } from "./DirectedProportionalSymbol.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertSubjectCountWhole, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
@@ -33,7 +35,7 @@ const SIZE = exportSizeFromArgv();
 const EXPORT_FRAME = directedFrame(SIZE);
 assertBeatMayEnter(HERE, SIZE, { what: basename(HERE) });
 
-const REQUIRED = ["eyebrow", "lon", "lat", "value", "subject", "unit", "format", "dotIs", "subjectNote", "limitNote", "title", "limits", "reading", "source", "alt", "check"];
+const REQUIRED = ["eyebrow", "value", "subject", "unit", "format", "dotIs", "subjectNote", "limitNote", "title", "limits", "reading", "source", "alt", "check"];
 const missing = REQUIRED.filter((key) => beat[key] === undefined);
 if (missing.length) throw new Error(`beat.mjs is missing ${missing.join(", ")}: give each as a field of the default export (export default { …, ${missing[0]}: … }), not as a separate export (see CONTRACT.md)`);
 const forms = (v) => [v].flat();
@@ -47,9 +49,14 @@ const at = (name, field) => {
   return i;
 };
 const num = (raw) => (typeof raw === "number" ? raw : Number(String(raw).replace(/\s/g, "").replace(",", ".")));
-const [LON, LAT, VALUE] = [at(beat.lon, "lon"), at(beat.lat, "lat"), at(beat.value, "value")];
+const VALUE = at(beat.value, "value");
+// Coordinates, or a column of ISO codes seated on the shapes (sealed2-fr-europe-lowest run 12: no lon/lat in data.json).
+const seats = pointSeats(table, beat, JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8")));
 const filters = Object.entries(beat.where ?? {}).map(([column, v]) => [at(column, "where"), String(v)]);
-const rows = table.rows.filter((r) => filters.every(([i, v]) => String(r[i]) === v));
+const matched = table.rows.filter((r) => filters.every(([i, v]) => String(r[i]) === v));
+const rows = matched.filter((r) => seats.at(r));
+if (seats.column && rows.length < matched.length)
+  console.log(`placed by ${seats.column}: ${matched.length - rows.length} rows have no outline on this map (e.g. ${JSON.stringify(matched.find((r) => !seats.at(r))[table.columns.findIndex((c) => c.name === seats.column)])}) and are left out`);
 if (!rows.length) throw new Error(`no row of data.json matches where ${JSON.stringify(beat.where)}`);
 const subjectRule = beat.subject;
 if (!subjectRule?.column || subjectRule.equals === undefined)
@@ -58,13 +65,13 @@ const SUBJ = at(subjectRule.column, "subject.column");
 const nameAt = beat.name ? at(beat.name, "name") : -1;
 const stations = rows.map((r) => ({
   name: nameAt >= 0 ? String(r[nameAt]) : "",
-  lon: num(r[LON]),
-  lat: num(r[LAT]),
+  lon: seats.at(r)[0],
+  lat: seats.at(r)[1],
   value: num(r[VALUE]),
   subject: String(r[SUBJ]) === String(subjectRule.equals),
 }));
 assertNumbers(stations.map((s, i) => [`${beat.value}[${s.name || i}]`, s.value]), beat.value);
-assertNumbers(stations.flatMap((s, i) => [[`${beat.lon}[${s.name || i}]`, s.lon], [`${beat.lat}[${s.name || i}]`, s.lat]]), "coordinates");
+assertNumbers(stations.flatMap((s, i) => [[`${beat.lon ?? "lon"}[${s.name || i}]`, s.lon], [`${beat.lat ?? "lat"}[${s.name || i}]`, s.lat]]), "coordinates");
 /** THE JOIN OF A SYMBOL MAP IS ITS COORDINATES, and the way it fails silently is two columns swapped:
  *  every circle lands somewhere real, in the wrong hemisphere. A latitude past ±85 is not on this
  *  basemap at all, and a longitude inside ±90 under a latitude outside it is the swap. */
@@ -144,7 +151,7 @@ function ensurePlate(id, water, land) {
 
 const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
 const refused = [];
-for (const { label: id, direction: picked } of chosen) {
+for (let { label: id, direction: picked } of chosen) {
   try {
     const tints = plateTints(picked, { landDose: LAND_DOSE });
     ensurePlate(id, tints.water, tints.land);
@@ -258,7 +265,10 @@ for (const { label: id, direction: picked } of chosen) {
       field,
     );
     console.log(occupancyLine(OCCUPANCY));
-    const colourProblems = guardColour(picked, plateGrounds(tints, OCCUPANCY));
+    const carried = accentClearOfGround(picked, houseAccentsAt(HERE, readPalette), (d) => guardColour(d, plateGrounds(tints, OCCUPANCY)));
+    if (carried.note) console.log(carried.note);
+    picked = carried.direction;
+    const colourProblems = carried.problems;
     if (colourProblems.length) throw new Error(`this beat's colour cannot be carried here: ${colourProblems.join("; ")}`);
 
     const facts = beatFacts(

@@ -11,7 +11,7 @@ write this story's from scratch with `write_file`.
 
 ## What data.json must hold
 
-One row per place, with a longitude column, a latitude column (decimal degrees) and a numeric value
+One row per place, with a longitude column and a latitude column (decimal degrees) — or a column of ISO alpha-3 codes, each circle then seated on its country's outline — and a numeric value
 column (zero or more). A column that marks the subject rows (a category, a flag, a name).
 
 ## The fields of the default export
@@ -21,6 +21,7 @@ column (zero or more). A column that marks the subject rows (a category, a flag,
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
 | `lon` | The NAME of the data.json column holding each place's longitude. |
 | `lat` | The NAME of the column holding its latitude. |
+| `key` | When data.json has no coordinates: the NAME of its column of ISO alpha-3 codes (e.g. `"code"`). Without lon, lat or key the runner takes the column whose values are codes on the map; rows whose code has no outline (aggregates, empty cells) are left out and counted. |
 | `value` | The NAME of the column holding the quantity the circle's AREA draws. |
 | `subject` | `{ column, equals }`: the rows the takeaway is about (`String(row[column]) === String(equals)`). They are drawn in the accent. |
 | `name` | Optional: the column naming each place (used in refusals). |
