@@ -75,6 +75,18 @@ function storyboardMeta(storyDir: string): Record<string, any> {
     .meta as unknown as Record<string, any>;
 }
 
+/**
+ * The harness's answer when every question in a storyboard turn asks a field STORYBOARD.md already records.
+ * Before the storyboard skill writes the file nothing is recorded (run m crashed on its absence at the first turn).
+ */
+export function recordedAgain(storyDir: string, said: string): string | undefined {
+  if (!existsSync(join(storyDir, "STORYBOARD.md"))) return undefined;
+  const meta = storyboardMeta(storyDir);
+  const fields = askedAgain(said, meta);
+  if (!fields.length) return undefined;
+  return `${fields.map((f) => `${f} is already recorded: ${JSON.stringify(meta[f])}`).join("; ")} — do not ask it again`;
+}
+
 /** Both closing offers answered by the journalist, not merely offered ("pending"). */
 async function closingAnswered(exportDir: string): Promise<boolean> {
   if (!existsSync(join(exportDir, "HANDOVER.md"))) return false;
@@ -341,12 +353,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       conversational: true,
       done: async () => (await storyboardGaps()) === "Gate 2 can close.",
       gaps: storyboardGaps,
-      askedAgain: (said) => {
-        const meta = storyboardMeta(o.storyDir);
-        const fields = askedAgain(said, meta);
-        if (!fields.length) return undefined;
-        return `${fields.map((f) => `${f} is already recorded: ${JSON.stringify(meta[f])}`).join("; ")} — do not ask it again`;
-      },
+      askedAgain: (said) => recordedAgain(o.storyDir, said),
       log: transcript,
       limits: { minutes: 20 },
       recordTools: ["record_takeaway", "record_claim", "record_hand", "record_language", "record_slot", "show_candidates", "record_subject", "propose_palette", "record_palette"],
