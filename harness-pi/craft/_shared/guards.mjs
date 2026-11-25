@@ -965,6 +965,45 @@ function numberNotInTakeaway(e) {
 }
 
 /**
+ * A field read on a null item of a list (sealed2-fr-europe-lowest run 11, Qwen3.5-9B, 2026-11-25: rows built by a .map
+ * that returned null for aggregates, then rows.find((r) => r.key …) threw; given only the reading hint, it reread
+ * data.json and rewrote the beat without the fix). Name the list, the .map that returns null, and the filter.
+ */
+function nullItem(e) {
+  const msg = String(e?.message ?? "");
+  const param =
+    /^null is not an object \(evaluating '(\w+)\.\w+'\)/.exec(msg)?.[1] ??
+    (/^Cannot read propert(?:y|ies) of null/.test(msg) ? "" : undefined);
+  if (param === undefined) return null;
+  const at = /(\/[^\s()]*\/beat\.mjs):(\d+)/.exec(String(e?.stack ?? ""));
+  if (!at) return null;
+  let lines = [];
+  try {
+    lines = readFileSync(at[1], "utf8").split("\n");
+  } catch {
+    return null;
+  }
+  const text = lines[Number(at[2]) - 1] ?? "";
+  const call = new RegExp(`\\b(\\w+)\\.(?:find|findLast|filter|map|some|every|forEach|reduce|sort|flatMap)\\(\\(?\\s*${param || "\\w+"}\\b`).exec(text);
+  if (!call) return null;
+  const list = call[1];
+  const start = lines.findIndex((l) => new RegExp(`^\\s*(?:const|let|var)\\s+${list}\\s*=`).test(l));
+  let mapLine = -1;
+  if (start >= 0) {
+    let depth = 0;
+    for (let i = start; i < lines.length; i++) {
+      if (mapLine < 0 && /\.map\(/.test(lines[i])) mapLine = i;
+      if (mapLine >= 0 && /\breturn\s+null\b/.test(lines[i])) {
+        return `${msg}${beatLine(e)}: ${list} holds null — the .map on line ${mapLine + 1} returns null for the rows it skips, and line ${at[2]} reads a field of every item — a value that works: end that .map with .filter(Boolean) (const ${list} = ….map(…).filter(Boolean);), or filter the rows before the .map`;
+      }
+      depth += (lines[i].match(/[({[]/g) ?? []).length - (lines[i].match(/[)}\]]/g) ?? []).length;
+      if (i > start && depth <= 0) break;
+    }
+  }
+  return `${msg}${beatLine(e)}: ${list} holds null, and line ${at[2]} reads a field of every item — a value that works: drop the nulls where ${list} is built, with .filter(Boolean)`;
+}
+
+/**
  * A field read on a list item that prints "undefined" (gx-population-pyramid web, Qwen3.5-9B, mvq101: check() read
  * crossings[0]?.band where crossings holds band names, three times): quote what CONTRACT.md says the list holds.
  */
@@ -1161,6 +1200,8 @@ export function errorText(error) {
     }
     const readings = numberMethodOnReadings(e);
     if (readings) return readings;
+    const nulled = nullItem(e);
+    if (nulled) return nulled;
     const shape = undefinedField(e);
     if (shape) return shape;
     const miss = tableMiss(e);
@@ -1467,7 +1508,11 @@ export async function importBeat(here) {
     ({ default: beat } = await import(file));
   } catch (error) {
     if (error instanceof TypeError || error instanceof ReferenceError || error instanceof SyntaxError && !error?.errors)
-      throw new Error(`beat.mjs throws while loading: ${errorText(error)}${throwingLine(file, error)} — ${/data\.json/.test(errorText(error)) ? "data.json is not a module to import from: read it as a file. " : ""}${readingHint(here)}`);
+    {
+      const text = errorText(error);
+      const line = /\(beat\.mjs line \d+: /.test(text) ? "" : throwingLine(file, error);
+      throw new Error(`beat.mjs throws while loading: ${text}${line} — ${/data\.json/.test(text) ? "data.json is not a module to import from: read it as a file. " : ""}${readingHint(here)}`);
+    }
     throw error;
   }
   if (existsSync(join(here, "data.json")) && !readsData(here, readFileSync(file, "utf8")))

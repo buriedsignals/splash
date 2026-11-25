@@ -236,7 +236,7 @@ describe("a beat that throws while loading", () => {
   it("should be shown the beat line that threw", async () => {
     const { beatDir } = story("claimShape: none");
     writeFileSync(join(beatDir, "beat.mjs"), `const mean = [1].find((v) => v > 1) ?? null;\nconst label = mean.toFixed(1);\nexport default { title: label, rows: [] };`);
-    await expect(importBeat(beatDir)).rejects.toThrow(/beat\.mjs line 2: const label = mean\.toFixed\(1\);/);
+    await expect(importBeat(beatDir)).rejects.toThrow(/beat\.mjs line 2: "?const label = mean\.toFixed\(1\);/);
   });
 });
 
