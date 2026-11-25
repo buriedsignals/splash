@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { timeModel, validateTime } from "../craft/_shared/gesture-family-time.mjs";
 import {
   GestureRefusal,
   strictly,
@@ -48,5 +49,33 @@ describe("a compare's words name the row it lays under its subject", () => {
 
   it("should accept a note that already names the compared row", () => {
     expect(refusalOf("0.66 vs. 0.80 in Saint Barthelemy")).toBeUndefined();
+  });
+});
+
+// sealed2-fr-france-italie (12B, 2026-11-25): "2023 : 1,64, 2023 : 1,20" compared France and Italy in 2023 and named
+// the year twice and neither country; a line's note is not drawn beside its point, so it names both.
+describe("a time compare's words name what sets its readings apart", () => {
+  const points = ["France", "Italie"].flatMap((series, s) => [2022, 2023].map((t, k) => ({ series, t, key: String(t), value: s ? 1.21 - k * 0.01 : 1.6 + k * 0.04 })));
+  const model = timeModel({ variant: "line", points, lang: "fr" });
+  const claim = { takeaway: "La France a un taux de fécondité supérieur à celui de l'Italie.", unit: "enfants par femme" };
+  const fixOf = (marks: string[], note: string) => {
+    try {
+      strictly(() => validateTime({ gestures: [{ do: "compare", marks, note }], model, format: "static", claim }));
+    } catch (error) {
+      if (error instanceof GestureRefusal) return error.fix;
+      throw error;
+    }
+  };
+
+  it("should name both series when two series are compared at one time", () => {
+    expect(fixOf(["2023 · France", "2023 · Italie"], "2023 : 1,64, 2023 : 1,20")).toEqual({ set: { index: 0, field: "note", value: "2023 : 1,64, 2023 : 1,20 (France, Italie)" } });
+  });
+
+  it("should accept a note naming both series", () => {
+    expect(fixOf(["2023 · France", "2023 · Italie"], "France 1,64, Italie 1,20")).toBeUndefined();
+  });
+
+  it("should name the other time when one series is compared with itself", () => {
+    expect(fixOf(["2023 · France", "2022 · France"], "1,64 contre 1,60")).toEqual({ set: { index: 0, field: "note", value: "1,64 contre 1,60 (2022)" } });
   });
 });
