@@ -1324,11 +1324,19 @@ export function readingHint(here) {
   const table = JSON.parse(readFileSync(dataPath, "utf8"));
   const columns = (table.columns ?? []).map((c) => c.name);
   const name = table.columns?.find((c) => c.type === "text")?.name ?? columns[0];
-  const value = table.columns?.find((c) => c.type === "number")?.name ?? columns[1];
+  // The year is a number too, and drawing it as the value is the reading the hint exists to prevent (sealed2-fr-europe-
+  // lowest run 10, Qwen3.5-9B, 2026-11-25).
+  const numeric = (table.columns ?? []).filter((c) => c.type === "number").map((c) => c.name);
+  const time = numeric.find((c) => /^(year|years|date|period|time|annee|année|jahr|ano|año)$/i.test(c));
+  const value = numeric.find((c) => c !== time) ?? numeric[0] ?? columns[1];
+  const years = time ? (table.rows ?? []).map((r) => Number(r[columns.indexOf(time)])).filter(Number.isFinite) : [];
+  const latest = years.length ? Math.max(...years) : undefined;
+  const keep = latest === undefined ? "" : `.filter((r) => r[col("${time}")] === ${latest})`;
   return (
     `data.json is { columns: [{ name, type }], rows: [[…]] }: its columns are ${columns.map((c) => `"${c}"`).join(", ")} and each row is an array in that order, e.g. ${JSON.stringify(table.rows?.[0])}. ` +
     `Read it: import { readFileSync } from "node:fs"; import { join } from "node:path"; const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8")); const col = (n) => data.columns.findIndex((c) => c.name === n); ` +
-    `const rows = data.rows.map((r) => ({ name: r[col("${name}")], value: Number(r[col("${value}")]) })).sort((a, b) => b.value - a.value);`
+    `const rows = data.rows${keep}.map((r) => ({ name: r[col("${name}")], value: Number(r[col("${value}")]) })).sort((a, b) => b.value - a.value);` +
+    (keep ? ` Keep the year the takeaway names; ${latest} is the latest in data.json.` : "")
   );
 }
 
