@@ -1246,6 +1246,13 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.showCandidates, { slot: "1" })).rejects.toThrow(/give need: .*1\. rank or compare one value per category/);
   });
 
+  // sealed2-wp-europe-map (12B, Osaurus, 2026-11-25): show_candidates before any intent was told to show two types; the
+  // model wrote its own menu, record_slot chosen refused it, and the storyboard ran out its 20 minutes.
+  it("should ask the intent question when show_candidates comes before any intent", async () => {
+    const tools = await withFormat();
+    await expect(call(tools.showCandidates, { slot: "1" })).rejects.toThrow(/no intent is recorded: ask the journalist "Comparison between categories/);
+  });
+
   it("should ask the journalist the seven families when the intent is missing", async () => {
     const { gapsForModel } = await import("../src/tools/storyboard.ts");
     expect(gapsForModel(["slot 1: no narrow intent was named"])[0]).toMatch(/relationship between measures, part-to-whole, sequence or flow, or location\?/);

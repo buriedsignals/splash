@@ -835,6 +835,10 @@ export function storyboardTools(
       const current = currentSlot(slot);
       if (!current?.medium || !current?.format) throw new Error("record the slot's medium and format with the journalist first");
       const medium = String(current.medium);
+      // The menu follows the journalist's intent: asked for one before it, the model wrote its own menu, which record_slot
+      // chosen refused, and the storyboard ran out its 20 minutes (sealed2-wp-europe-map, 12B, 2026-11-25).
+      if (!current.intent && !candidates.length)
+        throw new Error(`no intent is recorded: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer and call show_candidates again`);
       const named0 = current.intent ? familyFor(String(current.intent), medium) : undefined;
       const hasNeed = need !== undefined && String(need).trim() !== "";
       if (!named0 && current.intent && familyPick !== undefined && String(familyPick).trim() !== "") {
