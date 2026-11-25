@@ -19,6 +19,7 @@
 // Browser-safe: no Node module.
 import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
+import { countWordsIn } from "./number-words.mjs";
 
 /** The rows a page draws at most before the rest is stated as a remainder (every gesture's rows always drawn). */
 export const CAPACITY = 12;
@@ -367,7 +368,9 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
 
     // The figure the card's picture shows, stated (at the card's scale).
     const shown = item.shown.map((f) => f * 10 ** scale);
-    if (shown.length && !stated.some((n) => shown.some((f) => matches(n, f))))
+    // A count written as a word states it ("Six countries…", sealed2-wp-half-seats): the card was refused for its 6.
+    const counted = countWordsIn(paragraphs.join(" ")).some((c) => item.shown.includes(c));
+    if (shown.length && !counted && !stated.some((n) => shown.some((f) => matches(n, f))))
       throw new GestureRefusal(
         `gestures[${k}].card`,
         `${where} must state the figure its picture shows — ${format(primary)} — and states none of ${item.shown.map((f) => format(f)).join(", ")}`,
@@ -377,7 +380,11 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
     // A card whose picture shows no figure of its own (a reveal, a pull-back) still carries the takeaway: it names a
     // row the staging acts on or states a figure of the rows. A 12B pull-back card said only "The chart shows the
     // relative ridership across six major city networks".
-    if (!shown.length && subject !== undefined && !stated.length && ![...marked].some((m) => paragraphs.some((p) => p.includes(m))))
+    // A count word stating a marked row's own value carries it ("Six countries…" on a block of 6); one that only counts
+    // the rows does not ("six major city networks").
+    const ownFigures = rows.filter((r) => marked.has(r.name)).flatMap((r) => [r.value, ...(facts[r.name] ?? [])]);
+    const words = countWordsIn(paragraphs.join(" ")).filter((c) => ownFigures.includes(c));
+    if (!shown.length && subject !== undefined && !stated.length && !words.length && ![...marked].some((m) => paragraphs.some((p) => p.includes(m))))
       throw new GestureRefusal(
         `gestures[${k}].card`,
         `${where} shows no figure of its own, so its card must carry the takeaway: name ${subject} or state one of its figures`,
@@ -389,6 +396,8 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
       for (const [word, x] of RATIO_WORDS) {
         const said = text.match(word);
         if (!said) continue;
+        // "at least half the seats" over a block starting at 50 % names the block's edge, not a ratio of two rows.
+        if ([...marked].some((m) => (facts[m] ?? []).some((f) => Math.abs(f - x * 100) < 1e-9))) continue;
         const more = /\bmore than\b/i.test(text);
         const less = /\b(less|fewer) than\b/i.test(text);
         const ratio = item.ratio;

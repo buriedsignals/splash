@@ -122,7 +122,7 @@ export function GestureUnitsWeb({
     references: { at: number; between: [number, number] }[];
   };
   controls: WebControl[];
-  laid: number[];
+  laid: (number | { onto: string; value: number })[];
   restLabel: string;
   restNotes: string[];
   gutterPx: number;

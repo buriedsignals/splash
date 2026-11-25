@@ -5,6 +5,7 @@ import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { codeFor, norm } from "./country-names.mjs";
+import { NUMBER_WORDS } from "./number-words.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -927,12 +928,6 @@ function secondCopy(e) {
  * mvq17 and mvq18): the example's check() tests its own title's count (lost.length !== 5); copied under a takeaway that
  * states no count, the model's own error passed word for word and it guessed 1, 15, then 1 again.
  */
-const NUMBER_WORDS = Object.fromEntries(
-  [
-    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty",
-    "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt",
-  ].flatMap((list) => list.split(" ").map((w, i) => [w, i + 1])),
-);
 function numberNotInTakeaway(e) {
   const at = /(\/[^\s()]*\/beat\.mjs):(\d+)/.exec(String(e?.stack ?? ""));
   if (!at) return null;

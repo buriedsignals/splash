@@ -113,7 +113,7 @@ export function scheduleUnitsWeb({ gestures, groups, format = String, entities =
         changes: ofWhole ? `Every other group's units gather onto ${own[0]}'s row, which becomes the whole, ${F(total)}, printed at its end.` : `The bracketed groups' units gather onto ${members[0]}'s row, their sum printed at its end.`,
         parameter: `whether the bracket of gestures[${i}] is drawn`,
       });
-      laid.push(gathered);
+      laid.push({ onto: members[0], value: gathered });
     } else if (g.do === "compare") {
       const subject = own[0];
       const value = own.length > 1 ? sum(own.slice(1)) : g.of === "whole" ? total : sum(of);
@@ -130,7 +130,7 @@ export function scheduleUnitsWeb({ gestures, groups, format = String, entities =
         changes: `A copy of ${label}'s count is laid inside ${subject}'s row, from the same baseline, its figure at its end.`,
         parameter: `whether gestures[${i}] lays ${label} against ${subject}`,
       });
-      laid.push(value);
+      laid.push({ onto: subject, value });
     } else if (g.do === "filter") {
       const kept = names.filter((n) => own.includes(n));
       if (!kept.length) {

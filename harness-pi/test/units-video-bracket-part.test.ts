@@ -38,3 +38,15 @@ describe("units video — a bracket measured against the whole", () => {
     expect([b.partY1, b.partY2]).toEqual([140, 170]);
   });
 });
+
+// sealed2-wp-half-seats (12B, 2026-11-25): the spine ran the whole band of a one-line pictogram block.
+describe("units video — a pictogram bracket's spine", () => {
+  it("should run from the first group's squares to the last group's", () => {
+    const saved = rows.map((r) => ({ ...r }));
+    rows.forEach((r: any, i) => Object.assign(r, { bandTop: r.top + 10, bandHeight: i === 0 ? 4 : 12 }));
+    const { plan } = scheduleUnitsVideo({ gestures: [{ do: "highlight", marks: ["0–4"] }, { do: "name", marks: ["4–8"] }, { do: "bracket", marks: ["0–4", "4–8"] }], groups });
+    const [b] = sceneOf(plan.map((p: any, i: number) => ({ ...p, index: i, field: p.field ?? `g${i}` }))).brackets;
+    rows.splice(0, rows.length, ...saved);
+    expect([b.y1, b.y2]).toEqual([110, 162]);
+  });
+});

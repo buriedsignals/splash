@@ -5,7 +5,7 @@
 // the whole) with their sums; a compare's copy laid in its subject's band; the rules at edges; every note with the
 // group it is written on. One note per group: the plate draws every gesture at once. Browser-safe: no Node module.
 import { GestureRefusal, implicitAccent } from "./gesture-core.mjs";
-import { createUnits, edgeOf, splitMarks } from "./gesture-family-units.mjs";
+import { createUnits, drawnSpan, edgeOf, splitMarks } from "./gesture-family-units.mjs";
 
 /**
  * @param gestures validateGestures' gestures (marks resolved; a reference's edge as `at`)
@@ -121,6 +121,6 @@ export function composeUnitsStatic({ gestures, groups }) {
  *  row's foot. Null for a bracket of its own groups, whose spine is already the part. */
 export function bracketPart(br, rowOf) {
   if (!br.whole) return null;
-  const rows = br.own.map(rowOf);
-  return { y1: Math.min(...rows.map((r) => r.top)), y2: Math.max(...rows.map((r) => r.top + r.band)) };
+  const spans = br.own.map((n) => drawnSpan(rowOf(n)));
+  return { y1: Math.min(...spans.map((s) => s.y1)), y2: Math.max(...spans.map((s) => s.y2)) };
 }

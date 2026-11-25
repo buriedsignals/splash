@@ -161,7 +161,7 @@ export function buildUnitsVideo({ id, chosen, variant, groups, gestures, copy, s
     const plotTop = (captions.length ? y + gap : vInset) + (unitLine ? bAxis.height + gap : 0);
     const plotBottom = creditAt.y - gap * 1.5;
     const box = { x: content.left, y: plotTop, width: right - content.left - countReserve, height: Math.max(40, plotBottom - plotTop) };
-    const laid = scheduled.plan.filter((p) => p.do === "compare").map((p) => p.value);
+    const laid = scheduled.plan.filter((p) => p.do === "compare").map((p) => ({ onto: p.onto, value: p.value }));
     const geo = layoutRows({ groups, variant, box, gutter, laid, gap: 0.26 });
     return { captions, plotTop, plotBottom, geo, unitY: plotTop - gap - bAxis.descent };
   };

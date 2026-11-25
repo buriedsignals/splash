@@ -19,6 +19,7 @@
 // count-axis checks never read it as a count; the family checks its note itself (a core hook would be cleaner).
 import { applyFix, figuresIn, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
+import { countWordsIn } from "./number-words.mjs";
 
 /** The gestures the family draws in all four formats (GRAMMAR.md §6, F5 column; zoom and reorder are refused). */
 export const UNIT_GESTURES = ["highlight", "name", "annotate", "bracket", "compare", "reference", "filter", "count", "reveal", "pull-back"];
@@ -141,7 +142,8 @@ export function unitsClaim(claim, groups) {
   // A takeaway rarely names a bin or a block ("6 countries in 10 emit under 4 tonnes"): the group whose count, or
   // whose share of the whole in per cent or in tenths, is a figure the takeaway states is the group it is about.
   const total = groups.reduce((s, g) => s + g.count, 0) || 1;
-  const stated = figuresIn(mask(claim.takeaway)).map((n) => n.value);
+  // A count written as a word is a count too (sealed2-wp-half-seats: "Six countries had women in at least half…").
+  const stated = [...figuresIn(mask(claim.takeaway)).map((n) => n.value), ...countWordsIn(claim.takeaway)];
   const near = (t, f) => Math.abs(t - f) <= Math.max(0.5, Math.abs(t) * 0.005);
   const about = groups.filter((g) => g.count > 0 && stated.some((t) => near(t, g.count) || near(t, (g.count / total) * 100) || near(t, (g.count / total) * 10))).map((g) => g.name);
   const entity = [claim.entity, ...about].filter(Boolean).join(" · ") || undefined;
@@ -378,8 +380,10 @@ export function createUnits({ groups }) {
 /**
  * One row per group, top to bottom in the partition's order: a name gutter, then the group's mark — a histogram's bar
  * of length ∝ count on one count scale, or a pictogram's squares in lines of `perLine`, ONE cell size for every block
- * — then whatever the caller prints after it. `laid` is every count a gesture lays (a compare's copy), so the scale
- * or the lines hold the longest.
+ * — then whatever the caller prints after it. `laid` is every count a gesture lays (a compare's copy, a bracket's
+ * gathering), `{ onto, value }` for the row it is laid in or a bare number for any row, so the scale or the lines hold
+ * the longest. A pictogram row keeps only the lines its own count and what is laid onto it fill, centred on its band:
+ * a block of 6 sat at the top of a band sized for the 169 below it (sealed2-wp-half-seats).
  *
  * @returns { pitch, band, x0, span, cell, perLine, lines, rows: [{ name, top, mid, band, end(n) , cells(n) }] }
  */
@@ -389,7 +393,8 @@ export function layoutRows({ groups, variant, box, gutter, laid = [], gap = 0.22
   const band = Math.max(1, pitch * (1 - gap));
   const x0 = box.x + gutter;
   const span = Math.max(1, box.width - gutter);
-  const max = Math.max(1, ...groups.map((g) => g.count), ...laid);
+  const laidValue = (l) => (typeof l === "number" ? l : l.value);
+  const max = Math.max(1, ...groups.map((g) => g.count), ...laid.map(laidValue));
   let cell = 0;
   let perLine = max;
   let lines = 1;
@@ -413,7 +418,9 @@ export function layoutRows({ groups, variant, box, gutter, laid = [], gap = 0.22
   }
   const rows = groups.map((g, i) => {
     const top = box.y + i * pitch + (pitch - band) / 2;
-    const bandTop = variant === "histogram" ? top : top + (band - lines * cell) / 2;
+    const room = Math.max(g.count, ...laid.filter((l) => typeof l === "number" || l.onto === g.name).map(laidValue));
+    const own = Math.min(lines, Math.max(1, Math.ceil(room / perLine)));
+    const bandTop = variant === "histogram" ? top : top + (band - own * cell) / 2;
     return {
       name: g.name,
       top,
@@ -424,10 +431,19 @@ export function layoutRows({ groups, variant, box, gutter, laid = [], gap = 0.22
       /** the k-th unit's square (pictogram) */
       cellAt: (k) => ({ x: x0 + (k % perLine) * cell, y: bandTop + Math.floor(k / perLine) * cell, size: cell }),
       bandTop,
-      bandHeight: variant === "histogram" ? band : lines * cell,
+      bandHeight: variant === "histogram" ? band : own * cell,
     };
   });
   return { pitch, band, x0, span, cell, perLine, lines, max, rows };
+}
+
+/**
+ * What a row draws, top to bottom: a histogram's bar fills its band, a pictogram's squares only their own lines. A
+ * bracket's spine holds this: it ran four empty lines past a one-line block of 6 (sealed2-wp-half-seats, 2026-11-25).
+ */
+export function drawnSpan(row) {
+  const y1 = row.bandTop ?? row.top;
+  return { y1, y2: y1 + (row.bandHeight ?? row.band) };
 }
 
 /** The readings on each side of an edge, for a rule's words. */

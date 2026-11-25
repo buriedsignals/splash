@@ -31,7 +31,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
-import { layoutRows } from "./gesture-family-units.mjs";
+import { drawnSpan, layoutRows } from "./gesture-family-units.mjs";
 import { bracketPart } from "./gesture-units-static.mjs";
 
 const FRAME = { width: 960, height: 540 };
@@ -226,7 +226,7 @@ export function GestureUnitsStatic({
       width: plotRight - PAD - countReserve,
       height: Math.max(20, plotBottom - plotTop),
     };
-    const laid = plate.copies.map((c) => c.value);
+    const laid = plate.copies.map((c) => ({ onto: c.onto, value: c.value }));
     const geo = layoutRows({ groups, variant, box, gutter, laid });
     return { capLines, plotTop, plotBottom, geo };
   };
@@ -482,8 +482,8 @@ export function GestureUnitsStatic({
         const rowsOf = br.span.map(
           (n) => geo.rows[groups.findIndex((g) => g.name === n)],
         );
-        const y0 = Math.min(...rowsOf.map((r) => r.top));
-        const y1 = Math.max(...rowsOf.map((r) => r.top + r.band));
+        const y0 = Math.min(...rowsOf.map((r) => drawnSpan(r).y1));
+        const y1 = Math.max(...rowsOf.map((r) => drawnSpan(r).y2));
         const x = plotRight + 4 + j * 14;
         const lines = sideLines[j];
         const part = bracketPart(br, (n: string) => geo.rows[groups.findIndex((g) => g.name === n)]);

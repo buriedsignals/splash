@@ -579,7 +579,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     // The percentages this gesture draws: a stated "n %" is checked against these and the rows' own values only.
     const percents = [];
     const gapPercents = [];
-    if (["highlight", "name", "annotate", "filter", "zoom", "count"].includes(g.do)) own.push(...marks.map((m) => valueOf.get(m)));
+    // A reveal of a row draws it, so it may state its figure: "6 countries" on the reveal of a block of 6 was refused
+    // as other rows' figure, after the takeaway check asked for that note (sealed2-wp-half-seats, 12B, 2026-11-25).
+    if (["highlight", "name", "annotate", "filter", "zoom", "count", "reveal"].includes(g.do)) own.push(...marks.map((m) => valueOf.get(m)));
     // A set's figure is its mean: told to state the set's figure in ONE gesture, a highlight on every country with the
     // takeaway's per-country mean was refused for the nearest single country (gx-cartogram, Qwen3.5-9B, 2026-11-23).
     // It is in the rows' own unit, so a share in % is checked against it as against each row's value.

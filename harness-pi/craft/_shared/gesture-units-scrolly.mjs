@@ -218,8 +218,10 @@ export function applyUnitsState(root, state, context) {
   }
   const lines = c.data.variant === "histogram" ? 1 : Math.ceil(max / perLine);
   const rowTop = (i) => top + i * pitch + (pitch - band) / 2;
-  const bandTop = (i) => (c.data.variant === "histogram" ? rowTop(i) : rowTop(i) + (band - lines * cell) / 2);
-  const bandH = c.data.variant === "histogram" ? band : lines * cell;
+  // A row keeps the lines its own count and a compare's copy laid in it fill, centred on its band (layoutRows).
+  const ownLines = (i) => Math.min(lines, Math.max(1, Math.ceil(Math.max(c.groups[i].count, ...c.plan.filter((p) => p.do === "compare" && p.own[0] === i).map((p) => p.value)) / perLine)));
+  const bandTop = (i) => (c.data.variant === "histogram" ? rowTop(i) : rowTop(i) + (band - ownLines(i) * cell) / 2);
+  const bandH = (i) => (c.data.variant === "histogram" ? band : ownLines(i) * cell);
   const endAt = (k) => (c.data.variant === "histogram" ? x0 + (k / max) * span : x0 + Math.min(k, perLine) * cell);
   const cellAt = (i, k) => ({ x: x0 + (k % perLine) * cell, y: bandTop(i) + Math.floor(k / perLine) * cell });
   set(c.baseline, { x1: x0, x2: x0, y1: top, y2: SH - 4 });
@@ -235,7 +237,7 @@ export function applyUnitsState(root, state, context) {
       const p = cellAt(i, k);
       set(u, { x: p.x + cell * 0.07, y: p.y + cell * 0.07, width: cell * 0.86, height: cell * 0.86, fill: colour, opacity: k < landed ? back : 0 });
     });
-    set(g.ring, { x: x0 - 3, y: bandTop(i) - 3, width: Math.max(6, endAt(g.count) - x0 + 6), height: bandH + 6, opacity: clamp(state[`ring${i}`]) * back });
+    set(g.ring, { x: x0 - 3, y: bandTop(i) - 3, width: Math.max(6, endAt(g.count) - x0 + 6), height: bandH(i) + 6, opacity: clamp(state[`ring${i}`]) * back });
     const strong = accent > 0.5 || state[`ring${i}`] > 0.5;
     const ink = strong ? c.data.colours.accentInk : c.data.colours.ink;
     Object.assign(g.name.style, { color: ink, fontWeight: strong ? "700" : "" });
@@ -260,16 +262,16 @@ export function applyUnitsState(root, state, context) {
     } else if (p.do === "bracket") {
       const x = column;
       column += 14;
-      const ys = p.members.map((i) => rowTop(i));
-      const y0 = Math.min(...ys);
-      const y1 = Math.max(...ys) + band;
+      // The squares drawn, not the band (drawnSpan): a one-line block's spine ran four empty lines past it.
+      const y0 = Math.min(...p.members.map((i) => bandTop(i)));
+      const y1 = Math.max(...p.members.map((i) => bandTop(i) + bandH(i)));
       const reach = y0 + (y1 - y0) * g;
       set(p.spine, { d: `M${x - 6},${y0} H${x} V${reach}${g >= 0.995 ? ` H${x - 6}` : ""}`, opacity: Math.min(1, g * 4) });
       if (p.part && p.partSpine) {
         // Against the whole: the group's own stretch of the spine, in the accent, closed by a tick (mvg99) — from its
         // own row, not from the top: a middle row's part ran over the row above it (mvq148).
-        const partTop = Math.min(...p.part.map((i) => rowTop(i)));
-        const partEnd = Math.max(...p.part.map((i) => rowTop(i))) + band;
+        const partTop = Math.min(...p.part.map((i) => bandTop(i)));
+        const partEnd = Math.max(...p.part.map((i) => bandTop(i) + bandH(i)));
         const drawn = reach > partTop;
         set(p.partSpine, { d: drawn ? `M${x - 6},${partTop} H${x} V${Math.min(reach, partEnd)}${reach >= partEnd ? ` H${x - 6}` : ""}` : "", opacity: drawn ? Math.min(1, g * 4) : 0 });
       }

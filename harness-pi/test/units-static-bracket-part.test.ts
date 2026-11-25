@@ -14,3 +14,12 @@ describe("units static — a bracket measured against the whole", () => {
     expect(bracketPart({ whole: false, own: ["a", "b"] }, rowOf)).toBeNull();
   });
 });
+
+// sealed2-wp-half-seats (12B, 2026-11-25): a block of 6 squares on one line had its spine run the whole band, four
+// empty lines past its squares; a spine holds what is drawn.
+describe("units static — a pictogram bracket's stretch", () => {
+  it("should hold the squares drawn, not the row's band", () => {
+    const picto = { a: { top: 100, band: 120, bandTop: 150, bandHeight: 20 } };
+    expect(bracketPart({ whole: true, own: ["a"] }, (n: string) => (picto as any)[n])).toEqual({ y1: 150, y2: 170 });
+  });
+});
