@@ -168,6 +168,30 @@ describe("storyboard tools", () => {
     expect(existsSync(join(bases.storyDir, "STORYBOARD.md"))).toBe(false);
   });
 
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B, 2026-11-25): the subject question was never asked; the student wrote
+  // "fertility rates in Europe, specifically Ukraine and Malta" and it passed on its overlap with the takeaway answer.
+  it("should refuse a hand field lifted from the journalist's takeaway, giving the field's question", async () => {
+    dialogue.lastProposal = "In one sentence, in your own words, what should the reader keep from this graphic?";
+    dialogue.lastJournalist = TAKEAWAY;
+    const tools = storyboardTools(bases, dialogue);
+    await call(tools.recordTakeaway, { sentence: TAKEAWAY });
+    await expect(call(tools.recordHand, { field: "subject", value: "Lisboa's trips, more than twice Porto's" })).rejects.toThrow(
+      /not from their takeaway.*who is the subject/i,
+    );
+  });
+
+  it("should record a hand field the journalist answered after the takeaway", async () => {
+    dialogue.lastProposal = "In one sentence, in your own words, what should the reader keep from this graphic?";
+    dialogue.lastJournalist = TAKEAWAY;
+    const tools = storyboardTools(bases, dialogue);
+    await call(tools.recordTakeaway, { sentence: TAKEAWAY });
+    dialogue.history = [{ proposal: dialogue.lastProposal, answer: TAKEAWAY }];
+    dialogue.lastProposal = "In this data, who is the subject of your piece?";
+    dialogue.lastJournalist = "Lisboa's network.";
+    await call(tools.recordHand, { field: "subject", value: "Lisboa's network." });
+    expect(meta().subject).toBe("Lisboa's network.");
+  });
+
   it("should record limits as 'none' without requiring the journalist's words", async () => {
     dialogue.lastJournalist = "I see no limit.";
     await call(storyboardTools(bases, dialogue).recordHand, {

@@ -638,7 +638,27 @@ export function storyboardTools(
         value = iso;
       } else if (!(field === "limits" && /^none$/i.test(value.trim())))
         try {
-          assertJournalistOwns(field, value, dialogue);
+          // The takeaway answer owns the takeaway only: the subject, written by the student from that sentence and never
+          // asked, passed on its overlap with it (sealed2-fr-europe-lowest run 10, Qwen, 2026-11-25).
+          const takeaway = existsSync(path) ? String(parseStoryboard(readFileSync(path, "utf8")).meta.takeaway ?? "") : "";
+          const fromTakeaway = (a?: string) => !!takeaway && !!a && overlap(takeaway, a) >= 0.9;
+          const rest = {
+            ...dialogue,
+            lastJournalist: fromTakeaway(dialogue.lastJournalist) ? "" : dialogue.lastJournalist,
+            history: (dialogue.history ?? []).filter((h) => !fromTakeaway(h.answer)),
+          };
+          try {
+            assertJournalistOwns(field, value, rest);
+          } catch (e) {
+            let fromIt = false;
+            try {
+              assertJournalistOwns(field, value, dialogue);
+              fromIt = true;
+            } catch {}
+            if (fromIt && FIELD_QUESTIONS[field])
+              throw new Error(`${field} must come from the journalist's answer to its own question, not from their takeaway: ask them exactly this and end your turn: "${FIELD_QUESTIONS[field]}"`);
+            throw e;
+          }
         } catch (refused) {
           // Asked this field's own question, the journalist answered, and the model reworded the answer: the code
           // records their words itself. stress-v (Qwen3.5-9B, 2026-11-13) rewrote a limit three times past the refusal.
