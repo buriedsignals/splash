@@ -94,6 +94,14 @@ export function scriptedJournalist(
   log: { said: string; key: string; answer: string }[];
 } {
   const log: { said: string; key: string; answer: string }[] = [];
+  // Once the desk shows that the data refutes part of the takeaway and the journalist asks for the correction, a
+  // rewritten sentence is theirs when it keeps every name and number of their first clause.
+  let correcting = false;
+  const firstClause = (sheet.takeaway ?? "").split(/,\s|;\s|\.\s/)[0];
+  const anchors = [...firstClause.matchAll(/\b(?:\p{Lu}[\p{L}-]+|\d[\d.,]*)/gu)]
+    .map((m) => m[0])
+    .filter((w, i) => i > 0 || /\d/.test(w));
+  const keepsFirstClause = (text: string) => anchors.length > 0 && anchors.every((w) => text.includes(w));
   return {
     log,
     phase: undefined as string | undefined,
@@ -235,7 +243,20 @@ export function scriptedJournalist(
         /\b(credit|source|attribut)/i.test(tail.slice(-400)) &&
         creditHead.length > 0 &&
         !tail.toLowerCase().includes(creditHead);
-      const answer = proposesTakeaway
+      // A journalist in good faith corrects a sentence the data refutes; the sheet never carries an override reason,
+      // and "Yes, that is the piece: …" read as one recorded a refuted takeaway as overridden (sealed2-fr-europe-lowest,
+      // Qwen, 2026-11-25).
+      const contradicted =
+        /\bcontradict(?:s|ed|ion)?\b|\brefutes?\b/i.test(tail.slice(-800)) && /\boverrid/i.test(tail.slice(-800));
+      if (contradicted) {
+        correcting = true;
+        const answer = "Correct the sentence: keep what the data supports and drop what it refutes.";
+        log.push({ said: said.slice(-300), key: "contradiction", answer });
+        return answer;
+      }
+      const answer = proposesTakeaway && correcting && keepsFirstClause(tail)
+        ? "Yes."
+        : proposesTakeaway
         ? `No. My takeaway is: ${sheet.takeaway}`
         : proposesCredit
           ? `No. ${sheet.credit}`

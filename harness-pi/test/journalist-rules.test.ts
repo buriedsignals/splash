@@ -349,3 +349,36 @@ describe("scripted journalist, a format the desk recommends", () => {
     ).toBe("Video.");
   });
 });
+
+describe("scripted journalist, a takeaway the data contradicts", () => {
+  // sealed2-fr-europe-lowest (Qwen, Osaurus, 2026-11-25): asked to correct or override a refuted clause, the journalist
+  // read a confirmation and said "Yes, that is the piece: …", and the storyboard recorded that as the override reason.
+  const takeaway =
+    "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, and no European country was above Montenegro's 1.80.";
+  const contradiction =
+    "The data contradicts your takeaway: Montenegro's 2023 fertility rate is 1.803, but the maximum in Europe that year was 2.11.\n\nWould you like to:\n1. Correct the sentence to match the data?\n2. Override this contradiction with your own reason?";
+  const corrected =
+    "Here is the corrected sentence: \"In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman.\" Do you confirm it?";
+  const journalist = () => {
+    reply = "confirm";
+    const j = scriptedJournalist({ takeaway, confirm: "Yes, that is the piece: fertility across Europe." }, { server: server.url.origin });
+    j.phase = "framing";
+    return j;
+  };
+  it("should ask for the correction instead of an override", async () => {
+    expect(await journalist().answer(contradiction)).toMatch(/^Correct/);
+  });
+  it("should accept the corrected sentence that keeps its supported clause", async () => {
+    const j = journalist();
+    await j.answer(contradiction);
+    expect(await j.answer(corrected)).toBe("Yes.");
+  });
+  it("should still rebut a rewritten takeaway when nothing was contradicted", async () => {
+    expect(await journalist().answer(corrected)).toStartWith("No. My takeaway is:");
+  });
+  it("should rebut a correction that drops its own subject", async () => {
+    const j = journalist();
+    await j.answer(contradiction);
+    expect(await j.answer("Here is the corrected sentence: \"In 2023 Malta had a low fertility rate.\" Do you confirm it?")).toStartWith("No. My takeaway is:");
+  });
+});
