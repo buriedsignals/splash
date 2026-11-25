@@ -640,7 +640,7 @@ export function storyboardTools(
         try {
           // The takeaway answer owns the takeaway only: the subject, written by the student from that sentence and never
           // asked, passed on its overlap with it (sealed2-fr-europe-lowest run 10, Qwen, 2026-11-25).
-          const takeaway = existsSync(path) ? String(parseStoryboard(readFileSync(path, "utf8")).meta.takeaway ?? "") : "";
+          const takeaway = existsSync(path) ? String((parseStoryboard(readFileSync(path, "utf8")).meta as { takeaway?: unknown }).takeaway ?? "") : "";
           const fromTakeaway = (a?: string) => !!takeaway && !!a && overlap(takeaway, a) >= 0.9;
           const rest = {
             ...dialogue,
