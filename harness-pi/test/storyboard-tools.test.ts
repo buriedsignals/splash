@@ -1350,3 +1350,40 @@ describe("the format question names who decides reach", () => {
     );
   });
 });
+
+describe("a takeaway the desk rewrote", () => {
+  // sealed2-fr-europe-lowest run 8 (Qwen on Osaurus, 2026-11-25): asked to correct a contradicted takeaway, the desk
+  // recorded its own sentence — a new numeral, a clause the journalist never wrote — with an override reason the
+  // journalist never gave, and G1 closed on it. The rows here are stress-p's, not the sealed story's.
+  beforeEach(() => {
+    dialogue.history = [{ proposal: "What should the reader keep?", answer: TAKEAWAY }];
+    dialogue.lastProposal = "The data contradicts your sentence. Correct it, or give an override reason?";
+    dialogue.lastJournalist = "Correct the sentence: keep what the data supports and drop what it refutes.";
+  });
+  it("should refuse a numeral the journalist never wrote", async () => {
+    await expect(
+      call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: TAKEAWAY.replace("214", "214.3") }),
+    ).rejects.toThrow(/214\.3/);
+  });
+  it("should refuse a clause the journalist never wrote", async () => {
+    await expect(
+      call(storyboardTools(bases, dialogue).recordTakeaway, {
+        sentence: TAKEAWAY.replace(/\.$/, ", though the smaller networks grew faster."),
+      }),
+    ).rejects.toThrow(/journalist's words exactly/);
+  });
+  it("should refuse an override reason the journalist never gave", async () => {
+    await expect(
+      call(storyboardTools(bases, dialogue).recordTakeaway, {
+        sentence: TAKEAWAY,
+        override: "The data shows Lisboa carries more than half, so the claim stands.",
+      }),
+    ).rejects.toThrow(/override/);
+  });
+  it("should record the journalist's own corrected sentence", async () => {
+    const corrected = "Lisboa alone carries 214 of the 394 million trips these six Portuguese city networks recorded in 2025.";
+    dialogue.lastJournalist = `My corrected takeaway is: ${corrected}`;
+    await call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: corrected });
+    expect(meta().takeaway).toBe(corrected);
+  });
+});

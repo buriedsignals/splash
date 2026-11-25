@@ -135,7 +135,9 @@ export function assertJournalistOwns(field: string, value: string, d: Dialogue, 
   const exchanges = [{ proposal: d.lastProposal, answer: d.lastJournalist }, ...(d.history ?? [])];
   // An intent is a few words and one of them carries it: two words of three let "Comparison between places" be
   // recorded as "Comparison between categories", another family (sealed2-fr-europe-lowest, the 12B, 2026-11-24).
-  const enough = field === "intent" ? 1 : 0.6;
+  // A takeaway is recorded word for word: at 0.6, a desk-rewritten sentence with a clause the journalist never wrote
+  // closed G1 (sealed2-fr-europe-lowest run 8, Qwen, 2026-11-25).
+  const enough = field === "intent" ? 1 : field === "takeaway" ? 0.9 : 0.6;
   for (const { proposal, answer } of exchanges) {
     if (overlap(value, answer) >= enough) return;
     if (acceptProposal && AFFIRMATIVE.test(answer.trim()) && overlap(value, proposal) >= enough) return;
@@ -511,6 +513,23 @@ export function storyboardTools(
     async execute(_id, { sentence, override }) {
       // G1 records the journalist's sentence verbatim: a paraphrase they nodded at is not their takeaway.
       assertJournalistOwns("takeaway", sentence, dialogue, { acceptProposal: false });
+      // Every number in it is one the journalist wrote, and an override reason is theirs too: run 8 of
+      // sealed2-fr-europe-lowest (Qwen, 2026-11-25) recorded "Montenegro had 1.803" with a reason of its own.
+      const written = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].join(" ");
+      const numeral = (t: string) => t.match(/\d+(?:[.,]\d+)*/g) ?? [];
+      const unsaid = numeral(sentence).filter((n) => !numeral(written).includes(n));
+      if (unsaid.length)
+        throw new Error(
+          `the takeaway carries ${unsaid.map((n) => JSON.stringify(n)).join(", ")}, which the journalist never wrote: record their sentence exactly, or ask them to write the corrected sentence themselves and end your turn`,
+        );
+      if (override !== undefined)
+        try {
+          assertJournalistOwns("override", override, dialogue, { acceptProposal: false });
+        } catch {
+          throw new Error(
+            `an override reason must be the journalist's own words, and they gave none: ask them whether they correct the sentence or keep it, and why, and end your turn`,
+          );
+        }
       // A "yes" to the desk's reading of the article is not the sentence the reader keeps (stress-x, 2026-11-12).
       if (AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) && overlap(sentence, dialogue.lastJournalist) >= 0.6 && !/takeaway|one sentence|keep|retenir|reader/i.test(dialogue.lastProposal ?? ""))
         throw new Error(`that answer confirms your reading of the article; it is not the takeaway. Ask the journalist exactly this and end your turn: "${FIELD_QUESTIONS.takeaway}"`);
