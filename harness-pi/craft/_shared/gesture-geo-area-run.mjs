@@ -182,7 +182,7 @@ export async function readGeoBeat(here, variant) {
   const what = variant === "dot-density" ? "groups" : "places";
   assertHeadlineNumbersDrawn(titles[0], readings, what, undefined, { percent });
   // The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3).
-  for (const alt of [beat.alt].flat().filter((a) => typeof a === "string")) assertHeadlineNumbersDrawn(alt, readings, what, undefined, { percent, field: "alt", counts: true });
+  assertAltsDrawn(beat.alt, readings, what, values, percent);
 
   const front = storyFront(here);
   const claim = {
@@ -199,6 +199,13 @@ export async function readGeoBeat(here, variant) {
 
 
 /** The frozen country shapes beside the beat (choropleth, dot map), or none. */
+/** The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3), nor count
+ * more places than the map draws (sealed2-fr-europe-lowest run 11: 236, every row of data.json, over 63 places). */
+export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined) {
+  for (const a of [alt].flat().filter((x) => typeof x === "string"))
+    assertHeadlineNumbersDrawn(a, readings, what, dataPath, { percent, field: "alt", counts: true, drawnCount: values.length });
+}
+
 export function readShapes(here) {
   const file = join(here, "shapes.geojson");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;

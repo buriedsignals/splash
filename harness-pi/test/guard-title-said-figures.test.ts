@@ -86,3 +86,28 @@ describe("figures a title says without drawing them", () => {
     ).toContain('"South Korea"');
   });
 });
+
+// sealed2-fr-europe-lowest run 11 (Qwen3.5-9B, Osaurus, 2026-11-25): the alt counted 236 countries, every row of
+// data.json, over a map of Europe that draws 63; the refusal called 236 a computed share or ratio.
+describe("an alt that counts more places than the map draws", () => {
+  // As the geo kit passes them: 63 values, the place count twice, the mean.
+  const values = [0.98, 1.1, ...Array.from({ length: 61 }, (_, i) => 1.2 + i / 100)];
+  const readings = [...values, 63, 63, 1.5];
+  const refusal = () => {
+    try {
+      assertHeadlineNumbersDrawn("Map of Europe, 236 countries. Ukraine is lowest at 0.98.", readings, "places", dataPath, { field: "alt", counts: true, drawnCount: 63 });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    return "";
+  };
+  it("should say the count is larger than the places drawn", () => {
+    expect(refusal()).toContain("236 counts more places than the 63 the map draws");
+  });
+  it("should give the drawn count as the value that works", () => {
+    expect(refusal()).toMatch(/a value that works: 63\b/);
+  });
+  it("should not call the count a computed measure", () => {
+    expect(refusal()).not.toContain("computed from it");
+  });
+});

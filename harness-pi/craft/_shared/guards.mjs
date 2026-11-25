@@ -600,7 +600,7 @@ export function assertOnePerX(points, x = "year") {
  * beat once drew the inside-built-up-areas series (17 to 119) under a takeaway that says 36 to 214. A
  * takeaway may state a figure the plate does not draw, so only a majority missing refuses.
  */
-export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false } = {}) {
+export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
   if (!signed.length) return;
@@ -669,6 +669,10 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const close = missing.find((n) => Number.isFinite(mean) && Math.abs(mean - n) <= Math.abs(n) * 0.02);
   if (close !== undefined)
     throw new Error(`the ${field} states ${close}; the drawn ${label} average ${mean.toFixed(2)}, close to it but not it: each mark's measure differs from the one the takeaway counts. Check the columns each mark sums or divides by (one left out, or one too many) until the ${label} average ${close}. The title stays word for word`);
+  // A whole number above the places drawn counts rows the plate leaves out (every row of data.json, not the map's).
+  const over = counts && Number.isInteger(drawnCount) && missing.find((n) => Number.isInteger(n) && n > drawnCount);
+  if (over)
+    throw new Error(`the ${field} states ${over}: ${over} counts more ${label} than the ${drawnCount} the map draws — count the ${label} it draws, a value that works: ${drawnCount}`);
   if (missing.length)
     throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
 }

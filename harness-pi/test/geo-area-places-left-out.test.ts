@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { placesLeftOut, wholeEuropeClaim } from "../craft/_shared/gesture-geo-area-run.mjs";
+import { assertAltsDrawn, placesLeftOut, wholeEuropeClaim } from "../craft/_shared/gesture-geo-area-run.mjs";
 
 // sealed2-fr-europe-lowest (Gemma 12B, Osaurus, 2026-11-24): the beat typed its own list of 37 codes for "the lowest
 // fertility rate in Europe" and left out Spain, the United Kingdom, Switzerland and Croatia. The map drew them as
@@ -71,5 +71,15 @@ describe("assertEuropeDrawn", () => {
   it("should say nothing when rows hold every reported place", () => {
     const all = [...rows, { key: "ESP", name: "Spain", value: 1.12 }, { key: "MDA", name: "Moldova", value: 0.9 }];
     expect(assertEuropeDrawn(all, drawable, table, "lowest in Europe")).toBe("");
+  });
+});
+
+// sealed2-fr-europe-lowest run 11 (Qwen3.5-9B, Osaurus, 2026-11-25): the alt counted 236 countries over 63 drawn places.
+describe("assertAltsDrawn", () => {
+  it("should give the count of places drawn as the value that works for an alt that counts more", () => {
+    const values = [0.98, 1.1, ...Array.from({ length: 61 }, (_, i) => 1.2 + i / 100)];
+    expect(() => assertAltsDrawn("Map of Europe, 236 countries. Ukraine is lowest at 0.98.", [...values, 63, 63, 1.5], "places", values)).toThrow(
+      /a value that works: 63\b/,
+    );
   });
 });
