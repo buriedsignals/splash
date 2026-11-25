@@ -480,10 +480,11 @@ export function fsTools(bases: Bases) {
       `Read a text file from ${where}. Paths are absolute or relative to the Splash root. A CSV returns an excerpt; read source/profile.json for its full profile.`,
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
-      const gate = bases.readGate?.();
-      if (gate) throw new Error(gate);
+      // A read the harness answers costs the model nothing, so it is not counted against the read budget.
       const done = answeredFor(bases, path);
       if (done) return text(done);
+      const gate = bases.readGate?.();
+      if (gate) throw new Error(gate);
       let abs: string;
       try {
         abs = resolveReadable(bases, path);
@@ -531,10 +532,11 @@ export function fsTools(bases: Bases) {
     description: `List a directory in ${where}.`,
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
-      const gate = bases.readGate?.();
-      if (gate) throw new Error(gate);
+      // A read the harness answers costs the model nothing, so it is not counted against the read budget.
       const done = answeredFor(bases, path);
       if (done) return text(done);
+      const gate = bases.readGate?.();
+      if (gate) throw new Error(gate);
       const abs = resolveReadable(bases, path);
       if (!existsSync(abs)) throw new Error(missing(path, abs));
       const entries = readdirSync(abs).map((name) =>

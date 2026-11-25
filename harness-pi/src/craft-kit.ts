@@ -325,6 +325,11 @@ export function craftReads(beatDir: string, beat: string, pending?: () => string
         reply: `CONTRACT.md is your first message, read for you. ${next()}`,
       },
       {
+        // sealed2-fr-europe-lowest run 13 (Qwen3.5-9B on Osaurus, 2026-11-25): five reads of these, each refused.
+        match: /(^|\/)(PALETTE|DIRECTION|STORYBOARD)\.md$/,
+        reply: `the beat's kit reads it itself (the palette and direction at render, the takeaway is in your first message); beats/${beat}/beat.mjs never reads it. ${next()}`,
+      },
+      {
         match: /beat\.example\.mjs$/,
         reply: `beats/${beat}/beat.example.mjs is in your first message, read for you. ${next()}`,
       },

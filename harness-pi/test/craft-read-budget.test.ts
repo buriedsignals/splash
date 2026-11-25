@@ -77,6 +77,29 @@ describe("craft reads — a budget before the beat is written", () => {
     );
   });
 
+  // sealed2-fr-europe-lowest run 13 (Qwen3.5-9B on Osaurus, 2026-11-25): the worked example (answered for it) and a
+  // misspelt PALETTE.md path spent the budget; then PALETTE.md, DIRECTION.md and STORYBOARD.md — which the kit reads
+  // itself — drew five refusals and the craft stopped with no beat.
+  it("should not count a read the harness answers for the model", async () => {
+    const { read } = beat();
+    await read("beat.example.mjs");
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    const out = await read("countries.mjs");
+    expect((out.content[0] as { text: string }).text).toContain("countries.mjs");
+  });
+
+  it("should answer the story's palette, direction and storyboard past the budget, as read by the kit", async () => {
+    const { read } = beat();
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    await read("countries.mjs");
+    for (const f of ["../../PALETTE.md", "../../DIRECTION.md", "../../STORYBOARD.md", "../../shared/PALETTE.md"]) {
+      const out = await read(f);
+      expect((out.content[0] as { text: string }).text).toMatch(/kit reads it itself.*write_file of beats\/1\/beat\.mjs/s);
+    }
+  });
+
   it("should read again once beat.mjs is written", async () => {
     const { beatDir, read } = beat();
     await read("BRIEF.md");
