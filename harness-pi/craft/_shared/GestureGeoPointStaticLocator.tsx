@@ -233,12 +233,15 @@ export function GestureGeoPointStaticLocator({
   const GUTTER = 24;
   const panelFor = (share: number) => Math.round((width - PAD * 2) * share);
 
-  const layoutFor = (panel: number, t: number, l: number, r: number) => {
+  const layoutFor = (panel: number, t: number, l: number, r: number, wide = false) => {
     const titleLines = wrap(set(title[t], display), panel, display);
     const standfirstLines = wrap(set(limits[l], body), panel, body);
     const readingLines =
       r < 0 ? [] : wrap(set(reading[r], annot), panel, annot);
-    const sourceLines = wrap(set(source, body), panel, body);
+    /** WIDE: the credit is the journalist's, never the beat's, and a long one ran four lines in the
+     *  side column — a refusal no form of beat.mjs could answer. That rung sets it across the foot of
+     *  the whole frame and the map ends above it. */
+    const sourceLines = wrap(set(source, body), wide ? width - PAD * 2 : panel, body);
     const eyebrowBaseline = PAD + eyebrowReg.fontSize;
     const titleTop =
       eyebrowBaseline + gapOf(eyebrowReg, EYEBROW_TO_DISPLAY) + display.fontSize;
@@ -250,8 +253,13 @@ export function GestureGeoPointStaticLocator({
       gapOf(annot, 1) +
       annotBand.ascent;
     const sourceTop = height - PAD - (sourceLines.length - 1) * bodyLead;
+    /** ON A WIDE RUNG A DROPPED READING LINE GIVES ITS ROOM BACK. The boundary that keeps it from doing so beside the
+     *  map protects plates already accepted; a wide rung is never one of them, and there the room decides whether the
+     *  standfirst that opens with the journalist's limits is printed or a shorter one that drops them. */
     const footTop =
-      readingTop + Math.max(0, readingLines.length - 1) * annotLead;
+      r < 0 && wide
+        ? limitsTop + standfirstLines.length * bodyLead
+        : readingTop + Math.max(0, readingLines.length - 1) * annotLead;
     return {
       titleLines,
       standfirstLines,
@@ -314,6 +322,7 @@ export function GestureGeoPointStaticLocator({
     title: number;
     limit: number;
     reading: number;
+    wide?: boolean;
   }> = [];
   for (const share of STACKED ? [1] : SHARES)
     for (let t = 0; t < title.length; t++)
@@ -322,6 +331,10 @@ export function GestureGeoPointStaticLocator({
           rungs.push({ share, title: t, limit: l, reading: r });
         rungs.push({ share, title: t, limit: l, reading: -1 });
       }
+  /** THE CREDIT ACROSS THE FOOT IS TRIED AFTER EVERY RUNG THAT KEEPS IT IN THE COLUMN AT THE SAME
+   *  HEADLINE (the ladder is sorted by headline, stably), so a plate accepted with its credit beside
+   *  the map does not change, and the journalist's headline is kept before it is shortened. */
+  if (!STACKED) for (const rung of [...rungs]) rungs.push({ ...rung, wide: true });
   let fits: {
     rung: (typeof rungs)[number];
     layout: ReturnType<typeof layoutFor>;
@@ -330,11 +343,14 @@ export function GestureGeoPointStaticLocator({
   for (const rung of headlineLast(rungs)) {
     // A shorter title form is tried only when no share fits the map under the whole one (Rémy, 2026-11-23).
     if (widest && rung.title > widest.rung.title) break;
+    // A rung that already fits the column keeps the credit there; the wide credit is for a column that fits nowhere.
+    if (widest && rung.wide) continue;
     const l = layoutFor(
       panelFor(rung.share),
       rung.title,
       rung.limit,
       rung.reading,
+      rung.wide,
     );
     const band = STACKED ? mapBandOf(l).height : l.spare;
     if (band < mapBandFloor) continue;
@@ -367,7 +383,7 @@ export function GestureGeoPointStaticLocator({
         x: PAD + panel + GUTTER,
         y: PAD,
         width: width - PAD * 2 - panel - GUTTER,
-        height: height - PAD * 2,
+        height: fits.rung.wide ? layout.sourceTop - bodyLead - PAD : height - PAD * 2,
       };
   /** BESIDE: fill the box and crop, because the box is as tall as the plate and the ground given up
    *  is sea. STACKED: FIT inside the band instead. The box is only as tall as the copy left it, so
@@ -617,6 +633,7 @@ export function GestureGeoPointStaticLocator({
   onLadder?.(
     `ladder: headline ${fits.rung.title + 1}, standfirst ${fits.rung.limit + 1}, reading ` +
       (fits.rung.reading < 0 ? "dropped" : `form ${fits.rung.reading + 1}`) +
+      (fits.rung.wide ? ", credit across the foot" : "") +
       ` · ${STACKED ? "stacked" : "beside"} · panel ${panel}px · map ${mapW.toFixed(0)} x ${mapH.toFixed(0)}`,
   );
   onLadder?.(

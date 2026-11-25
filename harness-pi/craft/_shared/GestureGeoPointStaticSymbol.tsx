@@ -320,12 +320,16 @@ export function GestureGeoPointStaticSymbol({
     n: number,
     kicker: boolean,
     keyDia: number,
+    wide = false,
   ) => {
     const titleLines = wrap(set(title[t], display), panel, display);
     const standfirstLines = wrap(set(limits[l], body), panel, body);
     const readingLines =
       r < 0 ? [] : wrap(set(reading[r], annot), panel, annot);
-    const sourceLines = wrap(set(source, body), panel, body);
+    /** WIDE: the credit is the journalist's, never the beat's, and a long one ran four lines in the
+     *  side column — a refusal no form of beat.mjs could answer. The last rung sets it across the
+     *  foot of the whole frame and the map ends above it. */
+    const sourceLines = wrap(set(source, body), wide ? width - PAD * 2 : panel, body);
     /** THE LIMIT NOTE WRAPS TOO. It was drawn as one unwrapped run and ran straight under the map —
      *  and no guard saw it, because the overlap and frame guards measure the PLATE's frame and this
      *  text was well inside that. A panel is a frame too, and every run in it is measured against
@@ -398,8 +402,11 @@ export function GestureGeoPointStaticSymbol({
      * moved from a wider share to 0.30, its headline from two lines to three. The correction is
      * worth having where it changes the map and is not worth a plate nobody asked to change.
      */
+    /** ON A WIDE RUNG A DROPPED READING LINE GIVES ITS ROOM BACK. The boundary that keeps it from doing so beside the
+     *  map protects plates already accepted; a wide rung is never one of them, and there the room decides whether the
+     *  standfirst that opens with the journalist's limits is printed or a shorter one that drops them. */
     const readingTop =
-      r < 0 && STACKED
+      r < 0 && (STACKED || wide)
         ? keyBlockBottom
         : keyBlockBottom + annotBand.ascent + gapOf(annot, 0.4286);
     const sourceTop = height - PAD - (sourceLines.length - 1) * bodyLead;
@@ -441,6 +448,7 @@ export function GestureGeoPointStaticSymbol({
     reading: number;
     note: number;
     kicker: boolean;
+    wide?: boolean;
   }> = [];
   for (const share of STACKED ? [1] : SHARES)
     for (let t = 0; t < title.length; t++)
@@ -456,6 +464,9 @@ export function GestureGeoPointStaticSymbol({
   for (let n = 1; n < limitNote.length; n++)
     for (const rung of base) rungs.push({ ...rung, note: n });
   for (const rung of [...rungs]) rungs.push({ ...rung, kicker: false });
+  /** THE CREDIT ACROSS THE FOOT IS THE LAST PASS, after every rung that keeps it in the column, so a
+   *  plate that was accepted with its credit beside the map does not change. */
+  if (!STACKED) for (const rung of [...rungs]) rungs.push({ ...rung, wide: true });
   let fits: {
     rung: (typeof rungs)[number];
     layout: ReturnType<typeof layoutFor>;
@@ -485,7 +496,7 @@ export function GestureGeoPointStaticSymbol({
     const bare = layoutFor(panel, rung.title, rung.limit, rung.reading, rung.note, rung.kicker, 0);
     if (!STACKED) {
       const keyDia = keyCircles[0].r * mapWidthFor(panel) * 2;
-      const l = layoutFor(panel, rung.title, rung.limit, rung.reading, rung.note, rung.kicker, keyDia);
+      const l = layoutFor(panel, rung.title, rung.limit, rung.reading, rung.note, rung.kicker, keyDia, rung.wide);
       return { layout: l, got: l.spare };
     }
     const band0 = mapBandOf(bare).height;
@@ -514,7 +525,8 @@ export function GestureGeoPointStaticSymbol({
         ? `the panel's copy leaves the map ${best.toFixed(0)}px of a ${height}px frame and a map beat ` +
           `owes ${mapBandFloor.toFixed(0)}px. Give the beat shorter forms — do not shrink the map, ` +
           `which is the subject.`
-        : `the panel's copy does not fit its column in this direction, at any share. Give the beat ` +
+        : `the panel's copy does not fit its column in this direction, at any share: at its shortest it ` +
+          `overruns the column by ${Math.ceil(-best)}px. Give the beat ` +
           `shorter forms — do not shrink the map, which is the subject.`,
     );
   const layout = fits.layout;
@@ -526,7 +538,7 @@ export function GestureGeoPointStaticSymbol({
         x: PAD + panel + GUTTER,
         y: PAD,
         width: width - PAD * 2 - panel - GUTTER,
-        height: height - PAD * 2,
+        height: fits.rung.wide ? layout.sourceTop - bodyLead - PAD : height - PAD * 2,
       };
   /** BESIDE: FILL THE BOX AND CROP, never letterbox — the map is the subject, its box is as tall as
    *  the plate, and the ground it gives up is the far east while the field it must not lose is
@@ -543,6 +555,7 @@ export function GestureGeoPointStaticSymbol({
       (fits.rung.reading < 0 ? "dropped" : `form ${fits.rung.reading + 1}`) +
       `, limit note ${fits.rung.note + 1}` +
       (fits.rung.kicker ? "" : ", eyebrow dropped") +
+      (fits.rung.wide ? ", credit across the foot" : "") +
       ` · ${STACKED ? "stacked" : "beside"} · panel ${panel}px · map ${mapW.toFixed(0)} x ` +
       `${mapH.toFixed(0)} · ${symbols.length} circles`,
   );

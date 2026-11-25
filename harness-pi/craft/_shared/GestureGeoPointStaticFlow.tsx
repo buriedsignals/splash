@@ -43,6 +43,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
+import { headlineLast } from "./headline-last.mjs";
 
 /** 960 x 540 at scale 2 is the `landscape` this beat pins — 1920 x 1080. */
 const FRAME = { width: 960, height: 540 };
@@ -305,6 +306,7 @@ export function GestureGeoPointStaticFlow({
     l: number,
     r: number,
     dsp: typeof display,
+    wide = false,
   ) => {
     const titleLines = wrap(set(title[t], dsp), panel, dsp);
     const dspLead = leadOf(dsp);
@@ -318,7 +320,10 @@ export function GestureGeoPointStaticFlow({
         ? 4
         : wrap(set(WORST_DOTTED_NOTE, axis), panel, axis).length;
     const readingLines = r < 0 ? [] : wrap(set(reading[r], annot), panel, annot);
-    const sourceLines = wrap(set(source, body), panel, body);
+    /** WIDE: the credit is the journalist's, never the beat's, and a long one ran four lines in the
+     *  side column — a refusal no form of beat.mjs could answer. That rung sets it across the foot of
+     *  the whole frame and the map ends above it. */
+    const sourceLines = wrap(set(source, body), wide ? width - PAD * 2 : panel, body);
     const eyebrowBaseline = PAD + eyebrowReg.fontSize;
     const titleTop =
       eyebrowBaseline + gapOf(eyebrowReg, EYEBROW_TO_DISPLAY) + dsp.fontSize;
@@ -337,7 +342,13 @@ export function GestureGeoPointStaticFlow({
       gapOf(annot, READING_GAP) +
       annotBand.ascent;
     const sourceTop = height - PAD - (sourceLines.length - 1) * bodyLead;
-    const footTop = readingTop + Math.max(0, readingLines.length - 1) * annotLead;
+    /** ON A WIDE RUNG A DROPPED READING LINE GIVES ITS ROOM BACK. The boundary that keeps it from doing so beside the
+     *  map protects plates already accepted; a wide rung is never one of them, and there the room decides whether the
+     *  standfirst that opens with the journalist's limits is printed or a shorter one that drops them. */
+    const footTop =
+      r < 0 && wide
+        ? dottedTop + Math.max(0, dottedLines - 1) * dottedLead + axisBand.descent
+        : readingTop + Math.max(0, readingLines.length - 1) * annotLead;
     /** The last descender the copy actually draws: the reading line's when there is one, and the
      *  footnote's own last budgeted row when the ladder has spent it. */
     const copyBottom = readingLines.length
@@ -370,6 +381,7 @@ export function GestureGeoPointStaticFlow({
     limit: number;
     reading: number;
     display: typeof display;
+    wide?: boolean;
   }> = [];
   /** THE HEADLINE IS SPENT LAST, NOT FIRST. Ordered with the panel's share outermost — which is what
    *  the sibling map beats do, because there the map is the whole subject — this plate gave up its
@@ -384,14 +396,19 @@ export function GestureGeoPointStaticFlow({
             rungs.push({ share, title: t, limit: l, reading: r, display: dsp });
           rungs.push({ share, title: t, limit: l, reading: -1, display: dsp });
         }
+  /** THE CREDIT ACROSS THE FOOT IS TRIED AFTER EVERY RUNG THAT KEEPS IT IN THE COLUMN AT THE SAME
+   *  HEADLINE (the ladder is sorted by headline, stably), so a plate accepted with its credit beside
+   *  the map does not change, and the journalist's headline is kept before it is shortened. */
+  if (!STACKED) for (const rung of [...rungs]) rungs.push({ ...rung, wide: true });
   let fits: { rung: (typeof rungs)[number]; layout: ReturnType<typeof layoutFor> } | null = null;
-  for (const rung of rungs) {
+  for (const rung of headlineLast(rungs)) {
     const l = layoutFor(
       STACKED ? width - PAD * 2 : panelFor(rung.share),
       rung.title,
       rung.limit,
       rung.reading,
       rung.display,
+      rung.wide,
     );
     if ((STACKED ? mapBandOf(l).height : l.spare) >= mapBandFloor) {
       fits = { rung, layout: l };
@@ -424,7 +441,7 @@ export function GestureGeoPointStaticFlow({
         x: PAD + panel + GUTTER,
         y: PAD,
         width: width - PAD * 2 - panel - GUTTER,
-        height: height - PAD * 2,
+        height: fits.rung.wide ? layout.sourceTop - bodyLead - PAD : height - PAD * 2,
       };
   /** THE CAMERA IS THE BOX THE FLOWS NEED. `render-directions.mjs` computes it from the origin and
    *  the ten largest hosts; here it is fitted into the map box without distortion — the map fills the
@@ -586,6 +603,7 @@ export function GestureGeoPointStaticFlow({
   onLadder?.(
     `ladder: headline ${fits.rung.title + 1}, standfirst ${fits.rung.limit + 1}, reading ` +
       (fits.rung.reading < 0 ? "dropped" : `form ${fits.rung.reading + 1}`) +
+      (fits.rung.wide ? ", credit across the foot" : "") +
       ` · node r=${NODE_RADIUS.toFixed(0)}px, ${Math.round(perPixel)} people per pixel · ` +
       `${drawn.length} bands drawn, ${dotted.length} under the floor, ${unnamed} unnamed · ` +
       `${STACKED ? "stacked" : `panel ${panel}px`} · headline ${drawnDisplay.fontSize.toFixed(1)}px`,

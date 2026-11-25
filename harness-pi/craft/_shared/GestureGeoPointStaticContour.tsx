@@ -219,11 +219,14 @@ export function GestureGeoPointStaticContour({
   const MIN_MAP_SHARE = 1 / 3;
   const mapBandFloor = STACKED ? (height - PAD * 2) * MIN_MAP_SHARE : 0;
 
-  const layoutFor = (panel: number, t: number, l: number, r: number) => {
+  const layoutFor = (panel: number, t: number, l: number, r: number, wide = false) => {
     const titleLines = wrap(set(title[t], display), panel, display);
     const standfirstLines = wrap(set(limits[l], body), panel, body);
     const readingLines = r < 0 ? [] : wrap(set(reading[r], annot), panel, annot);
-    const sourceLines = wrap(set(source, body), panel, body);
+    /** WIDE: the credit is the journalist's, never the beat's, and a long one ran four lines in the
+     *  side column — a refusal no form of beat.mjs could answer. That rung sets it across the foot of
+     *  the whole frame and the map ends above it. */
+    const sourceLines = wrap(set(source, body), wide ? width - PAD * 2 : panel, body);
     /** EVERY RUN IN THE PANEL IS WRAPPED AGAINST THE PANEL. A panel is a frame too, and the plate's
      *  guards measure the plate's frame — three beats before this one shipped a note under the map. */
     const unitLines = wrap(set(unit, annot), panel, annot);
@@ -277,16 +280,20 @@ export function GestureGeoPointStaticContour({
     return { top, height: l.sourceTop - bodyLead - top };
   };
 
-  const rungs: Array<{ share: number; title: number; limit: number; reading: number }> = [];
+  const rungs: Array<{ share: number; title: number; limit: number; reading: number; wide?: boolean }> = [];
   for (const share of STACKED ? [1] : SHARES)
     for (let t = 0; t < title.length; t++)
       for (let l = 0; l < limits.length; l++) {
         for (let r = 0; r < reading.length; r++) rungs.push({ share, title: t, limit: l, reading: r });
         rungs.push({ share, title: t, limit: l, reading: -1 });
       }
+  /** THE CREDIT ACROSS THE FOOT IS TRIED AFTER EVERY RUNG THAT KEEPS IT IN THE COLUMN AT THE SAME
+   *  HEADLINE (the ladder is sorted by headline, stably), so a plate accepted with its credit beside
+   *  the map does not change, and the journalist's headline is kept before it is shortened. */
+  if (!STACKED) for (const rung of [...rungs]) rungs.push({ ...rung, wide: true });
   let fits: { rung: (typeof rungs)[number]; layout: ReturnType<typeof layoutFor> } | null = null;
   for (const rung of headlineLast(rungs)) {
-    const l = layoutFor(panelFor(rung.share), rung.title, rung.limit, rung.reading);
+    const l = layoutFor(panelFor(rung.share), rung.title, rung.limit, rung.reading, rung.wide);
     if ((STACKED ? mapBandOf(l).height : l.spare) >= mapBandFloor) {
       fits = { rung, layout: l };
       break;
@@ -310,7 +317,7 @@ export function GestureGeoPointStaticContour({
         x: PAD + panel + GUTTER,
         y: PAD,
         width: width - PAD * 2 - panel - GUTTER,
-        height: height - PAD * 2,
+        height: fits.rung.wide ? layout.sourceTop - bodyLead - PAD : height - PAD * 2,
       };
   /** BESIDE: FILL THE BOX AND CROP, never letterbox — the map is the subject, the box is as tall as
    *  the plate, and the ground it gives up is the far east. STACKED: FIT inside the band instead.
@@ -481,6 +488,7 @@ export function GestureGeoPointStaticContour({
   onLadder?.(
     `ladder: headline ${fits.rung.title + 1}, standfirst ${fits.rung.limit + 1}, reading ` +
       (fits.rung.reading < 0 ? "dropped" : `form ${fits.rung.reading + 1}`) +
+      (fits.rung.wide ? ", credit across the foot" : "") +
       ` · levels drawn/found ${chosen.tally} · ${chosen.dropped} too short for their own label · ` +
       `panel ${panel}px`,
   );
