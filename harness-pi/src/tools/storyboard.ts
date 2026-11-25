@@ -548,6 +548,8 @@ export function storyboardTools(
     description: `Record one answer of the journalist's hand. field is one of: ${HAND.join(", ")}.`,
     parameters: Type.Object({ field: Type.String(), value: Type.String() }),
     async execute(_id, { field, value }) {
+      if ((JOURNALIST_SLOT_FIELDS as readonly string[]).includes(field))
+        throw new Error(`${field} belongs to a slot, not to the journalist's hand: call record_slot with slot "${allowedSlots[0]}", field "${field}" and the journalist's words`);
       if (!(HAND as readonly string[]).includes(field))
         throw new Error(`field must be one of ${HAND.join(", ")}`);
       if (field === "effectiveDate") {

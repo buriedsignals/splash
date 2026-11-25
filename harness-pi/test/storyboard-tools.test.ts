@@ -328,6 +328,14 @@ describe("storyboard tools", () => {
       }),
     ).rejects.toThrow(/record_hand with field "effectiveDate"/);
   });
+
+  // sealed2-fr-europe-lowest (Qwen3.5-9B, 2026-11-25): record_hand intent was refused with the hand vocabulary only,
+  // twice, and the storyboard ran out its 20 minutes one question short of the treatment.
+  it("should name record_slot when record_hand is given a slot field", async () => {
+    await expect(
+      call(storyboardTools(bases, dialogue).recordHand, { field: "intent", value: "Comparison between places" }),
+    ).rejects.toThrow(/record_slot with slot "1", field "intent"/);
+  });
 });
 
 describe("claim shape", () => {
