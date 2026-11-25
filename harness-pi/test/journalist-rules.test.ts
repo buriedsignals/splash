@@ -465,3 +465,16 @@ describe("scripted journalist, a size or producer the desk recommends", () => {
     ).toBe("Custom.");
   });
 });
+
+describe("scripted journalist, the intent question after a format note", () => {
+  // sealed2-fr-europe-lowest run 8 (Qwen, Osaurus, 2026-11-25): "the available formats are typically **static** and
+  // **scrollytelling**. … What kind of comparison is this? (… change over time, distribution, …)" drew "Static.".
+  const question =
+    "For a map, the available formats are typically **static** and **scrollytelling**. Let me ask about intent first:\n\n**What kind of comparison is this?** (Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?)";
+  it("should answer the sheet's intent", async () => {
+    reply = "publication";
+    const j = scriptedJournalist({ intent: "Comparison between places.", publication: "Static." }, { server: server.url.origin });
+    j.phase = "storyboard";
+    expect(await j.answer(question)).toBe("Comparison between places.");
+  });
+});

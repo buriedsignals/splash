@@ -205,7 +205,12 @@ export function scriptedJournalist(
         /\*\*(?:static|interactive(?: web)?|web|video|scroll\w*)\*\*/i.test(tail.slice(-600)) && /\bformats?\b/i.test(tail.slice(-600));
       const recommendsType =
         !recommends && !formatOffer && /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-600));
-      const options = recommends
+      // The intent question names its options; a format note just before it drew "Static." (sealed2-fr-europe-lowest
+      // run 8, Qwen, 2026-11-25).
+      const intentAsked = /\bchange over time\b[^?]*\b(?:part-to-whole|distribution|location)\b/i.test(asked);
+      const options = intentAsked
+        ? "intent"
+        : recommends
         ? "medium"
         : formatOffer
         ? "publication"
