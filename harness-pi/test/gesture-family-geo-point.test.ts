@@ -980,6 +980,33 @@ describe("point-map notes and the circles", () => {
     expect(placed[0].y).toBe(200 - 10 - 16);
   });
 
+  // sealed2-fr-europe-lowest static (2026-11-25): « Ukraine 0.98 children per woman » sat across Belarus's, Lithuania's
+  // and Poland's circles, because on one line it was too long for the empty side between Ukraine and the map's edge.
+  it("should break a note in two lines when that clears every circle and one line cannot", () => {
+    const placed = placeGeoNotes({
+      notes: [{ x: 470, y: 200, r: 6, lines: ["Ukraine 0.98 children per woman"] }],
+      marks: [
+        { x: 400, y: 200, r: 10 },
+        { x: 470, y: 175, r: 8 },
+        { x: 470, y: 225, r: 8 },
+      ],
+      box,
+      widthOf: (t) => t.length * 6,
+      lineHeight: 16,
+    });
+    expect(placed[0].note.lines).toEqual(["Ukraine 0.98", "children per woman"]);
+  });
+
+  it("should keep a note on one line when one line already clears every circle", () => {
+    const placed = placeGeoNotes({
+      notes: [{ x: 300, y: 200, r: 6, lines: ["Ukraine 0.98 children per woman"] }],
+      box,
+      widthOf: (t) => t.length * 6,
+      lineHeight: 16,
+    });
+    expect(placed[0].note.lines).toEqual(["Ukraine 0.98 children per woman"]);
+  });
+
   it("should take a clear corner when every side crosses a circle", () => {
     const placed = placeGeoNotes({
       notes: [note],
