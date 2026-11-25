@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 import { countWordsIn } from "./number-words.mjs";
 
@@ -277,14 +277,22 @@ function pictureOf(item) {
   }
 }
 
+/** A unit in per cent: "%", "percentage of seats", "pour cent". */
+export const PERCENT_UNIT = /%|per ?cent|pour ?cent|prozent/i;
+
 /**
  * Every gesture's card checked against its picture: present, stating one of the figures its picture shows, every
  * number one the rows give (at its own precision, one power-of-ten scale per card), every ratio word the ratio the
  * picture draws. Returns the cards' paragraphs; throws a GestureRefusal naming `gestures[i].card` and a fix.
  *
  * @param format the beat's value format, for a fix that adds the missing figure
+ * @param percent whether the rows are in per cent, so a marked row at 50 is the "half" a card may name
  */
-export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {} }) {
+
+export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {}, percent = false }) {
+  // A filter or a highlight of several rows shows how many it keeps: "these six places" states its picture
+  // (sealed2-wp-half-seats, 12B, 2026-11-25: refused, and repaired with a bare "(64)").
+  const countOf = (p) => ((p.do === "filter" || p.do === "highlight") && p.own.length > 1 ? p.own.length : undefined);
   const whole = rows.reduce((s, r) => s + r.value, 0);
   const rankOf = new Map([...rows].sort((a, b) => b.value - a.value).map((r, i) => [r.name, i + 1]));
   const known = [
@@ -296,6 +304,7 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
     ...rows.map((r) => r.value),
     ...gestures.flatMap((g) => g.figures ?? []),
     ...plan.flatMap((p) => [...p.shown, ...(p.steps ?? [])]),
+    ...plan.map((p) => countOf(p)).filter((c) => c !== undefined),
     ...gestures.flatMap((g) => g.marks.map((m) => rankOf.get(m))),
     ...gestures.flatMap((g) => g.marks.flatMap((m) => facts[m] ?? [])),
   ].filter((f) => Number.isFinite(f));
@@ -366,16 +375,36 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
           );
         }
 
+    // A highlight's card that names other drawn rows speaks of a set its picture does not mark: "Cuba, Nicaragua,
+    // Bolivia and Mexico represent four of these six" played over Cuba alone (sealed2-wp-half-seats, 12B, 2026-11-25).
+    // One other row named is a reference point, not a set.
+    if (item.do === "highlight") {
+      const text = paragraphs.join(" ");
+      const others = rowsNamedIn(text, drawn).filter((m) => !item.own.includes(m));
+      if (others.length >= 2) {
+        const marks = [...item.own, ...others.sort((a, b) => text.indexOf(a) - text.indexOf(b))];
+        throw new GestureRefusal(
+          `gestures[${k}].marks`,
+          `${where}: its card names ${others.join(", ")}, which the highlight does not mark — mark every row the card speaks of: marks: ${JSON.stringify(marks)}`,
+          { set: { index: k, value: { do: "highlight", marks, ...(g.note !== undefined ? { note: g.note } : {}), card: g.card } } },
+        );
+      }
+    }
+
     // The figure the card's picture shows, stated (at the card's scale).
     const shown = item.shown.map((f) => f * 10 ** scale);
+    const count = countOf(item);
     // A count written as a word states it ("Six countries…", sealed2-wp-half-seats): the card was refused for its 6.
-    const counted = countWordsIn(paragraphs.join(" ")).some((c) => item.shown.includes(c));
-    if (shown.length && !counted && !stated.some((n) => shown.some((f) => matches(n, f))))
+    const counted = countWordsIn(paragraphs.join(" ")).some((c) => item.shown.includes(c) || c === count);
+    if (shown.length && !counted && !stated.some((n) => shown.some((f) => matches(n, f)) || (count !== undefined && matches(n, count)))) {
+      // The figure added says whose it is: a bare "(64)" closed a sentence about six countries.
+      const owner = item.own.find((m) => rows.find((r) => r.name === m)?.value === primary);
       throw new GestureRefusal(
         `gestures[${k}].card`,
         `${where} must state the figure its picture shows — ${format(primary)} — and states none of ${item.shown.map((f) => format(f)).join(", ")}`,
-        { set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${format(primary)})`) } },
+        { set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${owner !== undefined ? `${owner}: ` : ""}${format(primary)})`) } },
       );
+    }
 
     // A card whose picture shows no figure of its own (a reveal, a pull-back) still carries the takeaway: it names a
     // row the staging acts on or states a figure of the rows. A 12B pull-back card said only "The chart shows the
@@ -397,7 +426,9 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
         const said = text.match(word);
         if (!said) continue;
         // "at least half the seats" over a block starting at 50 % names the block's edge, not a ratio of two rows.
-        if ([...marked].some((m) => (facts[m] ?? []).some((f) => Math.abs(f - x * 100) < 1e-9))) continue;
+        // Rows in per cent are their own edges: a marked row at 50 % is the half line.
+        const edges = (m) => [...(facts[m] ?? []), ...(percent ? [rows.find((r) => r.name === m)?.value] : [])];
+        if ([...marked].some((m) => edges(m).some((f) => Math.abs(f - x * 100) < 1e-9))) continue;
         const more = /\bmore than\b/i.test(text);
         const less = /\b(less|fewer) than\b/i.test(text);
         const ratio = item.ratio;
@@ -429,7 +460,7 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
       const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
       const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest });
-      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts });
+      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")) });
       return { gestures: list, valid, drawn, rest, scheduled, cards, repairs };
     } catch (error) {
       if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
