@@ -110,6 +110,26 @@ const FIELD_QUESTIONS: Record<string, string> = {
   credit: "Who does this data come from, how do you credit them, and as of what date?",
 };
 
+/**
+ * The recorded fields a turn asks the journalist again, when every question in it is one of those: a turn that also
+ * asks an open field goes through. sealed2-fr-korea-lowest rerun l (12B, 2026-11-25): resumed with "Already recorded,
+ * do not ask again: subject, comparison", the 12B asked both again.
+ */
+export function askedAgain(said: string, meta: Record<string, unknown>): string[] {
+  const questions = { ...FIELD_QUESTIONS, language: "In which language is this piece published?" };
+  const asked = said.split(/(?<=\?)/).filter((q) => q.trim().endsWith("?"));
+  if (asked.length === 0) return [];
+  const fields: string[] = [];
+  for (const q of asked) {
+    const field = Object.keys(questions).find(
+      (f) => overlap(q, questions[f as keyof typeof questions]) >= 0.7 && overlap(questions[f as keyof typeof questions], q) >= 0.5,
+    );
+    if (!field || meta[field] === undefined || meta[field] === "") return [];
+    if (!fields.includes(field)) fields.push(field);
+  }
+  return fields;
+}
+
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */
 export function assertJournalistOwns(field: string, value: string, d: Dialogue, { acceptProposal = true } = {}) {
   const exchanges = [{ proposal: d.lastProposal, answer: d.lastJournalist }, ...(d.history ?? [])];

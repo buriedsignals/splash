@@ -34,6 +34,8 @@ export interface ConverseOptions {
   log: string[];
   /** The record tools a stalled turn is narrowed to (Spotlight's last-turn narrowing); none narrows nothing. */
   recordTools?: string[];
+  /** What the harness answers instead of the journalist when a turn only asks fields already recorded. */
+  askedAgain?: (said: string) => string | undefined;
 }
 
 export interface ConverseResult {
@@ -488,6 +490,13 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         prompt = `[harness] You wrote the journalist the same message as last turn, and nothing was recorded; it was not sent again. ${await o.gaps()} Their answers so far, oldest first: ${JSON.stringify(answers)}. Record what they answered with its record_ tool now, in their words.`;
         o.log.push(`HARNESS: ${prompt}`);
         narrow = true;
+        continue;
+      }
+      // sealed2-fr-korea-lowest rerun l (12B, 2026-11-25): resumed with the subject recorded, it asked it again.
+      const again = o.askedAgain?.(said);
+      if (again) {
+        prompt = `[harness] ${again}; the question was not sent to the journalist. ${await o.gaps()}`.trimEnd();
+        o.log.push(`HARNESS: ${prompt}`);
         continue;
       }
       lastSent = said.trim();

@@ -935,3 +935,40 @@ describe("converse cutting a stream that stalls after it started", () => {
     expect(log.some((l) => l.includes("silence cut"))).toBe(true);
   });
 });
+
+// sealed2-fr-korea-lowest rerun l (12B, Osaurus, 2026-11-25): resumed with the subject recorded, the 12B asked the
+// journalist "who is the subject" again; the harness now answers a question about a recorded field itself.
+describe("converse when the model asks a recorded field again", () => {
+  const reask = async () => {
+    const prompts: string[] = [];
+    const asked: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => (prompts.length === 1 ? "In this data, who is the subject of your piece?" : `What does this data NOT let you conclude? (${prompts.length})`),
+      abort: async () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Resume the storyboard.",
+      journalist: { answer: async (q: string) => (asked.push(q), "Macao.") },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "limits is missing",
+      askedAgain: (said: string) => (said.includes("subject") ? 'subject is already recorded: "Macao"' : undefined),
+      limits: { rounds: 2 },
+      log: [],
+    });
+    return { prompts, asked };
+  };
+  it("should not send the journalist a question about a recorded field", async () => {
+    expect((await reask()).asked.some((q) => q.includes("subject"))).toBe(false);
+  });
+  it("should tell the model the field is recorded and what is still open", async () => {
+    expect((await reask()).prompts[1]).toBe('[harness] subject is already recorded: "Macao"; the question was not sent to the journalist. limits is missing');
+  });
+  it("should still send a question about an open field", async () => {
+    expect((await reask()).asked).toEqual(["What does this data NOT let you conclude? (2)"]);
+  });
+});

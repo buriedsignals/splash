@@ -43,7 +43,7 @@ import {
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
 import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
-import { type Dialogue, dropUnsizedSizes, gapsForModel, storyboardTools } from "./tools/storyboard.ts";
+import { askedAgain, type Dialogue, dropUnsizedSizes, gapsForModel, storyboardTools } from "./tools/storyboard.ts";
 export { adapterFor } from "./adapters.ts";
 import { deliverTools } from "./tools/deliver.ts";
 
@@ -341,6 +341,12 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       conversational: true,
       done: async () => (await storyboardGaps()) === "Gate 2 can close.",
       gaps: storyboardGaps,
+      askedAgain: (said) => {
+        const meta = storyboardMeta(o.storyDir);
+        const fields = askedAgain(said, meta);
+        if (!fields.length) return undefined;
+        return `${fields.map((f) => `${f} is already recorded: ${JSON.stringify(meta[f])}`).join("; ")} — do not ask it again`;
+      },
       log: transcript,
       limits: { minutes: 20 },
       recordTools: ["record_takeaway", "record_claim", "record_hand", "record_language", "record_slot", "show_candidates", "record_subject", "propose_palette", "record_palette"],
