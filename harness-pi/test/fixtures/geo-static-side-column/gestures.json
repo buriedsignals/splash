@@ -1,0 +1,7 @@
+{
+  "gestures": [
+    { "do": "filter", "marks": ["DEU", "MKD"], "note": "2 countries: Germany 67.8 %, North Macedonia 18.4 %, the two ends of the eleven national agencies that reported" },
+    { "do": "highlight", "mark": "DEU", "note": "Germany, 67.8 per cent: the highest of the eleven national environment agencies that reported a recycling rate in March 2025" },
+    { "do": "name", "mark": "MKD", "note": "North Macedonia, 18.4 per cent: the lowest of the eleven national environment agencies that reported a recycling rate in March 2025" }
+  ]
+}

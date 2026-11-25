@@ -440,7 +440,10 @@ export function GestureGeoAreaStatic({
   const breakLabels = breaks.map((b) => set(format(b), axis));
   // A wide frame sets the words in a side column and gives the map the height; a tall one stacks them under it.
   const side = width / height > 1.25;
-  const sideW = side ? Math.min(Math.max(260, column * 0.34), 380) : column;
+  // The side column widens in steps before the ladder gives up: four notes under a three-line headline once left it
+  // 16px short at every rung, and the map was refused (sealed2-fr-europe-lowest, Qwen3.5-9B, 2026-11-25).
+  const sideW0 = side ? Math.min(Math.max(260, column * 0.34), 380) : column;
+  const sideWidths = side ? [sideW0, ...[0.4, 0.46, 0.52].map((f) => column * f).filter((w) => w > sideW0)] : [column];
   const GAP = 24;
 
   /** The words column (standfirst, notes, key, reading), top-down, for a rung; returns its lines and height. */
@@ -462,7 +465,7 @@ export function GestureGeoAreaStatic({
     return { limitLines, noteLines, unitLines, readingLines, swatch, perRow, keyRows, height: blocks.reduce((a, b) => a + b, 0) };
   };
 
-  const layoutFor = (t: number, l: number, r: number) => {
+  const layoutFor = (t: number, l: number, r: number, sideW = sideW0) => {
     const titleLines = wrap(set(title[t], display), column, display);
     const sourceLines = wrap(set(source, body), column, body);
     const eyebrowBaseline = PAD + eyebrowReg.fontSize;
@@ -483,20 +486,23 @@ export function GestureGeoAreaStatic({
 
   // The ladder, in the order a desk cuts: the reading line, then the standfirst's forms, then the standfirst; the
   // headline last. The notes are gestures and are never cut.
-  const rungs: Array<{ t: number; l: number; r: number }> = [];
+  const rungs: Array<{ t: number; l: number; r: number; w: number }> = [];
   for (let t = 0; t < title.length; t++)
-    for (const l of [...limits.map((_, i) => i), -1]) {
-      for (let r = 0; r < reading.length; r++) rungs.push({ t, l, r });
-      rungs.push({ t, l, r: -1 });
-    }
+    for (const l of [...limits.map((_, i) => i), -1])
+      for (const r of [...reading.map((_, i) => i), -1]) for (const w of sideWidths) rungs.push({ t, l, r, w });
   const codeOwes = Math.max(...rows.map((r) => widthOf(set(r.key, axis), axis))) + 6;
   type Fit = { rung: (typeof rungs)[number]; layout: ReturnType<typeof layoutFor>; cells: ReturnType<typeof layoutCells> };
   let fits: Fit | null = null;
   let widest: Fit | null = null;
   let best = -Infinity;
+  // How far the words overrun their room at the rung that comes closest: the refusal states it, never "-Infinity".
+  let short = Infinity;
   for (const rung of rungs) {
-    const l = layoutFor(rung.t, rung.l, rung.r);
-    if (!l.fitsWords || l.map.height <= 0) continue;
+    const l = layoutFor(rung.t, rung.l, rung.r, rung.w);
+    if (!l.fitsWords || l.map.height <= 0) {
+      short = Math.min(short, side ? l.wordsTop + l.words.height - (l.sourceTop - bodyLead * 1.4) : 1 - l.map.height);
+      continue;
+    }
     const cells = layoutCells(variant, { rows, shapes, grid, points, box: l.map });
     const size = grids ? cells.cellSize ?? 0 : Math.min(l.map.height, l.map.width);
     if (size > best) {
@@ -515,7 +521,9 @@ export function GestureGeoAreaStatic({
     throw new Error(
       grids
         ? `the widest cell this copy leaves is ${best.toFixed(1)}px and a cell that must hold its own code owes ${codeOwes.toFixed(1)}px: shorten the notes, the standfirst or the title`
-        : `the map this copy leaves is ${best.toFixed(0)}px of ${height}px: shorten the notes, the standfirst or the title`,
+        : widest
+          ? `the map this copy leaves is ${best.toFixed(0)}px of ${height}px: shorten the notes, the standfirst or the title`
+          : `the notes, the key and the shortest standfirst overrun the room this headline leaves by ${Math.ceil(short)}px even with the standfirst and reading line dropped: shorten the notes or the headline`,
     );
   const { layout, cells } = fits;
   const { words } = layout;
