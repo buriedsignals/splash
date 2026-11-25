@@ -53,6 +53,27 @@ describe("palette as Splash decides it", () => {
     );
   });
 
+  // sealed2-fr-europe-lowest (2026-11-25): PALETTE.md carried only the brand colour, so a map whose water
+  // shares its hue had no house accent left to fall back on.
+  it("should carry the newsroom's further accents into PALETTE.md", async () => {
+    bases = await story("Lisboa, the network the article opens on");
+    closeDerivedPalette(bases);
+    expect(readFileSync(join(bases.storyDir, "PALETTE.md"), "utf8")).toContain(
+      "accents: #C1440E, #1F6FB2",
+    );
+  });
+
+  it("should carry the further accents when the journalist picks the house option", async () => {
+    bases = await story("rainfall over Lake Geneva");
+    const tools = paletteTools(bases, gate);
+    await call(tools.propose, {});
+    gate.answered = true;
+    await call(tools.record, { option: 2 });
+    expect(readFileSync(join(bases.storyDir, "PALETTE.md"), "utf8")).toContain(
+      "accents: #C1440E, #1F6FB2",
+    );
+  });
+
   it("should leave the question to the journalist when a subject convention competes", async () => {
     bases = await story("rainfall over Lake Geneva");
     const r = closeDerivedPalette(bases);

@@ -32,6 +32,24 @@ interface Option {
   remedy: { accent: string } | null;
 }
 
+// readNewsroomBasics keeps name, brandColor and ground only; the further house accents live in the
+// same frontmatter and are read here so PALETTE.md carries them (palette.mjs's houseAccents reads them).
+function newsroomOf(root: string) {
+  const basics = readNewsroomBasics(root);
+  if (!basics) return undefined;
+  const front = readFileSync(join(root, "NEWSROOM.md"), "utf8").match(/^---\n([\s\S]*?)\n---/);
+  const line = front?.[1].match(/^accents:\s*(.*)$/m)?.[1].trim();
+  const accents = line?.replace(/^["']|["']$/g, "");
+  return accents ? { ...basics, accents } : basics;
+}
+
+function houseAccents(root: string): string[] {
+  const nr = newsroomOf(root) as { brandColor?: string; accents?: string } | undefined;
+  if (!nr?.brandColor) return [];
+  const all = [nr.brandColor, ...String(nr.accents ?? "").split(",").map((a) => a.trim()).filter(Boolean)];
+  return all.filter((hex, i) => all.indexOf(hex) === i);
+}
+
 function decide(bases: Bases) {
   const storyboard = join(bases.storyDir, "STORYBOARD.md");
   const subject = existsSync(storyboard)
@@ -42,7 +60,7 @@ function decide(bases: Bases) {
       ).subject
     : undefined;
   return paletteDecision({
-    newsroom: readNewsroomBasics(bases.root) ?? undefined,
+    newsroom: newsroomOf(bases.root),
     subject,
   });
 }
@@ -131,6 +149,7 @@ export function paletteTools(bases: Bases, gate: GateState) {
         formatPalette({
           ground: chosen.ground,
           accent: chosen.accent,
+          ...(chosen.id === "house" ? { accents: houseAccents(bases.root) } : {}),
           origin: chosen.origin,
         }),
       );
