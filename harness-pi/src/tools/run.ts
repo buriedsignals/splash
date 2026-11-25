@@ -231,8 +231,9 @@ export function unknownColumnHint(dir: string): string {
   const src = readFileSync(beat, "utf8");
   const asked = [
     ...src.matchAll(/\bcol\w*\(\s*(["'`])([^"'`]+)\1\s*\)/g),
-    ...src.matchAll(/\.name\s*===?\s*(["'`])([^"'`]+)\1/g),
-  ].map((m) => m[2]);
+    // A name compared inside a columns lookup only: r.name === "South Korea" on mapped rows is a row, not a column.
+    ...src.matchAll(/\bcolumns\s*\.\s*(?:findIndex|find|findLast|findLastIndex|some|filter)\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\s*\.name\s*===?\s*(["'`])([^"'`]+)\2/g),
+  ].map((m) => m[m.length - 1]);
   const missing = [...new Set(asked.filter((n) => !columns.includes(n)))];
   if (!missing.length) return "";
   return `\n${missing.map((n) => JSON.stringify(n)).join(", ")} ${missing.length > 1 ? "are not columns" : "is not a column"} of data.json, so its lookup gives -1 and every value read through it is undefined: its columns are ${columns.map((c) => JSON.stringify(c)).join(", ")} — read each by exactly that name`;

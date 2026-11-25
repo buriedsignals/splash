@@ -317,6 +317,17 @@ function locate(body: string, oldText: string): { at: number; length: number } |
 /** The file's passage closest to old_text, as many lines long, quoted, so a near-miss edit can be retried exactly.
  *  Tokens are letters in any script: an ASCII split left an Arabic block matching only its key line, and the model
  *  retyped the same misspelt value three times (stress-x, Qwen3.5-9B, 2026-11-13). */
+/**
+ * An edit whose old_text equals new_text but is not in the file did not change nothing: it missed. The student put the
+ * line it wants in both fields (sealed2-fr-korea-lowest rerun k, 2026-11-25), and "changes nothing" sent it to render.
+ */
+function identicalMiss(body: string, oldText: string, file: string): string | null {
+  const [old] = dropAddedIndent(body, oldText, oldText);
+  const found = locate(body, old);
+  if (!("count" in found) || found.count !== 0) return null;
+  return `old_text is not in ${file}: you wrote the text you want in both old_text and new_text. old_text must be the text the file holds now, new_text the text you want.${nearestLine(body, old)}`;
+}
+
 function nearestLine(body: string, oldText: string): string {
   const words = (t: string) =>
     t.split(/[^\p{L}\p{N}_]+/u).filter((w) => w.length > 2);
@@ -582,13 +593,14 @@ export function fsTools(bases: Bases) {
           `edit too large (old_text ${old_text.length} + new_text ${new_text.length} characters, at most ${MAX_WRITE} together); split it into smaller edits (each old_text a few lines that start the part to change)`,
         );
       }
-      if (old_text === new_text)
-        throw new Error(
-          `new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`,
-        );
       const abs = resolveInStory(bases, path);
       assertWritable(bases, abs);
       const body = readFileSync(abs, "utf8");
+      if (old_text === new_text)
+        throw new Error(
+          identicalMiss(body, old_text, path) ??
+            `new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`,
+        );
       [old_text, new_text] = dropAddedIndent(body, old_text, new_text);
       const found = locate(body, old_text);
       if ("count" in found && found.count === 0 && appliedAlready(body, new_text))
@@ -711,12 +723,15 @@ export function beatTools(bases: Bases, beat: string, { render }: { render?: () 
         throw new Error(
           `edit too large (old_text ${old_text.length} + new_text ${new_text.length} characters, at most ${MAX_WRITE} together); split it into smaller edits (each old_text a few lines that start the part to change)`,
         );
-      if (old_text === new_text)
-        return unchanged(`new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`);
       const target = abs();
       if (!existsSync(target))
         throw new Error(`${file} does not exist yet: write it with write_file`);
       const body = readFileSync(target, "utf8");
+      if (old_text === new_text) {
+        const miss = identicalMiss(body, old_text, file);
+        if (miss) throw new Error(miss);
+        return unchanged(`new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`);
+      }
       [old_text, new_text] = dropAddedIndent(body, old_text, new_text);
       const found = locate(body, old_text);
       if ("count" in found && found.count === 0 && appliedAlready(body, new_text))

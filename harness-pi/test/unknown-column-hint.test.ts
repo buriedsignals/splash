@@ -27,4 +27,12 @@ describe("unknownColumnHint", () => {
   it("should say nothing when every looked-up column exists", () => {
     expect(unknownColumnHint(beatDir('const v = r[col("Year")] + r[col("Annual CO₂ emissions")];\n'))).toBe("");
   });
+  // sealed2-fr-korea-lowest rerun k (12B, Osaurus, 2026-11-25): find(r => r.name === "South Korea") on rows the beat had
+  // already mapped to { name, value } was called a missing column, and a refusal about a note carried a false lead.
+  it("should not call a row's name compared outside a columns lookup a column", () => {
+    expect(unknownColumnHint(beatDir('const sk = rows.find((r) => r.name === "Entity" || r.name === "South Korea");\n'))).toBe("");
+  });
+  it("should still catch a name comparison inside a columns.find", () => {
+    expect(unknownColumnHint(beatDir('const c = data.columns.find((k) => k.name === "Value");\n'))).toContain('"Value"');
+  });
 });
