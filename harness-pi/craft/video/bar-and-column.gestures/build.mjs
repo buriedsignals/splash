@@ -22,6 +22,7 @@ import { frameInsetFor, sizeFor } from "#shared/chart-video/sizes.mjs";
 import { EYEBROW_TO_DISPLAY, registerOf } from "#shared/design-base/register.mjs";
 import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
+import { fillRows } from "./gesture-core.mjs";
 import { countedTexts, EVENTS, scheduleVideo, valueText } from "./gesture-video.mjs";
 import { GESTURE_VIDEO_TIMING } from "./timing-contract.ts";
 
@@ -183,7 +184,7 @@ export function buildGestureVideo({ id, chosen, rows: allRows, gestures, copy, s
         drawn = allRows.filter((r) => keep.has(r.name));
         thin = true;
       } else {
-        const fill = allRows.filter((r) => !keep.has(r.name)).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, capacity - keep.size);
+        const fill = fillRows({ rows: allRows, keep, capacity });
         const chosen = new Set([...keep, ...fill.map((r) => r.name)]);
         drawn = allRows.filter((r) => chosen.has(r.name));
       }

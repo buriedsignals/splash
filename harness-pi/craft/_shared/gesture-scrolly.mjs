@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, gapFigures, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, fillRows, gapFigures, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 
 /** The rows a page draws at most before the rest is stated as a remainder (every gesture's rows always drawn). */
@@ -27,7 +27,7 @@ export const CAPACITY = 12;
 export const APPLY = "applyGestureState";
 
 /**
- * Which rows the page draws: every row a gesture acts on, then the largest of the others up to `capacity`, in the
+ * Which rows the page draws: every row a gesture acts on, then their neighbours in rank (fillRows) up to `capacity`, in the
  * rows' own order. The rest is stated in one line, never drawn as a bar (their sum may outrun the scale).
  */
 export function selectRows({ rows, gestures, capacity = CAPACITY }) {
@@ -36,10 +36,7 @@ export function selectRows({ rows, gestures, capacity = CAPACITY }) {
   if (rows.length > capacity) {
     if (keep.size >= capacity) drawn = rows.filter((r) => keep.has(r.name));
     else {
-      const fill = rows
-        .filter((r) => !keep.has(r.name))
-        .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
-        .slice(0, capacity - keep.size);
+      const fill = fillRows({ rows, keep, capacity });
       const chosen = new Set([...keep, ...fill.map((r) => r.name)]);
       drawn = rows.filter((r) => chosen.has(r.name));
     }

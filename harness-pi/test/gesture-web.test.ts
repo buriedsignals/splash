@@ -203,7 +203,8 @@ describe("web scheduler", () => {
   it("should draw forty rows with long names and negative values without refusing, stating the rest", () => {
     const rows = Array.from({ length: 40 }, (_, i) => ({
       name: `${i === 0 ? "Lisboa" : `The Very Long Name Of Network Number ${i}`}`,
-      value: i === 39 ? -350 : 300 - i * 7,
+      // Lisboa is the negative row: the frame fills with rows ranked beside the marked one, never the most extreme.
+      value: i === 0 ? -350 : 300 - i * 7,
     }));
     const { drawn, rest, scheduled } = stageWeb({
       gestures: [
@@ -211,7 +212,7 @@ describe("web scheduler", () => {
         { do: "bracket", mark: "Lisboa", of: "whole" },
       ],
       rows,
-      claim: { takeaway: "Lisboa leads the forty networks." },
+      claim: { takeaway: "Lisboa trails the forty networks." },
     });
     expect([
       drawn.length,

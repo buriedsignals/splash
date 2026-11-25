@@ -75,6 +75,34 @@ const COUNT_BEFORE = /(?<![\p{L}])(?:top|next|bottom|first|last|other|the|these|
 const COUNT_AFTER = /^\s+(?:(?:other|more|further|autres|derniers|dernières|premiers|premières|suivants|suivantes)\s+)?(?:lowest|highest|largest|smallest|biggest|countries|places|regions|states|territories|nations|cities|pays|régions|territoires|villes|états|plus)(?![\p{L}])/iu;
 
 /** True when the figure `n` read in `text` counts places ("next 7 lowest", "7 countries", "les 7 pays"). */
+/**
+ * The rows a frame draws beside the rows its gestures act on, when not every row fits: the rows ranked between the
+ * kept ones first, then the nearest in rank outside them, so the drawn rows read as one run of the ranking. With no
+ * kept row, the largest. Filling with the largest drew Somalia (6.13) among the lowest fertility rates and crushed every
+ * bar, while Hong Kong and South Korea, ranked beside Macao, were left out (sealed2-fr-korea-lowest run h, 2026-11-24).
+ */
+export function fillRows({ rows, keep, capacity }) {
+  const room = Math.max(0, capacity - keep.size);
+  const others = rows.filter((r) => !keep.has(r.name));
+  const bySize = (a, b) => Math.abs(b.value) - Math.abs(a.value);
+  if (!keep.size) return others.sort(bySize).slice(0, room);
+  const ranked = rows.filter((r) => Number.isFinite(r.value)).sort((a, b) => b.value - a.value);
+  const rank = new Map(ranked.map((r, i) => [r.name, i]));
+  const kept = ranked.filter((r) => keep.has(r.name)).map((r) => rank.get(r.name));
+  const lo = Math.min(...kept);
+  const hi = Math.max(...kept);
+  const place = (r) => {
+    const k = rank.get(r.name);
+    if (k === undefined) return [2, Infinity];
+    return [k > lo && k < hi ? 0 : 1, Math.min(...kept.map((x) => Math.abs(x - k)))];
+  };
+  return others
+    .map((r) => ({ r, p: place(r) }))
+    .sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || bySize(a.r, b.r))
+    .slice(0, room)
+    .map(({ r }) => r);
+}
+
 export function countsPlaces(text, n) {
   const before = String(text).slice(Math.max(0, n.index - 12), n.index);
   const after = String(text).slice(n.index + n.raw.length, n.index + n.raw.length + 40);
@@ -417,7 +445,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       throw new GestureRefusal(`gestures[${i}]`, `the ${family} family's values do not add up to a sum or a share: drop the ${g.do}, or compare the marks instead`, { remove: i });
     // A family whose marks count things (countries in bins) adds them up whatever the measure binned is.
     if ((g.do === "bracket" || g.do === "count") && !FAMILIES[family]?.counts && RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" ")))
-      throw new GestureRefusal(`gestures[${i}]`, `the measure is a rate (per resident), and rates do not add up to a sum or a share: drop the ${g.do}, or compare the rows instead`, { remove: i });
+      throw new GestureRefusal(`gestures[${i}]`, `the measure is a rate, and rates do not add up to a sum or a share: drop the ${g.do}, or compare the rows instead`, { remove: i });
     if (g.do === "bracket" && marks.length === 1 && !ofWhole && !of.length)
       throw new GestureRefusal(`gestures[${i}].of`, `a bracket on one row measures it against something: give of: "whole"`, {
         set: { index: i, field: "of", value: "whole" },
@@ -457,6 +485,16 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       const rest = Object.fromEntries(Object.entries(g).filter(([k]) => !["mark", "marks", "of"].includes(k)));
       throw new GestureRefusal(`gestures[${i}].of`, `the measure is a rate, and rates add up to no whole: compare ${marks[0]} with another row, marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(second().name)}]`, {
         set: { index: i, value: { ...rest, marks: [marks[0], second().name] } },
+      });
+    }
+    // A compare of one row with several lays their sum under it: Macao's fertility rate against the sum of seven others'
+    // (6.53), a dark bar that measures nothing (sealed2-fr-korea-lowest run h, 12B, 2026-11-24).
+    const against = [...marks.slice(1), ...of].filter((m) => m !== marks[0]);
+    if (g.do === "compare" && rate && against.length > 1) {
+      const rest = Object.fromEntries(Object.entries(g).filter(([k]) => !["mark", "marks", "of"].includes(k)));
+      const pair = [marks[0], against[0]];
+      throw new GestureRefusal(`gestures[${i}].marks`, `the measure is a rate, and a compare with several rows lays their sum, which a rate does not have: compare ${marks[0]} with one row, marks: [${pair.map((m) => JSON.stringify(m)).join(", ")}]`, {
+        set: g.of === undefined && !("mark" in g) ? { index: i, field: "marks", value: pair } : { index: i, value: { ...rest, marks: pair } },
       });
     }
     if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
@@ -695,7 +733,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
           throw new GestureRefusal(
             `gestures[${i}].note`,
-            `states ${n.raw}, which nothing this ${g.do} draws comes near (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")}): drop the note, or check the rows the gesture acts on`,
+            `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on`,
             { set: { index: i, field: "note", value: undefined } },
           );
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);

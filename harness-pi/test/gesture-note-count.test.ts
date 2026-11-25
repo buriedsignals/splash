@@ -2,6 +2,7 @@
 // "Next 7 lowest: Taiwan, Singapore…" and was refused for "states 7, which nothing this compare draws comes near": the
 // 7 counts the places the note lists, it is not a value. The repair then dropped the note. A whole number that counts
 // places ("next 7 lowest", "7 countries", "les 7 pays") is a count, not a figure of the rows.
+// The note rides a highlight: a compare of ten rates is itself refused now (its against-rows would be summed).
 import { describe, expect, it } from "bun:test";
 import { GestureRefusal, validateGestures } from "../craft/_shared/gesture-core.mjs";
 
@@ -16,7 +17,7 @@ const refusal = (note: string): GestureRefusal | undefined => {
     validateGestures({
       gestures: [
         { do: "highlight", marks: LOWEST.slice(0, 3) },
-        { do: "compare", marks: LOWEST, note },
+        { do: "highlight", marks: LOWEST, note },
         { do: "pull-back" },
       ],
       rows: ROWS,
