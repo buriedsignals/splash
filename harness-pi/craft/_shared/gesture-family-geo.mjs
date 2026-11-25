@@ -154,12 +154,17 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
   // Limits set at the named places' own values leave every other place in one class, and the map compares nothing
   // (sealed2-fr-europe-lowest run 11, Qwen3.5-9B, 2026-11-25: breaks [0.98, 1.10], 61 of 63 places in one class).
   if (breaks?.length) {
+    // Run 12: [0.7, 0.98, 1.1, 6.1] left 57 of 61 in one class and passed "all but two". Refused past four in five,
+    // and only when the round breaks offered as the value that works spread the places better.
     const valued = marks.filter((m) => Number.isFinite(m.value));
-    const sizes = new Map();
-    for (const m of valued) sizes.set(classIndex(m.value, BREAKS), (sizes.get(classIndex(m.value, BREAKS)) ?? 0) + 1);
-    const largest = Math.max(0, ...sizes.values());
+    const largestClass = (limits) => {
+      const sizes = new Map();
+      for (const m of valued) sizes.set(classIndex(m.value, limits), (sizes.get(classIndex(m.value, limits)) ?? 0) + 1);
+      return Math.max(0, ...sizes.values());
+    };
+    const largest = largestClass(BREAKS);
     const spread = roundBreaks(valued.map((m) => m.value));
-    if (valued.length >= 10 && largest >= valued.length - 2 && spread.length)
+    if (valued.length >= 10 && largest > 0.8 * valued.length && spread.length && largestClass(spread) < largest)
       throw new Error(`breaks: [${BREAKS.join(", ")}] leave ${largest} of ${valued.length} places share one class, so the map compares nothing — a value that works: breaks: [${spread.join(", ")}] (or leave breaks out); the places the story names are marked by gestures, not by limits`);
   }
   const classOf = (key) => {

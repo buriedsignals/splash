@@ -985,6 +985,24 @@ describe("breaks that leave every place but the named ones in one class", () => 
   it("should accept one threshold that splits the places in two", () => {
     expect(refusal([1.5])).toBe("");
   });
+  // Run 12 (same story and student): breaks [0.7, 0.98, 1.1, 6.1] around the named places plus two limits outside
+  // every value: 57 of 61 places in one class, two classes empty, and the guard above (all but two) let it through.
+  const crowded = [...europe, { key: "VAT", name: "Vatican", value: 1.0 }, { key: "AND", name: "Andorra", value: 1.082 }];
+  const crowdedRefusal = (breaks: number[]) => {
+    try {
+      createGeo({ variant: "choropleth", rows: crowded, breaks });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    return "";
+  };
+  it("should refuse breaks that leave most places in one class when round breaks spread them", () => {
+    expect(crowdedRefusal([0.7, 0.98, 1.1, 6.1])).toContain("30 of 34 places share one class");
+  });
+  it("should not refuse breaks that crowd one class when round breaks crowd it as much", () => {
+    const skewed = [...europe.slice(2).map((r) => ({ ...r, value: 1 + r.value / 100 })), { key: "A", name: "A", value: 9 }, { key: "B", name: "B", value: 10 }];
+    expect(() => createGeo({ variant: "choropleth", rows: skewed, breaks: [5] })).not.toThrow();
+  });
 });
 
 describe("a reference at a place's own value", () => {
