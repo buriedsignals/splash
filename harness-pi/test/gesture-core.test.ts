@@ -822,3 +822,44 @@ describe("a mark named by the words of one drawn row", () => {
     expect(refusal(() => check(BUMP, [{ do: "highlight", mark: "Chine" }])).message).toMatch(/not a drawn row/);
   });
 });
+
+// sealed2-fr-korea-lowest run l (12B, 2026-11-25): "all under 0.75" was written as a bracket; the refusal sent the
+// student to compare, which laid Hong Kong's length, unlabelled, under Macao.
+describe("a bracket over several rows of a rate", () => {
+  const KR = [
+    { name: "Taiwan", value: 0.87 },
+    { name: "South Korea", value: 0.72 },
+    { name: "Hong Kong", value: 0.717 },
+    { name: "Macao", value: 0.662 },
+  ];
+  const claim = { takeaway: "In 2023 Macao, Hong Kong and South Korea had the lowest fertility rates, all under 0.75 children per woman.", unit: "children per woman" };
+  const refusal = (g: object, format = "static") => {
+    try {
+      validateGestures({ gestures: [g], rows: KR, family: "length", format, claim });
+    } catch (e) {
+      return e as GestureRefusal;
+    }
+    throw new Error("no refusal");
+  };
+  const three = ["Macao", "Hong Kong", "South Korea"];
+
+  it("should offer a reference at the bound its note states", () => {
+    expect(refusal({ do: "bracket", marks: three, note: "All under 0.75" }).fix).toEqual({ set: { index: 0, value: { do: "reference", value: 0.75, note: "All under 0.75" } } });
+  });
+
+  it("should offer to filter its rows when its note states no bound", () => {
+    expect(refusal({ do: "bracket", marks: three, note: "The three lowest" }).fix).toEqual({ set: { index: 0, value: { do: "filter", marks: three, note: "The three lowest" } } });
+  });
+
+  it("should not send the student to compare", () => {
+    expect(refusal({ do: "bracket", marks: three, note: "The three lowest" }).message).not.toMatch(/compare/);
+  });
+
+  it("should not offer a bound the rows break", () => {
+    expect(refusal({ do: "bracket", marks: three, note: "All under 0.7" }).fix).toEqual({ remove: 0 });
+  });
+
+  it("should accept the reference it offers", () => {
+    expect(() => validateGestures({ gestures: [{ do: "reference", value: 0.75, note: "All under 0.75" }], rows: KR, family: "length", format: "static", claim })).not.toThrow();
+  });
+});

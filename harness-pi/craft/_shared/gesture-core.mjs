@@ -462,8 +462,28 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if ((g.do === "bracket" || g.do === "count") && !additive)
       throw new GestureRefusal(`gestures[${i}]`, `the ${family} family's values do not add up to a sum or a share: drop the ${g.do}, or compare the marks instead`, { remove: i });
     // A family whose marks count things (countries in bins) adds them up whatever the measure binned is.
-    if ((g.do === "bracket" || g.do === "count") && !FAMILIES[family]?.counts && RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" ")))
+    if ((g.do === "bracket" || g.do === "count") && !FAMILIES[family]?.counts && RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "))) {
+      // Several rows of a rate are set apart, or bounded, never compared: run l sent "all under 0.75" to compare,
+      // which laid Hong Kong's length, unlabelled, under Macao (sealed2-fr-korea-lowest, 12B, 2026-11-25).
+      // A figure that is no bound the rows keep is their sum, false for a rate: that gesture is only dropped.
+      const field = typeof g.note === "string" && g.note.trim() ? "note" : typeof g.card === "string" && g.card.trim() ? "card" : null;
+      const text = field ? g[field] : "";
+      const figures = figuresIn(text);
+      const values = marks.map((m) => rows.find((r) => r.name === m)?.value).filter(Number.isFinite);
+      const bound = figures.find((n) => {
+        const lead = text.slice(Math.max(0, n.index - 30), n.index);
+        return !n.percent && ((BOUND_BELOW.test(lead) && values.every((v) => v < n.value)) || (BOUND_ABOVE.test(lead) && values.every((v) => v > n.value)));
+      });
+      if (marks.length > 1 && (bound || !figures.length)) {
+        const value = bound
+          ? { do: "reference", value: bound.value, ...(field ? { [field]: text } : {}) }
+          : { do: "filter", marks, ...(field ? { [field]: text } : {}) };
+        throw new GestureRefusal(`gestures[${i}]`, `the measure is a rate, and rates do not add up to a sum or a share: ${bound ? `to state the bound ${marks.join(", ")} share, draw a rule at it` : `to set ${marks.join(", ")} apart, filter them`}: ${JSON.stringify(value)}`, {
+          set: { index: i, value },
+        });
+      }
       throw new GestureRefusal(`gestures[${i}]`, `the measure is a rate, and rates do not add up to a sum or a share: drop the ${g.do}, or compare the rows instead`, { remove: i });
+    }
     if (g.do === "bracket" && marks.length === 1 && !ofWhole && !of.length)
       throw new GestureRefusal(`gestures[${i}].of`, `a bracket on one row measures it against something: give of: "whole"`, {
         set: { index: i, field: "of", value: "whole" },
