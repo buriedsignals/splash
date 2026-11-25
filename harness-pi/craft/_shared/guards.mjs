@@ -38,9 +38,21 @@ const asOfIn = (language, date) => {
   return said[language.toLowerCase().slice(0, 2)] ?? `as of ${date}`;
 };
 
+/** Whether the credit already writes this full date, in words or figures, in any of the stories' languages. */
+const carriesDate = (credit, date) => {
+  const [y, m, d] = String(date).split("-").map(Number);
+  if (!y || !m || !d) return false;
+  const text = String(credit).toLowerCase();
+  if (!new RegExp(`(?<!\\d)${y}(?!\\d)`).test(text) || !new RegExp(`(?<!\\d)0?${d}(?!\\d)`).test(text)) return false;
+  const months = ["en", "fr", "de", "es", "it", "pt", "nl"].flatMap((l) =>
+    ["long", "short"].map((month) => new Date(Date.UTC(y, m - 1, 15)).toLocaleString(l, { month, timeZone: "UTC" }).toLowerCase().replace(/\.$/, "")),
+  );
+  return months.some((n) => n.length > 2 && text.includes(n)) || new RegExp(`(?<!\\d)0?${d}[./-]0?${m}[./-]${y}|${y}-0?${m}-0?${d}`).test(text);
+};
+
 /** The credit with its as-of date in the story's language, unless the credit already carries one. */
 export const datedCredit = (credit, date, language = "") =>
-  credit && date && !/\bas of\b|\bdonnées au\b|\bdonnées de \d{4}\b|\bStand\b|\bdatos a\b|\bdatos de \d{4}\b|\bdados de\b|\bdati al\b|\bdati del \d{4}\b/i.test(credit)
+  credit && date && !carriesDate(credit, date) && !/\bas of\b|\bdonnées au\b|\bdonnées de \d{4}\b|\bStand\b|\bdatos a\b|\bdatos de \d{4}\b|\bdados de\b|\bdati al\b|\bdati del \d{4}\b/i.test(credit)
     ? `${credit} · ${asOfIn(String(language ?? ""), date)}`
     : credit || (date ? asOfIn(String(language ?? ""), date) : "");
 

@@ -15,3 +15,25 @@ describe("a credit dated by a year only", () => {
     expect(datedCredit("Ember", "2025", "de")).toBe("Ember · Stand: 2025");
   });
 });
+
+// sealed2-wp-europe-map (12B, Osaurus, 2026-11-25): "…; last updated 17 March 2026. · as of 2026-03-17" printed the
+// date the journalist had already written into their credit a second time.
+describe("a credit that already carries its full date", () => {
+  it("should not add the date when the credit writes it in words", () => {
+    expect(datedCredit("V-Dem (2026), processed by Our World in Data; last updated 17 March 2026.", "2026-03-17", "en")).toBe(
+      "V-Dem (2026), processed by Our World in Data; last updated 17 March 2026.",
+    );
+  });
+
+  it("should not add the date when a French credit writes it in words", () => {
+    expect(datedCredit("Insee, mis à jour le 17 mars 2026", "2026-03-17", "fr")).toBe("Insee, mis à jour le 17 mars 2026");
+  });
+
+  it("should not add the date when the credit writes it in figures", () => {
+    expect(datedCredit("Eurostat, 17/03/2026", "2026-03-17", "fr")).toBe("Eurostat, 17/03/2026");
+  });
+
+  it("should still date a credit that carries only the year", () => {
+    expect(datedCredit("V-Dem (2026)", "2026-03-17", "en")).toBe("V-Dem (2026) · as of 2026-03-17");
+  });
+});
