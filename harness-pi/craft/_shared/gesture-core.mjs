@@ -76,6 +76,15 @@ const COUNT_AFTER = /^\s+(?:(?:other|more|further|autres|derniers|dernières|pre
 
 /** True when the figure `n` read in `text` counts places ("next 7 lowest", "7 countries", "les 7 pays"). */
 /**
+ * The rows a frame must draw however short it is: every row a gesture acts on, and every row the takeaway names. A
+ * filter of "the next seven" left a frame of eight with no room for Hong Kong and South Korea, two of the takeaway's
+ * three subjects (sealed2-fr-korea-lowest run j, 2026-11-25).
+ */
+export function keptRows({ gestures, entities = [] }) {
+  return new Set([...gestures.flatMap((g) => g.marks ?? []), ...entities]);
+}
+
+/**
  * The rows a frame draws beside the rows its gestures act on, when not every row fits: the rows ranked between the
  * kept ones first, then the nearest in rank outside them, so the drawn rows read as one run of the ranking. With no
  * kept row, the largest. Filling with the largest drew Somalia (6.13) among the lowest fertility rates and crushed every

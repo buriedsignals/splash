@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, fillRows, gapFigures, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 
 /** The rows a page draws at most before the rest is stated as a remainder (every gesture's rows always drawn). */
@@ -30,8 +30,8 @@ export const APPLY = "applyGestureState";
  * Which rows the page draws: every row a gesture acts on, then their neighbours in rank (fillRows) up to `capacity`, in the
  * rows' own order. The rest is stated in one line, never drawn as a bar (their sum may outrun the scale).
  */
-export function selectRows({ rows, gestures, capacity = CAPACITY }) {
-  const keep = new Set(gestures.flatMap((g) => g.marks ?? []));
+export function selectRows({ rows, gestures, entities = [], capacity = CAPACITY }) {
+  const keep = keptRows({ gestures, entities: entities.filter((e) => rows.some((r) => r.name === e)) });
   let drawn = rows;
   if (rows.length > capacity) {
     if (keep.size >= capacity) drawn = rows.filter((r) => keep.has(r.name));
@@ -417,8 +417,8 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
   const repairs = [];
   for (let step = 0; ; step++) {
     try {
-      const { gestures: valid } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
-      const { drawn, rest } = selectRows({ rows, gestures: valid, capacity });
+      const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
+      const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
       const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest });
       const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts });
       return { gestures: list, valid, drawn, rest, scheduled, cards, repairs };

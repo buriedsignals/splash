@@ -347,7 +347,7 @@ export function stageWeb({ gestures, rows, claim, format = String, capacity = CA
     try {
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "web", claim });
       assertWebMapping(valid, controls);
-      const { drawn, rest } = selectRows({ rows, gestures: valid, capacity });
+      const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
       const scheduled = scheduleWeb({ gestures: valid, rows: drawn, rest, format, entities });
       const subject = scheduled.resting.accent[0] ?? entities.find((e) => drawn.some((r) => r.name === e)) ?? drawn[0].name;
       const interaction = interactionPlan({ scheduled, rows: drawn, rest, subject });

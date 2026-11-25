@@ -22,7 +22,7 @@ import { frameInsetFor, sizeFor } from "#shared/chart-video/sizes.mjs";
 import { EYEBROW_TO_DISPLAY, registerOf } from "#shared/design-base/register.mjs";
 import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
-import { fillRows } from "./gesture-core.mjs";
+import { fillRows, keptRows } from "./gesture-core.mjs";
 import { countedTexts, EVENTS, scheduleVideo, valueText } from "./gesture-video.mjs";
 import { GESTURE_VIDEO_TIMING } from "./timing-contract.ts";
 
@@ -105,7 +105,7 @@ function creditOf({ registers, forms, size, k }) {
  * @param copy      { eyebrow, title, source: forms, unit(text), unitWord, format, scope(shown, all) }
  * @param size      landscape | square | portrait
  */
-export function buildGestureVideo({ id, chosen, rows: allRows, gestures, copy, size }) {
+export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entities = [], copy, size }) {
   const direction = resolveDirectionFamilies(chosen, textPerRegisterOf(copy, allRows, gestures));
   const resolved = Object.fromEntries(REGISTER_NAMES.map((name) => [name, registerOf(direction, name)]));
   const registers = videoRegistersOf(resolved, size);
@@ -149,8 +149,8 @@ export function buildGestureVideo({ id, chosen, rows: allRows, gestures, copy, s
     return null;
   };
 
-  // Every row a gesture acts on is drawn, whatever else the frame has to leave out.
-  const keep = new Set(gestures.flatMap((g) => g.marks));
+  // Every row a gesture acts on, and every row the takeaway names, is drawn, whatever else the frame has to leave out.
+  const keep = keptRows({ gestures, entities: entities.filter((e) => allRows.some((r) => r.name === e)) });
 
   function attempt({ mode, notesInCaption }) {
     // ── caption lines, top of the plot: counts, reference rules, whole-chart gestures' notes (and the row notes when

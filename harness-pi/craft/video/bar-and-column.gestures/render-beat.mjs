@@ -83,8 +83,8 @@ await refusing(HERE, async () => {
   const { buildGestureVideo, textPerRegisterOf } = await import("./build.mjs");
   const { label, chosen } = pickDirection(HERE, textPerRegisterOf(copy, rows, beat.gestures.filter((g) => g && typeof g === "object")), beat.evidenceLevels ?? 2);
   const stage = (gestures) => {
-    const { gestures: valid } = validateGestures({ gestures, rows, family: "length", format: "video", claim });
-    return buildGestureVideo({ id: label, chosen, rows, gestures: valid, copy, size: SIZE });
+    const { gestures: valid, entities } = validateGestures({ gestures, rows, family: "length", format: "video", claim });
+    return buildGestureVideo({ id: label, chosen, rows, gestures: valid, entities, copy, size: SIZE });
   };
   let gestures = beat.gestures;
   let built;
