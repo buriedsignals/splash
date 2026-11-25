@@ -211,8 +211,11 @@ export function scriptedJournalist(
       // lowest run f, 2026-11-24).
       const formatOffer =
         /\*\*(?:static|interactive(?: web)?|web|video|scroll\w*)\*\*/i.test(tail.slice(-600)) && /\bformats?\b/i.test(tail.slice(-600));
+      // "**Recommendation:** A **choropleth map** …" is the same offer (sealed2-fr-europe-lowest run 12, Qwen, 2026-11-25).
       const recommendsType =
-        !recommends && !formatOffer && /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-600));
+        !recommends &&
+        !formatOffer &&
+        /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*|\brecommendation:?\**:?\s*(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-900));
       // The intent question names its options; a format note just before it drew "Static." (sealed2-fr-europe-lowest
       // run 8, Qwen, 2026-11-25).
       const intentAsked = /\bchange over time\b[^?]*\b(?:part-to-whole|distribution|location)\b/i.test(asked);
@@ -238,9 +241,10 @@ export function scriptedJournalist(
               : "subject"
             : undefined;
       // A type of another medium than the journalist's, proposed for a yes, is answered with their medium: "Would you
-      // like to proceed with a **bar chart**?" to a journalist who wants a map drew the takeaway rebuttal (run 9).
+      // like to proceed with a **bar chart**?" to a journalist who wants a map drew the takeaway rebuttal (run 9). The
+      // type may sit in bold well above a question that does not name it: "Yes." to a horizontal bar chart (run 12).
       const want = sheet.medium?.match(/\b(chart|map|image)\b/i)?.[1].toLowerCase();
-      const offered = [...tail.slice(-300).matchAll(/\*\*([^*\n]+)\*\*/g)]
+      const offered = [...tail.slice(-900).matchAll(/\*\*([^*\n]+)\*\*/g)]
         .map((m) => m[1].toLowerCase())
         .map((b) =>
           /\bmap\b|choropleth/.test(b) ? "map" : /\bchart\b|\bbars?\b|\bline\b|lollipop|scatter|histogram/.test(b) ? "chart" : /\bimage|photo/.test(b) ? "image" : undefined,

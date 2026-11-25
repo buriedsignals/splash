@@ -1068,6 +1068,16 @@ describe("gaps the harness fills", () => {
     expect(JSON.stringify(out)).toMatch(/placement is missing — the journalist just answered it.*record_hand placement/);
   });
 
+  // sealed2-fr-europe-lowest run 12 (Qwen3.5-9B on Osaurus, 2026-11-25): the subject question shares "what", "this",
+  // "data", "you" with the limits question, so the subject answer was put forward as the limits answer; limits was never
+  // asked, and the comparison answer was recorded twice.
+  it("should not take the answer to one hand question for the answer to another", async () => {
+    dialogue.lastProposal = 'Let me ask the question directly: **"In this data, who is the subject of your piece?"** This harvests what the visual emphasizes — not necessarily the maximum value, but the element you want to highlight.';
+    dialogue.lastJournalist = "Ukraine and Malta, the two lowest.";
+    const out = await call(storyboardTools(bases, dialogue).recordHand, { field: "subject", value: "Ukraine and Malta, the two lowest." });
+    expect(JSON.stringify(out)).not.toMatch(/limits is missing — the journalist just answered/);
+  });
+
   it("should not say a hand field was answered when its question was not asked", async () => {
     dialogue.lastProposal = "What does this data NOT let you conclude?";
     dialogue.lastJournalist = "Nothing in particular.";

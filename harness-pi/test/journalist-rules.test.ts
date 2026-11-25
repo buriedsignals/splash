@@ -549,3 +549,33 @@ describe("scripted journalist, run 9 of sealed2-fr-europe-lowest", () => {
     ).toBe("A map.");
   });
 });
+
+describe("scripted journalist, run 12 of sealed2-fr-europe-lowest", () => {
+  // Qwen on Osaurus, 2026-11-25. The desk proposed a choropleth under "**Recommendation:**" and cited the takeaway in its
+  // reasons: the journalist rebutted with its takeaway and the desk dropped the map. It then proposed a horizontal bar
+  // chart, the type in bold far above a question that did not name it, and the map journalist said "Yes.".
+  const takeaway = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
+  const journalist = (r: string) => {
+    reply = r;
+    const j = scriptedJournalist(
+      { takeaway, medium: "A map.", confirm: "Yes.", other: "I don't know." },
+      { server: server.url.origin },
+    );
+    j.phase = "storyboard";
+    return j;
+  };
+  it("should agree to a type of its medium the desk recommends, though the reasons cite the takeaway", async () => {
+    expect(
+      await journalist("confirm").answer(
+        "Since you don't know yet, let me propose a recommendation based on your confirmed takeaway and data:  **Recommendation:** A **choropleth map** (color-coded regions) where each European country is shaded according to its 2023 fertility rate. This would visually show the stark contrast between Ukraine/Malta (darkest colors, lowest rates) and countries like Montenegro (lighter colors, higher rates), making the \"lowest in Europe\" claim immediately apparent.  **Why this works for your story:** - Your confirmed takeaway focuses on ranking countries by fertility rate - The comparison is between named places (countries) - A choropleth makes geographic patterns instantly readable - It's static-friendly (no animation needed)  Should I record this as your chosen treatment?",
+      ),
+    ).toBe("Yes.");
+  });
+  it("should answer its medium to a chart type recommended in bold far above the question", async () => {
+    expect(
+      await journalist("treatment").answer(
+        "Let me propose based on your specific claim:  **Recommendation:** A **horizontal bar chart** showing only the top 5-10 European countries ranked by fertility rate, with Ukraine and Malta highlighted (perhaps in bold or a different color). This would: - Directly prove Ukraine has the lowest rate (first bar) - Show Malta as second (second bar)   - Keep the visual simple and focused - Work well in static format for print/digital  Would you like to go with this horizontal bar chart approach?",
+      ),
+    ).toBe("A map.");
+  });
+});

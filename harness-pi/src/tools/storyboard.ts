@@ -207,9 +207,13 @@ const HAND_GAP = /^(subject|comparison|limits|placement|credit) is missing$/;
  */
 function answeredGaps(gaps: string[], dialogue: Dialogue): string[] {
   const answer = (dialogue.lastJournalist ?? "").trim();
+  // Only the question the turn asked best: run 12 put the subject answer forward as limits, the two questions sharing
+  // "what", "this", "data", "you".
+  const score = (f: string) => overlap(FIELD_QUESTIONS[f], dialogue.lastProposal ?? "");
+  const asked = Object.keys(FIELD_QUESTIONS).reduce((a, b) => (score(b) > score(a) ? b : a));
   const answered = (g: string) => {
     const field = g.match(HAND_GAP)?.[1];
-    return field && answer && overlap(FIELD_QUESTIONS[field], dialogue.lastProposal ?? "") >= 0.5 ? field : null;
+    return field && answer && field === asked && score(field) >= 0.5 ? field : null;
   };
   const now = gaps.filter((g) => answered(g)).map((g) => {
     const field = answered(g)!;
