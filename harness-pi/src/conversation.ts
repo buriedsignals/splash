@@ -179,6 +179,18 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     clearTimeout(mute);
     mute = undefined;
   };
+  // Armed on every model request of the agent loop, not once per prompt: a request after a tool result sent nothing
+  // for 774 s, unguarded, because the first message's end had cleared the cut (sealed2-fr-korea-lowest run i).
+  // Re-armed on every streamed token too: a stream that stops mid tool call or mid sentence is silence as well.
+  const armMute = (fresh = true) => {
+    hush();
+    if (fresh) turnAt = Date.now();
+    mute = setTimeout(() => {
+      o.log.push(`HARNESS: silence cut ${limits.silentTurnSeconds} s into the turn, abort sent`);
+      cut = cutSilent = true;
+      abort();
+    }, limits.silentTurnSeconds * 1000);
+  };
   const disarm = () => {
     clearTimeout(hidden);
     hidden = undefined;
@@ -204,7 +216,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   let lastSent = "";
   let harnessAsks = "";
   const off = o.session.subscribe((e) => {
-    if (e.type === "message_update" && /^(text_start|toolcall_start)$/.test(e.assistantMessageEvent?.type ?? "")) hush();
+    if (e.type === "turn_start") armMute();
+    if (e.type === "message_update" && /^(text|toolcall|thinking)_(start|delta)$/.test(e.assistantMessageEvent?.type ?? "")) armMute(false);
     if (e.type === "message_update" && /^(thinking|text)_delta$/.test(e.assistantMessageEvent?.type ?? "")) {
       tail = (tail + String((e.assistantMessageEvent as { delta?: string } | undefined)?.delta ?? "")).slice(-LOOP_WINDOW);
       if (tail.length - checkedAt >= 200 || tail.length === LOOP_WINDOW) {
@@ -320,12 +333,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     for (; rounds < limits.rounds && !stop; rounds++) {
       const lastRound = rounds === limits.rounds - 1;
       const callsBefore = toolCalls;
-      turnAt = Date.now();
-      mute = setTimeout(() => {
-        o.log.push(`HARNESS: silence cut ${limits.silentTurnSeconds} s into the turn, abort sent`);
-        cut = cutSilent = true;
-        abort();
-      }, limits.silentTurnSeconds * 1000);
+      armMute();
       if ((narrow || (lastRound && rounds > 0)) && o.recordTools?.length) {
         const all = o.session.getActiveToolNames();
         o.session.setActiveToolsByName(all.filter((t) => o.recordTools?.includes(t)));
@@ -361,7 +369,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         const why = cutLoop
           ? "repeated the same few characters over and over, a token loop, and was cut"
           : cutSilent
-          ? `sent nothing for ${limits.silentTurnSeconds} s, no word and no tool call, and was cut`
+          ? `sent nothing for ${limits.silentTurnSeconds} s, not one token, and was cut`
           : `stayed in hidden reasoning for ${limits.hiddenReasoningSeconds} s with nothing said and no tool called, and was cut`;
         cutSilent = cutLoop = false;
         if (++cuts >= limits.sameFailure) {

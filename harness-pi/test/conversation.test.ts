@@ -841,3 +841,97 @@ describe("converse when the journalist gives the same answer twice and nothing i
     expect((await twice("I don't know."))[2]).toBe("I don't know.");
   });
 });
+
+// sealed2-fr-korea-lowest run i (12B, Osaurus, 2026-11-25): a craft turn called read_file, and the model request that
+// followed the tool result sent nothing for 774 s. The silence cut was armed once per prompt and cleared at the first
+// message's end, so every later request of the same agent loop ran unguarded.
+describe("converse cutting a request that sends nothing after a tool call", () => {
+  const stalledAfterTool = async () => {
+    const prompts: string[] = [];
+    const log: string[] = [];
+    let listener: (e: unknown) => void = () => {};
+    let release: () => void = () => {};
+    let turn = 0;
+    const session = {
+      subscribe: (f: (e: unknown) => void) => ((listener = f), () => {}),
+      prompt: async (text: string) => {
+        prompts.push(text);
+        if (turn++ > 0) return;
+        listener({ type: "turn_start" });
+        listener({ type: "message_update", assistantMessageEvent: { type: "toolcall_start" } });
+        listener({ type: "message_end" });
+        listener({ type: "turn_end", toolResults: [] });
+        listener({ type: "turn_start" });
+        await new Promise<void>((r) => (release = r));
+      },
+      getLastAssistantText: () => "",
+      abort: async () => release(),
+    };
+    const out = await Promise.race([
+      converse({
+        session: session as never,
+        first: "Write the beat.",
+        journalist: { answer: async () => "Yes." },
+        dialogue: { lastJournalist: "", lastProposal: "" },
+        conversational: false,
+        done: async () => false,
+        gaps: async () => "",
+        limits: { rounds: 3, silentTurnSeconds: 0.05 },
+        log,
+      }),
+      new Promise((r) => setTimeout(() => r("hung"), 1000)),
+    ]);
+    return { prompts, log, out };
+  };
+
+  it("should cut the silent request that follows a tool call", async () => {
+    const { log } = await stalledAfterTool();
+    expect(log.some((l) => l.includes("silence cut"))).toBe(true);
+  });
+});
+
+// Same run: toolcall_start and text_start cleared the silence cut for the rest of the request, so a stream that stalls
+// mid tool call was guarded by nothing but the 45-minute cap. Silence is now no streamed token for silentTurnSeconds.
+describe("converse cutting a stream that stalls after it started", () => {
+  const stalledMidCall = async (events: { type: string; delta?: string }[]) => {
+    const log: string[] = [];
+    let listener: (e: unknown) => void = () => {};
+    let release: () => void = () => {};
+    let turn = 0;
+    const session = {
+      subscribe: (f: (e: unknown) => void) => ((listener = f), () => {}),
+      prompt: async () => {
+        if (turn++ > 0) return;
+        listener({ type: "turn_start" });
+        for (const ev of events) listener({ type: "message_update", assistantMessageEvent: ev });
+        await new Promise<void>((r) => (release = r));
+      },
+      getLastAssistantText: () => "",
+      abort: async () => release(),
+    };
+    await Promise.race([
+      converse({
+        session: session as never,
+        first: "Write the beat.",
+        journalist: { answer: async () => "Yes." },
+        dialogue: { lastJournalist: "", lastProposal: "" },
+        conversational: false,
+        done: async () => false,
+        gaps: async () => "",
+        limits: { rounds: 3, silentTurnSeconds: 0.05 },
+        log,
+      }),
+      new Promise((r) => setTimeout(() => r("hung"), 1000)),
+    ]);
+    return log;
+  };
+
+  it("should cut a tool call whose stream stops", async () => {
+    const log = await stalledMidCall([{ type: "toolcall_start" }, { type: "toolcall_delta", delta: '{"path":' }]);
+    expect(log.some((l) => l.includes("silence cut"))).toBe(true);
+  });
+  it("should cut a text whose stream stops", async () => {
+    const log = await stalledMidCall([{ type: "text_start" }, { type: "text_delta", delta: "The beat" }]);
+    expect(log.some((l) => l.includes("silence cut"))).toBe(true);
+  });
+});
