@@ -418,7 +418,7 @@ export default {
         { columns: [{ name: "place", type: "string" }, { name: "cases", type: "number" }], rows },
         beat,
       );
-      const shown = texts(svg).join(" ").match(/(\d+) \/ 40/);
+      const shown = texts(svg).join(" ").match(/(\d+) of 40 shown\./);
       expect([
         exitCode,
         /pitch/.test(output),

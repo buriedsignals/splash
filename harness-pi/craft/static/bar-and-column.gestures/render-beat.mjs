@@ -23,7 +23,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { GestureColumns } from "./DirectedGestureColumns.tsx";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { composeStatic } from "./gesture-static.mjs";
-import { applyStoryboard, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const beat = await importBeat(HERE).catch((error) => {
@@ -154,7 +154,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
         title: titles,
         limits,
         // Rows the ladder leaves out are always said on the plate: the beat's own sentence, or "6 / 10".
-        scope: beat.scope ?? ((shown, all) => `${shown} / ${all}`),
+        scope: beat.scope ?? scopeSentence(front("language")),
         source: beat.source,
         alt: beat.alt,
         eyebrow: beat.eyebrow,

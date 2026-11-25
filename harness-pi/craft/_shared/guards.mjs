@@ -194,6 +194,32 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       console.log(`${standfirst}: opened with the journalist's words — ${opened}`);
     }
   }
+  // A sentence that restates one of the journalist's limits keeps their figures: the beat copied "Rwanda reserves 24 of
+  // its 80 seats" into its first form as "24 of its 8 seats", which the word check above reads as the same sentence
+  // (sealed2-wp-rwanda-top, 12B, 2026-11-25).
+  if (named && !/^none$/i.test(named)) {
+    const words = (t) => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3 && !/\d/.test(w));
+    const figures = (t) => (String(t).match(/\d+(?:[.,\u00a0\u202f ]\d+)*/g) ?? []).join(" ");
+    const sentences = (t) => String(t).trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+    const theirs = sentences(named).filter((t) => figures(t));
+    const restored = (form) => {
+      if (typeof form !== "string") return form;
+      return sentences(form)
+        .map((sentence) => {
+          const ws = new Set(words(sentence));
+          const twin = theirs.find((t) => {
+            const tw = words(t);
+            return tw.length >= 3 && tw.filter((w) => ws.has(w)).length / tw.length >= 0.75 && ws.size <= tw.length + 2;
+          });
+          if (!twin || figures(twin) === figures(sentence)) return sentence;
+          console.log(`${standfirst}: "${sentence}" gives other figures than the journalist's limits — printed as "${twin}"`);
+          return twin;
+        })
+        .join(" ");
+    };
+    if (Array.isArray(beat[standfirst])) beat[standfirst] = beat[standfirst].map(restored);
+    else if (typeof beat[standfirst] === "string") beat[standfirst] = restored(beat[standfirst]);
+  }
   const takeaway = field("takeaway");
   const norm = (t) => String(t).replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
   // Apostrophes and quotation marks are typography, not words: Qwen3.5-9B typed "d'un" for "d’un" and three renders
@@ -1836,4 +1862,15 @@ export function assertSubjectCountWhole(note, { drawnSubject, totalSubject } = {
     throw new Error(
       `subjectNote(cut) prints ${drawnSubject} ("${note}"), the subject circles the cut leaves drawn, as if it were the group: ${totalSubject} rows are subject rows, ${totalSubject - drawnSubject} of them under the cut — a value that works: print cut.totalSubject (\`\${cut.totalSubject} …\`), or both (\`\${cut.totalSubject} …, \${cut.drawnSubject} drawn\`)`,
     );
+}
+
+/**
+ * The sentence a plate prints when its frame draws only some rows, in the story's language: two bare numbers ran into
+ * the journalist's limits as "10 / 166 Lower or single chamber only." (sealed2-wp-rwanda-top, 12B, 2026-11-25).
+ * @param {string | undefined} language
+ */
+export function scopeSentence(language) {
+  const lang = String(language ?? "en").toLowerCase().slice(0, 2);
+  const say = { en: (s, a) => `${s} of ${a} shown.`, fr: (s, a) => `${s} sur ${a} affichés.`, de: (s, a) => `${s} von ${a} gezeigt.`, es: (s, a) => `${s} de ${a} mostrados.`, it: (s, a) => `${s} su ${a} mostrati.`, pt: (s, a) => `${s} de ${a} mostrados.`, nl: (s, a) => `${s} van ${a} getoond.` }[lang];
+  return say ?? ((s, a) => `${s} / ${a}.`);
 }
