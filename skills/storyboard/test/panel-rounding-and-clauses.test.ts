@@ -60,3 +60,22 @@ describe("a superlative shared by a list of places", () => {
     expect(lowest("In 2023 Macao and South Korea had the lowest fertility rates in the data; South Korea's was 4.46 in 1970.")?.verdict).toBe("supported");
   });
 });
+
+// The same story's editor proposed "South Korea's fertility rate plummeted from 4.46 in 1970 to 0.72 in 2023": both
+// figures are South Korea's own, at the periods named, and the check returned "unverifiable" — a "from A to B" pair
+// with a period on each side was never read, while a weaker proposal beside it came back "supported".
+describe("a trend with a period on each side of its pair", () => {
+  const trend = (takeaway: string) => ground(takeaway).find((c: any) => /from|de /.test(c.claim));
+  it("should support a fall both of whose figures the subject holds at the periods named", () => {
+    expect(trend("South Korea's fertility rate plummeted from 4.46 in 1970 to 0.72 in 2023.")?.verdict).toBe("supported");
+  });
+  it("should refute a figure the subject does not hold at its period", () => {
+    expect(trend("South Korea's fertility rate fell from 4.46 in 1970 to 0.9 in 2023.")?.verdict).toBe("contradicted");
+  });
+  it("should refute a direction word the pair runs against", () => {
+    expect(trend("South Korea's fertility rate rose from 4.46 in 1970 to 0.72 in 2023.")?.verdict).toBe("contradicted");
+  });
+  it("should read the French form with decimal commas", () => {
+    expect(trend("Le taux de South Korea est passé de 4,46 en 1970 à 0,72 en 2023.")?.verdict).toBe("supported");
+  });
+});

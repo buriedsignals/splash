@@ -661,9 +661,9 @@ const FIRST_TIME_RE = /\bfirst\s+time\b/gi;
 // Shape 6 — a trend word ("rose", "fell", ...) checked for agreement with an ordered "from A to
 // B" number pair. Kept deliberately small and explicit rather than a generic "verb list" the way
 // this file's other patterns are.
-const TREND_UP_WORDS = new Set(["rose", "risen", "rising", "climbed", "grew", "increased", "up"]);
-const TREND_DOWN_WORDS = new Set(["fell", "fallen", "dropped", "declined", "shrank", "down"]);
-const TREND_DIRECTION_RE = /\b(rose|risen|rising|climbed|grew|increased|up|fell|fallen|dropped|declined|shrank|down)\b/gi;
+const TREND_UP_WORDS = new Set(["rose", "risen", "rising", "climbed", "grew", "increased", "up", "soared", "surged", "jumped"]);
+const TREND_DOWN_WORDS = new Set(["fell", "fallen", "dropped", "declined", "shrank", "down", "plummeted", "plunged", "tumbled", "sank", "slumped", "collapsed"]);
+const TREND_DIRECTION_RE = /\b(rose|risen|rising|climbed|grew|increased|up|soared|surged|jumped|fell|fallen|dropped|declined|shrank|down|plummeted|plunged|tumbled|sank|slumped|collapsed)\b/gi;
 
 function trendDirectionOf(word) {
   const w = word.toLowerCase();
@@ -676,6 +676,12 @@ function trendDirectionOf(word) {
 // takeaway actually uses ("from 8.4% to 7.2%"). Deliberately does not try to cover every phrasing
 // a trend could be written in ("A to B", "A, down to B", ...) — see the header for why this stays
 // a regex over one recognised shape rather than a natural-language parser.
+// "from <A> in <year> to <B> in <year>" / "de <A> en <year> à <B> en <year>" — a pair whose every figure carries its
+// own period. Unlike a bare "from A to B", the table can answer it: each figure is the subject's row at its period
+// (2026-11-25). A few unit words may sit between a figure and its period ("from 4.46 children per woman in 1970").
+const DATED_PAIR_RE =
+  /\b(?:from|de)\s+(-?\d+(?:[.,]\d+)?)\s*%?(?:\s+(?!in\b|en\b)[\p{L}'’-]+){0,4}?\s+(?:in|en)\s+(\d{4})\s*,?\s+(?:to|à|a)\s+(-?\d+(?:[.,]\d+)?)\s*%?(?:\s+(?!in\b|en\b)[\p{L}'’-]+){0,4}?\s+(?:in|en)\s+(\d{4})\b/giu;
+
 const FROM_TO_PAIR_RE = /\bfrom\s+(-?\d+(?:\.\d+)?)\s*%?\s*to\s+(-?\d+(?:\.\d+)?)\s*%?/gi;
 
 // How far (in characters) a trend word is allowed to sit from a "from A to B" pair and still be
@@ -971,14 +977,17 @@ function sameNumber(a, b) {
   return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 }
 
+/** Whether `cell` is `raw` to the decimals `raw` was written with ("4.46" for 4.459; "0,72" for 0.72). */
+function roundsTo(cell, raw) {
+  const decimals = String(raw).match(/[.,](\d+)$/)?.[1].length ?? 0;
+  const value = Number(String(raw).replace(",", "."));
+  return Number.isFinite(value) && typeof cell === "number" && Math.abs(cell - value) <= 0.5 * 10 ** -decimals + 1e-9;
+}
+
 /** The row holding a cell `raw` rounds, to the decimals `raw` was written with ("4.46" for 4.459), or null. */
 function rowRounding(rows, column, raw) {
   if (!Array.isArray(rows)) return null;
-  const decimals = String(raw).match(/[.,](\d+)$/)?.[1].length ?? 0;
-  const value = Number(String(raw).replace(",", "."));
-  if (!Number.isFinite(value)) return null;
-  const half = 0.5 * 10 ** -decimals + 1e-9;
-  return rows.find((r) => typeof r[column.name] === "number" && Math.abs(r[column.name] - value) <= half) ?? null;
+  return rows.find((r) => roundsTo(r[column.name], raw)) ?? null;
 }
 
 /** Whether the frozen table holds `value` in `column`, verbatim \u2014 and which row does. */
@@ -1783,6 +1792,25 @@ function extractComparisons(text) {
     const span = { start: m.index, end: m.index + m[0].length };
     if (found.some((f) => overlaps(f, span))) continue;
     found.push({ kind: "first-time", raw: m[0], ...span });
+  }
+
+  for (const m of text.matchAll(DATED_PAIR_RE)) {
+    const span = { start: m.index, end: m.index + m[0].length };
+    if (found.some((f) => overlaps(f, span))) continue;
+    const before = text.slice(clauseStart(text, span.start), span.start);
+    const word = [...before.matchAll(TREND_DIRECTION_RE)].pop()?.[0] ?? null;
+    found.push({
+      kind: "dated-trend",
+      direction: "dated",
+      rawA: m[1],
+      yearA: Number(m[2]),
+      rawB: m[3],
+      yearB: Number(m[4]),
+      directionWord: word,
+      entityCandidates: entityCandidatesFor(text, span.start),
+      raw: m[0],
+      ...span,
+    });
   }
 
   // Shape 6 — trend word vs. the pair's own order. Computed once so every "from A to B" pair in
@@ -2793,6 +2821,39 @@ function resolveComparison(item, profile, text) {
     return { claim, verdict: "unverifiable", detail: `year ${item.yearA} is not present in the frozen data${about}` };
   }
   const valueA = readA.value;
+
+  if (item.kind === "dated-trend") {
+    const readB = rowValue(scope, yearColumn.name, valueColumn.name, item.yearB);
+    if (readB.several !== undefined || readB.value === undefined)
+      return {
+        claim,
+        verdict: "unverifiable",
+        detail: readB.value === undefined && readB.several === undefined
+          ? `year ${item.yearB} is not present in the frozen data${about}`
+          : `the frozen table holds ${readB.several} rows for ${item.yearB}${about}, and one period with several rows is not one value`,
+      };
+    const valueB = readB.value;
+    const read = `${valueColumn.name}${about} in ${item.yearA} = ${valueA}, in ${item.yearB} = ${valueB}`;
+    const off = [
+      [item.rawA, item.yearA, valueA],
+      [item.rawB, item.yearB, valueB],
+    ].filter(([raw, , cell]) => !roundsTo(cell, raw));
+    if (off.length > 0)
+      return {
+        claim,
+        verdict: "contradicted",
+        detail: `${read}: ${off.map(([raw, year]) => `${raw} for ${year}`).join(" and ")} is not what the table holds, even rounded to the decimals written`,
+      };
+    const pairDirection = valueB > valueA ? "up" : valueB < valueA ? "down" : "flat";
+    const wordDirection = item.directionWord ? trendDirectionOf(item.directionWord) : null;
+    if (wordDirection && wordDirection !== pairDirection)
+      return {
+        claim,
+        verdict: "contradicted",
+        detail: `${read}: "${item.directionWord}" claims a ${wordDirection === "up" ? "rise" : "fall"}, and the table's own pair is ${pairDirection === "flat" ? "flat" : pairDirection === "up" ? "a rise" : "a fall"}`,
+      };
+    return { claim, verdict: "supported", detail: `${read}: both figures are the table's own, to the decimals written` };
+  }
 
   if (item.kind === "pair") {
     const readB = rowValue(scope, yearColumn.name, valueColumn.name, item.yearB);
