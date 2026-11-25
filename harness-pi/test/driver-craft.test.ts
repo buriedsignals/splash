@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { claimBlock, contractText, craftKit, recordFallback, restoreGestureBeat, unwrittenBeat, craftBriefing, craftReads } from "../src/craft-kit.ts";
+import { claimBlock, contractText, craftKit, recordFallback, restoreGestureBeat, unwrittenBeat, craftBriefing, craftReads, exampleStrip } from "../src/craft-kit.ts";
 
 let craft: string;
 let beatDir: string;
@@ -183,6 +183,54 @@ describe("the craft briefing", () => {
     const dir = mkdtempSync(join(tmpdir(), "beat-"));
     writeFileSync(join(dir, "beat.example.mjs"), "export default { title: \"x\" };\n");
     expect(craftBriefing(dir, "1")).toMatch(/```js\nexport default \{ title: "x" \};\n```\nYour first call is write_file of beats\/1\/beat\.mjs/);
+  });
+
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B on Osaurus, 2026-11-25): told "no gestures and no check()", it was shown an
+  // example with both, and read files for sixteen turns without writing the beat.
+  const EXAMPLE = [
+    "// The map and the classes are the kit's; the staging is the",
+    "// `gestures` list. Every number is computed.",
+    "const above = [1, 2];",
+    "export default {",
+    "  rows,",
+    "  // THE STAGING, in story order.",
+    "  gestures: [",
+    "    { do: \"filter\", marks: above.map((r) => r.key), note: `${above.length} pays [a] {b}` },",
+    "    { do: \"name\", mark: \"ALB\", note: \"Albanie \\\" ] }\" },",
+    "    { do: \"filter\", marks: [], note: `${above.map((r) => `${r} ]`).join(\", \")}` },",
+    "  ],",
+    "  unit: \"%\",",
+    "  check() {",
+    "    if (above.length !== 7) throw new Error(`seven, not ${above.length} }`);",
+    "  },",
+    "  source: \"Ember\",",
+    "};",
+  ].join("\n");
+  const briefed = (strip: { gestures?: boolean; check?: boolean }) => {
+    const dir = mkdtempSync(join(tmpdir(), "beat-"));
+    writeFileSync(join(dir, "beat.example.mjs"), `${EXAMPLE}\n`);
+    return craftBriefing(dir, "1", strip);
+  };
+  it("should show no gestures list in the example when the staging is recorded with record_gestures", () => {
+    expect(briefed({ gestures: true, check: true })).not.toMatch(/gestures: \[|do: "filter"|THE STAGING|`gestures`\s+list/);
+  });
+  it("should show no check() in the example when the kit computes the check", () => {
+    expect(briefed({ check: true })).not.toMatch(/check\(\)|seven, not/);
+  });
+  it("should keep the rest of the example around what it drops", () => {
+    expect(briefed({ gestures: true, check: true })).toMatch(/  rows,\n  unit: "%",\n  source: "Ember",\n\};/);
+  });
+  it("should strip the gestures and the check from a static gesture beat's example", () => {
+    expect(exampleStrip(true, "static")).toEqual({ gestures: true, check: true });
+  });
+  it("should strip only the check from a web, video or scrolly gesture beat's example", () => {
+    expect(["web", "video", "scrolly"].map((f) => exampleStrip(true, f))).toEqual(Array(3).fill({ gestures: false, check: true }));
+  });
+  it("should strip nothing from a per-type kit's example", () => {
+    expect(exampleStrip(false, "static")).toEqual({ gestures: false, check: false });
+  });
+  it("should keep the gestures list when the staging is inline", () => {
+    expect(briefed({ check: true })).toMatch(/do: "filter"/);
   });
 });
 

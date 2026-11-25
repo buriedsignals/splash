@@ -32,6 +32,8 @@ export interface Bases {
   noRereads?: string | (() => string | Promise<string>);
   /** Paths the harness already answered in code: a read or listing that names one gets this reply instead. */
   answered?: { match: RegExp; reply: string }[];
+  /** Asked before every read or listing: a message refuses it (a craft session's reads before its beat is written). */
+  readGate?: () => string | undefined;
 }
 
 const READ_BASES = ["skills", "shared", "proof"];
@@ -478,6 +480,8 @@ export function fsTools(bases: Bases) {
       `Read a text file from ${where}. Paths are absolute or relative to the Splash root. A CSV returns an excerpt; read source/profile.json for its full profile.`,
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
+      const gate = bases.readGate?.();
+      if (gate) throw new Error(gate);
       const done = answeredFor(bases, path);
       if (done) return text(done);
       let abs: string;
@@ -527,6 +531,8 @@ export function fsTools(bases: Bases) {
     description: `List a directory in ${where}.`,
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
+      const gate = bases.readGate?.();
+      if (gate) throw new Error(gate);
       const done = answeredFor(bases, path);
       if (done) return text(done);
       const abs = resolveReadable(bases, path);

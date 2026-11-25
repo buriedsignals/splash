@@ -1,0 +1,89 @@
+import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { craftReads } from "../src/craft-kit.ts";
+import { fsTools } from "../src/tools/fs.ts";
+
+function beat() {
+  const root = mkdtempSync(join(tmpdir(), "splash-read-budget-"));
+  const storyDir = join(root, "stories", "demo");
+  const beatDir = join(storyDir, "beats", "1");
+  mkdirSync(beatDir, { recursive: true });
+  for (const f of [
+    "BRIEF.md",
+    "DATA-NOTES.md",
+    "countries.mjs",
+    "source-forms.mjs",
+    "data.csv",
+  ])
+    writeFileSync(join(beatDir, f), `${f}\n`);
+  const tools = fsTools({ root, storyDir, ...craftReads(beatDir, "1") });
+  const read = (f: string) =>
+    tools.readFile.execute(
+      f,
+      { path: join(beatDir, f) },
+      undefined,
+      undefined,
+      undefined as never,
+    );
+  return { beatDir, tools, read };
+}
+
+// sealed2-fr-europe-lowest run 10 (Qwen3.5-9B on Osaurus, 2026-11-25): sixteen reads and listings of the beat's helpers
+// and the story's sources, each answered "Next: write_file of beats/1/beat.mjs", and the craft stopped with no beat.
+describe("craft reads — a budget before the beat is written", () => {
+  it("should answer the first reads before beat.mjs exists", async () => {
+    const { read } = beat();
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    const out = await read("countries.mjs");
+    expect((out.content[0] as { text: string }).text).toContain("countries.mjs");
+  });
+
+  it("should refuse a read past the budget while beat.mjs is unwritten, naming the write", async () => {
+    const { read } = beat();
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    await read("countries.mjs");
+    await expect(read("source-forms.mjs")).rejects.toThrow(
+      /first message.*write_file of beats\/1\/beat\.mjs/,
+    );
+  });
+
+  it("should count listings in the budget", async () => {
+    const { beatDir, tools, read } = beat();
+    await tools.listDir.execute(
+      "l",
+      { path: beatDir },
+      undefined,
+      undefined,
+      undefined as never,
+    );
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    await expect(read("countries.mjs")).rejects.toThrow(
+      /write_file of beats\/1\/beat\.mjs/,
+    );
+  });
+
+  it("should refuse a listing past the budget", async () => {
+    const { beatDir, tools, read } = beat();
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    await read("countries.mjs");
+    await expect(tools.listDir.execute("l", { path: beatDir }, undefined, undefined, undefined as never)).rejects.toThrow(
+      /write_file of beats\/1\/beat\.mjs/,
+    );
+  });
+
+  it("should read again once beat.mjs is written", async () => {
+    const { beatDir, read } = beat();
+    await read("BRIEF.md");
+    await read("DATA-NOTES.md");
+    await read("countries.mjs");
+    writeFileSync(join(beatDir, "beat.mjs"), "export default {};\n");
+    const out = await read("source-forms.mjs");
+    expect((out.content[0] as { text: string }).text).toContain("source-forms.mjs");
+  });
+});

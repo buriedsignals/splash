@@ -215,12 +215,61 @@ export function unwrittenBeat(beatDir: string, beat: string): string {
 /** The reads every craft makes, made by the harness: Qwen3.5-9B spent sixteen turns re-reading the worked example and
  *  the proof's 60k-character geometry, and never wrote (gx-proportional-symbol web, 2026-11-13). The example comes in
  *  the first message, and the first call it asks for is the write. */
-export function craftBriefing(beatDir: string, beat: string): string {
+/** The index just past the bracket that closes the one at `open`, skipping strings, template literals and their ${}. */
+function closing(src: string, open: number): number {
+  const stack: string[] = [];
+  for (let i = open; i < src.length; i++) {
+    const ch = src[i];
+    const top = stack.at(-1);
+    if (top === "'" || top === '"') {
+      if (ch === "\\") i++;
+      else if (ch === top) stack.pop();
+    } else if (top === "`") {
+      if (ch === "\\") i++;
+      else if (ch === "`") stack.pop();
+      else if (ch === "$" && src[i + 1] === "{") (stack.push("${"), i++);
+    } else if (ch === "'" || ch === '"' || ch === "`") stack.push(ch);
+    else if (ch === "{" || ch === "[" || ch === "(") stack.push(ch);
+    else if (ch === "}" || ch === "]" || ch === ")") {
+      stack.pop();
+      if (!stack.length) return i + 1;
+    }
+  }
+  return -1;
+}
+
+/** The example without one top-level property of its default export (`name: [...]` or `name() {...}`), with the comment
+ *  lines just above it. Left as it was when the property is not there or does not close. */
+function withoutProperty(src: string, name: string): string {
+  const head = new RegExp(`^([ \\t]*//[^\\n]*\\n)*[ \\t]*${name}(?:\\s*:\\s*|\\s*\\(\\)\\s*)(?=[\\[{])`, "m").exec(src);
+  if (!head) return src;
+  const end = closing(src, head.index + head[0].length);
+  if (end < 0) return src;
+  const after = src.slice(end).replace(/^,?[ \t]*\n/, "");
+  return src.slice(0, head.index) + after;
+}
+
+/** What the worked example must not show: a recorded staging (static gesture beats) is not in beat.mjs, and a gesture
+ *  beat's check is the kit's. */
+export function exampleStrip(gestures: boolean, format: string): { gestures: boolean; check: boolean } {
+  return { gestures: gestures && format === "static", check: gestures };
+}
+
+export function craftBriefing(beatDir: string, beat: string, strip: { gestures?: boolean; check?: boolean } = {}): string {
   const file = join(beatDir, "beat.example.mjs");
   if (!existsSync(file)) return "";
   // The example's header names the proof/ beat it was written from; that folder is not in the story, and the path
   // alone sent Qwen3.5-9B listing proof/ for three attempts (gx-proportional-symbol video, 2026-11-13).
-  const example = readFileSync(file, "utf8")
+  // The kit computes the check, and a recorded staging is not in beat.mjs: an example showing either contradicted the
+  // instruction above it (sealed2-fr-europe-lowest run 10, Qwen3.5-9B, 2026-11-25: sixteen reads, no beat).
+  let source = readFileSync(file, "utf8");
+  if (strip.check) source = withoutProperty(source, "check");
+  if (strip.gestures)
+    source = withoutProperty(source, "gestures").replace(
+      /the(\s+(?:\/\/\s*)?)staging(\s+(?:\/\/\s*)?)is(\s+(?:\/\/\s*)?)the(\s+(?:\/\/\s*)?)`gestures`(\s+(?:\/\/\s*)?)list/g,
+      "the$1staging$2is$3recorded$4with record_gestures,$5not written in beat.mjs",
+    );
+  const example = source
     .trimEnd()
     .replace(/proof\/[\w.-]+/g, "the reference beat");
   return `\n\nbeats/${beat}/beat.example.mjs, the worked example, read for you (do not read it again: it is all the reference the beat needs):\n\`\`\`js\n${example}\n\`\`\`\nYour first call is write_file of beats/${beat}/beat.mjs, this story's own, written from this example, the takeaway and the data summary above.`;
@@ -243,6 +292,8 @@ function rendersNow(beatDir: string): boolean {
  *  and is all of it the beat needs), the worked example was given in the first message, and an unchanged reread is
  *  sent to the step the beat waits for (gx-proportional-symbol video, Qwen3.5-9B, 2026-11-13: never written; gx-locator
  *  scrolly, Gemma 12B, mvg93, 2026-11-19: written, never rendered, and told to edit "where the last refusal points"). */
+const READS_BEFORE_BEAT = 3;
+
 export function craftReads(beatDir: string, beat: string, pending?: () => string | undefined, renderTried?: () => boolean) {
   const next = () =>
     pending?.()
@@ -254,7 +305,15 @@ export function craftReads(beatDir: string, beat: string, pending?: () => string
       : existsSync(join(beatDir, "beat.mjs"))
         ? `Next: edit beats/${beat}/beat.mjs where the last refusal points, then render_beat (beat "${beat}").`
         : `Next: write_file of beats/${beat}/beat.mjs, this story's own, from the worked example in your first message.`;
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B on Osaurus, 2026-11-25): sixteen reads and listings, each answered with
+  // the write it owed, and no beat. Before the beat exists a few reads are answered; past them the write is the call.
+  let readsBeforeBeat = 0;
+  const readGate = () =>
+    existsSync(join(beatDir, "beat.mjs")) || ++readsBeforeBeat <= READS_BEFORE_BEAT
+      ? undefined
+      : `no more reads before the beat exists: everything beats/${beat}/beat.mjs needs is in your first message (the worked example, the takeaway, the data summary). Your call now is write_file of beats/${beat}/beat.mjs.`;
   return {
+    readGate,
     readBases: ["skills", "shared"],
     answered: [
       {
