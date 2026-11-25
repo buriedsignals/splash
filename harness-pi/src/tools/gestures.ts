@@ -161,6 +161,14 @@ export function prepareGestureArguments(args: unknown): unknown {
     if (g === null || typeof g !== "object") return g;
     const out = { ...(g as Record<string, unknown>) };
     for (const k of ["mark", "marks", "of"]) if (out[k] !== undefined) out[k] = names(out[k]);
+    /** A LIST AS A GESTURE'S VALUE: only a reference draws a value, so elsewhere the list is dropped, and on a
+     *  reference a one-figure list is that figure, a longer one left to the note's figure (record()). Refused by the
+     *  schema, a compare's [0.98, 1.1] made Qwen give up the tool (sealed2-fr-europe-lowest, 2026-11-25). */
+    if (Array.isArray(out.value)) {
+      changed = true;
+      if (out.do === "reference" && out.value.length === 1 && Number.isFinite(Number(out.value[0]))) out.value = Number(out.value[0]);
+      else delete out.value;
+    }
     return out;
   });
   return changed ? { ...(args as object), gestures } : args;
