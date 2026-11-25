@@ -592,6 +592,12 @@ export function sceneOf({ model, state, frame, text }) {
       const compared = new Set(state.compares.flatMap((c) => [c.subject, c.other]));
       const marked = (nme) => accent.has(nme) || rings.has(nme) || compared.has(nme);
       const ordered = [...shownRows.filter((nme) => !marked(nme)), ...shownRows.filter(marked)];
+      // Names of marks a point apart overprinted (sealed2-wp-half-seats): each steps up a line, on a leader, instead.
+      const stepOf = model.shape === "paired" ? new Map() : levelsOf_(shownRows.filter((nme) => marked(nme) && !hidden.has(nme)).map((nme) => {
+        const x = pos(byName.get(nme).value);
+        const w = W(byName.get(nme).code ?? nme, "annot");
+        return { name: nme, x0: x - w / 2, x1: x + w / 2, at: x };
+      }), 4);
       ordered.forEach((name) => {
         const row = byName.get(name);
         const o = opacityOf(name);
@@ -610,9 +616,12 @@ export function sceneOf({ model, state, frame, text }) {
         } else {
           const x = pos(row.value);
           add({ id: `p1-${name}`, kind: "circle", cx: x, cy: stripY(0), r: chipR, o, role: colourOf(name) });
-          if (strong) add({ id: `name-${name}`, kind: "text", x, y: stripY(0) - chipR - lead("annot") * 0.6, text: row.code ?? name, anchor: "middle", reg: "annot", role: accent.has(name) ? "accent" : "ink", bold: true, o });
+          const step = stepOf.get(name) ?? 0;
+          const ny = stripY(0) - chipR - lead("annot") * (0.6 + step);
+          if (strong && step) add({ id: `leader-${name}`, kind: "line", x1: x, y1: ny + lead("annot") * 0.3, x2: x, y2: stripY(0) - chipR - 5, o, role: "ink", w: 0.8 });
+          if (strong) add({ id: `name-${name}`, kind: "text", x, y: ny, text: row.code ?? name, anchor: "middle", reg: "annot", role: accent.has(name) ? "accent" : "ink", bold: true, o });
           if (rings.has(name)) add({ id: `ring-${name}`, kind: "circle", cx: x, cy: stripY(0), r: chipR + 4, o, role: "ink", stroke: true });
-          out.anchors.set(name, { x, y: stripY(0), top: stripY(0) - chipR - lead("annot") * 1.4, side: "above", rowY: stripY(0) });
+          out.anchors.set(name, { x, y: stripY(0), top: stripY(0) - chipR - lead("annot") * (1.4 + Math.max(0, ...stepOf.values())), side: "above", rowY: stripY(0) });
         }
       });
     } else {

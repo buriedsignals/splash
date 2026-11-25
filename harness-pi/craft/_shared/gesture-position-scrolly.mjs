@@ -40,7 +40,11 @@ export function scheduleScrollyPosition({ gestures, model, format = String, delt
   const cards = [];
   const notes = [];
   gestures.forEach((g, i) => {
-    const { state: next, note } = applyGesture({ position, state, g, i, model, entities, mode: "back", fallback });
+    const applied = applyGesture({ position, state, g, i, model, entities, mode: "back", fallback });
+    const { state: next } = applied;
+    // A card per row of a filter (sealed2-wp-half-seats, 12B, 2026-11-25): the subject holds the accent and the filter
+    // already ringed the row, so its highlight adds no mark — its card names the row's reading instead, as a name does.
+    const note = applied.note ?? (g.do === "highlight" && g.marks.length === 1 && position.equal(next, state) ? { index: i, marks: g.marks, text: fallback(g.marks[0]), value: true } : undefined);
     if (position.equal(next, state) && !note)
       throw new GestureRefusal(`gestures[${i}]`, `${g.do} changes nothing in card ${i + 1}'s picture: drop it`, { remove: i });
     state = next;

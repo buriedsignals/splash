@@ -383,3 +383,18 @@ describe("a signed figure in a dot strip's compare note", () => {
     expect(refusal?.field).toBe("gestures[0].note");
   });
 });
+
+// sealed2-wp-half-seats (12B, Osaurus, 2026-11-25): a scrolly filtered six countries, then gave each its own card with
+// a highlight; the claim's subject (the first) held the accent, so the second highlight added nothing — its row was
+// already ringed by the filter — and was refused three times with "drop it", which would have dropped five cards.
+describe("a dot strip scrolly that walks its filtered rows one card each", () => {
+  it("should give a highlight that adds nothing to the picture its row's reading", async () => {
+    const ex = await example("dot-strip", "scrolly");
+    const [a, b, c] = (ex.model.rows as any[]).slice(0, 3).map((r) => r.name);
+    ex.claim = { ...ex.claim, takeaway: `${a}, ${b} and ${c} stand apart.`, subject: a, entity: a, versus: undefined, comparison: undefined };
+    const { gestures, entities } = validate(ex, [{ do: "filter", marks: [a, b, c] }, { do: "highlight", mark: a }, { do: "highlight", mark: b }], "scrolly");
+    const scrolly = (await import("../craft/_shared/gesture-position-scrolly.mjs")) as any;
+    const { notes } = scrolly.scheduleScrollyPosition({ gestures, model: ex.model, format: ex.format, delta: ex.delta, domain: ex.beat.domain, entities });
+    expect(notes[2]).toContain(b);
+  });
+});
