@@ -467,6 +467,8 @@ export function runUnitsCheck(beat, partition) {
   try {
     beat.check(checkContext(partition));
   } catch (error) {
+    if (beat.check?.byKit)
+      throw new Error(`the data contradicts the journalist's recorded claim: ${error?.message ?? error}. This check is the kit's, derived from STORYBOARD.md, not beat.mjs's: no edit to beat.mjs changes it — reply that the claim needs the journalist`);
     throw new Error(`check() threw: ${error?.message ?? error}. If that is what the takeaway says, check() is inverted: it must throw only when the data contradicts the takeaway — fix its condition, not the data`);
   }
 }

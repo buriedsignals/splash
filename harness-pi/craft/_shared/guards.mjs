@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { codeFor, norm } from "./country-names.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
+import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -571,6 +572,11 @@ export function runCheck(beat) {
     beat.check();
   } catch (error) {
     const message = String(error?.message ?? error);
+    /** A CHECK THE KIT DERIVED FROM THE RECORDED CLAIM IS NOT THE MODEL'S TO FIX: "check() is inverted — fix its
+     *  condition" sent Qwen back to data.json three times for a check beat.mjs no longer writes
+     *  (sealed2-fr-europe-lowest, 2026-11-25). */
+    if (beat.check?.byKit)
+      throw new Error(`the data contradicts the journalist's recorded claim: ${message}. This check is the kit's, derived from STORYBOARD.md, not beat.mjs's: no edit to beat.mjs changes it — reply that the claim needs the journalist`);
     // The same figure twice ("99.5%, expected 99.5%"): an exact === on a computed value that only rounds to it.
     const figures = (message.match(/\d+(?:[.,]\d+)?/g) ?? []).map((d) => d.replace(",", "."));
     const sameTwice = figures.some((f, i) => f.includes(".") && figures.indexOf(f) !== i);
@@ -1407,7 +1413,7 @@ export function claimCheck(here) {
   const f = front(here);
   const shape = String(f?.("claimShape") ?? "").trim().toLowerCase();
   const file = join(here, "data.json");
-  if (!["maximum", "minimum", "comparison"].includes(shape) || !existsSync(file)) return () => {};
+  if (!["maximum", "minimum", "comparison"].includes(shape) || !existsSync(file)) return Object.assign(() => {}, { byKit: true });
   const { columns = [], rows = [] } = JSON.parse(readFileSync(file, "utf8"));
   const fold = (v) => String(v ?? "").trim().toLowerCase();
   const at = (name) => columns.findIndex((c) => fold(c.name) === fold(name));
@@ -1415,15 +1421,23 @@ export function claimCheck(here) {
   const entity = f("claimEntity");
   const versus = f("claimVersus");
   const named = columns.findIndex((c, i) => i !== col && rows.some((r) => fold(r[i]) === fold(entity)));
-  if (col < 0 || named < 0) return () => {};
+  if (col < 0 || named < 0) return Object.assign(() => {}, { byKit: true });
   const time = columns.findIndex((c, i) => i !== col && /^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period)$/i.test(c.name));
-  return () => {
+  /** THE REGION THE TAKEAWAY NAMES IS THE CHECK'S SCOPE, as it was the storyboard's (`regions.mjs`, carried from the
+   *  storyboard skill): "the lowest in Europe" is decided over Europe's rows, read by their ISO3 code. Against the
+   *  whole world Macao's 0.662 refused Ukraine's 0.977 three times (sealed2-fr-europe-lowest, 2026-11-25). */
+  const region = regionScopeIn(f("takeaway"));
+  const iso3 = region?.members ? iso3ColumnOf(columns, rows.map((r) => Object.fromEntries(columns.map((c, i) => [c.name, r[i]])))) : null;
+  const iso3At = iso3 ? columns.indexOf(iso3) : -1;
+  const within = iso3At < 0 ? () => true : (r) => region.members.has(String(r[iso3At] ?? "").trim());
+  const among = iso3At < 0 ? "" : ` among ${region.name}'s rows`;
+  return Object.assign(() => {
     const times = time < 0 ? [null] : [...new Set(rows.filter((r) => fold(r[named]) === fold(entity)).map((r) => Number(r[time])))].sort((a, b) => b - a);
     const now = times[0];
-    const live = rows.filter((r) => (time < 0 || Number(r[time]) === now) && Number.isFinite(Number(r[col])) && r[col] !== null && r[col] !== "");
+    const live = rows.filter((r) => within(r) && (time < 0 || Number(r[time]) === now) && Number.isFinite(Number(r[col])) && r[col] !== null && r[col] !== "");
     const valueOf = (name) => live.find((r) => fold(r[named]) === fold(name))?.[col];
     const mine = Number(valueOf(entity));
-    const when = now === null ? "" : ` in ${now}`;
+    const when = `${now === null ? "" : ` in ${now}`}${among}`;
     if (!Number.isFinite(mine)) throw new Error(`the data no longer holds ${entity}'s ${columns[col].name}${when}`);
     const others = live.filter((r) => fold(r[named]) !== fold(entity)).map((r) => Number(r[col]));
     if (shape === "maximum" && others.some((v) => v > mine)) throw new Error(`the data no longer makes ${entity} the highest ${columns[col].name}${when} (${mine} against ${Math.max(...others)})`);
@@ -1434,7 +1448,7 @@ export function claimCheck(here) {
       if (Number.isFinite(theirs) && (less ? !(mine < theirs) : !(mine > theirs)))
         throw new Error(`the data no longer puts ${entity} ${less ? "below" : "above"} ${versus} on ${columns[col].name}${when} (${mine} against ${theirs})`);
     }
-  };
+  }, { byKit: true });
 }
 
 /** Where in beat.mjs a load error was thrown, as "line N: <source>", read from the error's stack. */
