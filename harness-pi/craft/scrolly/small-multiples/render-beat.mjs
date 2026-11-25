@@ -28,6 +28,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { DirectedMultiplesScrolly } from "./DirectedMultiplesScrolly.tsx";
+import { gainAxis } from "./multiples-drive.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, figureRefusal } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
@@ -98,10 +99,7 @@ await refusing(HERE, async () => {
   const highestStart = panels.reduce((a, b) => (b.from > a.from ? b : a));
 
   // The scatter's gain axis: a round top just above the largest gain, ticks on a nice step under it.
-  const yMax = Math.ceil(biggest.delta / 10) * 10 || 10;
-  const yStep = niceStep(yMax / 3.2);
-  const yTicks = [];
-  for (let t = 0; t <= yMax + 1e-9; t += yStep) yTicks.push(t);
+  const { yMax, yTicks } = gainAxis(biggest.delta);
   const xTicks = [0, 50, 100];
 
   const view = (p) => ({ name: p.name, from: p.from, to: p.to, delta: p.delta });
@@ -257,10 +255,3 @@ await refusing(HERE, async () => {
     },
   });
 });
-
-/** 1, 2, 2.5 or 5 × a power of ten, the first at or above `raw`. */
-function niceStep(raw) {
-  const p = 10 ** Math.floor(Math.log10(raw));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw - 1e-9) return m * p;
-  return 10 * p;
-}

@@ -12,6 +12,41 @@
 // EVERYTHING IS LAID OUT IN THE READER'S PIXELS on each paint: six panels a row on a wide stage, four on a narrow
 // one; one scale, 0 to 100 %, for every panel's bars.
 
+/** The fitted line over the levels the panels have, not the whole 0–100 axis, and inside the gain axis 0..yMax:
+ * [x1, y1, x2, y2] in data units. */
+export function fitSpan(panels, [slope, intercept], yMax) {
+  const xs = panels.map((p) => p.from);
+  let lo = Math.min(...xs);
+  let hi = Math.max(...xs);
+  if (slope !== 0) {
+    const at = (y) => (y - intercept) / slope;
+    const [a, b] = [at(0), at(yMax)].sort((m, k) => m - k);
+    lo = Math.max(lo, a);
+    hi = Math.min(hi, b);
+  }
+  return [lo, intercept + slope * lo, hi, intercept + slope * hi];
+}
+
+/** Where a name beside its point starts: to the right, unless that runs off the stage or over another point. */
+export function besideX(dotX, dotY, nameW, nameH, SW, others) {
+  const right = dotX + 8;
+  const left = dotX - 8 - nameW;
+  const covers = (x0) => others.some((o) => o.x >= x0 - 4 && o.x <= x0 + nameW + 4 && Math.abs(o.y - dotY) <= nameH / 2 + 4);
+  if (right + nameW > SW) return left;
+  return covers(right) && !covers(left) && left >= 0 ? left : right;
+}
+
+/** The scatter's gain axis: ticks on a round step, the top the first of them at or above the largest gain. */
+export function gainAxis(largest) {
+  const raw = largest / 3;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw - 1e-9) ?? 10 * p;
+  const yMax = Math.ceil(largest / step - 1e-9) * step || 10;
+  const yTicks = [];
+  for (let k = 0; k * step <= yMax + 1e-9; k++) yTicks.push(Number((k * step).toPrecision(12)));
+  return { yMax, yTicks };
+}
+
 export function applyMultiplesState(root, state, context) {
   const carrier = root.querySelector("[data-multiples]");
   if (!carrier) return;
@@ -56,8 +91,8 @@ export function applyMultiplesState(root, state, context) {
   c.axesGroup.setAttribute("opacity", String(axesOn));
   set(c.xAxis, { x1: sx0, x2: sx1, y1: sy1, y2: sy1 });
   set(c.yAxis, { x1: sx0, x2: sx0, y1: sy0, y2: sy1 });
-  const [slope, intercept] = c.fit;
-  set(c.fitLine, { x1: px(0), y1: py(intercept), x2: px(100), y2: py(intercept + slope * 100) });
+  const [fx1, fy1, fx2, fy2] = fitSpan(c.panels, c.fit, c.axes.yMax);
+  set(c.fitLine, { x1: px(fx1), y1: py(fy1), x2: px(fx2), y2: py(fy2) });
   for (const t of c.xTicks) Object.assign(t.node.style, { left: `${px(t.value)}px`, top: `${sy1 + 4}px`, transform: "translateX(-50%)", opacity: String(axesOn) });
   for (const t of c.yTicks) Object.assign(t.node.style, { left: `${sx0 - 6}px`, top: `${py(t.value)}px`, transform: "translate(-100%, -50%)", opacity: String(axesOn) });
   Object.assign(c.xName.style, { left: `${sx1}px`, top: `${sy1 + c.tickH + 6}px`, transform: "translateX(-100%)", opacity: String(axesOn) });
@@ -91,8 +126,9 @@ export function applyMultiplesState(root, state, context) {
     const nameW = p.name.offsetWidth;
     const fit = Math.min(1, (cellW - 8) / nameW);
     const shrink = lerp(fit, 1, scatter);
-    const besideX = dotX + 8 + nameW > SW ? dotX - 8 - nameW : dotX + 8;
-    const nameX = lerp(left - (nameW * shrink) / 2, besideX, scatter);
+    const others = c.panels.filter((q) => q !== p).map((q) => ({ x: px(q.from), y: py(q.to - q.from) }));
+    const beside = besideX(px(p.from), py(p.to - p.from), nameW, c.nameH, SW, others);
+    const nameX = lerp(left - (nameW * shrink) / 2, beside, scatter);
     const nameY = lerp(top, dotY - c.nameH / 2, scatter);
     Object.assign(p.name.style, { left: `${nameX}px`, top: `${nameY}px`, transform: `scale(${shrink})`, transformOrigin: "0 0", opacity: String(nameOn * (p.thread ? 1 : 1 - 0.65 * ends)) });
     Object.assign(p.delta.style, { left: `${left - p.delta.offsetWidth / 2}px`, top: `${baseY + 4}px`, opacity: String(grow * kept) });
