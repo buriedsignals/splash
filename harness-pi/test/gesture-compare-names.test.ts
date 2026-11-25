@@ -79,3 +79,27 @@ describe("a time compare's words name what sets its readings apart", () => {
     expect(fixOf(["2023 · France", "2022 · France"], "1,64 contre 1,60")).toEqual({ set: { index: 0, field: "note", value: "1,64 contre 1,60 (2022)" } });
   });
 });
+
+// sealed2-wp-world-rise (12B, 2026-11-25): "Europe is significantly higher than the world average." compared Europe
+// and the world in 2025 and stated no figure; GRAMMAR.md: a compare's note states the gap or ratio.
+describe("a compare's words state its readings", () => {
+  const points = ["World", "Europe"].flatMap((series, s) => [2024, 2025].map((t, k) => ({ series, t, key: String(t), value: s ? 32.4 + k * 0.2 : 26.8 + k * 0.2 })));
+  const model = timeModel({ variant: "line", points, lang: "en" });
+  const claim = { takeaway: "The world share reached 27.0 per cent in 2025.", unit: "%" };
+  const fixOf = (note: string) => {
+    try {
+      strictly(() => validateTime({ gestures: [{ do: "compare", marks: ["2025 · World", "2025 · Europe"], note }], model, format: "static", claim }));
+    } catch (error) {
+      if (error instanceof GestureRefusal) return error.fix;
+      throw error;
+    }
+  };
+
+  it("should refuse a note with no figure and write both readings into it", () => {
+    expect(fixOf("Europe is significantly higher than the world average.")).toEqual({ set: { index: 0, field: "note", value: "Europe is significantly higher than the world average (World 27.0, Europe 32.6)" } });
+  });
+
+  it("should accept a note that states both readings", () => {
+    expect(fixOf("World 27.0 against Europe 32.6")).toBeUndefined();
+  });
+});

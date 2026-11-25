@@ -702,6 +702,18 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       let read = String(g.note);
       for (const n of names) read = read.split(n).join(" ".repeat(n.length));
       const stated = figuresIn(read);
+      // sealed2-wp-world-rise (12B, 2026-11-25): "Europe is significantly higher than the world average." stated no
+      // figure; a compare's note states the readings it lays side by side (GRAMMAR.md, compare).
+      if (g.do === "compare" && !stated.length && marks.length === 2 && marks.every((m) => Number.isFinite(valueOf.get(m)))) {
+        // No connective word: the note may be in any language; a parenthesis reads in all of them.
+        const comma = /[àâçéèêëîïôûùüœ’]/i.test(`${claim.takeaway ?? ""}${g.note}`);
+        const say = (v) => { const s = Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(1); return comma ? s.replace(".", ",") : s; };
+        const label = (m) => { const r = rows.find((x) => x.name === m); return String(r?.series ?? r?.name ?? m); };
+        const fixed = `${String(g.note).trim().replace(/[.!]+$/, "")} (${marks.map((m) => `${label(m)} ${say(valueOf.get(m))}`).join(comma ? " ; " : ", ")})`;
+        throw new GestureRefusal(`gestures[${i}].note`, `"${g.note}" states no figure: a compare's note states the readings it sets side by side: write "${fixed}"`, {
+          set: { index: i, field: "note", value: fixed },
+        });
+      }
       const asPercent = [...percents, ...marks.map((m) => valueOf.get(m)), ...marks.flatMap((m) => claim.facts?.[m] ?? [])];
       // One power-of-ten scale for the whole note: the rows may be in tonnes and the note in Gt.
       const scale = SCALES.map((k) => ({ k, hits: stated.filter((n) => !n.percent && [...own, ...context].some((f) => matches(n, f * 10 ** k))).length }))

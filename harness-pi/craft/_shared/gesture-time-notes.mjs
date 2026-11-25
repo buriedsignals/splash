@@ -67,10 +67,14 @@ export function placeNoteBeside({ width, gap, lead, fontSize, plot, placed, line
   const boxOf = (c) => ({ left: c.x, right: c.x + c.width, top: c.y - fontSize, bottom: c.y + fontSize * 0.3 });
   let fallback = null;
   let chosen = null;
-  for (const step of VIDEO_STEPS) {
+  // Past the near steps, every lead up to the plot's edges before falling back onto a line: sealed2-wp-world-rise
+  // (12B, 2026-11-25) set a 470-px compare note on three lines when the space six leads above them was free.
+  const far = Number.isFinite(plot.bottom) ? Math.ceil((plot.bottom - plot.top) / lead) : 0;
+  const steps = [...VIDEO_STEPS, ...Array.from({ length: Math.max(0, far - 4) }, (_, k) => [-(k + 5), k + 5]).flat()];
+  for (const step of steps) {
     for (const dx of sides) {
       const c = { x: ax + dx, y: ay - gap + step * lead, width };
-      if (c.y - lead < plot.top || !clearOfNotes(c)) continue;
+      if (c.y - lead < plot.top || (Number.isFinite(plot.bottom) && c.y > plot.bottom) || !clearOfNotes(c)) continue;
       fallback ??= { dx, step };
       if (!crossesLine(lines, boxOf(c))) chosen = { dx, step };
       if (chosen) break;

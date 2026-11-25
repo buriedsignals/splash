@@ -97,7 +97,7 @@ describe("a still plate's one row", () => {
   const LIST = [
     { do: "highlight", mark: "Mazowieckie" },
     { do: "name", mark: "Mazowieckie", note: "Najwięcej łóżek całkowicie" },
-    { do: "compare", marks: ["Mazowieckie", "Śląskie"], note: "Śląskie ma wyższy wskaźnik" },
+    { do: "compare", marks: ["Mazowieckie", "Śląskie"], note: "Śląskie ma wyższy wskaźnik: 405" },
     { do: "compare", marks: ["Mazowieckie", "Łódzkie"] },
   ];
   const compose = (list: object[]) => () => composeStatic({ gestures: validateGestures({ gestures: list, rows: PL, family: "length", format: "static", claim }).gestures, rows: PL, format: (v: number) => String(Math.round(v)) });

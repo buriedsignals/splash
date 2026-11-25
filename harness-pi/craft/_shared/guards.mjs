@@ -418,6 +418,11 @@ export function assertNumbers(entries, label = "values") {
 
 /** Value labels a reader can tell apart (a per-resident rate once printed 0,004 on every bar). */
 export function assertLegibleLabels(values, format, drawn = values) {
+  // sealed2-wp-world-rise (12B, 2026-11-25): format() replaced the decimal point with a space and printed "27 0".
+  // A space before one or two digits never groups thousands.
+  const spaced = drawn.find((v) => /\d[   ]\d{1,2}(?!\d)/.test(String(format(v))));
+  if (spaced !== undefined)
+    throw new Error(`format() prints ${spaced} as "${format(spaced)}": a space is not a decimal mark, and a reader takes it for two numbers. Print "${String(format(spaced)).replace(/(\d)[ \u00a0\u202f](\d{1,2})(?!\d)/, "$1.$2")}" (a point, or a comma in French): drop the .replace() that swaps the point for a space`);
   // Rows rounded before they are drawn: a 12B wrote Math.round(beds / population * 1000), every region became 4, and
   // the plate could no longer show the subject third.
   if (values.length >= 4 && values.every(Number.isInteger) && new Set(values).size * 2 <= values.length)

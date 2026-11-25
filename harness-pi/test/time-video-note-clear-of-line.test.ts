@@ -31,3 +31,15 @@ describe("a video note whose right side is crossed at every near distance", () =
     expect([n.dx, n.dy]).toEqual([-8 - 180, -8]);
   });
 });
+
+// sealed2-wp-world-rise (12B, Osaurus, 2026-11-25): a 470-px compare note at the series' last year found no place clear
+// of three rising lines within four leads, and was set on them; the space above the lines, six leads up, was free.
+describe("a long video note among lines crowded for four leads around its reading", () => {
+  // Lines left of the reading at (600, 300), every 20 px from y=150 to y=430: each band within four leads is crossed.
+  const crowded = Array.from({ length: 15 }, (_, k) => [[0, 150 + k * 20], [600, 150 + k * 20]]);
+  it("should step further, clear of the lines, before falling back onto them", () => {
+    const wide = { ...opts, width: 470, plot: { left: 0, right: 620, top: 0, bottom: 500 }, placed: [], lines: crowded, ax: 600, ay: 300 };
+    const n = placeNoteBeside(wide);
+    expect(crossesLine(crowded, { left: 600 + n.dx, right: 600 + n.dx + 470, top: 300 + n.dy - 24, bottom: 300 + n.dy + 24 * 0.3 })).toBe(false);
+  });
+});
