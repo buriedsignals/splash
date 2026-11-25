@@ -285,6 +285,19 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   // (sealed-itu-least-connected, 12B, 2026-11-23) and was offered its own note as the fix, three times.
   const ownShares = additive && rows.length > 1 && rows.every((r) => r.value >= 0 && r.value <= 100) && rows.reduce((t, r) => t + r.value, 0) > 100.5
     && SHARE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
+  // Parts of one whole (a stack's cells for one country: "France · Gaz") do add: they share a key, group or series.
+  const oneWholeOf = (ms) => ["key", "group", "series"].some((k) => ms.every((m) => {
+    const r = rows.find((x) => x.name === m) ?? {}, r0 = rows.find((x) => x.name === ms[0]) ?? {};
+    return r[k] !== undefined && String(r[k]) === String(r0[k]);
+  }));
+  // A sum of shares stated as their range: the words that call it a sum go with it (sealed2-wp-rwanda-top, 12B,
+  // 2026-11-25: "The next nine countries combined: 45.5–55.7 %").
+  const SUM_WORDS = /\s*(?<![\p{L}])(combined|together|altogether|in total|in all|cumul\p{L}*|ensemble|au total|zusammen|insgesamt|łącznie|razem)(?![\p{L}])/giu;
+  const asRange = (note, n, marks) => {
+    const vs = marks.map((m) => rows.find((r) => r.name === m)?.value).filter(Number.isFinite);
+    const range = `${formatLike(n, Math.min(...vs))}\u2013${formatLike(n, Math.max(...vs))}`;
+    return (note.slice(0, n.index).replace(SUM_WORDS, "") + range + note.slice(n.index + n.raw.length).replace(SUM_WORDS, "")).replace(/\s+([:,.])/g, "$1");
+  };
   // An empty note is no note: told to drop a note, a 12B wrote note: "" and was refused for it three times over.
   // A note is one line of type: told its note was too wide, a 12B broke it with newlines, and every family then refused
   // U+000A for 25 turns (gx-beeswarm video, mvg89).
@@ -528,10 +541,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     // A compare of one row with several lays their sum under it: Macao's fertility rate against the sum of seven others'
     // (6.53), a dark bar that measures nothing (sealed2-fr-korea-lowest run h, 12B, 2026-11-24).
     const against = [...marks.slice(1), ...of].filter((m) => m !== marks[0]);
-    if (g.do === "compare" && rate && against.length > 1) {
+    // Shares of their own bases have no sum either: Rwanda laid over the next nine's 448.3 % (sealed2-wp-rwanda-top).
+    const sharesApart = ownShares && !oneWholeOf([marks[0], ...against]);
+    if (g.do === "compare" && (rate || sharesApart) && against.length > 1) {
       const rest = Object.fromEntries(Object.entries(g).filter(([k]) => !["mark", "marks", "of"].includes(k)));
       const pair = [marks[0], against[0]];
-      throw new GestureRefusal(`gestures[${i}].marks`, `the measure is a rate, and a compare with several rows lays their sum, which a rate does not have: compare ${marks[0]} with one row, marks: [${pair.map((m) => JSON.stringify(m)).join(", ")}]`, {
+      throw new GestureRefusal(`gestures[${i}].marks`, `the measure is ${rate ? "a rate" : "a share of each row's own base"}, and a compare with several rows lays their sum, which ${rate ? "a rate does" : "shares do"} not have: compare ${marks[0]} with one row, marks: [${pair.map((m) => JSON.stringify(m)).join(", ")}]`, {
         set: g.of === undefined && !("mark" in g) ? { index: i, field: "marks", value: pair } : { index: i, value: { ...rest, marks: pair } },
       });
     }
@@ -701,13 +716,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         const changes = n.raw.startsWith("+") ? [...own, ...context.slice(0, context.length - facts.length)].map((f) => f * 10 ** scale) : figures;
         const pool = n.percent ? asPercent : changes.filter((f) => !gapPercents.some((p) => Math.abs(p * 10 ** scale - f) < 1e-9));
         // Parts of one whole (a stack's cells for one country: "France · Gaz") do add: they share a key, group or series.
-        const rowOf = (m) => rows.find((r) => r.name === m) ?? {};
-        const oneWhole = ["key", "group", "series"].some((k) => marks.every((m) => rowOf(m)[k] !== undefined && String(rowOf(m)[k]) === String(rowOf(marks[0])[k])));
+        const oneWhole = oneWholeOf(marks);
         if (ownShares && !oneWhole && g.do === "bracket" && marks.length > 1 && matches(n, sumOf(marks))) {
-          const vs = marks.map((m) => valueOf.get(m));
-          const lo = formatLike(n, Math.min(...vs));
-          const hi = formatLike(n, Math.max(...vs));
-          const fixed = g.note.slice(0, n.index) + `${lo}\u2013${hi}` + g.note.slice(n.index + n.raw.length);
+          const fixed = asRange(g.note, n, marks);
           throw new GestureRefusal(
             `gestures[${i}].note`,
             `states ${n.raw}, the sum of ${marks.length} rows that are each a share of their own base: shares of different places do not add up — state their range instead: write "${fixed}"`,
@@ -774,6 +785,14 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on`,
             { set: { index: i, field: "note", value: undefined } },
           );
+        // Shares of their own bases: the bracket's figure is their range, never the sum it would offer next and then refuse
+        // (sealed2-wp-rwanda-top, 12B, 2026-11-25: "448.3 %" offered, then refused as a sum of shares).
+        if (ownShares && family === "length" && !ofWhole && g.do === "bracket" && marks.length > 1 && !oneWholeOf(marks) && !n.sign) {
+          const fixed = asRange(g.note, n, marks);
+          throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw}, but ${marks.length} rows that are each a share of their own base add up to no figure: state their range instead: write "${fixed}"`, {
+            set: { index: i, field: "note", value: fixed },
+          });
+        }
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);
         // The nearest drawn figure, when another figure of the note already reads it, only repeats that one: a list of
         // seven false rates was rewritten into five 0.72s, still false (sealed2-fr-korea-lowest run i). The note goes.
