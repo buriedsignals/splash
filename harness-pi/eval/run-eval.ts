@@ -55,6 +55,16 @@ export function layIn(seed: string, storyDir: string, from: string) {
   }
 }
 
+/** A stop to run-eval stops its run: an orphaned cli.ts kept talking to the server, and its turns had the next run's
+ * classifier calls cancelled (sealed2-fr-europe-lowest runs 6 and 7, Osaurus, 2026-11-25). */
+export function forwardStop(child: { kill(signal?: number | NodeJS.Signals): void }) {
+  for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const)
+    process.on(signal, () => {
+      child.kill(signal);
+      process.exit(128 + (signal === "SIGINT" ? 2 : signal === "SIGHUP" ? 1 : 15));
+    });
+}
+
 /**
  * @param seed a kept run whose storyboard to start from: its STORYBOARD.md, PALETTE.md, DIRECTION.md and beat data.json
  *             are laid into a freshly staged story, so the driver resumes at craft. The storyboard is most of a run's
@@ -91,6 +101,7 @@ export async function evaluate(story: string, arm: string, out: string, variant 
   );
   // A cap per run (SPLASH_RUN_CAP_MIN, measurement only): a run stuck in a refusal loop is a failed run, and one
   // 40-minute stall once held up a whole batch.
+  forwardStop(child);
   const cap = Number(process.env.SPLASH_RUN_CAP_MIN ?? 0);
   const timer = cap > 0 ? setTimeout(() => child.kill(), cap * 60_000) : undefined;
   const report = await new Response(child.stdout).text();
