@@ -1202,6 +1202,12 @@ slots:
     dialogue.lastJournalist = "Landscape.";
     const res = await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "size", value: "landscape" });
     expect(JSON.stringify(res)).toMatch(/survey of other subjects.*record_subject/);
+    // sealed2-fr-europe-lowest run 12 (Qwen3.5-9B on Osaurus, 2026-11-25): told to "propose ONE other angle … to the
+    // journalist", it asked them four times and got four "No, thank you.".
+    expect(JSON.stringify(res)).toMatch(/survey of other subjects is open — it is yours to record, not a question for the journalist: call record_subject/);
+    // Then, told only "recorded 1 surveyed subject(s)", it asked the journalist the intent already recorded.
+    const done = await call(storyboardTools(bases, dialogue).recordSubject, { id: "porto-share", learns: "Porto carries a fifth of the trips.", medium: "chart", format: "static" });
+    expect(JSON.stringify(done)).toMatch(/recorded 1 surveyed subject\(s\) in SUBJECTS\.md\. Gate 2 can close: every field is recorded/);
   });
 });
 
@@ -1474,5 +1480,71 @@ describe("a takeaway the desk rewrote", () => {
     dialogue.lastJournalist = `My corrected takeaway is: ${corrected}`;
     await call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: corrected });
     expect(meta().takeaway).toBe(corrected);
+  });
+});
+
+// sealed2-fr-europe-lowest run 12 (Qwen3.5-9B on Osaurus, 2026-11-25): the takeaway gave two countries' fertility rates,
+// the student gave need 1 (locate places), and the menu offered Locator and Proportional symbol; the journalist's pick,
+// circles sized by a rate, is what the need table says to remove when "the data is a rate attached to an area".
+describe("map candidates for a rate", () => {
+  function mapStory(takeaway: string, column = "fertility_rate") {
+    const source = join(bases.storyDir, "source");
+    writeFileSync(
+      join(source, "profile.json"),
+      JSON.stringify({
+        rowCount: 4,
+        columns: [
+          { name: "entity", type: "text", missing: 0, distinct: 4 },
+          { name: "code", type: "text", missing: 0, distinct: 4 },
+          { name: column, type: "number", missing: 0, distinct: 4, min: 0.98, max: 1.8 },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(bases.storyDir, "STORYBOARD.md"),
+      `---
+takeaway: "${takeaway}"
+slots:
+  - id: 1
+    medium: map
+    format: static
+    reachable: yes
+    intent: "Comparison between places"
+---
+`,
+    );
+    return storyboardTools(bases, dialogue);
+  }
+  const rate = "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.";
+
+  it("should refuse to locate places when the takeaway states their values, naming the need that compares them", async () => {
+    await expect(call(mapStory(rate).showCandidates, { slot: "1", need: "1" })).rejects.toThrow(
+      /takeaway states values[^]*need: 2 \(compare named regions\)/,
+    );
+  });
+
+  it("should still locate places when the takeaway states no value", async () => {
+    await call(mapStory("The five sites of the 2023 floods lie along one river.", "sites").showCandidates, { slot: "1", need: "1" });
+    expect(meta().slots[0].candidates[0]).toBe("Locator");
+  });
+
+  it("should leave out of the menu a type the need table removes for a rate", async () => {
+    await call(mapStory(rate).showCandidates, { slot: "1", need: "2" });
+    expect(meta().slots[0].candidates).not.toContain("Proportional symbol (symbol / bubble map)");
+  });
+
+  it("should read a rate from the takeaway's words when the column's name says nothing", async () => {
+    await call(mapStory("In 2023 Ukraine had 0.98 children per woman, Malta 1.10.", "births").showCandidates, { slot: "1", need: "2" });
+    expect(meta().slots[0].candidates).not.toContain("Proportional symbol (symbol / bubble map)");
+  });
+
+  it("should read a rate from the column's name when the takeaway says nothing", async () => {
+    await call(mapStory("In 2023 Ukraine stood at 0.98, Malta at 1.10.").showCandidates, { slot: "1", need: "2" });
+    expect(meta().slots[0].candidates).not.toContain("Proportional symbol (symbol / bubble map)");
+  });
+
+  it("should keep proportional symbols for a count", async () => {
+    await call(mapStory("Lisbon carried 231 million trips in 2023, Porto 96 million.", "trips").showCandidates, { slot: "1", need: "2" });
+    expect(meta().slots[0].candidates).toContain("Proportional symbol (symbol / bubble map)");
   });
 });

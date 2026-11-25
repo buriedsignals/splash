@@ -195,6 +195,19 @@ function sameTreatment(a: string, b: string, medium: string): boolean {
   }
 }
 
+/** The numbers a sentence states, years left out. */
+export function statedValues(sentence: string): string[] {
+  return [...sentence.matchAll(/(?<![\d.,])\d+(?:[.,]\d+)?(?![\d])/g)]
+    .map((m) => m[0])
+    .filter((n) => !(/^\d{4}$/.test(n) && Number(n) >= 1800 && Number(n) <= 2100));
+}
+
+/** A value read per something — a rate, a share, a ratio — by the takeaway's words or a measure column's name. */
+export function isRate(takeaway: string, profile: { columns?: { name: string; type: string }[] }): boolean {
+  if (/\brates?\b|\bper\b|%|\bpercent|\bshares?\b|\bratios?\b|\btaux\b|\bpar (?:habitant|femme|personne|enfant)/i.test(takeaway)) return true;
+  return (profile.columns ?? []).some((c) => c.type === "number" && /rate|ratio|share|pct|percent|per_|_per\b|taux/i.test(c.name));
+}
+
 /** The need is the student's one decision (chart-choice redesign, item 19); the journalist answered the family already. */
 const NEED_IS_YOURS = "the need is yours to give, read from the confirmed takeaway: do not ask the journalist";
 
@@ -488,8 +501,11 @@ export function storyboardTools(
 
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */
   function rankedForNeed(need: ReturnType<typeof readNeeds>[number], family: string, medium: string, id: string) {
+    // A row the table removes when "the data is a rate" stays off a rate's menu: run 12 drew circles sized by a fertility rate.
+    const rate = isRate(storyTakeaway(), JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8")));
     const typed = (rows: typeof need.rows) =>
       rows.flatMap((r) => {
+        if (rate && /\brate\b/i.test(r.not)) return [];
         try {
           const type = canonicalTreatment(r.name, medium);
           return drawable(type, id) ? [{ type, why: r.use }] : [];
@@ -519,12 +535,15 @@ export function storyboardTools(
     return [lead, second ?? { type: alt ?? lead.type, why: "a different way of seeing the same values" }];
   }
 
+  const storyTakeaway = () => String(parseStoryboard(readFileSync(path, "utf8")).meta.takeaway ?? "");
+
   const status = async () => {
     await dropUnsizedSizes(path);
     const { meta } = parseStoryboard(readFileSync(path, "utf8"));
     const gaps = gapsForModel(answeredGaps(checkStoryboard(meta), dialogue)).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
     if (!gaps.length && !existsSync(join(bases.storyDir, "SUBJECTS.md")))
-      gaps.push("the survey of other subjects is open — propose ONE other angle this data supports to the journalist, then record it with record_subject");
+      // Run 12 (Qwen3.5-9B, 2026-11-25), told to propose an angle "to the journalist", asked them four times.
+      gaps.push("the survey of other subjects is open — it is yours to record, not a question for the journalist: call record_subject with ONE other angle this data supports that the takeaway does not use, then tell the journalist in one line what you recorded");
     return gaps.length
       ? `Still open (${gaps.length}): ${gaps.slice(0, 4).join(" | ")}${exchange ? stepText(exchange, gaps[0], delivered) : ""}`
       : "Gate 2 can close: every field is recorded.";
@@ -940,6 +959,11 @@ export function storyboardTools(
             : `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`);
         const picked = resolveNeed(family, need);
         if (!picked) throw new Error(`need must be one of: ${needMenu(family)} — give ONE number, the need this story's reader must see`);
+        // Locating draws positions only; a takeaway that states the places' values asks to compare them (run 12).
+        const compare = needsFor(family).find(({ need: n }) => n.title === "compare named regions");
+        const values = statedValues(storyTakeaway());
+        if (picked.title === "locate places" && compare && values.length)
+          throw new Error(`need ${need} (locate places) draws where places are, with no value, but the takeaway states values (${values.slice(0, 3).join(", ")}): a value that works: need: ${compare.n} (compare named regions)`);
         candidates = rankedForNeed(picked, family, medium, slot);
       } else if (family && !candidates.some((c) => journalistNamed(c.type, medium)))
         // Types are the journalist's to name; otherwise the student's one decision is the need, and code ranks.
@@ -1077,7 +1101,8 @@ export function storyboardTools(
       const next = [...surveyed.filter((s) => s.id !== subject.id), subject];
       await recordSurveyedSubjects({ storyDir: bases.storyDir, subjects: next });
       surveyed.splice(0, surveyed.length, ...next);
-      return text(`recorded ${surveyed.length} surveyed subject(s) in SUBJECTS.md.`);
+      // Told only what it recorded, run 12 asked the journalist an intent already recorded.
+      return text(`recorded ${surveyed.length} surveyed subject(s) in SUBJECTS.md.${existsSync(path) ? ` ${await status()}` : ""}`);
     },
   });
 
