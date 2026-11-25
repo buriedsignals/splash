@@ -240,6 +240,27 @@ describe("scripted journalist, a refusal the server takes back", () => {
   });
 });
 
+describe("scripted journalist, two refusals the server takes back", () => {
+  // Run 4 of sealed2-fr-europe-lowest (Qwen, 2026-11-25): the one retry, 5 s later, was cancelled too.
+  it("should keep asking past a second refusal", async () => {
+    let calls = 0;
+    const flaky = Bun.serve({
+      port: 0,
+      fetch: () =>
+        ++calls <= 2
+          ? Response.json({ error: { message: "The operation couldn’t be completed. (Swift.CancellationError error 1.)" } }, { status: 500 })
+          : Response.json({ choices: [{ message: { content: "takeaway" } }] }),
+    });
+    try {
+      const j = scriptedJournalist({ takeaway: "In 2023 Ukraine had the lowest rate." }, { server: flaky.url.origin, timeoutMs: 2000, refusalPauseMs: 0 });
+      j.phase = "framing";
+      expect(await j.answer("If the reader keeps only one sentence, which one?")).toBe("In 2023 Ukraine had the lowest rate.");
+    } finally {
+      flaky.stop(true);
+    }
+  });
+});
+
 describe("scripted journalist, a medium the desk recommends", () => {
   // sealed2-fr-korea-lowest (12B, Osaurus, 2026-11-24): the desk recommended a chart in prose, citing the takeaway;
   // read as a takeaway proposal, it drew "No. My takeaway is: …" and the storyboard looped for its whole 20 minutes.

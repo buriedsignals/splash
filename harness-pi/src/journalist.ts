@@ -89,7 +89,7 @@ export function classifierModel(env: Record<string, string | undefined>): string
 
 export function scriptedJournalist(
   sheet: Sheet,
-  { server = LOCAL_SERVER, timeoutMs = 120_000, refusalPauseMs = 5_000 } = {},
+  { server = LOCAL_SERVER, timeoutMs = 120_000, refusalPauseMs = 20_000 } = {},
 ): Journalist & {
   log: { said: string; key: string; answer: string }[];
 } {
@@ -143,8 +143,9 @@ export function scriptedJournalist(
           .catch(() => ({}))) as Body;
       let body = await classify();
       // Osaurus cancels a request while it swaps models ("Swift.CancellationError", sealed2-fr-europe-lowest on Qwen,
-      // 2026-11-25): a refusal is asked once more after a pause, and only a second refusal stops the run.
-      if (body.error) {
+      // 2026-11-25), and one retry 5 s later was cancelled too: a refusal is asked twice more after a pause, and only
+      // a third refusal stops the run.
+      for (let retry = 0; body.error && retry < 2; retry++) {
         await Bun.sleep(refusalPauseMs);
         body = await classify();
       }
