@@ -1701,6 +1701,23 @@ function overlaps(a, b) {
 // claimed (this only matters for the SUPERLATIVE_SINCE_RE / SINCE_EN_RE overlap in practice — the
 // two require different keyword sets, "lowest/highest" versus "less/more", so real double-matches
 // are rare, but a takeaway is free-text and this keeps the output to one claim per phrase).
+// Shape 10 — "<X> … (more than|less than|nearly|about|…) (twice|double|half|N times) (as many … as|of|that of)? <Y>".
+const RATIO_NUMBER_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const RATIO_RE =
+  /\b(more than|over|at least|less than|under|nearly|almost|about|roughly|around|some)?\s*\b(twice|double|half|(?:two|three|four|five|six|seven|eight|nine|ten|\d+(?:\.\d+)?)\s+times)\b(?:\s+(?:as\s+\p{L}+\s+(?:\p{L}+\s+)?as|of|that\s+of|the\s+\p{L}+\s+of))?\s+(\p{Lu}[\p{L}-]+(?:\s\p{Lu}[\p{L}-]+)*)/gu;
+/** Relative tolerance of a ratio written without "more than"/"less than": "twice" for 2.23 is honest rounding. */
+const RATIO_TOLERANCE = 0.15;
+
+function ratioFactorOf(word) {
+  const w = String(word).toLowerCase();
+  if (w === "twice" || w === "double") return 2;
+  if (w === "half") return 0.5;
+  const n = w.replace(/\s+times$/, "");
+  if (n in RATIO_NUMBER_WORDS) return RATIO_NUMBER_WORDS[n];
+  const v = Number(n);
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
 function extractComparisons(text) {
   const found = [];
 
@@ -2013,6 +2030,28 @@ function extractComparisons(text) {
         { extreme: foreignExtremeOf(m[2]), polarWord: foreignPolarOf(m[2]), rank: m[1] ? m[1].toLowerCase() : null },
       );
     }
+  }
+
+  // Shape 10 — a RATIO between two named entities. The entity it is about is the nearest capitalised name before the
+  // marker in its own sentence; `resolveRatio` reads which of the candidates the table holds.
+  for (const m of text.matchAll(RATIO_RE)) {
+    const factor = ratioFactorOf(m[2]);
+    if (factor === null) continue;
+    const before = sentenceAround(text, m.index, m.index + m[0].length);
+    const head = before.slice(0, Math.max(0, before.indexOf(m[0])));
+    const candidates = [...head.matchAll(/\p{Lu}[\p{L}-]+(?:['’]s)?/gu)].map((c) => c[0]).reverse();
+    found.push({
+      kind: "ratio",
+      qualifier: (m[1] ?? "").trim().toLowerCase(),
+      factor,
+      factorWord: m[2],
+      versus: m[3],
+      candidates,
+      entity: candidates[0] ?? null,
+      raw: m[0],
+      start: m.index,
+      end: m.index + m[0].length,
+    });
   }
 
   return found;
@@ -2681,6 +2720,8 @@ function resolveComparison(item, profile, text) {
     };
   }
 
+  if (item.kind === "ratio") return resolveRatio(item, profile, claim, columns, sentence);
+
   if (item.kind === "first-time") {
     return { claim, verdict: "unverifiable", detail: "\"first time\" claims are not mechanically checked" };
   }
@@ -2943,6 +2984,63 @@ function resolveComparison(item, profile, text) {
 // row and reading its value against the column's extreme — there is no aggregate-only shortcut
 // for this shape the way there is for shape 9's "combined" claim (see resolveCombined): knowing
 // the column's max says nothing about whether the NAMED entity is the one holding it.
+/** Shape 10: reads both named entities' values in the one period the sentence names, and decides the ratio it states. */
+function resolveRatio(item, profile, claim, columns, sentence) {
+  const refused = refusedColumnNote(columns);
+  const rows = Array.isArray(profile.rows) ? profile.rows : null;
+  if (!rows || rows.length === 0)
+    return { claim, verdict: "unverifiable", detail: `a ratio between two entities needs their rows, and no frozen table was handed to this check${refused}` };
+  const chosen = chooseValueColumn(columns, sentence);
+  const valueColumn = chosen.column;
+  if (!valueColumn) return { claim, verdict: "unverifiable", detail: `${chosen.refusal}${refused}` };
+  const panel = panelShapeOf(columns, rows);
+  let scope = rows;
+  let within = "";
+  if (panel.isPanel && panel.entityColumn && panel.periods > 1) {
+    const anchor = periodAnchorIn(sentence, panel, rows, claim);
+    if (anchor === null)
+      return {
+        claim,
+        verdict: "unverifiable",
+        detail: `this frozen table carries one row per "${panel.entityColumn.name}" per "${panel.periodColumn.name}", and this sentence names no single "${panel.periodColumn.name}" the table holds — name the period, and this ratio becomes decidable${refused}`,
+      };
+    scope = rows.filter((r) => Number(r[panel.periodColumn.name]) === anchor);
+    within = ` in "${panel.periodColumn.name}" ${anchor}`;
+  }
+  const one = (name) => {
+    const found = resolveEntityRows(scope, name);
+    return found.length === 1 ? Number(found[0][valueColumn.name]) : null;
+  };
+  const subject = item.candidates.find((c) => resolveEntityRows(scope, c).length > 0) ?? null;
+  const x = subject === null ? null : one(subject);
+  const y = one(item.versus);
+  if (subject === null || !Number.isFinite(x) || !Number.isFinite(y) || y === 0)
+    return {
+      claim,
+      verdict: "unverifiable",
+      detail: `could not read one value of column "${valueColumn.name}"${within} for each side of this ratio (${subject ?? "no subject found"} against ${item.versus})${refused}`,
+    };
+  const r = x / y;
+  const k = item.factor;
+  const q = item.qualifier;
+  const holds =
+    q === "more than" || q === "over"
+      ? r > k
+      : q === "at least"
+        ? r >= k * (1 - RATIO_TOLERANCE)
+        : q === "less than" || q === "under"
+          ? r < k
+          : q === "nearly" || q === "almost"
+            ? r >= k * (1 - RATIO_TOLERANCE) && r <= k * (1 + RATIO_TOLERANCE / 3)
+            : Math.abs(r - k) <= k * RATIO_TOLERANCE;
+  const ratioText = `${subject.replace(/['’]s$/, "")}'s ${x} against ${item.versus}'s ${y}${within} is ${Number(r.toFixed(2))} times`;
+  return {
+    claim,
+    verdict: holds ? "supported" : "contradicted",
+    detail: `${ratioText}, ${holds ? "which is" : "which is not"} "${claim}" (column "${valueColumn.name}")`,
+  };
+}
+
 function resolveSuperlative(item, profile, claim, columns, sentence) {
   const refused = refusedColumnNote(columns);
   const coverageColumn = findCoverageColumn(columns);
@@ -3821,7 +3919,7 @@ function shapeOfComparison(item) {
   if (item.kind === "superlative")
     return item.extreme === "max" ? "maximum" : item.extreme === "min" ? "minimum" : null;
   if (item.kind === "totality") return "total";
-  if (["since", "pair", "trend", "trend-unlinked", "combined", "ever", "ever-unanchored"].includes(item.kind))
+  if (["since", "pair", "trend", "trend-unlinked", "combined", "ever", "ever-unanchored", "ratio"].includes(item.kind))
     return "comparison";
   return null;
 }
