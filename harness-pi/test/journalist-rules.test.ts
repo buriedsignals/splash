@@ -426,3 +426,38 @@ describe("scripted journalist, a type the desk proposes as a yes/no question", (
     expect(await journalist({}).answer("Which treatment should we use for this slot?")).toBe("I don't know.");
   });
 });
+
+describe("scripted journalist, a size or producer the desk recommends", () => {
+  // sealed2-fr-europe-lowest run 6 (Qwen, Osaurus, 2026-11-25): "I recommend **landscape**" and "I recommend
+  // **Datawrapper**" read as a type recommendation drew "Yes." — the second against the sheet's "Custom.".
+  const journalist = () => {
+    reply = "confirm";
+    const j = scriptedJournalist(
+      { confirm: "Yes.", other: "I don't know.", size: "Landscape.", producer: "Custom." },
+      { server: server.url.origin },
+    );
+    j.phase = "storyboard";
+    return j;
+  };
+  it("should answer the sheet's size to a recommended size", async () => {
+    expect(
+      await journalist().answer(
+        "Now, what size would you like? I recommend **landscape** because it gives the reader enough horizontal space.",
+      ),
+    ).toBe("Landscape.");
+  });
+  it("should answer the sheet's producer to a recommended producer", async () => {
+    expect(
+      await journalist().answer(
+        "Now, for the producer choice: would you prefer **Datawrapper** or a **custom build**? I recommend **Datawrapper** because it is lightweight.",
+      ),
+    ).toBe("Custom.");
+  });
+  it("should answer the sheet's producer to a yes/no on the producer", async () => {
+    expect(
+      await journalist().answer(
+        "Would you like to proceed with **Datawrapper (choropleth)**, or would you still prefer a custom build?",
+      ),
+    ).toBe("Custom.");
+  });
+});

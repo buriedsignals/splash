@@ -205,6 +205,12 @@ export function scriptedJournalist(
         ? "publication"
         : /\blandscape\b[^?]*\bsquare\b[^?]*\bportrait\b/i.test(asked)
           ? "size"
+        // A size or a producer the desk recommends in bold is that question, not a type: "Yes." to "I recommend
+        // **Datawrapper**" replaced the sheet's "Custom." (sealed2-fr-europe-lowest run 6, Qwen, 2026-11-25).
+        : /\bsize\b/i.test(asked) && /\b(?:landscape|square|portrait)\b/i.test(asked)
+          ? "size"
+        : /\bdatawrapper\b/i.test(asked) && /\bcustom\b/i.test(asked)
+          ? "producer"
           : hand
             ? /compare/i.test(hand)
               ? "comparison"
