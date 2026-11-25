@@ -1493,6 +1493,46 @@ function offMonth(here, beat) {
   return null;
 }
 
+/**
+ * What a lookup on undefined or null missed, read from data.json. Run 12 of sealed2-fr-europe-lowest (Qwen3.5-9B, 2026-11-25)
+ * looked "UKR" up in entity — a code — then called toUpperCase() on the aggregates' empty codes; told only the columns, it
+ * stopped after three renders.
+ */
+function lookupHint(here, file, text) {
+  const dataPath = join(here, "data.json");
+  const failed = text.match(/\b(undefined|null) is not an object \(evaluating '([^']+)'\)/);
+  if (!failed || !existsSync(dataPath) || !existsSync(file)) return "";
+  let table;
+  try {
+    table = JSON.parse(readFileSync(dataPath, "utf8"));
+  } catch {
+    return "";
+  }
+  const columns = (table.columns ?? []).map((c) => c.name);
+  const rows = table.rows ?? [];
+  const label = columns.indexOf(table.columns?.find((c) => c.type === "text")?.name ?? columns[0]);
+  const empty = (v) => v === null || v === undefined || v === "";
+  if (failed[1] === "null") {
+    const field = failed[2].split(".").at(-2);
+    const at = columns.indexOf(field);
+    const blank = at < 0 ? [] : rows.filter((r) => empty(r[at]));
+    if (!blank.length) return "";
+    return `column "${field}" is empty on ${blank.length} of ${rows.length} rows (e.g. ${JSON.stringify(blank[0][label])}): skip them before reading it (.filter((r) => r[col("${field}")])).`;
+  }
+  const source = readFileSync(file, "utf8");
+  const said = [];
+  for (const [, field, literal] of source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)) {
+    const own = columns.indexOf(field);
+    const holds = columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
+    if (own >= 0 && holds.includes(field)) continue;
+    const line = holds.length
+      ? `"${literal}" is a value of column "${holds[0]}"${own >= 0 ? `, not of "${field}"` : ""}: compare it with r[col("${holds[0]}")].`
+      : `no cell of data.json is "${literal}": look the row up by a value data.json holds.`;
+    if (!said.includes(line)) said.push(line);
+  }
+  return said.slice(0, 3).join(" ");
+}
+
 /** Whether a beat reads data.json, itself or through a module beside it (the kit's `readTable` in series.mjs). */
 function readsData(here, source) {
   if (/data\.json/.test(source)) return true;
@@ -1515,7 +1555,8 @@ export async function importBeat(here) {
     {
       const text = errorText(error);
       const line = /\(beat\.mjs line \d+: /.test(text) ? "" : throwingLine(file, error);
-      throw new Error(`beat.mjs throws while loading: ${text}${line} — ${/data\.json/.test(text) ? "data.json is not a module to import from: read it as a file. " : ""}${readingHint(here)}`);
+      const missed = lookupHint(here, file, text);
+      throw new Error(`beat.mjs throws while loading: ${text}${line} — ${missed ? `${missed} ` : ""}${/data\.json/.test(text) ? "data.json is not a module to import from: read it as a file. " : ""}${readingHint(here)}`);
     }
     throw error;
   }

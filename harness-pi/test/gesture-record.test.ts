@@ -300,3 +300,41 @@ describe("the names a column-mapped kit draws", () => {
     expect(beatNames(beatWith())).toContain("Norway");
   });
 });
+
+// sealed2-fr-europe-lowest run 12 (Qwen3.5-9B on Osaurus, 2026-11-25): the beat looked "UKR" up in entity — it is a code —
+// and read ukr.fert on undefined; then called code.toUpperCase() on the aggregates' empty codes. Three renders, each told
+// the columns again, none told which column holds the value it looked for, or that some cells are empty.
+describe("a beat whose lookup finds no row", () => {
+  const coded = {
+    columns: [
+      { name: "entity", type: "text" },
+      { name: "code", type: "text" },
+      { name: "rate", type: "number" },
+    ],
+    rows: [["Ukraine", "UKR", 0.98], ["Malta", "MLT", 1.1], ["Africa", null, 4.1], ["Europe", null, 1.4]],
+  };
+  const read = `import { readFileSync } from "node:fs"; import { join } from "node:path";
+const t = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
+const rows = t.rows.map((r) => ({ entity: r[0], code: r[1], rate: r[2] }));`;
+  function beat(body: string) {
+    const { beatDir } = story("claimShape: none");
+    writeFileSync(join(beatDir, "data.json"), JSON.stringify(coded));
+    writeFileSync(join(beatDir, "beat.mjs"), `${read}\n${body}\nexport default { title: "t" };`);
+    return beatDir;
+  }
+
+  it("should name the column that holds the value the beat looked for", async () => {
+    const dir = beat(`const ukr = rows.find((r) => r.entity === "UKR");\nconst v = ukr.rate;`);
+    await expect(importBeat(dir)).rejects.toThrow(/"UKR" is a value of column "code", not of "entity"/);
+  });
+
+  it("should say when a value the beat looked for is in no column", async () => {
+    const dir = beat(`const x = rows.find((r) => r.entity === "Atlantis");\nconst v = x.rate;`);
+    await expect(importBeat(dir)).rejects.toThrow(/no cell of data\.json is "Atlantis"/);
+  });
+
+  it("should name the column with empty cells and a row that has one", async () => {
+    const dir = beat(`const codes = rows.map((r) => r.code.toUpperCase());`);
+    await expect(importBeat(dir)).rejects.toThrow(/column "code" is empty on 2 of 4 rows \(e\.g\. "Africa"\): skip them/);
+  });
+});
