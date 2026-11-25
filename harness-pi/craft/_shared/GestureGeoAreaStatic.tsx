@@ -553,8 +553,9 @@ export function GestureGeoAreaStatic({
         nodes.push(<rect key={`k${i}`} x={sx} y={rowTop} width={words.swatch - 1} height={axisBand.ascent} fill={classFill(i)} />);
         if (i > 0) {
           const floor = plate.floor === i;
+          // A row the key wraps to starts on a limit: centred on the column's edge, half of it would leave the plate.
           nodes.push(
-            <text key={`b${i}`} x={sx} y={rowTop + axisBand.ascent * 2 + 4} textAnchor="middle" {...line(axis)} fill={floor ? ink : mutedInk} fontWeight={floor ? 700 : axis.fontWeight}>
+            <text key={`b${i}`} x={sx} y={rowTop + axisBand.ascent * 2 + 4} textAnchor={j === 0 ? "start" : "middle"} {...line(axis)} fill={floor ? ink : mutedInk} fontWeight={floor ? 700 : axis.fontWeight}>
               {breakLabels[i - 1]}
             </text>,
           );
