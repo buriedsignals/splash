@@ -196,6 +196,16 @@ describe("storyboard tools", () => {
     expect(slot.reachable).toBe("yes");
   });
 
+  // sealed2-fr-france-italie (12B, 2026-11-25): "Un graphique." was refused as the medium chart, and the model
+  // spent four turns asking the journalist to confirm a word they had already said.
+  it("should record the medium chart when the journalist answers in their language", async () => {
+    const tools = storyboardTools(bases, dialogue);
+    dialogue.lastProposal = "Should this be a chart, a map, or an image?";
+    dialogue.lastJournalist = "Un graphique.";
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    expect(meta().slots[0].medium).toBe("chart");
+  });
+
   it("should record the format code when the model passes the journalist's words for it", async () => {
     const tools = storyboardTools(bases, dialogue);
     dialogue.lastJournalist = "A chart.";

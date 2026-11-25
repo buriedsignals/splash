@@ -720,6 +720,9 @@ export function storyboardTools(
         // The journalist named this treatment, in whatever spelling.
       } else if (field === "format" && answers.some((a) => formatCode(a) === value)) {
         // The journalist named this format in their words ("Scrollytelling."); the record is its code.
+      } else if (field === "medium" && MEDIUM_WORDS[value]?.test(dialogue.lastJournalist ?? "")) {
+        // The journalist named this medium in their language ("Un graphique."); the record is its code
+        // (sealed2-fr-france-italie, 12B, 2026-11-25: refused, four turns to confirm a word already said).
       } else if ((JOURNALIST_SLOT_FIELDS as readonly string[]).includes(field))
         assertJournalistOwns(field, value, dialogue);
       if (!allowedSlots.includes(slot)) {
