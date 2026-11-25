@@ -5,7 +5,7 @@ import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { codeFor, norm } from "./country-names.mjs";
-import { NUMBER_WORDS } from "./number-words.mjs";
+import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -316,7 +316,21 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       if (!shownAs.has(key)) shownAs.set(key, n.replace(/[\u00a0\u202f\u2009]/g, " "));
       return key;
     });
-    const claim = words(takeaway);
+    // Rows the takeaway lists by name are one set, stated by any of their names or by their count: "Six countries"
+    // shortens "…: Cuba, Nicaragua, Bolivia and Mexico, with Rwanda and the United Arab Emirates" (sealed2-wp-half-seats,
+    // 12B, 2026-11-25, dropped for 5 of 7 key words, and the plate printed the 32-word takeaway). Function words
+    // ("their", "with") carry no claim.
+    const table = existsSync(join(here, "data.json")) ? JSON.parse(readFileSync(join(here, "data.json"), "utf8")) : {};
+    const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const nameIn = (n, t) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(n)}(?![\\p{L}\\p{N}])`, "iu").test(String(t));
+    const names = [...new Set((table.rows ?? []).flat().filter((c) => typeof c === "string" && /\p{L}{2}/u.test(c)))];
+    const listed = names.filter((n) => nameIn(n, takeaway));
+    const set = listed.length >= 2 ? listed : [];
+    const nameWords = new Set(set.flatMap(words));
+    const functionWords = new Set(STOPWORDS[language] ?? STOPWORDS[languageOf(takeaway)] ?? []);
+    const claim = words(takeaway).filter((w) => !nameWords.has(w) && !functionWords.has(w));
+    const statesSet = (form) => set.length > 0 && (set.some((n) => nameIn(n, form)) || countWordsIn(form).includes(set.length) || numbers(form).includes(String(set.length)));
+    const keyCount = claim.length + (set.length ? 1 : 0);
     // Two years joined by a short word or a dash ("between 2000 and 2024", "1990–2023") frame the claim: the full form
     // carries that period and a shorter one may drop it. A lone year ("more than in 1990") is what the claim measures against.
     const period = new Set([...String(takeaway).matchAll(/(?<![\d.,])((?:19|20)\d{2})(?=([^\d]{1,8})((?:19|20)\d{2})(?!\d|[.,]\d))/g)].flatMap((m) => [m[1], m[3]]));
@@ -324,24 +338,24 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     const keeps = (form) => {
       const said = new Set(words(form).map(stem));
       const shown = numbers(form);
-      return figures.every((n) => shown.includes(n)) && (!claim.length || claim.filter((w) => said.has(stem(w))).length / claim.length >= 1 / 3);
+      return figures.every((n) => shown.includes(n)) && (!keyCount || (claim.filter((w) => said.has(stem(w))).length + (statesSet(form) ? 1 : 0)) / keyCount >= 1 / 3);
     };
     const forms = beat[title].map((f) => String(f ?? ""));
     const lost = forms.findIndex((f, i) => i > 0 && !keeps(f));
     if (lost > 0) {
       const kept = forms.filter((f, i) => i === 0 || keeps(f));
-      const need = Math.ceil(claim.length / 3);
+      const need = Math.ceil(keyCount / 3);
       const shown = numbers(forms[lost]);
       const missing = figures.filter((n) => !shown.includes(n));
       const said = new Set(words(forms[lost]).map(stem));
-      const has = claim.filter((w) => said.has(stem(w))).length;
+      const has = claim.filter((w) => said.has(stem(w))).length + (statesSet(forms[lost]) ? 1 : 0);
       const as = (ns) => ns.map((n) => shownAs.get(n) ?? n).join(", ");
       const why = missing.length ? `it leaves out ${as(missing)}` : `it keeps ${has} of the ${need} key words it needs`;
       // DROPPED, NOT REFUSED: the value that works is the title without the forms that lose the claim, so the code
       // applies it. Qwen3.5-9B rewrote the lost form's words render after render and never put 8 900 back (gx-dot-density
       // scrolly, mvq82 and mvq83); the note still says what a shorter form needs, for a beat that wants one.
       beat[title] = kept;
-      console.log(`NOTE — title: its form ${lost + 1}, "${norm(forms[lost])}", drops the takeaway's claim${figures.length ? ` (${as(figures)})` : ""}: ${why}, so it is not printed. A shorter form says the takeaway in fewer words: every number${figures.length ? ` (${as(figures)})` : ""} and at least ${need} of these words: ${claim.join(", ")}. The title prints: ${JSON.stringify(kept)}`);
+      console.log(`NOTE — title: its form ${lost + 1}, "${norm(forms[lost])}", drops the takeaway's claim${figures.length ? ` (${as(figures)})` : ""}: ${why}, so it is not printed. A shorter form says the takeaway in fewer words: every number${figures.length ? ` (${as(figures)})` : ""} and at least ${need} of these words: ${claim.join(", ")}${set.length ? `, and the ${set.length} rows it lists (a name or their count)` : ""}. The title prints: ${JSON.stringify(kept)}`);
     }
   };
   if (!STOPWORDS[language]) return claimKept();

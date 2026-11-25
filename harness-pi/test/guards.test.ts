@@ -504,6 +504,37 @@ describe("applyStoryboard", () => {
     );
   });
 
+  // sealed2-wp-half-seats scrolly (12B, 2026-11-25): "Six countries had women in at least half the seats in 2025" was
+  // dropped for keeping 5 of 7 key words, the six country names the takeaway lists and "their", "with" among them, and
+  // the plate printed the whole 32-word takeaway as its title. The listed rows are one set; a count states it.
+  const listed = (form: string) => {
+    const root = mkdtempSync(join(tmpdir(), "splash-short-"));
+    const dir = join(root, "beats", "1");
+    mkdirSync(dir, { recursive: true });
+    const takeaway = "Six places had women in at least half the seats of their parliament in 2025, four of them in the south: Alba, Brava, Corla and Delta, with Esto and the Fara Islands.";
+    writeFileSync(join(root, "STORYBOARD.md"), `---\ntakeaway: "${takeaway}"\n---\n`);
+    writeFileSync(join(dir, "data.json"), JSON.stringify({ columns: [{ name: "place" }, { name: "share" }], rows: [["Alba", 64], ["Brava", 56], ["Corla", 55], ["Delta", 51], ["Esto", 50], ["Fara Islands", 50], ["Gora", 49]] }));
+    const b = { title: [takeaway, form] };
+    const note = noteOf(() => applyStoryboard(b, dir));
+    return { title: b.title, note };
+  };
+
+  it("should keep a shorter form that counts the rows the takeaway lists", () => {
+    expect(listed("Six places had women in at least half the seats in 2025").title).toHaveLength(2);
+  });
+
+  it("should let the count stand for the listed rows", () => {
+    expect(listed("Six places reached half the seats in 2025").title).toHaveLength(2);
+  });
+
+  it("should still drop a form that neither counts nor names the listed rows", () => {
+    expect(listed("Places reached half the seats in 2025").title).toHaveLength(1);
+  });
+
+  it("should not ask for function words", () => {
+    expect(listed("Places reached half the seats in 2025").note).not.toMatch(/\b(their|with)\b,/);
+  });
+
   // gx-bullet web (Qwen3.5-9B, 2026-11-13): the credit line ended "· as of 2025-06-26" on a French plate.
   it("should date the credit in the story's language", () => {
     const root = mkdtempSync(join(tmpdir(), "splash-asof-"));
