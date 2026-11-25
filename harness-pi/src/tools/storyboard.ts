@@ -195,6 +195,29 @@ function sameTreatment(a: string, b: string, medium: string): boolean {
   }
 }
 
+/** The need is the student's one decision (chart-choice redesign, item 19); the journalist answered the family already. */
+const NEED_IS_YOURS = "the need is yours to give, read from the confirmed takeaway: do not ask the journalist";
+
+const HAND_GAP = /^(subject|comparison|limits|placement|credit) is missing$/;
+
+/**
+ * A hand gap whose question the last turn asked and the journalist answered: the answer is in hand, so the model is told
+ * to record it rather than to ask. sealed2-fr-europe-lowest run 10 (Qwen3.5-9B, 2026-11-25) re-read the article after the
+ * placement answer, twice, and never recorded it.
+ */
+function answeredGaps(gaps: string[], dialogue: Dialogue): string[] {
+  const answer = (dialogue.lastJournalist ?? "").trim();
+  const answered = (g: string) => {
+    const field = g.match(HAND_GAP)?.[1];
+    return field && answer && overlap(FIELD_QUESTIONS[field], dialogue.lastProposal ?? "") >= 0.5 ? field : null;
+  };
+  const now = gaps.filter((g) => answered(g)).map((g) => {
+    const field = answered(g)!;
+    return `${field} is missing — the journalist just answered it (${JSON.stringify(answer)}): record_hand ${field} with their words now, before anything else`;
+  });
+  return [...now, ...gaps.filter((g) => !answered(g))];
+}
+
 /** Splash's gap messages, with the ones the harness computes pointed at the tool that fills them. */
 export function gapsForModel(gaps: string[]): string[] {
   // A gap another record fills is noise while that record is open: stress-p (Qwen3.5-9B, 2026-11-13) read
@@ -211,6 +234,8 @@ export function gapsForModel(gaps: string[]): string[] {
       ? "grounding is missing — record_takeaway computes it when you record the journalist's takeaway"
       : /^language is missing/.test(g)
         ? `language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)`
+      : HAND_GAP.test(g) && FIELD_QUESTIONS[g.split(" ")[0]]
+        ? `${g.split(" ")[0]} is missing — ask the journalist "${FIELD_QUESTIONS[g.split(" ")[0]]}", end your turn, then record_hand ${g.split(" ")[0]} with their words`
       : /interaction is missing/.test(g)
         ? `${g.split(":")[0]}: interaction is missing — record_slot chosen records it from the journalist's choice`
         : /proves is missing/.test(g)
@@ -245,7 +270,7 @@ export function withNeedMenu(
   if (slot?.intent && !family)
     return `slot ${m![1]}: no treatment chosen — the journalist answered ${JSON.stringify(slot.intent)}: call show_candidates with family = the number of the family that answer names (${FAMILY_MENU}; 0 if it names none), then with need`;
   return family
-    ? `slot ${m![1]}: no treatment chosen — call show_candidates with need = the number of what the reader must see (${needMenu(family)}); show its menu as it returns, then record_slot ${m![1]} chosen with the journalist's pick`
+    ? `slot ${m![1]}: no treatment chosen — call show_candidates with need = the number of what the reader must see (${needMenu(family)}): ${NEED_IS_YOURS}; show its menu as it returns, then record_slot ${m![1]} chosen with the journalist's pick`
     : gap;
 }
 
@@ -493,7 +518,7 @@ export function storyboardTools(
   const status = async () => {
     await dropUnsizedSizes(path);
     const { meta } = parseStoryboard(readFileSync(path, "utf8"));
-    const gaps = gapsForModel(checkStoryboard(meta)).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
+    const gaps = gapsForModel(answeredGaps(checkStoryboard(meta), dialogue)).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
     if (!gaps.length && !existsSync(join(bases.storyDir, "SUBJECTS.md")))
       gaps.push("the survey of other subjects is open — propose ONE other angle this data supports to the journalist, then record it with record_subject");
     return gaps.length
@@ -879,7 +904,7 @@ export function storyboardTools(
           throw new Error(`the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer`);
         familyRead.set(slot, read);
         if (!hasNeed && !candidates.length)
-          return text(`family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)}`);
+          return text(`family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)} — ${NEED_IS_YOURS}`);
       }
       const family = named0 ?? (current.intent ? familyRead.get(slot) : undefined);
       if (current.intent && !family && !candidates.some((c) => journalistNamed(c.type, medium)))
@@ -894,7 +919,7 @@ export function storyboardTools(
         candidates = rankedForNeed(picked, family, medium, slot);
       } else if (family && !candidates.some((c) => journalistNamed(c.type, medium)))
         // Types are the journalist's to name; otherwise the student's one decision is the need, and code ranks.
-        throw new Error(`give need: the number of what the reader must see — ${needMenu(family)}`);
+        throw new Error(`give need: the number of what the reader must see — ${needMenu(family)} — ${NEED_IS_YOURS}`);
       if (candidates.length === 1) {
         // One candidate the harness can draw: add the smallest honest alternative, a distinct idea.
         let only = "";

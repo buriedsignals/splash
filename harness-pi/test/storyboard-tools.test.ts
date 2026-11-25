@@ -1029,6 +1029,28 @@ describe("gaps the harness fills", () => {
     expect(out).toMatch(/ask the journalist "In which language is this piece published\?".*record_language/);
   });
 
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B on Osaurus, 2026-11-25): told only "placement is missing", it read the
+  // article twice and asked credit next; placement was never recorded and the storyboard hit its 20-minute cap.
+  it("should point a missing hand field at its question and record_hand", async () => {
+    const { gapsForModel } = await import("../src/tools/storyboard.ts");
+    const [out] = gapsForModel(["placement is missing"]);
+    expect(out).toMatch(/ask the journalist "Where should we position this graphic\?".*record_hand placement/);
+  });
+
+  it("should say to record a hand field the journalist just answered", async () => {
+    dialogue.lastProposal = "Where should we position this graphic in the article? The positions are p1, p2, p3.";
+    dialogue.lastJournalist = "The map goes under the paragraph that names Ukraine and Malta.";
+    const out = await call(storyboardTools(bases, dialogue).recordHand, { field: "limits", value: "none" });
+    expect(JSON.stringify(out)).toMatch(/placement is missing — the journalist just answered it.*record_hand placement/);
+  });
+
+  it("should not say a hand field was answered when its question was not asked", async () => {
+    dialogue.lastProposal = "What does this data NOT let you conclude?";
+    dialogue.lastJournalist = "Nothing in particular.";
+    const out = await call(storyboardTools(bases, dialogue).recordHand, { field: "limits", value: "none" });
+    expect(JSON.stringify(out)).not.toMatch(/placement is missing — the journalist just answered/);
+  });
+
   // stress-ad (Qwen3.5-9B, 2026-11-13): twelve turns of list_dir looking for the Datawrapper mapping the gate had already checked.
   it("should say the producer question needs nothing read first", async () => {
     const { gapsForModel } = await import("../src/tools/storyboard.ts");
@@ -1188,6 +1210,12 @@ describe("candidates from the reader's need", () => {
     expect(out.content[0].text).toMatch(/need = .*2\. compare before and after/);
   });
 
+  it("should say with the family's needs that the need is the student's to give", async () => {
+    const tools = await withIntent("How it evolved since 2010.");
+    const out = await call(tools.showCandidates, { slot: "1", family: "2" });
+    expect(out.content[0].text).toMatch(/yours to give.*do not ask the journalist/);
+  });
+
   it("should build the menu from the need inside the family the student read", async () => {
     const tools = await withIntent("How it evolved since 2010.");
     await call(tools.showCandidates, { slot: "1", family: "2" });
@@ -1226,6 +1254,25 @@ describe("candidates from the reader's need", () => {
     await expect(
       call(tools.showCandidates, { slot: "1", candidates: [{ type: "bar", why: "a" }, { type: "pictogram", why: "b" }] }),
     ).rejects.toThrow(/give need: .*1\. rank or compare one value per category/);
+  });
+
+  // sealed2-fr-europe-lowest run 10 (Qwen3.5-9B on Osaurus, 2026-11-25): told "give need", it put the need menu to the
+  // journalist, who answered with the takeaway, then "I don't know." — two turns of a 20-minute cap.
+  it("should say the need is the student's to give, not the journalist's", async () => {
+    const tools = storyboardTools(bases, dialogue);
+    dialogue.lastJournalist = "A map.";
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "map" });
+    dialogue.lastJournalist = "Static.";
+    await call(tools.recordSlot, { slot: "1", field: "format", value: "static" });
+    dialogue.lastJournalist = "Comparison between places.";
+    await call(tools.recordSlot, { slot: "1", field: "intent", value: "Comparison between places" });
+    await expect(call(tools.showCandidates, { slot: "1" })).rejects.toThrow(/yours to give.*do not ask the journalist/);
+  });
+
+  it("should say in the open gap that the need is the student's to give", async () => {
+    const { withNeedMenu } = await import("../src/tools/storyboard.ts");
+    const gap = "slot 1: no treatment chosen — call show_candidates, show its menu as it returns, then record_slot 1 chosen with the journalist's pick";
+    expect(withNeedMenu(gap, [{ id: 1, intent: "Change over time.", medium: "chart" }])).toMatch(/yours to give.*do not ask the journalist/);
   });
 
   // stress-t on Qwen (2026-11-20, after ab13cef17): a map slot, two map types the journalist never named.
