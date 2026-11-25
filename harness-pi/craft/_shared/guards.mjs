@@ -202,7 +202,9 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
         return shared >= 3 && shared / ws.length >= 0.4;
       };
       const kept = String(first).trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u).filter((sentence) => !restates(sentence));
-      const opened = [named.trim(), ...kept].join(" ");
+      const theirWords = named.trim();
+      const closed = kept.length && !/[.!?…]["»”’)]*$/u.test(theirWords) ? `${theirWords}.` : theirWords;
+      const opened = [closed, ...kept].join(" ");
       beat[standfirst] = Array.isArray(beat[standfirst]) ? [opened, ...beat[standfirst].slice(1)] : opened;
       console.log(`${standfirst}: opened with the journalist's words — ${opened}`);
     }
@@ -413,9 +415,13 @@ const STOPWORDS = {
 };
 
 /** The language a short text is most clearly written in, or null when no language leads by two function words. */
+// Function words of another language that are also English words a plate prints ("children per woman", "as of 2023"):
+// they say nothing about which language a note is in.
+const ENGLISH_TOO = new Set(["per", "plus", "as", "do", "die", "son", "met", "van"]);
+
 function languageOf(text) {
   const words = String(text).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
-  const scores = Object.entries(STOPWORDS).map(([lang, list]) => [lang, words.filter((w) => list.includes(w)).length]).sort((a, b) => b[1] - a[1]);
+  const scores = Object.entries(STOPWORDS).map(([lang, list]) => [lang, words.filter((w) => list.includes(w) && (lang === "en" || !ENGLISH_TOO.has(w))).length]).sort((a, b) => b[1] - a[1]);
   return scores[0][1] >= 2 && scores[0][1] - scores[1][1] >= 2 ? scores[0][0] : null;
 }
 
@@ -1833,7 +1839,11 @@ export function assertPlacesLeftOutStated(symbols, here, said = "") {
   const namesOf = (k, name) => new Set([words(name), ...(known.get(k) ?? []), ...features.filter((f) => f.properties?.iso === k).map((f) => words(f.properties.name))]);
   const named = (text, k, name) => [...namesOf(k, name)].some((n) => n.trim() && text.includes(n));
   const text = words(said);
-  const out = [...held].filter(([k]) => !drawn.has(k));
+  // Symbols that are the map's countries: a place with no outline on it (a world table on the Europe map, an aggregate
+  // such as "Africa (UN)") is outside the frame, not left out by a filter (sealed2-fr-europe-lowest, 2026-11-25).
+  const onMap = new Set(features.map((f) => f.properties?.iso).filter(Boolean));
+  const countries = onMap.size > 0 && [...drawn].filter((k) => onMap.has(k)).length >= drawn.size / 2;
+  const out = [...held].filter(([k]) => !drawn.has(k) && (!countries || onMap.has(k)));
   // A sentence that leaves places out names no drawn place.
   for (const sentence of String(said).split(/[.;:!?\n]+/)) {
     const s = words(sentence);
@@ -1879,17 +1889,33 @@ export function assertSymbolUnitStated(symbols, here, said = "") {
   const place = (table.columns ?? [])
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => c.type === "text")
-    .map(({ c, i }) => ({ c, hits: new Set(rows.map((r) => keyOf(String(r[i]))).filter((v) => names.has(v))).size }))
+    .map(({ c, i }) => ({ c, i, hits: new Set(rows.map((r) => keyOf(String(r[i]))).filter((v) => names.has(v))).size }))
     .reduce((a, b) => (b.hits > a.hits ? b : a), { c: null, hits: 0 });
   if (!place.c || place.hits < Math.max(3, symbols.length / 2)) return;
-  const country = /countr|pays|nation|land|iso/i.test(place.c.name);
+  // A circle whose value is one cell of its place's rows draws that row, not a sum: a panel of every year that the beat
+  // filtered to one (sealed2-fr-europe-lowest, 2026-11-25, 19 166 rows for 62 circles).
+  const cells = new Map();
+  for (const r of rows) {
+    const k = keyOf(String(r[place.i]));
+    const had = cells.get(k) ?? [];
+    for (const v of r) if (typeof v === "number") had.push(v);
+    cells.set(k, had);
+  }
+  const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a));
+  if (symbols.every((s) => (cells.get(keyOf(String(s.name ?? ""), s.iso && String(s.iso))) ?? []).some((v) => close(v, Number(s.value))))) return;
+  const onMap = new Set(features.map((f) => f.properties?.iso).filter(Boolean));
+  const country = /countr|pays|nation|land|iso/i.test(place.c.name) || [...names].filter((k) => onMap.has(k)).length >= names.size / 2;
   const unit = country ? null : norm(place.c.name);
   const lang = String(front(here)?.("language") ?? "en").toLowerCase().slice(0, 2);
   const works = country ? (PER_COUNTRY[lang] ?? PER_COUNTRY.en) : `one circle per ${place.c.name}`;
-  const per = new RegExp(`\\b(${MARK}\\s+${EACH}\\s+([\\p{L}-]+))`, "giu");
-  for (const [, phrase, noun] of String(said).matchAll(per)) {
-    const n = norm(noun).replace(/[^a-z]/g, "");
-    if (country ? COUNTRY_WORDS.test(n) : n.startsWith(unit.slice(0, 4))) continue;
+  // The noun may follow an adjective: "one circle per European country".
+  const per = new RegExp(`\\b(${MARK}\\s+${EACH}\\s+([\\p{L}-]+)(?:\\s+([\\p{L}-]+))?)`, "giu");
+  for (const [, phrase, ...nouns] of String(said).matchAll(per)) {
+    const fits = (noun) => {
+      const n = norm(noun ?? "").replace(/[^a-z]/g, "");
+      return n && (country ? COUNTRY_WORDS.test(n) : n.startsWith(unit.slice(0, 4)));
+    };
+    if (nouns.some(fits)) continue;
     throw new Error(`the plate says "${phrase}", but the symbols draw one circle per ${place.c.name}: ${symbols.length} circles summing data.json's ${rows.length} rows — a value that works: "${works}" (in limits and alt alike), or draw one circle per row`);
   }
 }

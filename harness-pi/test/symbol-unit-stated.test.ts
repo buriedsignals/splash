@@ -49,4 +49,42 @@ describe("assertSymbolUnitStated", () => {
   it("should pass a plate that says one circle per plant when the symbols draw one per plant", () => {
     expect(() => assertSymbolUnitStated(perPlant(), beat(), "Un cercle par centrale, à ses coordonnées.")).not.toThrow();
   });
+
+  // sealed2-fr-europe-lowest seat check (2026-11-25): a panel of every country and year, the beat drawing 2023 only —
+  // one row per circle. The guard counted 19 166 rows for 62 circles, called it a sum, and read "European" for the noun.
+  function panel(column = "entity") {
+    const here = beat();
+    writeFileSync(
+      join(here, "data.json"),
+      JSON.stringify({
+        columns: [
+          { name: column, type: "text" },
+          { name: "year", type: "number" },
+          { name: "rate", type: "number" },
+        ],
+        rows: countries.flatMap((c, i) => [2021, 2022, 2023].map((y) => [c, y, 1 + i / 10 + (y - 2021) / 100])),
+      }),
+    );
+    return here;
+  }
+  const in2023 = () => countries.map((name, i) => ({ name, value: 1 + i / 10 + 0.02 }));
+
+  it("should pass one circle per row of a panel the beat filtered to one year, whatever the plate calls it", () => {
+    expect(() => assertSymbolUnitStated(in2023(), panel(), "Un cercle par centrale.")).not.toThrow();
+  });
+
+  it("should still refuse a sum over a panel's years said as one circle per plant", () => {
+    const summed = countries.map((name, i) => ({ name, value: 3 * (1 + i / 10) + 0.03 }));
+    expect(() => assertSymbolUnitStated(summed, panel("country"), "Un cercle par centrale.")).toThrow(/un cercle par pays/);
+  });
+
+  it("should take circles on country outlines for countries, whatever the column is called", () => {
+    const summed = countries.map((name, i) => ({ name, value: 3 * (1 + i / 10) + 0.03 }));
+    expect(() => assertSymbolUnitStated(summed, panel("entity"), "Un cercle par centrale.")).toThrow(/un cercle par pays/);
+  });
+
+  it("should read the noun past an adjective: one circle per European country", () => {
+    const summed = countries.map((name, i) => ({ name, value: 3 * (1 + i / 10) + 0.03 }));
+    expect(() => assertSymbolUnitStated(summed, panel("country"), "Un cercle par grand pays.")).not.toThrow();
+  });
 });

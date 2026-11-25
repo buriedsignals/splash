@@ -608,6 +608,16 @@ describe("applyStoryboard", () => {
         "Rangés par niveau.",
       ]);
     });
+    // sealed2 (2026-11-24): a STORYBOARD limit written without a closing period ran into the beat's next sentence.
+    it("should close the journalist's words with a period before the beat's own sentence", () => {
+      const root = mkdtempSync(join(tmpdir(), "splash-limits-"));
+      const dir = join(root, "beats", "1");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(root, "STORYBOARD.md"), `---\nlimits: "Six pays seulement, 2015 et 2024"\n---\n`);
+      const beat = { limits: "Rangés par niveau, les six retrouvent leur ordre." };
+      applyStoryboard(beat, dir);
+      expect(beat.limits).toBe("Six pays seulement, 2015 et 2024. Rangés par niveau, les six retrouvent leur ordre.");
+    });
     it("should leave a first form that already carries them", () => {
       expect(
         applied("Six pays seulement, 2015 et 2024 : rangés par niveau."),
@@ -943,6 +953,23 @@ describe("applyStoryboard on the title's shorter forms", () => {
     expect(() => applyStoryboard(b, storyIn("en"))).toThrow(
       /title\[1\].*limits\[1\].*eyebrow/s,
     );
+  });
+
+  // sealed2-fr-europe-lowest seat check (2026-11-25): "children per woman · one circle per country" scored two Italian
+  // function words ("per" twice) and was refused on an English plate. "per" and "plus" are English words too.
+  it("should not take an English note for Italian because it says per twice", () => {
+    const b = { title: [TAKEAWAY], dotIs: "children per woman · one circle per country" };
+    expect(() => applyStoryboard(b, storyIn("en"))).not.toThrow(/storyboard's language/);
+  });
+
+  it("should not take an English note for French because it says plus", () => {
+    const b = { title: [TAKEAWAY], limits: ["Sixteen countries plus Norway, the share per household"] };
+    expect(() => applyStoryboard(b, storyIn("en"))).not.toThrow(/storyboard's language/);
+  });
+
+  it("should still refuse an Italian note on an English plate", () => {
+    const b = { title: [TAKEAWAY], dotIs: "un cerchio per paese, con il tasso che sale" };
+    expect(() => applyStoryboard(b, storyIn("en"))).toThrow(/dotIs is "un cerchio/);
   });
 
   it("should accept shorter forms in the storyboard's language", () => {

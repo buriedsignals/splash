@@ -119,3 +119,58 @@ describe("assertPlacesLeftOutStated's refusal", () => {
     ).not.toThrow();
   });
 });
+
+// sealed2-fr-europe-lowest (Qwen3.5-9B, 2026-11-25): a world table on the Europe map — the refusal asked the plate to
+// name 196 places from Afghanistan to Zimbabwe, and "Africa (UN)". A place with no outline on the map is outside its
+// frame, not left out by a filter.
+describe("assertPlacesLeftOutStated — places outside the map's frame", () => {
+  function world(extra: string[]) {
+    const here = beat();
+    writeFileSync(
+      join(here, "data.json"),
+      JSON.stringify({
+        columns: [
+          { name: "country", type: "text" },
+          { name: "capacity_mw", type: "number" },
+        ],
+        rows: [...places, ...extra].map((p, i) => [p, 1000 * (i + 1)]),
+      }),
+    );
+    return here;
+  }
+  const ALL = ["France", "Germany", "Spain", "Algeria", "Syrian Arab Republic", "Morocco"];
+
+  it("should pass countries with no outline on the map that the plate does not name", () => {
+    expect(() =>
+      assertPlacesLeftOutStated(drawn(...ALL), world(["Afghanistan", "United States", "Africa (UN)", "World"]), "Les centrales d'Europe."),
+    ).not.toThrow();
+  });
+
+  it("should still refuse a plant the symbols leave out unnamed, though no plant is a country outline", () => {
+    const here = beat();
+    const plants = ["Gravelines", "Flamanville", "Cattenom", "Paluel", "Blayais"];
+    writeFileSync(
+      join(here, "data.json"),
+      JSON.stringify({
+        columns: [
+          { name: "plant", type: "text" },
+          { name: "capacity_mw", type: "number" },
+        ],
+        rows: plants.map((p, i) => [p, 1000 * (i + 1)]),
+      }),
+    );
+    expect(() => assertPlacesLeftOutStated(drawn("Gravelines", "Flamanville", "Cattenom", "Blayais"), here, "Les centrales de France.")).toThrow(/Paluel/);
+  });
+
+  it("should still refuse a country on the map that the symbols leave out unnamed", () => {
+    expect(() =>
+      assertPlacesLeftOutStated(drawn("France", "Germany", "Spain", "Syrian Arab Republic", "Morocco"), world(["Afghanistan", "World"]), "Les centrales d'Europe."),
+    ).toThrow(/Algeria/);
+  });
+
+  it("should not ask the plate to name a place outside the map's frame", () => {
+    expect(() =>
+      assertPlacesLeftOutStated(drawn("France", "Germany", "Spain", "Syrian Arab Republic", "Morocco"), world(["Afghanistan", "World"]), "Les centrales d'Europe."),
+    ).not.toThrow(/Afghanistan|World/);
+  });
+});
