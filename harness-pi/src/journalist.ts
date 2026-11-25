@@ -210,6 +210,9 @@ export function scriptedJournalist(
               ? "comparison"
               : "subject"
             : undefined;
+      const yesNoAsked = /(?:^|[.!?:*]\s+)(?:would you like|shall we|should we|do you want|can we|are you happy)\b[^?\n]*\?\s*$/i.test(
+        tail.trim(),
+      );
       const key =
         closing && !excluded.includes("closing")
           ? "closing"
@@ -219,6 +222,11 @@ export function scriptedJournalist(
             ? sheet.treatment !== undefined && keys.includes("treatment") ? "treatment" : "confirm"
           : menu && keys.includes("treatment")
             ? "treatment"
+          // A type the desk proposes as a yes/no question ("Would you like to go with the choropleth map?"), to a sheet
+          // that leaves the type to the desk, is agreed to: "I don't know." twice ran sealed2-fr-europe-lowest's
+          // storyboard (Qwen, 2026-11-25) into its cap.
+          : classified === "treatment" && sheet.treatment === undefined && yesNoAsked && keys.includes("confirm")
+            ? "confirm"
             : survey
               ? "survey"
               : keys.includes(classified)

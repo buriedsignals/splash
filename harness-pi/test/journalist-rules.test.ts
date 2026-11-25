@@ -403,3 +403,26 @@ describe("scripted journalist, a takeaway the data contradicts", () => {
     expect(await j.answer("Here is the corrected sentence: \"In 2023 Malta had a low fertility rate.\" Do you confirm it?")).toStartWith("No. My takeaway is:");
   });
 });
+
+describe("scripted journalist, a type the desk proposes as a yes/no question", () => {
+  // sealed2-fr-europe-lowest run 6 (Qwen, Osaurus, 2026-11-25): "Would you like to go with the choropleth map?", the
+  // type not in bold, drew "I don't know." twice from a sheet that leaves the type to the desk; the storyboard reached
+  // its cap one turn after the type was settled.
+  const proposal =
+    "The choropleth will make it immediately clear that Ukraine and Malta stand out with the darkest colours.\n\nWould you like to go with the choropleth map?";
+  const journalist = (sheet: object) => {
+    reply = "treatment";
+    const j = scriptedJournalist({ confirm: "Yes.", other: "I don't know.", ...sheet }, { server: server.url.origin });
+    j.phase = "storyboard";
+    return j;
+  };
+  it("should agree when the sheet leaves the type to the desk", async () => {
+    expect(await journalist({}).answer(proposal)).toBe("Yes.");
+  });
+  it("should still answer the sheet's own type when it has one", async () => {
+    expect(await journalist({ treatment: "A bar chart." }).answer(proposal)).toBe("A bar chart.");
+  });
+  it("should still not know an open type question", async () => {
+    expect(await journalist({}).answer("Which treatment should we use for this slot?")).toBe("I don't know.");
+  });
+});
