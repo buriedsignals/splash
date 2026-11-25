@@ -189,3 +189,27 @@ describe("notes the 12B left empty (seeded pass, 2026-10-28)", () => {
     expect(plate([{ do: "annotate", mark: "Mazowieckie", note: "" }]).notes[0].text).toBe("388");
   });
 });
+
+// sealed2-wp-half-seats scrolly (12B, 2026-11-25): the storyboard's subject was the six countries, so the accent fell
+// on the first one the takeaway names, Cuba, and stayed there: "In Bolivia, women held 50.8 % of the seats" lit Cuba
+// and only ringed Bolivia. A subject that names a set gives no row the accent of its own.
+describe("a subject that names several rows", () => {
+  const rows = [
+    { name: "Alba", value: 63.8 },
+    { name: "Brava", value: 55.7 },
+    { name: "Corla", value: 50.8 },
+    { name: "Delta", value: 49.1 },
+    { name: "Esto", value: 46 },
+  ];
+  const claim = { takeaway: "Three places had at least half the seats: Brava, Alba and Corla.", subject: "Alba, Brava and Corla", unit: "%" };
+  const gestures = [
+    { do: "highlight", mark: "Brava", card: "In Brava, 55.7%." },
+    { do: "highlight", mark: "Corla", card: "In Corla, 50.8%." },
+  ];
+  const CORLA = 2;
+
+  it("should give the accent to the row each highlight is about", () => {
+    const staged = stageScrolly({ gestures, rows, claim, repair: true });
+    expect(staged.scheduled.states.at(-1)[`accent${CORLA}`]).toBe(1);
+  });
+});
