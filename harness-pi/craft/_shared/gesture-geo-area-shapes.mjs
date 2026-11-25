@@ -81,6 +81,52 @@ const ringArea = (ring) => ring.reduce((s, [x, y], i) => {
   return s + (x * v - u * y);
 }, 0) / 2;
 
+/** Distance from a point to a ring's edges, signed: positive inside, negative outside. */
+function edgeDistance(x, y, ring) {
+  let inside = false;
+  let d = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const t = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
+    d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return inside ? d : -d;
+}
+
+/**
+ * Where a place's ring and name sit: the point of its outline farthest from every edge (the pole of inaccessibility,
+ * found by quadtree refinement). sealed2-wp-europe-map (12B, 2026-11-25): the vertex mean of Finland's detailed coast
+ * fell in the Bothnian Bay, and the ring circled the sea.
+ */
+export function seatOf(ring) {
+  const xs = ring.map((p) => p[0]);
+  const ys = ring.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const size = Math.min(x1 - x0, y1 - y0);
+  if (!(size > 0)) return [(x0 + x1) / 2, (y0 + y1) / 2];
+  const precision = size / 200;
+  const cell = (x, y, h) => {
+    const d = edgeDistance(x, y, ring);
+    return { x, y, h, d, max: d + h * Math.SQRT2 };
+  };
+  let best = cell((x0 + x1) / 2, (y0 + y1) / 2, 0);
+  const queue = [];
+  for (let x = x0; x < x1; x += size) for (let y = y0; y < y1; y += size) queue.push(cell(x + size / 2, y + size / 2, size / 2));
+  while (queue.length) {
+    queue.sort((a, b) => a.max - b.max);
+    const c = queue.pop();
+    if (c.d > best.d) best = c;
+    if (c.max - best.d <= precision) continue;
+    const h = c.h / 2;
+    queue.push(cell(c.x - h, c.y - h, h), cell(c.x + h, c.y - h, h), cell(c.x - h, c.y + h, h), cell(c.x + h, c.y + h, h));
+  }
+  return [best.x, best.y];
+}
+
 /** A grid of squares or hexes: the designed cartograms. Every row must have a cell (the runner joins loud). */
 function layoutGrid(variant, { rows, grid, box }) {
   const hex = variant === "hex-grid-spatial-binning-and-hex-cartogram";
@@ -172,11 +218,12 @@ function layoutShapes({ rows, shapes, box, points = [], groups = [] }) {
       land.push({ d, key: ft.properties.iso });
       continue;
     }
-    // The seat: the vertex mean of the largest ring (the static choropleth's own rule), projected.
+    // The seat: the point of the largest ring farthest from its edges, on the projected outline.
     const rings = polygonsOf(ft.geometry).map((p) => p[0]);
     const big = rings.reduce((a, b) => (Math.abs(ringArea(b)) > Math.abs(ringArea(a)) ? b : a), rings[0]);
     const xy = big.map(([lon, lat]) => f.at(laea(lon, lat)));
-    const seat = { x: xy.reduce((s, p) => s + p[0], 0) / xy.length, y: xy.reduce((s, p) => s + p[1], 0) / xy.length };
+    const [sx, sy] = seatOf(xy);
+    const seat = { x: sx, y: sy };
     const xs = xy.map((p) => p[0]);
     cells.push({ key: r.key, name: r.name, value: r.value, d, seat, size: Math.max(...xs) - Math.min(...xs) });
   }
