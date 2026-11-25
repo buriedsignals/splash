@@ -217,6 +217,9 @@ const RANK_WORDS = [
   [word("fourth|czwart\\p{L}*|quatrième|quart\\p{L}*|viert\\p{L}*"), (rank) => rank === 4, "fourth"],
 ];
 
+/** The text ranks a place first or last among all the others ("the lowest … in Europe", "le plus élevé"). */
+export const ranksAgainstAll = (text) => RANK_WORDS.slice(0, 2).some(([re]) => re.test(String(text ?? "")));
+
 /** A measure per resident, per capita or per 1,000…: its rows do not add up to a whole. */
 const SHARE = /%|per ?cent|pour ?cent|procent|\bshares?\b|\bproportion|\bone (?:\p{L}+ )?in (?:\d+|ten|five|four|three|two)\b|odsetek|pourcentage|\bpart\b|anteil/iu;
 const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u00a0]*\s*)?(resident|inhabitant|capita|person|people|head|habitant|mieszkań|einwohner|kopf|habitante|wom[ae]n|femme|kobiet|frau|mujer|mulher|child|enfant|household|ménage|\d)|per capita|przeliczeniu|par habitant|pro kopf|\brates?\b|\btaux\b|wskaźnik/iu;

@@ -5,7 +5,7 @@
 // and every note with the places it is written on. The per-type executor (a baked plan, an SVG grid) realises it.
 // A temporal gesture (reveal, pull-back) draws its end state; a still has no zoom (the registry refuses it).
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, GestureRefusal, implicitAccent, isStrict, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, GestureRefusal, implicitAccent, isStrict, ranksAgainstAll, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
 
 /**
  * Validates a list for a geo beat, applying each refusal's fix when `repair` is on (SPLASH_GESTURE_REPAIR=1), and
@@ -21,6 +21,7 @@ export function stageGeo({ gestures, geo, format, claim, repair = false, steps =
       const checked = validateGestures({ gestures: list, rows: geo.marks, family: "geo", format, claim, hooks: geo.hooks });
       const valid = checked.gestures;
       const entities = checked.entities;
+      if (format === "static") rankedFilter(valid, claim);
       return { gestures: list, valid, entities, staged: stage(valid), repairs };
     } catch (error) {
       // A safe fix (the staging's own, nothing lost) is applied outside repair mode too, as validateGestures does.
@@ -30,6 +31,22 @@ export function stageGeo({ gestures, geo, format, claim, repair = false, steps =
       list = applyFix(list, error.fix);
     }
   }
+}
+
+/**
+ * A still is its own conclusion. Under a takeaway that ranks its place first or last among all the others ("the lowest
+ * fertility rate in Europe"), the others' classes are the evidence: a filter steps them back to one tone and the reader
+ * can no longer check the ranking (sealed2-fr-europe-lowest run 14, Qwen3.5-9B, 2026-11-25).
+ */
+function rankedFilter(valid, claim) {
+  if (!ranksAgainstAll(claim?.takeaway)) return;
+  const i = valid.findIndex((g) => g.do === "filter");
+  if (i < 0) return;
+  throw new GestureRefusal(
+    `gestures[${i}]`,
+    `filter on ${valid[i].marks.join(", ")} steps back every other place, but the takeaway ranks them against all the others: a reader must see the others' classes to check it. Drop the filter; highlight and name keep the subject apart`,
+    { remove: i },
+  );
 }
 
 /**
@@ -71,8 +88,10 @@ export function composeGeoStatic({ valid, geo, format = String }) {
   const noted = new Set();
   valid.forEach((g, i) => {
     const next = geo.apply(state, g);
-    // A gesture that leaves the plate as it was changes nothing (a highlight on the already-accented place).
-    if (geo.equal(state, next) && !["reveal", "pull-back"].includes(g.do))
+    // A gesture that leaves the plate as it was changes nothing (a highlight on the already-accented place) — unless
+    // it is what gave that place the accent: dropped, the accent moves to another gesture's place (run 14, 2026-11-25).
+    const accentSource = g.do === "highlight" && accentKey(geo, valid.filter((_, j) => j !== i)) !== accent;
+    if (geo.equal(state, next) && !["reveal", "pull-back"].includes(g.do) && !accentSource)
       throw new GestureRefusal(`gestures[${i}]`, `${g.do} on ${g.marks.join(", ") || "the map"} leaves the plate as it was: drop it`, { remove: i });
     // Every note is drawn at once on a still: one note per place.
     for (const n of next.notes.slice(state.notes.length)) {

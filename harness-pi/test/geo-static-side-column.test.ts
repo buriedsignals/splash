@@ -37,7 +37,7 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static choropleth w
   it("should state by how many pixels the words overrun when no width saves the map", () => {
     const long = (who: string, v: string) => `${who}, ${v} per cent: ${"one of the eleven national environment agencies that reported a recycling rate in March 2025, ".repeat(3)}`;
     const out = render({ gestures: [
-      { do: "filter", marks: ["DEU", "MKD"], note: "2 countries: Germany 67.8 %, North Macedonia 18.4 %" },
+      { do: "compare", marks: ["DEU", "MKD"], note: "2 countries: Germany 67.8 %, North Macedonia 18.4 %" },
       { do: "highlight", mark: "DEU", note: `${long("Germany", "67.8")}the highest` },
       { do: "name", mark: "MKD", note: `${long("North Macedonia", "18.4")}the lowest` },
     ] });

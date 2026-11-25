@@ -952,6 +952,63 @@ describe("the subject answer and place codes", () => {
   });
 });
 
+// sealed2-fr-europe-lowest run 14 (Qwen3.5-9B, Osaurus, 2026-11-25): rows named by their codes left the takeaway's
+// "Ukraine" unmatched, so the highlight on UKR was what set the accent; it was then judged to leave the plate as it
+// was, the repair dropped it, and the accent fell to Malta, the place of the first gesture left.
+describe("a highlight that is the accent's only source", () => {
+  const rows = [
+    { key: "UKR", name: "UKR", value: 0.977 },
+    { key: "MLT", name: "MLT", value: 1.098 },
+    { key: "ESP", name: "ESP", value: 1.12 },
+    { key: "FRA", name: "FRA", value: 1.6 },
+  ];
+  const claim = {
+    takeaway: "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10.",
+    subject: "Ukraine and Malta, the two lowest",
+  };
+  const gestures = [
+    { do: "highlight", mark: "UKR" },
+    { do: "name", mark: "MLT", value: 1.1 },
+  ];
+  const staged = () => {
+    const geo = createGeo({ variant: "choropleth", rows, breaks: [1.0, 1.2, 1.5] });
+    return stageGeo({ gestures, geo, format: "static", claim, stage: (v: any) => composeGeoStatic({ valid: v, geo }) }).staged;
+  };
+  it("should not refuse the highlight", () => {
+    expect(staged).not.toThrow();
+  });
+  it("should give the highlighted place the accent", () => {
+    expect(staged().accent).toBe("UKR");
+  });
+});
+
+// sealed2-fr-europe-lowest run 14 (Qwen3.5-9B, Osaurus, 2026-11-25): "the lowest fertility rate in Europe" drawn with a
+// filter on Ukraine and Malta: every other country stepped back to one pale tone, and the class scale that shows them
+// all higher — the takeaway's evidence — was gone from the still.
+describe("a filter on a still whose takeaway ranks its places against all the others", () => {
+  const rows = [
+    { key: "UKR", name: "Ukraine", value: 0.977 },
+    { key: "MLT", name: "Malta", value: 1.098 },
+    { key: "ESP", name: "Spain", value: 1.12 },
+    { key: "FRA", name: "France", value: 1.6 },
+  ];
+  const gestures = [{ do: "filter", marks: ["Ukraine", "Malta"], note: "Ukraine and Malta: the two lowest fertility rates in Europe" }];
+  const ranked = { takeaway: "In 2023 Ukraine had the lowest fertility rate in Europe, 0.98 children per woman, followed by Malta at 1.10." };
+  const stage = (claim: any, format = "static") => {
+    const geo = createGeo({ variant: "choropleth", rows, breaks: [1.0, 1.2, 1.5] });
+    return () => stageGeo({ gestures, geo, format, claim, stage: (v: any) => (format === "static" ? composeGeoStatic({ valid: v, geo }) : v) });
+  };
+  it("should refuse the filter, naming it", () => {
+    expect(stage(ranked)).toThrow(/gestures\[0\]: filter/);
+  });
+  it("should keep a filter under a takeaway that ranks nothing", () => {
+    expect(stage({ takeaway: "Ukraine and Malta had fertility rates near 1 child per woman in 2023." })).not.toThrow();
+  });
+  it("should keep a filter on the web, where the reader can bring the others back", () => {
+    expect(stage(ranked, "web")).not.toThrow();
+  });
+});
+
 // sealed2-fr-europe-lowest run 11 (Qwen3.5-9B, Osaurus, 2026-11-25): a reference had to be a class limit, so the beat
 // set breaks [0.98, 1.10], the values of the two places it named; 61 of 63 places shared one class and the map compared
 // nothing.
