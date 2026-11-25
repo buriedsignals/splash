@@ -1417,6 +1417,28 @@ function nearlySpelled(candidate, rows) {
   return best ? best.key : null;
 }
 
+/**
+ * Two or more places the clause names as one list ("Macao, Hong Kong and South Korea"), each resolving to exactly one
+ * row, or null. Only a contiguous list counts — names joined by a comma or a conjunction and nothing else — so "Germany,
+ * not France, has the highest" stays a claim about Germany.
+ */
+function listedEntitiesIn(clause, rows) {
+  const text = String(clause ?? "");
+  const resolved = [];
+  for (const m of text.matchAll(CAPITALISED_PHRASE_RE)) {
+    const hits = resolveEntityRows(rows, m[0]);
+    if (hits.length === 1) resolved.push({ name: m[0].trim(), row: hits[0], start: m.index, end: m.index + m[0].length });
+  }
+  let best = [];
+  let run = [];
+  for (const e of resolved) {
+    const gap = run.length ? text.slice(run[run.length - 1].end, e.start) : null;
+    run = gap !== null && /^\s*(?:,\s*(?:(?:and|et|y|und|e|en)\s+)?|(?:and|et|y|und|e|en)\s+)$/i.test(gap) ? [...run, e] : [e];
+    if (run.length >= best.length) best = run;
+  }
+  return best.length >= 2 && new Set(best.map((e) => e.row)).size === best.length ? best : null;
+}
+
 // The entity of `item` that the frozen table actually holds exactly one row for, tried in
 // `entityCandidatesFor`'s own order. Returns the ambiguity instead when a candidate matches
 // several rows and none matches exactly one.
@@ -2990,6 +3012,33 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
   // sit in a clause that names nobody ("In 2023 the country with the longest ... was Monaco" puts the
   // subject after the verb), and reading the table's own keys out of the sentence is the whole point
   // of the fallback. Without this the check refused a sentence whose subject it was looking straight at.
+  // A LIST OF PLACES SHARING ONE SUPERLATIVE CLAIMS THE SET ("In 2023 Macao, Hong Kong and South Korea had the
+  // lowest rates", 2026-11-25). Read as its last name alone it was refuted, South Korea not being the single lowest.
+  const listed = listedEntitiesIn(item.clause, members ? scope.filter(members) : scope);
+  if (listed) {
+    const pool = (members ? scope.filter(members) : scope).filter((r) => Number.isFinite(Number(r[valueColumn.name])));
+    const named = listed.filter((e) => Number.isFinite(Number(e.row[valueColumn.name])));
+    if (named.length < listed.length)
+      return { claim, verdict: "unverifiable", detail: `a place this sentence lists has no numeric value in column "${valueColumn.name}"${within}${refused}` };
+    const ahead = (a, b) => (item.extreme === "min" ? a < b : a > b);
+    const worstNamed = named.reduce((w, e) => (ahead(Number(w.row[valueColumn.name]), Number(e.row[valueColumn.name])) ? e : w));
+    const worst = Number(worstNamed.row[valueColumn.name]);
+    const rows = new Set(named.map((e) => e.row));
+    const beats = pool.filter((r) => !rows.has(r) && !ahead(worst, Number(r[valueColumn.name])));
+    const said = named.map((e) => `"${e.name}"`).join(", ");
+    if (beats.length === 0)
+      return { claim, verdict: "supported", detail: `${said} are the ${named.length} ${extremeName} values in "${valueColumn.name}"${within}: no other row reaches ${worst}` };
+    const tied = beats.every((r) => Number(r[valueColumn.name]) === worst);
+    const nameOf = (r) => {
+      const key = Object.values(r).find((v) => typeof v === "string" && v.trim() !== "");
+      return key ? `"${key.trim()}"` : "an unnamed row";
+    };
+    const other = beats.map((r) => `${nameOf(r)} (${r[valueColumn.name]})`).join(", ");
+    return tied
+      ? { claim, verdict: "unverifiable", detail: `${said} share the ${extremeName} values in "${valueColumn.name}"${within} with ${other}, which ties "${worstNamed.name}" (${worst}) and is not named${refused}` }
+      : { claim, verdict: "contradicted", detail: `${said} are not the ${named.length} ${extremeName} values in "${valueColumn.name}"${within}: ${other} comes before "${worstNamed.name}" (${worst}) and is not named` };
+  }
+
   const resolved = resolveClaimEntity({ ...item, sentence }, scope);
   if (resolved.spelling) {
     return {

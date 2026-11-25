@@ -41,3 +41,22 @@ describe("a superlative in a sentence that names two periods", () => {
     expect(claims.find((c: any) => /lowest/.test(c.claim))?.verdict).toBe("supported");
   });
 });
+
+// The same takeaway named its subjects as a list — "In 2023 Macao, Hong Kong and South Korea had the lowest rates" —
+// and the check read it as a claim about South Korea alone, then refuted it: South Korea is not the single lowest.
+// A list of places sharing one superlative claims they are the lowest SET.
+describe("a superlative shared by a list of places", () => {
+  const lowest = (takeaway: string) => ground(takeaway).find((c: any) => /lowest/.test(c.claim));
+  it("should support a list that is exactly the lowest set", () => {
+    expect(lowest("In 2023 Macao and South Korea had the lowest fertility rates in the data.")?.verdict).toBe("supported");
+  });
+  it("should refute a list holding a place above one it leaves out", () => {
+    expect(lowest("In 2023 Macao and Cayman Islands had the lowest fertility rates in the data.")?.verdict).toBe("contradicted");
+  });
+  it("should name the place the list leaves out", () => {
+    expect(lowest("In 2023 Macao and Cayman Islands had the lowest fertility rates in the data.")?.detail).toContain('"South Korea"');
+  });
+  it("should read the list inside its own clause when the sentence names two periods", () => {
+    expect(lowest("In 2023 Macao and South Korea had the lowest fertility rates in the data; South Korea's was 4.46 in 1970.")?.verdict).toBe("supported");
+  });
+});

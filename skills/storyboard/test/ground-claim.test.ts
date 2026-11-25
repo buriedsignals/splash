@@ -1268,8 +1268,15 @@ describe("the superlative vocabulary stops being four phrases (finding 3)", () =
       "Neuchâtel et Genève sont en tête, Appenzell Rhodes-Intérieures ferme la marche.",
     );
     const claim = claims.find((c) => /t[êe]te/.test(c.claim));
-    expect(claim.verdict).toBe("supported");
-    expect(claim.detail).toContain("Neuchâtel");
+    // The sentence leads with a LIST: Neuchâtel (6.4) and Genève (5.8) as the top two. Ticino holds 6.1, so the pair is
+    // not the top two. This used to assert "supported", having read Neuchâtel alone (2026-11-25).
+    expect(claim.verdict).toBe("contradicted");
+    expect(claim.detail).toContain('"Ticino" (6.1)');
+  });
+
+  it("should support the leader alone when the sentence names one", () => {
+    const { claims } = grounded("stress-n-chomage-cantons", "Neuchâtel est en tête, Appenzell Rhodes-Intérieures ferme la marche.");
+    expect(claims.find((c) => /t[êe]te/.test(c.claim)).verdict).toBe("supported");
   });
 });
 
