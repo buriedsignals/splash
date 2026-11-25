@@ -971,6 +971,16 @@ function sameNumber(a, b) {
   return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 }
 
+/** The row holding a cell `raw` rounds, to the decimals `raw` was written with ("4.46" for 4.459), or null. */
+function rowRounding(rows, column, raw) {
+  if (!Array.isArray(rows)) return null;
+  const decimals = String(raw).match(/[.,](\d+)$/)?.[1].length ?? 0;
+  const value = Number(String(raw).replace(",", "."));
+  if (!Number.isFinite(value)) return null;
+  const half = 0.5 * 10 ** -decimals + 1e-9;
+  return rows.find((r) => typeof r[column.name] === "number" && Math.abs(r[column.name] - value) <= half) ?? null;
+}
+
 /** Whether the frozen table holds `value` in `column`, verbatim \u2014 and which row does. */
 function rowHolding(rows, column, value) {
   if (!Array.isArray(rows)) return null;
@@ -1590,13 +1600,26 @@ function panelSubjectRefusal(panel, resolved) {
   );
 }
 
-/** A period the sentence names that this panel actually carries, or `null`. */
-function periodAnchorIn(sentence, panel, rows) {
+/**
+ * A period the sentence names that this panel actually carries, or `null`. A sentence of two clauses can name one
+ * period each ("In 2023 Macao had the lowest rate; South Korea's was 4.46 in 1970", 2026-11-25): then the clause
+ * holding `near` — the claim's own words — decides, and only when it names exactly one.
+ */
+function periodAnchorIn(sentence, panel, rows, near) {
   const held = new Set(rows.map((r) => Number(r[panel.periodColumn.name])));
-  const found = [...String(sentence ?? "").matchAll(/\b(\d{4})\b/g)]
-    .map((m) => Number(m[1]))
-    .filter((y) => held.has(y));
-  return found.length === 1 ? found[0] : null;
+  const yearsIn = (text) => [
+    ...new Set(
+      [...String(text ?? "").matchAll(/\b(\d{4})\b/g)].map((m) => Number(m[1])).filter((y) => held.has(y)),
+    ),
+  ];
+  const found = yearsIn(sentence);
+  if (found.length === 1) return found[0];
+  if (found.length > 1 && typeof near === "string" && near.trim()) {
+    const clauses = String(sentence).split(/;|\s[\u2014\u2013]\s/).filter((c) => c.includes(near));
+    const own = clauses.length === 1 ? yearsIn(clauses[0]) : [];
+    if (own.length === 1) return own[0];
+  }
+  return null;
 }
 
 // A column this shape refuses to treat a period as fully comparable within, when it marks a row's
@@ -2910,7 +2933,7 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
   // ONE period is not a question. A table whose rows are all the same period carries no choice of
   // period to make, so the anchor is only demanded where there is genuinely something to anchor to.
   if (panel.isPanel && panel.entityColumn && panel.periods > 1) {
-    const anchor = periodAnchorIn(sentence, panel, rows);
+    const anchor = periodAnchorIn(sentence, panel, rows, claim);
     if (anchor === null) {
       return {
         claim,
@@ -3454,10 +3477,18 @@ function checkNumericRanges(text, columns, consumedSpans, table = {}) {
               sentence,
             );
             if (subject.name) {
-              const own = rowHolding(panelRowsFor(rows, panel, subject.name), target, placed.value);
+              const subjectRows = panelRowsFor(rows, panel, subject.name);
+              const own = rowHolding(subjectRows, target, placed.value);
+              // A figure written to fewer decimals than its cell ("4.46" for 4.459) is that cell, to the precision the
+              // sentence was written to; an exact match elsewhere does not make it another place's (2026-11-25).
+              const period = panel.periodColumn ? periodAnchorIn(sentence, panel, rows, raw) : null;
+              const inPeriod = period === null ? subjectRows : subjectRows.filter((r) => Number(r[panel.periodColumn.name]) === period);
+              const rounded = own ? null : rowRounding(inPeriod, target, raw);
               matched = own
                 ? ` — and the frozen table holds it verbatim for "${subject.name}"`
-                : ` — but no row this sentence's own subject ("${subject.name}") owns holds it; the row that does belongs to ${rowSaid(row)}, which this sentence does not name`;
+                : rounded
+                  ? ` — and the frozen table holds it for "${subject.name}", rounded (${rounded[target.name]})`
+                  : ` — but no row this sentence's own subject ("${subject.name}") owns holds it; the row that does belongs to ${rowSaid(row)}, which this sentence does not name`;
             } else {
               matched = ` — and some row of the frozen table holds it verbatim (${rowSaid(row)}), which is not necessarily what this sentence is about: this table carries ${panel.rowsPerPeriod} rows for a single "${panel.periodColumn.name}"`;
             }

@@ -211,7 +211,14 @@ describe("a numeral's verbatim holder", () => {
     // The holder may still be NAMED — knowing the number exists elsewhere is useful — but never
     // attributed to the sentence, which is what "holds it verbatim for Switzerland" did.
     expect(detailOf(claims)).not.toMatch(/holds it verbatim for "Switzerland"/);
-    expect(detailOf(claims)).toContain("which this sentence does not name");
+    // Nigeria's own 2023 row holds 54.4623, which IS 54.5 to the decimal the sentence was written to; this assertion
+    // used to demand "which this sentence does not name", the false attribution itself (2026-11-25).
+    expect(detailOf(claims)).toContain('holds it for "Nigeria", rounded (54.4623)');
+  });
+
+  it("should not take a rounded figure from a period the sentence does not name", () => {
+    const { claims } = ground("Life expectancy in Nigeria was 54.5 years in 2000.", owidProfile, owidCsv);
+    expect(detailOf(claims)).not.toContain('holds it for "Nigeria"');
   });
 
   it("should say the holder is not the sentence's subject when the sentence names none", () => {
