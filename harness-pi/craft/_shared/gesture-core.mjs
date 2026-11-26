@@ -1182,7 +1182,10 @@ export function implicitAccent(gestures) {
 export function withoutCode(text, mark = "") {
   return text
     .replace(/\$\{[^}]*\}/g, mark)
-    .replace(/[A-Za-z_$][\w$]*(?:\.[\w$]+)*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|\[[^\]]*\])(?:\.[\w$]+|\([^()]*\)|\[[^\]]*\])*/g, mark);
+    .replace(/[A-Za-z_$][\w$]*(?:\.[\w$]+)*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|\[[^\]]*\])(?:\.[\w$]+|\([^()]*\)|\[[^\]]*\])*/g, mark)
+    // A value the beat never found prints as null, undefined or NaN where its figure stands (sealed2-wp-europe-map,
+    // Qwen3.5-9B, 2026-11-26: "Iceland, null %").
+    .replace(/(?<![\p{L}\p{N}_$.])(null|undefined|NaN)(?![\p{L}\p{N}_$])/gu, mark);
 }
 
 export function noteHoles(text) {
