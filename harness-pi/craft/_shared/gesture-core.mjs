@@ -629,14 +629,20 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       });
     }
     if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
-      const other = second();
+      // The row the note sets against the mark is the second row: "Cyprus, 14.7% vs Hungary, 15.6%" compares the two,
+      // and pairing them loses nothing the beat wrote (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26). Shares of their
+      // own bases, like a rate, add up to no whole to set the mark against.
+      const named = rowsNamedIn(g.note ?? "", rows).map((n) => rows.find((r) => r.name === n)).find((r) => r && r.name !== marks[0] && Number.isFinite(r.value));
+      const other = named ?? second();
       const pair = other ? `marks: [${JSON.stringify(marks[0])}, ${JSON.stringify(other.name)}]` : "";
+      const paired = other && (named || rate || ownShares);
       throw new GestureRefusal(
         `gestures[${i}].marks`,
-        rate && other ? `a compare needs a second row: ${pair}` : `a compare needs a second row: ${pair ? `${pair}, or ` : ""}of: "whole" to set ${marks[0]} against all the rest`,
-        rate && other
+        paired ? `a compare needs a second row: ${pair}` : `a compare needs a second row: ${pair ? `${pair}, or ` : ""}of: "whole" to set ${marks[0]} against all the rest`,
+        paired
           ? { set: { index: i, value: { ...Object.fromEntries(Object.entries(g).filter(([k]) => k !== "mark" && k !== "marks")), marks: [marks[0], other.name] } } }
           : { set: { index: i, field: "of", value: "whole" } },
+        { safe: Boolean(named) },
       );
     }
     // mvq71 (Qwen3.5-9B, dot-density video) wrote the takeaway as the filter's note, with the exact count where the
