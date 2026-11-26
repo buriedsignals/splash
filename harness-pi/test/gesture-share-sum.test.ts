@@ -55,4 +55,9 @@ describe("rows that are each a share of their own base", () => {
   it("should accept a bracket that states the rows' range", () => {
     expect(fixOf({ do: "bracket", marks: ["Cuba", "Nicaragua", "Bolivia"], note: "The next three countries: 48.2–55.7 %" })).toBeUndefined();
   });
+
+  it("should repair a sum-of-shares bracket note to the range outside strict mode, without its sum word, keeping its percent", () => {
+    const out = validateGestures({ gestures: [{ do: "bracket", marks: ["Cuba", "Nicaragua", "Bolivia"], note: "158.9% total" }], rows: ROWS, family: "length", format: "static", claim: CLAIM });
+    expect(out.gestures[0].note).toBe("48.2–55.7%");
+  });
 });

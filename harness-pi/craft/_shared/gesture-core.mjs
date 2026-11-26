@@ -353,7 +353,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   }));
   // A sum of shares stated as their range: the words that call it a sum go with it (sealed2-wp-rwanda-top, 12B,
   // 2026-11-25: "The next nine countries combined: 45.5–55.7 %").
-  const SUM_WORDS = /\s*(?<![\p{L}])(combined|together|altogether|in total|in all|cumul\p{L}*|ensemble|au total|zusammen|insgesamt|łącznie|razem)(?![\p{L}])/giu;
+  const SUM_WORDS = /\s*(?<![\p{L}])(combined|together|altogether|in total|total|in all|cumul\p{L}*|ensemble|au total|zusammen|insgesamt|łącznie|razem)(?![\p{L}])/giu;
   const asRange = (note, n, marks) => {
     const vs = marks.map((m) => rows.find((r) => r.name === m)?.value).filter(Number.isFinite);
     const range = `${formatLike(n, Math.min(...vs))}\u2013${formatLike(n, Math.max(...vs))}`;
@@ -893,6 +893,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             `gestures[${i}].note`,
             `states ${n.raw}, the sum of ${marks.length} rows that are each a share of their own base: shares of different places do not add up — state their range instead: write "${fixed}"`,
             { set: { index: i, field: "note", value: fixed } },
+            { safe: true },
           );
         }
         if (pool.some((f) => matches(n, f))) continue;

@@ -242,7 +242,12 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   const told = String(field("language") ?? "").toLowerCase().slice(0, 2);
   const lead = [beat[standfirst]].flat()[0];
   if (told && typeof lead === "string") {
-    const sentences = lead.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+    // A label set French-style, a space before its colon ("Lecture : Estimates from V-Dem…"), is the worked example's,
+    // not the sentence's: an English story printed it (sealed2-wp-half-seats seeded, Qwen3.5-9B, 2026-11-26).
+    const unlabelled = (t) => (told === "fr" ? t : t.replace(/^\p{Lu}\p{Ll}+ : (?=\p{Lu})/u, ""));
+    const raw = lead.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+    const sentences = raw.map(unlabelled);
+    const relabelled = sentences.some((t, j) => t !== raw[j]);
     const theirs = named && !/^none$/i.test(named) ? named.trim() : "";
     // A sentence too short for languageOf ("Lecture : estimation de VDEM pour 2025.") is read by the function words no
     // English plate prints, as the note check below does.
@@ -254,7 +259,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       return ws.some((w) => NOT_ENGLISH.has(w));
     };
     const kept = sentences.filter((sentence) => theirs.includes(sentence.trim()) || !foreign(sentence));
-    if (kept.length < sentences.length) {
+    if (kept.length < sentences.length || relabelled) {
       const left = kept.join(" ") || theirs;
       if (left) {
         console.log(`${standfirst}: dropped the sentences not in the story's language (${told}) — ${left}`);

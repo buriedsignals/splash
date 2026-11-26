@@ -28,4 +28,10 @@ describe("a limits form in another language than the story's", () => {
     applyStoryboard(beat, beatDir());
     expect(beat.limits).toBe(`${LIMITS} The estimate is the expert-coded V-Dem figure for 2025.`);
   });
+
+  it("should drop the worked example's French label from an English sentence", () => {
+    const beat = { limits: "Lecture : Estimates from V-Dem based on seat counts." };
+    applyStoryboard(beat, beatDir());
+    expect(beat.limits).toBe(`${LIMITS} Estimates from V-Dem based on seat counts.`);
+  });
 });

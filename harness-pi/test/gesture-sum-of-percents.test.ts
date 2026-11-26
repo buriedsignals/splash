@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { GestureRefusal, validateGestures } from "../craft/_shared/gesture-core.mjs";
+import { GestureRefusal, strictly, validateGestures } from "../craft/_shared/gesture-core.mjs";
 
 // sealed-itu-least-connected (12B, 2026-11-23): a bracket over the next 8 lowest countries noted "796.3%", the sum of
 // eight shares of each country's own population. The refusal offered "write … 796.3%", the note itself, three times.
@@ -23,13 +23,14 @@ const claim = {
 };
 const refusalOf = (note: string) => {
   try {
-    validateGestures({
+    // Strict: outside it the sum's repair is applied, and the refusal this file reads is never raised.
+    strictly(() => validateGestures({
       gestures: [{ do: "highlight", mark: "Burundi" }, { do: "bracket", marks: NEXT, note }],
       rows: ROWS,
       family: "length",
       format: "static",
       claim,
-    });
+    }));
   } catch (e) {
     if (e instanceof GestureRefusal) return e;
     throw e;
