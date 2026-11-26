@@ -449,6 +449,17 @@ export function timeHooks(model, subject) {
         const m = model.markOf.get(marks[0]);
         if (m) for (const x of model.series) out.push(model.read(x, m.t));
       }
+      // A note may set its reading beside its own series' reading at another time ("4.852 → 2.25" on World's 2023): that
+      // figure is World's too, when the note also states the gesture's own reading or names that time. Without it the
+      // nearest figure offered was Africa's 4.056, printed on World's line (sealed2-fr-world-halved, 2026-11-26).
+      if (g.note !== undefined && marks.length <= 2 && model.variant !== "bump-ranking-over-time") {
+        const ms = marks.map((n) => model.markOf.get(n)).filter(Boolean);
+        const stated = figuresIn(g.note);
+        const ownSaid = stated.some((n) => ms.some((m) => Math.abs(n.value - m.value) <= 0.5 * 10 ** -n.decimals + 1e-9));
+        for (const s of new Set(ms.map((m) => m.series)))
+          for (const r of model.marks.filter((x) => x.series === s))
+            if (ownSaid || new RegExp(`(?<!\\d)${String(r.t)}(?!\\d)`).test(String(g.note))) out.push(r.value);
+      }
       // A bracket's run of time: how many times it spans ("the 38 years after 1986").
       if (g.do === "bracket") out.push(new Set(marks.map((n) => model.markOf.get(n)?.t)).size);
       // A compare of two readings: the ranks moved and the measures behind them (bump).

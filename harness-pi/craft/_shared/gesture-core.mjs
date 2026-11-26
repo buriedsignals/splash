@@ -123,6 +123,9 @@ export function countsPlaces(text, n) {
  * The count of places a comparison names beside the subject ("the next seven lowest", "les cinq autres pays", "the other
  * 15 countries"), else undefined. A total ("les 213 pays du jeu de données") or an amount ("8 900 autres sites") is not one.
  */
+/** The decimals a value is written with (4.06 → 2): a rule at a drawn reading rounded to them stands on that reading. */
+const decimalsOf = (v) => (String(v).split(".")[1] ?? "").length;
+
 export function othersCounted(text) {
   const t = String(text ?? "");
   const OTHER = /(?<![\p{L}])(?:next|other|others|further|more|remaining|autres|suivants|suivantes)(?![\p{L}])/iu;
@@ -708,7 +711,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (g.do === "reference") own.push(Number(g.value));
     // A rule sits on the drawn measure's axis: one placed at another column's figure draws it as if it were that
     // measure (a 12B ruled Centro's raw count, 412, across a per-100,000 axis). Said in a note it stays true.
-    if (g.do === "reference" && g.axis !== "x" && !rows.some((r) => Math.abs(r.value - Number(g.value)) < 1e-9) && Object.values(claim.facts ?? {}).flat().some((f) => Math.abs(f - Number(g.value)) < 1e-9))
+    if (g.do === "reference" && g.axis !== "x" && !rows.some((r) => Math.abs(r.value - Number(g.value)) <= 0.5 * 10 ** -decimalsOf(g.value) + 1e-9) && Object.values(claim.facts ?? {}).flat().some((f) => Math.abs(f - Number(g.value)) < 1e-9))
       throw new GestureRefusal(`gestures[${i}].value`, `${valueSaid(g.value)} is a figure of another column, not of the measure the axis draws: write it in a note on its row (annotate) instead of a rule`, { remove: i });
     if (g.do === "rescale") own.push(Number(g.value));
     // The family's own figures (a crossing, a slope, a median) and conflicts, from its kit.
