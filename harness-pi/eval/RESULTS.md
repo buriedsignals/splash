@@ -2718,3 +2718,12 @@ One run per sealed story per student (Osaurus route: optiq serve, MLX OptiQ 4-bi
 - europe-lowest (static choropleth gestures, exit 0): limit labels overlapped on the key's second row, "238 countries" standfirst for 61 drawn → c0ef27cba, c158f73cb; replay clean.
 - world-halved (web slopegraph gestures, exit 0, 496 s): 2023 labels struck through by their own line, ring cut "Africa", standfirst reworded the title → aa8c9eb13, 45dde1c98; replay clean.
 - Full suite after: 3242 pass, 0 fail. Open (minor): a neighbour line close under one slope label when two ends sit 0.37 apart.
+
+### Seeded craft reruns 2026-11-26 (Qwen3.5-9B, Osaurus)
+- All eight sealed2 stories now end at "CRAFT final render: exit 0" on both students.
+- world-halved (web line gestures, exit 0, 447 s): rest state clean. On the clicked compare, the figure "2.25 in 2023, down from 4.85 in 1950" ran left along the 1950 level, over Africa crossing it in 2010. Fixed in b72b08709: the figure takes the first clear place along its stem. The same commit makes a reference rule's words check their own width, not the last 15 % of the frame. Replay clean (figure at the stem's middle).
+- europe-lowest (static choropleth gestures, 905 s, stopped by the 15-minute cap, 18 turns): the final render was refused — "Malta: second lowest" while Malta ranks 4th of the 46 kept countries (Ukraine 0.977, Vatican 1.0, Andorra 1.082, Malta 1.098). The repair loop took the guard's own value and rendered, exit 0. The reference's floor tick touched its bold "1.50" on the key → c99200ceb, replay clean.
+- Not kit defects, left as they are:
+  - The title's "followed by Malta" is the journalist's own sentence (sealed sheet); it holds only without the microstates. That is the journalist's call, not the kit's.
+  - Qwen's reference note says 1.5 is "replacement level" when the storyboard's own limits say 2.1: a model fact slip no guard reads.
+  - The compare readout sits about 9 px above the unit line: measured, not a defect.
