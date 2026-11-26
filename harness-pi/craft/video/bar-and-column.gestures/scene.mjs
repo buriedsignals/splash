@@ -116,7 +116,25 @@ export function sceneAt(props, frame) {
 
   const rules = props.plan
     .filter((p) => p.do === "reference" && g[p.index] > 0 && !outside(p.value))
-    .map((p) => ({ index: p.index, x: x(p.value), y1: L.plotTop, y2: L.plotTop + (L.plotBottom - L.plotTop) * g[p.index] }));
+    .map((p) => {
+      const at = x(p.value);
+      const y1 = L.plotTop;
+      const y2 = L.plotTop + (L.plotBottom - L.plotTop) * g[p.index];
+      // The rule steps around a count it would cross: dashed through "0.720", it split the figure in two
+      // (sealed2-fr-korea-lowest, 2026-11-26).
+      const crossed = rows
+        .filter((row, i) => row.countOpacity > 0 && at > row.countX - L.gap / 2 && at < row.countX + props.rows[i].count.width + L.gap / 2)
+        .map((row) => [row.barY - L.gap / 4, row.barY + L.barH + L.gap / 4])
+        .sort((a, b) => a[0] - b[0]);
+      const segments = [];
+      let from = y1;
+      for (const [a, b] of crossed) {
+        if (a > from) segments.push([from, Math.min(a, y2)]);
+        from = Math.max(from, b);
+      }
+      if (from < y2) segments.push([from, y2]);
+      return { index: p.index, x: at, y1, y2, segments: segments.filter(([a, b]) => b > a) };
+    });
 
   const captions = props.captions.map((c) => {
     const item = props.plan[c.item];

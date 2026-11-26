@@ -200,18 +200,20 @@ export function GestureBarFrame(
           />
         ) : null;
       })}
-      {scene.rules.map((rule: any) => (
-        <line
-          key={`rule${rule.index}`}
-          x1={rule.x}
-          x2={rule.x}
-          y1={rule.y1}
-          y2={rule.y2}
-          stroke={colours.rule}
-          strokeWidth={props.strokes.rule}
-          strokeDasharray={props.dash.join(" ")}
-        />
-      ))}
+      {scene.rules.flatMap((rule: any) =>
+        rule.segments.map(([y1, y2]: number[], k: number) => (
+          <line
+            key={`rule${rule.index}-${k}`}
+            x1={rule.x}
+            x2={rule.x}
+            y1={y1}
+            y2={y2}
+            stroke={colours.rule}
+            strokeWidth={props.strokes.rule}
+            strokeDasharray={props.dash.join(" ")}
+          />
+        )),
+      )}
 
       {props.rows.map((row, i) => {
         const s = scene.rows[i];
