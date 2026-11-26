@@ -157,6 +157,7 @@ export async function readGeoBeat(here, variant) {
 
   let rows;
   let points;
+  let held;
   if (variant === "dot-density") {
     if (!Array.isArray(beat.points) || !beat.points.length) throw new Error("points must be one { lon, lat, group } per dot (see CONTRACT.md)");
     const bad = beat.points.filter((p) => !Number.isFinite(p.lon) || !Number.isFinite(p.lat) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180);
@@ -169,6 +170,7 @@ export async function readGeoBeat(here, variant) {
   } else {
     if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { key, name, value } per place (see CONTRACT.md)");
     rows = beat.rows.map((r) => ({ key: String(r.key ?? r.iso ?? r.code ?? ""), name: String(r.name ?? r.key), value: r.value === null || r.value === undefined || r.value === "" ? null : Number(r.value) }));
+    held = new Set(rows.filter((r) => r.value !== null).map((r) => r.key)).size;
     // sealed2-fr-europe-lowest (12B, 2026-11-24): a beat that passes every country of data.json is told nothing wrong
     // about the ones the map holds; the others are drawn nowhere and named in the render's output.
     const drawable = new Set(variant === "choropleth" ? (readShapes(here)?.features ?? []).map((f) => f.properties?.iso) : gridCodes(variant, beat.grid));
@@ -207,7 +209,7 @@ export async function readGeoBeat(here, variant) {
   const what = variant === "dot-density" ? "groups" : "places";
   assertHeadlineNumbersDrawn(titles[0], readings, what, undefined, { percent });
   // The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3).
-  assertAltsDrawn(beat.alt, readings, what, values, percent);
+  beat.alt = assertAltsDrawn(beat.alt, readings, what, values, percent, undefined, held);
 
   const front = storyFront(here);
   const claim = {
@@ -223,12 +225,25 @@ export async function readGeoBeat(here, variant) {
 }
 
 
-/** The frozen country shapes beside the beat (choropleth, dot map), or none. */
 /** The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3), nor count
  * more places than the map draws (sealed2-fr-europe-lowest run 11: 236, every row of data.json, over 63 places). */
-export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined) {
-  for (const a of [alt].flat().filter((x) => typeof x === "string"))
+export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined, held = undefined) {
+  const recounted = recountAlt(alt, held, values.length);
+  if (recounted !== alt && JSON.stringify(recounted) !== JSON.stringify(alt))
+    console.log(`alt: ${held} counted every ${what.replace(/s$/, "")} the beat holds; the map draws ${values.length}, so the alt says ${values.length}`);
+  for (const a of [recounted].flat().filter((x) => typeof x === "string"))
     assertHeadlineNumbersDrawn(a, readings, what, dataPath, { percent, field: "alt", counts: true, drawnCount: values.length });
+  return recounted;
+}
+
+/**
+ * The alt's count of every place the beat holds, once the map has left some out, is the count of the places it draws
+ * (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: "across 166 European countries" over a plate of 50).
+ */
+export function recountAlt(alt, held, drawn) {
+  if (!Number.isInteger(held) || held <= drawn) return alt;
+  const at = new RegExp(`(?<![\\d.,])${held}(?![\\d]|[.,]\\d)`, "g");
+  return Array.isArray(alt) ? alt.map((a) => (typeof a === "string" ? a.replace(at, String(drawn)) : a)) : typeof alt === "string" ? alt.replace(at, String(drawn)) : alt;
 }
 
 /**
@@ -253,6 +268,7 @@ export function onePlaceRow(rows, table, takeaway) {
   });
 }
 
+/** The frozen country shapes beside the beat (choropleth, dot map), or none. */
 export function readShapes(here) {
   const file = join(here, "shapes.geojson");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
