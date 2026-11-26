@@ -740,9 +740,10 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         const say = (v) => { const s = Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(1); return comma ? s.replace(".", ",") : s; };
         const label = (m) => { const r = rows.find((x) => x.name === m); return String(r?.series ?? r?.name ?? m); };
         const fixed = `${String(g.note).trim().replace(/[.!]+$/, "")} (${marks.map((m) => `${label(m)} ${say(valueOf.get(m))}`).join(comma ? " ; " : ", ")})`;
+        // The fix keeps every word of the note and appends the drawn readings: applied, not refused.
         throw new GestureRefusal(`gestures[${i}].note`, `"${g.note}" states no figure: a compare's note states the readings it sets side by side: write "${fixed}"`, {
           set: { index: i, field: "note", value: fixed },
-        });
+        }, { safe: true });
       }
       const asPercent = [...percents, ...marks.map((m) => valueOf.get(m)), ...marks.flatMap((m) => claim.facts?.[m] ?? [])];
       // One power-of-ten scale for the whole note: the rows may be in tonnes and the note in Gt.

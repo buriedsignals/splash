@@ -102,4 +102,11 @@ describe("a compare's words state its readings", () => {
   it("should accept a note that states both readings", () => {
     expect(fixOf("World 27.0 against Europe 32.6")).toBeUndefined();
   });
+
+  // sealed2-fr-france-italie run 5 (Qwen3.5-9B on Osaurus, 2026-11-26): "1979 : France > Italie" was refused with the
+  // readings written in, and the craft ran out its fifteen minutes re-sending the gestures instead of taking them.
+  it("should write both readings into the note itself outside strict mode", () => {
+    const out = validateTime({ gestures: [{ do: "compare", marks: ["2025 · World", "2025 · Europe"], note: "Europe is higher." }], model, format: "static", claim });
+    expect(out.gestures[0].note).toBe("Europe is higher (World 27.0, Europe 32.6)");
+  });
 });
