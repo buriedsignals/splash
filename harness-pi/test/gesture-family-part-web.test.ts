@@ -2,7 +2,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GestureRefusal } from "../craft/_shared/gesture-core.mjs";
+import { GestureRefusal, strictly } from "../craft/_shared/gesture-core.mjs";
 import {
   partMarks,
   REST,
@@ -152,15 +152,16 @@ describe("treemap on the web", () => {
     );
     expect(e?.field).toBe("gestures[1].note");
   });
-  it("should refuse a page whose every gesture rests (no reading a still lacks)", () => {
+  // Outside a measurement the harness adds the filter the refusal names (gesture-web-resting-only.test.ts).
+  it("should refuse, in a measurement, a page whose every gesture rests (no reading a still lacks)", () => {
     const e = refusal(() =>
-      stagePartWeb({
+      strictly(() => stagePartWeb({
         variant: "treemap",
         gestures: gestures.slice(0, 2),
         marks: treemap.marks,
         claim: treemap.claim,
         format: treemap.format,
-      }),
+      })),
     );
     expect(e?.field).toBe("gestures");
   });

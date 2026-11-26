@@ -1151,11 +1151,16 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   if (format === "web" && gestures.every((g) => WEB_RESTING.has(g.do))) {
     const subject = [...entities][0] ?? rows[0].name;
     const v = valueOf.get(subject);
+    const bracket = additive && !ownShares && allowed.includes("bracket");
     throw new GestureRefusal(
       "gestures",
       `a web page needs at least one gesture a reader asks for (${allowed.filter((d) => !WEB_RESTING.has(d)).join(", ")}); every gesture here rests on the page`,
       // The fix is a control this family draws: a bracket only where values add up, else a filter on the subject.
-      { add: { at: gestures.length, gesture: additive && allowed.includes("bracket") ? { do: "bracket", mark: subject, of: "whole", note: `${v} of ${whole}` } : { do: "filter", marks: [subject] } } },
+      { add: { at: gestures.length, gesture: bracket ? { do: "bracket", mark: subject, of: "whole", note: `${v} of ${whole}` } : { do: "filter", marks: [subject] } } },
+      // A filter on the subject states no figure and loses nothing the beat wrote: the harness adds it (sealed2-wp-
+      // europe-map, Qwen3.5-9B, 2026-11-26: four highlights, the same refusal three times). A bracket states a sum,
+      // which shares of their own base do not have: the beat writes that one.
+      { safe: !bracket },
     );
   }
   return { gestures: out, whole, entities: [...entities] };

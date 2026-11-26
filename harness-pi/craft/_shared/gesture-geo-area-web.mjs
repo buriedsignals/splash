@@ -55,7 +55,7 @@ export function scheduleGeoWeb({ valid, geo, format = String }) {
     const subject = resting.accent ?? geo.marks[0].key;
     throw new GestureRefusal("gestures", `a web page needs at least one gesture a reader asks for (filter, compare or zoom); every gesture here rests on the page`, {
       add: { at: valid.length, gesture: { do: "filter", marks: [geo.nameOf(subject)] } },
-    });
+    }, { safe: true });
   }
   const interaction = {
     earns: controls.map((c) => c.atom),
