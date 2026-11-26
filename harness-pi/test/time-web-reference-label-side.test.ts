@@ -20,3 +20,21 @@ describe("the side a reference rule's words take", () => {
     expect(referenceLabelX(3, [WORLD, AFRICA], X, Y, W, H)).toBeLessThan(W / 2);
   });
 });
+
+// The same story, re-run seeded (Qwen3.5-9B on Osaurus, 2026-11-26): "2.25 in 2023, down from 4.85 in 1950" moved to the
+// right end, where Africa crosses 4.85 in 2010 — inside the words, outside the last 15 % of the width the rule checked.
+// The words are checked over their own width, and when both ends are crossed they take the first clear stretch.
+describe("a reference rule's words crossed at both ends", () => {
+  const span = (x: number, width: number) => (x / W > 0.58 ? [x - 8 - width, x - 8] : [x + 8, x + 8 + width]);
+  const LABEL = 220;
+  const crossedAt = (x: number) => {
+    const [a, b] = span(x, LABEL);
+    const band = (q: { t: number; y1: number }) => X(q.t) >= a && X(q.t) <= b && Y(q.y1) >= Y(4.85) - H * 0.08 && Y(q.y1) <= Y(4.85) + H * 0.01;
+    const dense = (s: { t: number; y1: number }[]) => s.slice(1).flatMap((q, i) => Array.from({ length: 21 }, (_, k) => ({ t: s[i].t + ((q.t - s[i].t) * k) / 20, y1: s[i].y1 + ((q.y1 - s[i].y1) * k) / 20 })));
+    return [WORLD, AFRICA].some((s) => dense(s).some(band));
+  };
+
+  it("should set them where no line passes through them", () => {
+    expect(crossedAt(referenceLabelX(4.85, [WORLD, AFRICA], X, Y, W, H, LABEL))).toBe(false);
+  });
+});

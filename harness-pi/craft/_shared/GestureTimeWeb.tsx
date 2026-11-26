@@ -29,7 +29,8 @@ import {
 } from "#shared/chart-beat/colour.mjs";
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
-import { noteBelow, referenceLabelX } from "./gesture-time-notes.mjs";
+import { noteBelow, referenceLabelX, stemFigureAt } from "./gesture-time-notes.mjs";
+import { measureText } from "#shared/chart-beat/render-still.mjs";
 
 const { controlChromeCss } = await import(
   skillScriptFrom(
@@ -430,6 +431,13 @@ export function GestureTimeWeb({
             Y,
             W,
             H,
+            // The words keep a fixed CSS size: their width in the frame's own pixels.
+            measureText(r.text, {
+              fontSize: parseFloat(String(regs.annot.fontSize)),
+              fontWeight: Number(regs.annot.fontWeight ?? 400),
+              fontStyle: regs.annot.fontStyle as string,
+              fontFamily: String(regs.annot.fontFamily).split(",")[0].replace(/["']/g, "").trim(),
+            }) + 8,
           ),
           y: Y(r.value),
           fill: labelInk,
@@ -513,10 +521,31 @@ export function GestureTimeWeb({
         overlay.push(
           <circle key="lva" cx={X(a.t)} cy={ya} r={4} fill={accent} />,
         );
+        // The figure takes the first place along its stem that no drawn line passes through
+        // (sealed2-fr-world-halved: it ran left along the level, over Africa crossing it).
+        const lh = parseFloat(String(regs.annot.fontSize)) * 1.3;
+        const at = stemFigureAt(
+          X(a.t),
+          Math.min(ya, yb),
+          Math.max(ya, yb),
+          [...geometry]
+            .filter(([s]) => !p.hide.has(s))
+            .map(([, pts]) => pts.filter((q) => inWin(q.t) && Number.isFinite(q.y1)).map((q) => [X(q.t), Y(q.y1)] as [number, number])),
+          measureText(c.figure!, {
+            fontSize: parseFloat(String(regs.annot.fontSize)),
+            fontWeight: Number(regs.annot.fontWeight ?? 400),
+            fontStyle: regs.annot.fontStyle as string,
+            fontFamily: String(regs.annot.fontFamily).split(",")[0].replace(/["']/g, "").trim(),
+          }) + 8,
+          lh,
+          W,
+          H,
+        );
         words.push({
           text: c.figure!,
           x: X(a.t),
-          y: Math.min(ya, yb),
+          y: at.y,
+          below: at.below,
           fill: labelInk,
         });
       } else {

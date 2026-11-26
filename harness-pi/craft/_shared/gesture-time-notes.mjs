@@ -105,8 +105,40 @@ export function noteBelow(pts, at, span, toRight) {
  * covered the start of World's own line (sealed2-fr-world-halved, Qwen3.5-9B, 2026-11-26).
  * @param runs  each drawn line's readings { t, y1 } in the window
  */
-export function referenceLabelX(value, runs, X, Y, W, H) {
+export function referenceLabelX(value, runs, X, Y, W, H, width = W * 0.15) {
   const at = Y(value);
-  const blocked = (from, to) => runs.flat().some((q) => Number.isFinite(q.y1) && X(q.t) >= from && X(q.t) <= to && Y(q.y1) >= at - H * 0.08 && Y(q.y1) <= at + H * 0.01);
-  return blocked(0, W * 0.15) && !blocked(W * 0.85, W) ? W - 6 : 6;
+  const [top, bottom] = [at - H * 0.08, at + H * 0.01];
+  // A line passes through [from, to] × the band when any of its segments enters that box (readings can be far apart).
+  const blocked = (from, to) =>
+    runs.some((run) => {
+      const pts = run.filter((q) => Number.isFinite(q.y1)).map((q) => [X(q.t), Y(q.y1)]);
+      if (pts.length === 1) return crossesLine([[pts[0], pts[0]]], { left: from, right: to, top, bottom });
+      return crossesLine([pts], { left: from, right: to, top, bottom });
+    });
+  // The page sets words right of a point left of 58 % and left of one past it, 8 px off (GestureTimeWeb).
+  const spanOf = (x) => (x / W > 0.58 ? [x - 8 - width, x - 8] : [x + 8, x + 8 + width]);
+  const clear = (x) => !blocked(...spanOf(x));
+  // Both ends crossed (sealed2-fr-world-halved: World starts on the rule, Africa crosses it in 2010): the first clear
+  // stretch walking in from the ends.
+  const inward = Array.from({ length: 19 }, (_, k) => (k % 2 ? W - 6 - (W * (k + 1)) / 40 : 6 + (W * k) / 40)).slice(1);
+  const found = [6, W - 6, ...inward].find((x) => x >= 0 && x <= W && clear(x));
+  if (found !== undefined) return found;
+  return blocked(...spanOf(6)) && !blocked(...spanOf(W - 6)) ? W - 6 : 6;
+}
+
+// A level compare's figure belongs to its stem (x, from the level at yTop down to the later reading at yBottom). The
+// page sets it right of x left of 58 % and left of it past, 8 px off (GestureTimeWeb); above its y, or just below it.
+// The first place along the stem no line passes through: above the level, just under it, the stem's middle, its foot.
+export function stemFigureAt(x, yTop, yBottom, lines, width, lh, W, H) {
+  const [left, right] = x / W > 0.58 ? [x - 8 - width, x - 8] : [x + 8, x + 8 + width];
+  const boxOf = ({ y, below }) => (below ? { left, right, top: y + lh * 0.25, bottom: y + lh * 1.25 } : { left, right, top: y - lh * 1.1, bottom: y });
+  const [hi, lo] = [Math.min(yTop, yBottom), Math.max(yTop, yBottom)];
+  const tries = [
+    { y: hi, below: false },
+    { y: hi, below: true },
+    { y: (hi + lo) / 2 + lh * 0.55, below: false },
+    { y: lo, below: false },
+    { y: lo, below: true },
+  ].filter((t) => boxOf(t).top >= 0 && boxOf(t).bottom <= H);
+  return tries.find((t) => !crossesLine(lines, boxOf(t))) ?? { y: hi, below: false };
 }
