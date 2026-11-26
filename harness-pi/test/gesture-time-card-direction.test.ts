@@ -44,3 +44,15 @@ describe("a card that says which way a series ran between two times", () => {
     expect(cards("Depuis 1979, la France augmente jusqu'à 1,64.")?.message).toMatch(/1979.*2023|1,86.*1,64/);
   });
 });
+
+// sealed2-fr-france-italie run 6 (Qwen3.5-9B on Osaurus, 2026-11-26): "La courbe italienne descend progressivement depuis
+// plus de 50 ans" — the chart spans 1950 to 2023 — was refused with "write … depuis plus de 37 ans", a false sentence.
+describe("a card that states a duration in years", () => {
+  it("should accept a number of years within the span the chart draws", () => {
+    expect(cards("En 2023, la France est à 1,64, après plus de 50 ans de baisse.")).toBeNull();
+  });
+
+  it("should still refuse a number of years longer than the chart", () => {
+    expect(cards("En 2023, la France est à 1,64, après plus de 90 ans de baisse.")).not.toBeNull();
+  });
+});

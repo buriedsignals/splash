@@ -218,6 +218,8 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
     ...plan.flatMap((p) => [...(p.shown ?? []), ...(p.levels ?? [])]),
     ...valid.flatMap((g) => g.marks.flatMap((m) => facts[m] ?? [])),
   ].filter((f) => Number.isFinite(f));
+  const yearsDrawn = model.times.map(Number).filter((t) => Number.isFinite(t) && t > 999 && t < 3000);
+  const span = yearsDrawn.length > 1 ? Math.max(...yearsDrawn) - Math.min(...yearsDrawn) : 0;
   const subjectMarks = model.marks.filter((m) => m.series === subject);
   const lastSubject = subjectMarks.at(-1);
   const subjectLine = lastSubject
@@ -252,6 +254,9 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
     const figures = known.map((f) => f * 10 ** scale);
     for (const n of stated) {
       if (figures.some((f) => matches(n, f))) continue;
+      // "depuis plus de 50 ans" on a chart from 1950 to 2023 is a duration the axis holds, not a reading.
+      const years = /^\s*(ans?|années?|years?|yrs?|jahre[n]?|años|anos)\b/i.test(paragraphs[n.p].slice(n.index + n.raw.length));
+      if (years && n.value > 0 && n.value <= span) continue;
       const own = item.shown.map((f) => f * 10 ** scale);
       const pool = own.length ? own : figures;
       const best = pool.reduce((p, f) => (Math.abs(f - n.value) < Math.abs(p - n.value) ? f : p), pool[0]);
