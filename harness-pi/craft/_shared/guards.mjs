@@ -371,6 +371,31 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     console.log(`NOTE — title: its first form "${norm(headline)}" is not the journalist's takeaway; the plate prints the takeaway, word for word`);
     beat[title] = Array.isArray(beat[title]) ? [takeaway, ...beat[title].slice(1)] : takeaway;
   }
+  // A standfirst sentence whose figures and words are all the title's says the headline again one line down: "Rwanda's
+  // share is 63.8 %" under "Rwanda had the highest share … 63.8 per cent" (sealed2-wp-rwanda-top seeded, 12B on Osaurus,
+  // 2026-11-26). It goes; the journalist's own limits stay, and a form never goes empty.
+  {
+    const heading = [beat[title]].flat().filter((t) => typeof t === "string").join(" ");
+    const theirs = named && !/^none$/i.test(named) ? named : "";
+    const words = (t) => String(t).toLowerCase().replace(/['’]s\b/g, "").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3 && !/\d/.test(w));
+    const figures = (t) => String(t).match(/\d+(?:[.,]\d+)?/g) ?? [];
+    const headWords = new Set(words(heading));
+    const headFigures = new Set(figures(heading));
+    const echoes = (sentence) => {
+      const fs = figures(sentence);
+      // A year alone dates the measure ("Share of women in parliament in 2025."): a reading must be among the figures.
+      return fs.some((f) => !/^(?:19|20)\d{2}$/.test(f)) && fs.every((f) => headFigures.has(f)) && words(sentence).every((w) => headWords.has(w)) && !theirs.includes(sentence.trim());
+    };
+    const trimmed = (form) => {
+      if (typeof form !== "string") return form;
+      const sentences = form.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+      const kept = sentences.filter((t) => !echoes(t));
+      if (!kept.length || kept.length === sentences.length) return form;
+      console.log(`NOTE — ${standfirst}: "${sentences.filter(echoes).join(" ")}" only restates the title's figure, so it is not printed`);
+      return kept.join(" ");
+    };
+    if (heading && beat[standfirst] !== undefined) beat[standfirst] = Array.isArray(beat[standfirst]) ? beat[standfirst].map(trimmed) : trimmed(beat[standfirst]);
+  }
   // The plate's own words print the typographic apostrophe: Qwen3.5-9B typed "dans l'électricité" on a video's axis
   // (gx-bullet, 2026-11-13). The title and the credit are the journalist's, and a data cell keeps its spelling for joins.
   {
@@ -386,7 +411,10 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     // (12:30) and a link (https:) are left alone, and a space already there is kept.
     const french = /^fr/i.test(String(field("language") ?? ""));
     const spaced = (t) => (french ? t.replace(/(?<=[\p{L}\p{N}»)\]])([:;!?])(?=\s|$)/gu, "\u00A0$1").replace(/(?<=\d)%/g, "\u00A0%") : t);
-    const mark = (t) => spaced(decimal(t));
+    // A format that already prints its unit, followed by the unit typed again: "highest at 63.8 %%" (sealed2-wp-rwanda-top
+    // seeded alt, 12B on Osaurus, 2026-11-26).
+    const once = (t) => t.replace(/%(?:[ \u00a0\u202f]?%)+/g, "%");
+    const mark = (t) => spaced(decimal(once(t)));
     const curl = (v) => (typeof v === "string" && !asData.has(v) ? mark(v.replace(/(\p{L})'(?=\p{L})/gu, "$1’")) : v);
     // A beat's functions (count, share, host, figure) print words the plate draws: normalise what they return.
     const curlAll = (v) =>
