@@ -206,7 +206,7 @@ export async function readGeoBeat(here, variant) {
   runCheck(beat);
   const values = rows.filter((r) => r.value !== null).map((r) => r.value);
   const titles = [beat.title].flat();
-  beat.format = mapFormat(beat.format, titles, values);
+  beat.format = mapFormat(beat.format, titles, values, Array.isArray(beat.breaks) ? beat.breaks : []);
   const breaks = beat.breaks ?? undefined;
   const geo = createGeo({ variant, rows, breaks, leftOut });
   // Shares in % are the map's own readings, and so is their mean (what pull-back states).
@@ -304,8 +304,10 @@ export function rowCountSaid(texts, raw, drawn) {
  * The map's labels at the title's decimals, then at one precision: the 12B europe-map printed "Iceland 46 %" beside
  * "Finland 45.5 %" (sealed2-wp-europe-map seeded, 2026-11-26).
  */
-export function mapFormat(format, titles, values) {
-  return evenDecimals(titleDecimals(format, titles, values), values);
+export function mapFormat(format, titles, values, breaks = []) {
+  // The class key's breaks are printed together too, at the decimals any of them took as a place's value: the rerun's
+  // key read "< 15 %", "15 % – 25.0 %", "≥ 45.0 %".
+  return evenDecimals(evenDecimals(titleDecimals(format, titles, values), values), breaks);
 }
 
 /** The frozen country shapes beside the beat (choropleth, dot map), or none. */

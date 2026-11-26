@@ -57,4 +57,18 @@ describe("a map's labels printed together", () => {
     const format = mapFormat((v: number) => `${v} %`, ["In 2025 women held 46 per cent in Iceland and 45.5 per cent in Finland."], values);
     expect(values.map(format)).toEqual(["46.0 %", "45.5 %", "14.7 %", "15.6 %"]);
   });
+
+  // The rerun's legend read "< 15 %", "15 % – 25.0 %", "≥ 45.0 %": the breaks that are also a place's value took its
+  // decimal, the others did not.
+  it("should print the class breaks together at one precision", () => {
+    const values = [46, 45.5, 25, 14.7];
+    const format = mapFormat((v: number) => `${v} %`, ["Iceland 46, Finland 45.5."], values, [15, 25, 35, 45]);
+    expect([15, 25, 35, 45].map(format)).toEqual(["15.0 %", "25.0 %", "35.0 %", "45.0 %"]);
+  });
+
+  it("should leave whole breaks whole when no break is a padded value", () => {
+    const values = [46, 45.5, 14.7];
+    const format = mapFormat((v: number) => `${v} %`, ["Iceland 46, Finland 45.5."], values, [15, 30]);
+    expect([15, 30].map(format)).toEqual(["15 %", "30 %"]);
+  });
 });

@@ -411,6 +411,14 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     });
   const whole = rows.reduce((s, r) => s + r.value, 0);
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
+  // The decimals the plate's notes print a drawn reading at, across every note: two highlights read "Iceland: 46%" and
+  // "Finland: 45.5%" on one line (sealed2-wp-europe-map seeded, 12B, 2026-11-26).
+  const values = rows.map((r) => r.value).filter(Number.isFinite);
+  const notedReadings = (Array.isArray(gestures) ? gestures : [])
+    .flatMap((g) => (typeof g?.note === "string" ? figuresIn(g.note) : []))
+    .filter((n) => !n.exp && n.decimals && !n.grouped && values.some((v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9));
+  const notedDecimals = Math.max(0, ...notedReadings.map((n) => n.decimals));
+  const notedMark = notedReadings.find((n) => n.decimals === notedDecimals)?.separator;
   const rankOf = new Map([...rows].sort((a, b) => b.value - a.value).map((r, i) => [r.name, i + 1]));
   // A takeaway may name a mark, or a series / key / group that holds marks ("Nuclear", "Lisboa" for its whole line).
   const claimText = `${claim.takeaway ?? ""} ${claim.subject ?? ""} ${claim.comparison ?? ""} ${[claim.entity, claim.versus].filter(Boolean).join(" ")}`;
@@ -864,9 +872,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (typeof g.note === "string") {
       const readings = marks.map((m) => valueOf.get(m)).filter(Number.isFinite);
       const figs = figuresIn(g.note).filter((n) => !n.exp && readings.some((v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9));
-      const d = Math.max(0, ...figs.map((n) => n.decimals));
-      const mark = figs.find((n) => n.decimals === d)?.separator;
-      const short = figs.filter((n) => n.decimals < d && !n.grouped && readings.some((v) => Number(v.toFixed(d)) === n.value));
+      // The other notes' decimals only for a note whose readings are all whole (a stripped ".0"): "4.852 → 2.25" keeps its own.
+      const d = Math.max(0, ...figs.map((n) => n.decimals)) || notedDecimals;
+      const mark = figs.find((n) => n.decimals === d)?.separator ?? (d === notedDecimals ? notedMark : undefined);
+      // A bound is no reading: "3 countries above 45%" stays whole beside Sweden's 45.
+      const bound = (n) => [BOUND_ABOVE, BOUND_BELOW].some((re) => re.test(g.note.slice(Math.max(0, n.index - 30), n.index)));
+      const short = figs.filter((n) => n.decimals < d && !n.grouped && !bound(n) && readings.some((v) => Number(v.toFixed(d)) === n.value));
       if (d && mark && short.length) {
         let fixed = g.note;
         for (const n of [...short].sort((a, b) => b.index - a.index))

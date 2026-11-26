@@ -51,3 +51,20 @@ describe("a gesture on one place the map leaves out", () => {
     expect(fix).toEqual({ remove: 1 });
   });
 });
+
+// The same rerun's notes line read "Iceland: 46% · Finland: 45.5%" — each note at one precision, the two together not.
+describe("readings printed by different notes of one plate", () => {
+  it("should be printed at one precision", () => {
+    let fix: any;
+    try {
+      strictly(() => stageGeo({ gestures: [{ do: "highlight", mark: "ISL", note: "Iceland: 46%" }, { do: "highlight", mark: "FIN", note: "Finland: 45.5%" }], geo: geo(), format: "static", claim }));
+    } catch (e: any) {
+      fix = e.fix;
+    }
+    expect(fix).toEqual({ set: { index: 0, field: "note", value: "Iceland: 46.0%" } });
+  });
+
+  it("should leave a count in another note whole", () => {
+    expect(() => strictly(() => stageGeo({ gestures: [{ do: "filter", marks: ["ISL", "FIN", "SWE"], note: "3 countries above 45%" }, { do: "highlight", mark: "FIN", note: "Finland: 45.5%" }], geo: geo(), format: "static", claim }))).not.toThrow(/two precisions/);
+  });
+});
