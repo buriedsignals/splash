@@ -185,9 +185,9 @@ export async function readGeoBeat(here, variant) {
     const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
     rows = onePlaceRow(rows, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
     if (beat.limits !== undefined) {
-      const said = rowCountSaid([beat.limits].flat(), beat.rows.length, rows.length);
+      const said = limitsCounted([beat.limits].flat(), beat.rows.length, held, rows);
       if (said.some((t, i) => t !== [beat.limits].flat()[i])) {
-        console.log(`NOTE: limits counted beat.rows (${beat.rows.length}) — one row per place and year — where the map draws ${rows.length} places; printed ${rows.length}`);
+        console.log(`NOTE: limits counted the rows the beat holds (${beat.rows.length}, ${held} with a value) where the map draws ${rows.length} places; printed the map's count`);
         beat.limits = Array.isArray(beat.limits) ? said : said[0];
       }
     }
@@ -293,6 +293,16 @@ export function onePlaceRow(rows, table, takeaway) {
  * 12B, 2026-11-26), is the number of places the map draws. Only a figure followed by a word for places counts them.
  */
 const PLACES = "countries|country|places|nations|states|territories|economies|regions|départements|pays|nations|États|territoires|régions|Länder|Staaten|países|paesi";
+/**
+ * The standfirst's count, once the map has left places out: one row per place and year counted (rowCountSaid), or every
+ * place the beat holds with a value — sealed2-fr-europe-lowest (12B, Osaurus, 2026-11-26) printed "238 European
+ * countries" over a window of 61, the count the alt already gave (recountAlt).
+ */
+export function limitsCounted(texts, raw, held, rows) {
+  const read = rows.filter((r) => r.value !== null).length;
+  return recountAlt(rowCountSaid(texts, raw, rows.length), held, read);
+}
+
 export function rowCountSaid(texts, raw, drawn) {
   const grouped = raw.toLocaleString("en-US");
   const forms = [...new Set([String(raw), grouped, grouped.replace(/,/g, " "), grouped.replace(/,/g, "\u202f"), grouped.replace(/,/g, "\u00a0")])];
