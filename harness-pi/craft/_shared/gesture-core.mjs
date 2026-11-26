@@ -5,6 +5,7 @@
 // Browser-safe: no Node module.
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { localNames } from "./country-names.mjs";
+import { REGION_MEMBERS, regionScopeIn } from "./regions.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
@@ -248,6 +249,19 @@ export function compoundRank(text) {
   const m = String(text ?? "").match(COMPOUND);
   if (!m) return undefined;
   return { k: ORDINALS[m[1].toLowerCase()], low: /^(lowest|smallest|least|fewest|bottom|last|faible|basse?|petite?)$/i.test(m[2]), raw: m[0] };
+}
+
+/**
+ * The rows a note's region holds, when it names one and every row carries an ISO3 key: Europe as a reader names it is
+ * M49's Europe with the Union's members (Cyprus, which M49 files under Asia). Every row when the note names no region,
+ * when the rows carry no code, or when the mark is not inside it.
+ */
+function rowsInRegionOf(text, rows, mark) {
+  const scope = regionScopeIn(text);
+  if (!scope?.members || !rows.every((r) => typeof r.key === "string")) return rows;
+  const members = scope.name === "Europe" ? new Set([...scope.members, ...REGION_MEMBERS["European Union"]]) : scope.members;
+  const inside = rows.filter((r) => members.has(r.key));
+  return inside.length > 1 && inside.some((r) => r.name === mark) ? inside : rows;
 }
 
 /** The text ranks a place first or last among all the others ("the lowest … in Europe", "le plus élevé"). */
@@ -965,13 +979,17 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           }
         }
       }
+      // A region the note names is the set its rank word is about: "Lowest in Europe" on a map that draws Europe's
+      // neighbours too (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: Cyprus refused because Iran ranks below it).
+      const among = marks.length === 1 ? rowsInRegionOf(g.note, rows, marks[0]) : rows;
+      const rankIn_ = among === rows ? rankOf : new Map([...among].sort((a, b) => b.value - a.value).map((r, j) => [r.name, j + 1]));
       const compound = marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do) ? compoundRank(g.note) : undefined;
       if (compound) {
-        const rank = rankOf.get(marks[0]);
-        if (rank !== (compound.low ? rows.length - compound.k + 1 : compound.k))
+        const rank = rankIn_.get(marks[0]);
+        if (rank !== (compound.low ? among.length - compound.k + 1 : compound.k))
           throw new GestureRefusal(
             `gestures[${i}].note`,
-            `calls ${marks[0]} the ${compound.raw}, but ${marks[0]} ranks ${rank} of ${rows.length}: drop the words, or write the note on the row that is`,
+            `calls ${marks[0]} the ${compound.raw}, but ${marks[0]} ranks ${rank} of ${among.length}: drop the words, or write the note on the row that is`,
             { set: { index: i, field: "note", value: g.note.replace(compound.raw, "").replace(/\s{2,}/g, " ").replace(/[\s:,;]+$/, "").trim() } },
           );
       }
@@ -980,12 +998,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         for (const [word, holds, said] of RANK_WORDS) {
           // A rank word may speak of another column the row is ranked by ("the most beds", raw, beside a rate).
           const columns = Math.max(0, ...rows.map((r) => claim.facts?.[r.name]?.length ?? 0));
-          const rankIn = (c) => 1 + rows.filter((r) => (claim.facts?.[r.name]?.[c] ?? -Infinity) > (claim.facts?.[marks[0]]?.[c] ?? -Infinity)).length;
-          if (!word.test(ranked) || holds(rankOf.get(marks[0]), rows.length) || Array.from({ length: columns }, (_, c) => rankIn(c)).some((r) => holds(r, rows.length))) continue;
-          const actual = [...rankOf].find(([, r]) => (said === "the highest" ? r === 1 : said === "the lowest" ? r === rows.length : r === ["second", "third", "fourth"].indexOf(said) + 2));
+          const rankIn = (c) => 1 + among.filter((r) => (claim.facts?.[r.name]?.[c] ?? -Infinity) > (claim.facts?.[marks[0]]?.[c] ?? -Infinity)).length;
+          if (!word.test(ranked) || holds(rankIn_.get(marks[0]), among.length) || Array.from({ length: columns }, (_, c) => rankIn(c)).some((r) => holds(r, among.length))) continue;
+          const actual = [...rankIn_].find(([, r]) => (said === "the highest" ? r === 1 : said === "the lowest" ? r === among.length : r === ["second", "third", "fourth"].indexOf(said) + 2));
           throw new GestureRefusal(
             `gestures[${i}].note`,
-            `calls ${marks[0]} ${said}, but ${marks[0]} ranks ${rankOf.get(marks[0])} of ${rows.length}${actual ? ` and ${actual[0]} is ${said}` : ""}: drop the word, or write the note on ${actual ? actual[0] : "that row"}`,
+            `calls ${marks[0]} ${said}, but ${marks[0]} ranks ${rankIn_.get(marks[0])} of ${among.length}${actual ? ` and ${actual[0]} is ${said}` : ""}: drop the word, or write the note on ${actual ? actual[0] : "that row"}`,
             { set: { index: i, field: "note", value: g.note.replace(word, "").replace(/\s{2,}/g, " ").trim() } },
           );
         }
