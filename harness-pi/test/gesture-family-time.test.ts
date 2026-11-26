@@ -587,6 +587,18 @@ describe("scrolly cards", () => {
   });
 });
 
+// sealed2-fr-france-italie on Osaurus (Qwen3.5-9B, 2026-11-26): the repair closed a card with a bare "(2,97)" — no
+// series, no time — and the reader could not tell whose reading it was.
+describe("a scrolly card that states none of its picture's figures", () => {
+  it("should be repaired with the reading's series and time beside the figure", () => {
+    const list = [{ do: "name", mark: "1973", card: "C'est l'année du choc pétrolier." }];
+    const v = validateTime({ gestures: list, model: LINE.model, format: "scrolly", claim: LINE.claim });
+    const s = scheduleTimeScrolly({ model: LINE.model, valid: v.gestures, format: fmt, subject: v.subject });
+    const error = refusalOf(() => checkTimeCards({ model: LINE.model, valid: v.gestures, plan: s.plan, format: fmt, subject: v.subject }))!;
+    expect(error.fix.set.value).toMatch(/\(Suisse 1973 : [\d.]+\)$/);
+  });
+});
+
 // r8 on Osaurus (2026-11-11): rows from 1980 whose columns start in 2014 left two thirds of the plate blank.
 describe("the time axis", () => {
   it("should start at the first year some series reads", () => {

@@ -184,6 +184,12 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
     const on = [g.mark ?? g.marks ?? []].flat().map(String);
     const where = `card ${k + 1} (${g.do}${on.length ? ` on ${on.slice(0, 2).join(", ")}${on.length > 2 ? ` and ${on.length - 2} more` : ""}` : ""})`;
     const primary = item.shown[0];
+    // The figure said with whose reading it is: a bare "(2,97)" closing a card named no series and no time.
+    const readingOf = (f) => {
+      const ofIt = model.marks.filter((m) => model.measureOf.get(m.name) === f || m.value === f);
+      const m = ofIt.find((x) => x.series === subject) ?? ofIt[0];
+      return m && model.variant !== "bump-ranking-over-time" ? `${m.series} ${m.key} : ${format(f)}` : format(f);
+    };
     const fallback = g.note ?? (primary !== undefined ? `${subject ?? ""} ${format(primary)}`.trim() : subjectLine);
     if (g.card === undefined || !paragraphsOf(g.card).length || paragraphsOf(g.card).some((p) => !p.trim()))
       throw new GestureRefusal(`gestures[${k}].card`, `${where} has no prose: give the gesture a card, the sentence the reader reads while it plays, in the story's language`, {
@@ -223,7 +229,7 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
     const shown = item.shown.map((f) => f * 10 ** scale);
     if (shown.length && !stated.some((n) => shown.some((f) => matches(n, f))))
       throw new GestureRefusal(`gestures[${k}].card`, `${where} must state the figure its picture shows — ${format(primary)} — and states none`, {
-        set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${format(primary)})`) },
+        set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${readingOf(primary)})`) },
       });
     // A card whose picture shows no figure of its own still carries the takeaway: it names the claim's series or
     // states a figure of the readings.
