@@ -75,7 +75,7 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
   const facts = { ...rowFacts(here) };
   for (const r of model.rows) facts[r.name] = [...own(r), ...(facts[r.name] ?? [])];
   const claim = {
-    takeaway: front("takeaway") ?? title,
+    language: front("language"), takeaway: front("takeaway") ?? title,
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

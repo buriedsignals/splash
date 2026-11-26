@@ -324,7 +324,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   const crowd = foldCrowdedLines(named, {
     variant,
     gestures: beat.gestures,
-    claim: { entity: front("claimEntity") ?? beat.entity, versus: front("claimVersus"), subject: front("subject"), comparison: front("comparison"), takeaway: front("takeaway") ?? [beat.title].flat()[0] },
+    claim: { entity: front("claimEntity") ?? beat.entity, versus: front("claimVersus"), subject: front("subject"), comparison: front("comparison"), language: front("language"), takeaway: front("takeaway") ?? [beat.title].flat()[0] },
   });
   const points = crowd.points;
   if (crowd.left.length)
@@ -359,7 +359,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   assertHeadlineNumbersDrawn(titleForms[0], [...measures, ...ranks], WHAT[variant]);
 
   const claim = {
-    takeaway: front("takeaway") ?? titleForms[0],
+    language: front("language"), takeaway: front("takeaway") ?? titleForms[0],
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

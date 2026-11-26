@@ -123,7 +123,7 @@ export async function fitRows(beat, grid, format, scope) {
 export function claimOf(here, beat, grid) {
   const front = frontOf(here);
   return {
-    takeaway: front("takeaway") ?? [beat.title].flat()[0],
+    language: front("language"), takeaway: front("takeaway") ?? [beat.title].flat()[0],
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

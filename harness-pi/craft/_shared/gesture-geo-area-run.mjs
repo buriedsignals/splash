@@ -213,7 +213,7 @@ export async function readGeoBeat(here, variant) {
 
   const front = storyFront(here);
   const claim = {
-    takeaway: front("takeaway") ?? titles[0],
+    language: front("language"), takeaway: front("takeaway") ?? titles[0],
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

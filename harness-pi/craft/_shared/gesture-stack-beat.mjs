@@ -59,7 +59,7 @@ export async function loadStackBeat(here, variant) {
     stack.conservation();
     const field = front(here);
     const claim = {
-      takeaway: field("takeaway") ?? [beat.title].flat()[0],
+      language: field("language"), takeaway: field("takeaway") ?? [beat.title].flat()[0],
       subject: field("subject"),
       comparison: field("comparison"),
       entity: field("claimEntity"),

@@ -22,7 +22,7 @@ export function frontOf(here) {
 export function claimOf(here, fallbackTitle, unit) {
   const front = frontOf(here);
   return {
-    takeaway: front("takeaway") ?? fallbackTitle,
+    language: front("language"), takeaway: front("takeaway") ?? fallbackTitle,
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

@@ -20,7 +20,7 @@ for (let t = 1980; t <= 2025; t++) {
 }
 const world = (t: number) => rows.find((r) => r[0] === "World" && r[1] === t)![2];
 
-function render(format: "static" | "web" | "video" | "scrolly") {
+function render(format: "static" | "web" | "video" | "scrolly", note = `${world(1990)} in 1990, ${world(2025)} in 2025`) {
   const at = join(dir, "beats", "1");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(at, { recursive: true });
@@ -32,7 +32,7 @@ function render(format: "static" | "web" | "video" | "scrolly") {
   for (const f of readdirSync(SHARED)) cpSync(join(SHARED, f), join(at, f), { recursive: true });
   writeFileSync(join(at, "data.json"), JSON.stringify({ columns: [{ name: "entity" }, { name: "year" }, { name: "share" }], rows }));
   const card = (text: string) => (format === "scrolly" ? { card: text } : {});
-  const COMPARE = JSON.stringify({ do: "compare", marks: ["1990 · World", "2025 · World"], note: `${world(1990)} in 1990, ${world(2025)} in 2025`, ...card(`The world stood at ${world(1990)} in 1990 and ${world(2025)} in 2025.`) });
+  const COMPARE = JSON.stringify({ do: "compare", marks: ["1990 · World", "2025 · World"], note, ...card(`The world stood at ${world(1990)} in 1990 and ${world(2025)} in 2025.`) });
   const HIGHLIGHT = JSON.stringify({ do: "highlight", mark: "World", ...card("The world's share, year by year.") });
   writeFileSync(
     join(at, "beat.mjs"),
@@ -78,4 +78,12 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a compare's level ste
       const { stem, line } = stemAndLine(out);
       expect({ thinner: stem <= line * 0.5, stem, line, output: Number.isFinite(stem) ? "" : output.slice(-800) }).toMatchObject({ thinner: true });
     });
+});
+
+// The same run's note read "1990 : 9.3%, up to 27.0% by 2025": the story's language reaches the gesture check.
+describe.skipIf(!existsSync(join(BENCH, "package.json")))("an English story's compare note", () => {
+  it("should print its colon unspaced", () => {
+    const { out } = render("static", `1990 : ${world(1990)}, up to ${world(2025)} by 2025`);
+    expect(out).toContain(`1990: ${world(1990)}, up to`);
+  });
 });

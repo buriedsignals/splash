@@ -30,7 +30,7 @@ export function readClaim(here, fallbackTitle, unit) {
   const text = existsSync(file) ? readFileSync(file, "utf8").split("---")[1] ?? "" : "";
   const front = (key) => text.match(new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, "m"))?.[1]?.replace(/\\"/g, '"');
   return {
-    takeaway: front("takeaway") ?? fallbackTitle,
+    language: front("language"), takeaway: front("takeaway") ?? fallbackTitle,
     subject: front("subject"),
     comparison: front("comparison"),
     entity: front("claimEntity"),

@@ -834,6 +834,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     own.push(...familyFigures);
     percents.push(...familyFigures);
     namedReading(g, i, marks, rows, valueOf);
+    // Only French spaces a colon off (sealed2-wp-world-rise: an English note read "1990 : 9.3%").
+    const lang = String(claim.language ?? "").trim().toLowerCase();
+    if (lang && !lang.startsWith("fr") && typeof g.note === "string" && /[ \u00a0\u202f]+[:;!?]/u.test(g.note)) {
+      const fixed = g.note.replace(/[ \u00a0\u202f]+([:;!?])/gu, "$1");
+      throw new GestureRefusal(`gestures[${i}].note`, `spaces a colon off as French does, in a story written in ${claim.language}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
+    }
     hooks.refuse?.(g, ctx);
     // The whole only where values add up, and ranks only for a few marks: a highlighted series of thirty readings made
     // every integer up to thirty a "rank", and a sum of ranks at a power of ten passed for "rank 2".
