@@ -259,7 +259,7 @@ export function GestureTimeStatic({
     variant === "line" || variant === "area-and-stacked-area"
       ? niceTicks(lo, hi, 5)
       : [];
-  const yLabel = (v: number) => tickLabel(format, v);
+  const yLabel = (v: number) => tickLabel(format, v, yTicks);
   const leftGutter =
     variant === "bump-ranking-over-time"
       ? Math.max(

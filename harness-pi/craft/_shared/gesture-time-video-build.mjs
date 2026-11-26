@@ -117,7 +117,7 @@ export function buildTimeVideo({ id, chosen, model, valid, subject, copy, size, 
 
   // ── the value axis: fitted ticks (line), from zero (area), ranks (bump), none (stream)
   const [lo, hi] = model.domain;
-  const tickText = (v) => tickLabel(F, v);
+  const tickText = (v) => tickLabel(F, v, niceTicks(lo, hi, 5));
   const yTicks = variant === "line" || variant === "area-and-stacked-area" ? niceTicks(lo, hi, 5).map((v) => ({ v, ...word(tickText(v), axis) })) : variant === "bump-ranking-over-time" ? Array.from({ length: model.slots }, (_, i) => ({ v: i + 1, ...word(String(i + 1), axis) })) : [];
   const leftGutter = yTicks.length ? Math.max(...yTicks.map((t) => wide(t.width))) + gap : 0;
 

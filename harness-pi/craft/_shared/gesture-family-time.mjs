@@ -57,11 +57,19 @@ export function timeOf(raw) {
  * read from the formatter itself: stripping any [.,]0+ took the thousands group of "1,250,000" for decimals and drew
  * 1,250 for a million and a quarter (real-gwis, 2026-11-08).
  */
-export function tickLabel(format, v) {
+export function tickLabel(format, v, ticks) {
   const text = format(v);
-  if (!Number.isInteger(v)) return text;
   const mark = /0([.,])5/.exec(format(0.5))?.[1];
-  return mark ? text.replace(new RegExp(`\\${mark}0+$`), "") : text;
+  if (!mark) return text;
+  // Given the axis's ticks, every label prints at the decimals the step needs: a two-decimal format drew "1 · 1,50 · 2
+  // · 2,50 · 3", whole ticks stripped and half ticks padded (sealed2-fr-france-italie seeded, 12B, 2026-11-26).
+  const places = (n) => (String(Math.round(n * 1e9) / 1e9).split(".")[1] ?? "").length;
+  const need = Array.isArray(ticks) && ticks.length ? Math.max(...ticks.map(places)) : Number.isInteger(v) ? 0 : null;
+  if (need === null) return text;
+  return text.replace(new RegExp(`\\${mark}(\\d+)(?=\\D*$)`), (all, digits) => {
+    const kept = digits.slice(0, need) + digits.slice(need).replace(/0+$/, "");
+    return kept ? `${mark}${kept}` : "";
+  });
 }
 
 /**
