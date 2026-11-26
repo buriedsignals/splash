@@ -233,7 +233,8 @@ const RATE = /(?<![\p{L}])(per|pour|par|na|pro|je|por)(?![\p{L}])\s+(\d[\d ,.\u0
  *                 { name: "2015 · Lisboa", value, key: "2015", series: "Lisboa" }; a gesture may name a mark, a key or a series
  * @param family   a FAMILIES id ("length", "time", …)
  * @param hooks    the family kit's own checks: figures(g, ctx) → extra figures the gesture draws (a crossing, a slope),
- *                 refuse(g, ctx) → throws a GestureRefusal for a family-specific conflict; ctx = { marks, of, valueOf, rows }
+ *                 refuse(g, ctx) → throws a GestureRefusal for a family-specific conflict; ctx = { marks, of, valueOf, rows };
+ *                 shape(g, ctx) → the same, run before the core's own shape checks; ctx = { marks, of, index, rows }
  * @param format   static | web | video | scrolly
  * @param claim    { takeaway, subject?, comparison?, entity?, versus?, facts? } from STORYBOARD.md; facts maps a row's name
  *                 to every number data.json holds for it (guards.mjs rowFacts), figures a note may state beside the drawn one
@@ -492,6 +493,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         {
         set: { index: i, field: "mark", value: [...entities][0] ?? rows[0].name },
       });
+
+    // The family reads its marks first: a time every series reads is the family's to resolve before the core sums it.
+    hooks.shape?.(g, { marks, of, index: i, rows });
 
     // per-gesture shape
     // Rows of a rate do not add up: a bracket printed "Suma: 3023" for eight regions' beds per 100,000 residents.

@@ -443,6 +443,12 @@ export function timeHooks(model, subject) {
         }
         if (model.variant === "bump-ranking-over-time") out.push(model.measureOf.get(name));
       }
+      // A note on one reading may set beside it every series' reading at that time, which the picture draws there too
+      // ("2023 : France 1,64, Italie 1,20", sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26).
+      if (["name", "annotate"].includes(g.do) && marks.length === 1 && model.variant !== "bump-ranking-over-time") {
+        const m = model.markOf.get(marks[0]);
+        if (m) for (const x of model.series) out.push(model.read(x, m.t));
+      }
       // A bracket's run of time: how many times it spans ("the 38 years after 1986").
       if (g.do === "bracket") out.push(new Set(marks.map((n) => model.markOf.get(n)?.t)).size);
       // A compare of two readings: the ranks moved and the measures behind them (bump).
@@ -451,6 +457,17 @@ export function timeHooks(model, subject) {
         if (a && b && model.variant === "bump-ranking-over-time") out.push(Math.abs(a.value - b.value), model.measureOf.get(a.name), model.measureOf.get(b.name));
       }
       return out;
+    },
+    // A compare written on two times every series reads ("2023", "1979") sets the claim's series' readings then apart
+    // (sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26): the years are kept, the series is the claim's.
+    shape(g, { marks, index: i }) {
+      if (g.do !== "compare" || marks.length <= 2) return;
+      const times = [...new Set(marks.map((n) => model.markOf.get(n)?.t))];
+      const series = seriesOfMarks(model, marks);
+      const own = series.includes(subject) ? subject : series[0];
+      const pair = times.map((t) => model.marks.find((m) => m.series === own && m.t === t)?.name);
+      if (times.length === 2 && pair.every(Boolean))
+        throw new GestureRefusal(`gestures[${i}].marks`, `a compare sets two readings side by side, and these two times are ${marks.length} readings: compare ${own}'s, marks: ${JSON.stringify(pair)}`, { set: { index: i, field: "marks", value: pair } }, { safe: true });
     },
     refuse(g, ctx) {
       refuseShape(g, ctx);
