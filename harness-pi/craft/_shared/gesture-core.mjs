@@ -259,6 +259,8 @@ export function strictly(fn) {
   }
 }
 
+// A render validates its gestures once per format step: each applied repair is printed once per process.
+const noted = new Set();
 export function validateGestures(input) {
   let gestures = input.gestures;
   // A refusal after a safe fix names indices of the fixed list: its fix carries the applied ones first, so a kit's
@@ -274,7 +276,9 @@ export function validateGestures(input) {
         if (applied.length && error.fix) error.fix = [...applied, error.fix];
         throw error;
       }
-      console.log(`NOTE — ${error.message.replace(/: write "[^"]*"$/, "")} — the harness applied it`);
+      const note = `NOTE — ${error.message.replace(/: write "[^"]*"$/, "")} — the harness applied it`;
+      if (!noted.has(note)) console.log(note);
+      noted.add(note);
       applied.push(error.fix);
       gestures = applyFix(gestures, error.fix);
     }

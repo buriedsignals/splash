@@ -863,3 +863,21 @@ describe("a bracket over several rows of a rate", () => {
     expect(() => validateGestures({ gestures: [{ do: "reference", value: 0.75, note: "All under 0.75" }], rows: KR, family: "length", format: "static", claim })).not.toThrow();
   });
 });
+
+// sealed2-fr-france-italie on Osaurus (Qwen3.5-9B, 2026-11-26): a render validates its gestures once per format step,
+// and the same applied repair printed "repeats gestures[3]" three times, as if the model had repeated itself thrice.
+describe("a repair the harness applies", () => {
+  it("should be noted once per render, however often the gestures are validated", () => {
+    const gestures = [{ do: "highlight", mark: "Lisboa" }, { do: "highlight", mark: "Lisboa" }];
+    const said: string[] = [];
+    const log = console.log;
+    console.log = (...a: unknown[]) => void said.push(a.join(" "));
+    try {
+      check(LISBOA, gestures);
+      check(LISBOA, gestures);
+    } finally {
+      console.log = log;
+    }
+    expect(said.filter((s) => s.includes("repeats gestures[0]")).length).toBe(1);
+  });
+});
