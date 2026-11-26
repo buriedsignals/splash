@@ -236,6 +236,32 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     if (Array.isArray(beat[standfirst])) beat[standfirst] = beat[standfirst].map(restored);
     else if (typeof beat[standfirst] === "string") beat[standfirst] = restored(beat[standfirst]);
   }
+  // The standfirst's first form is held in the journalist's words, so the language check below never reads it: an
+  // English scrolly closed on "…the council is advisory. Lecture : estimation de VDEM pour 2025. Les chiffres sont…"
+  // (sealed2-wp-half-seats, Qwen3.5-9B, 2026-11-26). The beat's own sentences in another language go.
+  const told = String(field("language") ?? "").toLowerCase().slice(0, 2);
+  const lead = [beat[standfirst]].flat()[0];
+  if (told && typeof lead === "string") {
+    const sentences = lead.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+    const theirs = named && !/^none$/i.test(named) ? named.trim() : "";
+    // A sentence too short for languageOf ("Lecture : estimation de VDEM pour 2025.") is read by the function words no
+    // English plate prints, as the note check below does.
+    const foreign = (sentence) => {
+      const said = languageOf(sentence);
+      if (said) return said !== told;
+      if (told !== "en") return false;
+      const ws = sentence.replace(/\p{Lu}\p{L}*\s+(?:\p{Ll}{1,3}\s+)+(?=\p{Lu})/gu, "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+      return ws.some((w) => NOT_ENGLISH.has(w));
+    };
+    const kept = sentences.filter((sentence) => theirs.includes(sentence.trim()) || !foreign(sentence));
+    if (kept.length < sentences.length) {
+      const left = kept.join(" ") || theirs;
+      if (left) {
+        console.log(`${standfirst}: dropped the sentences not in the story's language (${told}) — ${left}`);
+        beat[standfirst] = Array.isArray(beat[standfirst]) ? [left, ...beat[standfirst].slice(1)] : left;
+      }
+    }
+  }
   const takeaway = field("takeaway");
   const norm = (t) => String(t).replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
   // Apostrophes and quotation marks are typography, not words: Qwen3.5-9B typed "d'un" for "d’un" and three renders
