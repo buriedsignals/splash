@@ -1380,7 +1380,9 @@ export function readingHint(here) {
   if (!existsSync(dataPath)) return "";
   const table = JSON.parse(readFileSync(dataPath, "utf8"));
   const columns = (table.columns ?? []).map((c) => c.name);
-  const name = table.columns?.find((c) => c.type === "text")?.name ?? columns[0];
+  const source = table.columns?.find((c) => c.type === "text")?.name ?? columns[0];
+  // The analyst adds <column>_<lang> beside place names for a page in another language; the page prints that column.
+  const name = columns.find((c) => new RegExp(`^${source}_[a-z]{2}$`).test(c)) ?? source;
   // The year is a number too, and drawing it as the value is the reading the hint exists to prevent (sealed2-fr-europe-
   // lowest run 10, Qwen3.5-9B, 2026-11-25).
   const numeric = (table.columns ?? []).filter((c) => c.type === "number").map((c) => c.name);
@@ -1541,9 +1543,15 @@ function lookupHint(here, file, text) {
   }
   const source = readFileSync(file, "utf8");
   const said = [];
-  for (const [, field, literal] of source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)) {
+  const compared = [...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
+  const holding = (literal) => columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
+  // A column that holds every value the beat compares is the one to name for each: "France" in entity and entity_fr,
+  // "Italie" only in entity_fr, named one column each, sent sealed2-fr-france-italie's beat filtering on both.
+  const shared = compared.map(([, , literal]) => holding(literal)).filter((h) => h.length).reduce((a, h) => a.filter((c) => h.includes(c)), columns);
+  for (const [, field, literal] of compared) {
     const own = columns.indexOf(field);
-    const holds = columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
+    const found = holding(literal);
+    const holds = [...found.filter((c) => shared.includes(c)), ...found.filter((c) => !shared.includes(c))];
     if (own >= 0 && holds.includes(field)) continue;
     const line = holds.length
       ? `"${literal}" is a value of column "${holds[0]}"${own >= 0 ? `, not of "${field}"` : ""}: compare it with r[col("${holds[0]}")].`

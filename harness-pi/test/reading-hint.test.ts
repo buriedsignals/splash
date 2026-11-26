@@ -52,3 +52,20 @@ describe("the reading hint", () => {
     ).not.toContain(".filter(");
   });
 });
+
+// sealed2-fr-france-italie run 5 (Qwen3.5-9B on Osaurus, 2026-11-26): the harness had just moved the beat to entity_fr, and
+// every refusal's reading example still read names from entity.
+describe("the reading hint on a page in another language", () => {
+  it("should read names from the page-language column the analyst added", () => {
+    const hint = beat(
+      [
+        { name: "entity", type: "text" },
+        { name: "year", type: "number" },
+        { name: "rate", type: "number" },
+        { name: "entity_fr", type: "text" },
+      ],
+      [["Italy", 2023, 1.2, "Italie"]],
+    );
+    expect(hint).toContain('name: r[col("entity_fr")]');
+  });
+});

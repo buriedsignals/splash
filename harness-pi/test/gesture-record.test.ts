@@ -333,6 +333,23 @@ const rows = t.rows.map((r) => ({ entity: r[0], code: r[1], rate: r[2] }));`;
     await expect(importBeat(dir)).rejects.toThrow(/no cell of data\.json is "Atlantis"/);
   });
 
+  // sealed2-fr-france-italie run 5 (Qwen3.5-9B on Osaurus, 2026-11-26): "France" sat in entity and entity_fr, "Italie" only
+  // in entity_fr; told one column each, the beat filtered on both and found no row for six renders.
+  it("should name one column for every value the beat compares when one column holds them all", async () => {
+    const { beatDir } = story("claimShape: none");
+    writeFileSync(join(beatDir, "data.json"), JSON.stringify({
+      columns: [{ name: "entity", type: "text" }, { name: "rate", type: "number" }, { name: "entity_fr", type: "text" }],
+      rows: [["France", 1.6, "France"], ["Italy", 1.2, "Italie"]],
+    }));
+    writeFileSync(join(beatDir, "beat.mjs"), `${read}
+const pts = t.rows.map((r) => ({ series: r[0], v: r[1] }));
+const fr = pts.find((p) => p.series === "France");
+const it = pts.find((p) => p.series === "Italie");
+const v = fr.v + it.v;
+export default { title: "t" };`);
+    await expect(importBeat(beatDir)).rejects.toThrow(/"France" is a value of column "entity_fr".*"Italie" is a value of column "entity_fr"/);
+  });
+
   it("should name the column with empty cells and a row that has one", async () => {
     const dir = beat(`const codes = rows.map((r) => r.code.toUpperCase());`);
     await expect(importBeat(dir)).rejects.toThrow(/column "code" is empty on 2 of 4 rows \(e\.g\. "Africa"\): skip them/);
