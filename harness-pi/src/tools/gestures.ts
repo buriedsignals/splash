@@ -57,17 +57,42 @@ export function dataNames(table: {
  * The names the beat as written draws, read from beat.mjs in a child process (the model's code never runs in the
  * harness): every name, series, key, label, entity or group its arrays hold, and key · series pairs.
  */
+// The beat's own sentences, never names it draws: listed as names, a title became the "closest name" to the row a beat
+// whose rows came out empty meant (sealed2-wp-rwanda-top, Qwen3.5-9B, 2026-11-26).
+const PROSE_KEYS = ["title", "eyebrow", "standfirst", "subtitle", "source", "limits", "alt", "scope", "caption", "credit", "note", "notes"];
+
+/** The beat's top-level lists that came out empty ("rows"), or null if beat.mjs does not run. */
+export function emptyLists(beatDir: string): string[] | null {
+  const script = `const { default: b } = await import(${JSON.stringify(join(beatDir, "beat.mjs"))} + "?t=" + Date.now());
+console.log(JSON.stringify(Object.entries(b ?? {}).filter(([k, v]) => Array.isArray(v) && !v.length && !${JSON.stringify(["gestures", ...PROSE_KEYS])}.includes(k)).map(([k]) => k)));`;
+  const res = Bun.spawnSync(["bun", "-e", script], { cwd: beatDir, timeout: 20_000 });
+  if (res.exitCode !== 0) return null;
+  try {
+    return JSON.parse(res.stdout.toString().trim().split("\n").at(-1) ?? "[]");
+  } catch {
+    return null;
+  }
+}
+
+/** What a write is told when the beat's lists came out empty. */
+export function emptyNote(keys: string[]): string {
+  return keys.length
+    ? `beat.mjs's ${keys.join(" and ")} is an empty list: the beat draws no row. The code that builds it kept none — print what it filters on (a column, a year) against data.json's rows, and fix it in beat.mjs before naming marks.`
+    : "";
+}
+
 export function beatNames(beatDir: string): string[] | null {
   const script = `const { default: b } = await import(${JSON.stringify(join(beatDir, "beat.mjs"))} + "?t=" + Date.now());
+const prose = new Set(${JSON.stringify(PROSE_KEYS)});
 const out = new Set();
 const visit = (v, d) => {
   if (d > 4 || !v || typeof v !== "object") return;
   if (Array.isArray(v)) { for (const x of v.slice(0, 3000)) { if (typeof x === "string" || typeof x === "number") out.add(String(x)); else visit(x, d + 1); } return; }
   for (const k of ["name", "series", "key", "label", "entity", "group"]) if (typeof v[k] === "string" || typeof v[k] === "number") out.add(String(v[k]));
   if (v.series != null && (v.key ?? v.t) != null) out.add(String(v.key ?? v.t) + ${JSON.stringify(SEP)} + String(v.series));
-  for (const [k, x] of Object.entries(v)) if (k !== "gestures" && typeof x === "object") visit(x, d + 1);
+  for (const [k, x] of Object.entries(v)) if (k !== "gestures" && !prose.has(k) && typeof x === "object") visit(x, d + 1);
 };
-for (const [k, v] of Object.entries(b ?? {})) if (k !== "gestures" && typeof v === "object") visit(v, 0);
+for (const [k, v] of Object.entries(b ?? {})) if (k !== "gestures" && !prose.has(k) && typeof v === "object") visit(v, 0);
 const fs = await import("node:fs");
 if (fs.existsSync("names.mjs") && fs.existsSync("data.json")) {
   const { drawnNames } = await import(process.cwd() + "/names.mjs");
@@ -191,8 +216,10 @@ export function gestureTools(
     for (const m of text.matchAll(/gestures\[\d+\]\.(?:mark|marks|of)\b[^\n]*?(?:a value that works|the closest is): "([^"]+)"/g))
       if (m[1] !== "whole" && !names.includes(m[1])) (learned.add(m[1]), names.push(m[1]));
   };
+  let empty: string[] = [];
   const refresh = (): string[] | null => {
     const drawn = beatNames(beatDir);
+    empty = emptyLists(beatDir) ?? [];
     // beat.mjs changed: the same list may now render differently.
     last = "";
     if (drawn) names.splice(0, names.length, ...new Set([...drawn, ...learned]));
@@ -288,7 +315,7 @@ export function gestureTools(
             names,
           )
             .map((c) => JSON.stringify(c))
-            .join(", ")}. A second unknown name drops this gesture.`,
+            .join(", ")}. ${empty.length ? `${emptyNote(empty)} ` : ""}A second unknown name drops this gesture.`,
         );
       });
       if (format === "video" && kept.length !== 3)
@@ -321,5 +348,5 @@ export function gestureTools(
         details: {},
       };
   }
-  return { recordGestures: tool, refresh, learn, pending: () => refused };
+  return { recordGestures: tool, refresh, learn, pending: () => refused, emptied: () => emptyNote(empty) };
 }

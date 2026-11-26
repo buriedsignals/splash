@@ -462,6 +462,8 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
               const out = (await t.execute(...a)) as { content: { type: string; text: string }[] };
               const drawn = staging.refresh();
               if (drawn) out.content[0].text += `\nNames the beat draws (name marks in record_gestures only from these): ${listNames(drawn)}`;
+              const empty = staging.emptied();
+              if (empty) out.content[0].text += `\n${empty}`;
               return out;
             },
           } as T)

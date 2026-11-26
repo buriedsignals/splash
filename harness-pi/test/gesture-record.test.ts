@@ -355,3 +355,35 @@ export default { title: "t" };`);
     await expect(importBeat(dir)).rejects.toThrow(/column "code" is empty on 2 of 4 rows \(e\.g\. "Africa"\): skip them/);
   });
 });
+
+// sealed2-wp-rwanda-top seeded (Qwen3.5-9B on Osaurus, 2026-11-26): the beat's year filter kept no row, so the names it
+// "drew" were its title and limits sentences; record_gestures refused "Rwanda" and offered the title as the closest name,
+// and Qwen read data.json four times until the craft stopped. Nothing said its rows were empty.
+describe("a beat whose rows are empty", () => {
+  const TITLE = "Rwanda had the highest share of women in parliament in 2025.";
+  const empty = () => {
+    const s = story("claimShape: none");
+    writeFileSync(join(s.beatDir, "beat.mjs"), `export default { title: [${JSON.stringify(TITLE)}], limits: ["Lower chamber only."], rows: [] };`);
+    return s;
+  };
+
+  it("should not list the beat's title as a name it draws", () => {
+    const { beatDir } = story("claimShape: none");
+    writeFileSync(join(beatDir, "beat.mjs"), `export default { title: [${JSON.stringify(TITLE)}], rows: [{ name: "Rwanda", value: 63.8 }] };`);
+    expect(beatNames(beatDir)).not.toContain(TITLE);
+  });
+
+  it("should say the rows are empty when a name is refused", async () => {
+    const { root, storyDir } = empty();
+    const { recordGestures, refresh } = gestureTools({ root, storyDir }, { beat: "1", gestures: ["highlight"] });
+    refresh();
+    await expect((recordGestures as any).execute("1", { gestures: [{ do: "highlight", mark: "Rwandaa" }] })).rejects.toThrow(/rows is an empty list/);
+  });
+
+  it("should tell the write that its rows are empty", () => {
+    const { root, storyDir } = empty();
+    const { refresh, emptied } = gestureTools({ root, storyDir }, { beat: "1", gestures: ["highlight"] });
+    refresh();
+    expect(emptied()).toMatch(/rows is an empty list/);
+  });
+});
