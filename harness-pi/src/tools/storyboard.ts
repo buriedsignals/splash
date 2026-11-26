@@ -153,12 +153,12 @@ export function assertJournalistOwns(field: string, value: string, d: Dialogue, 
     );
   if (acceptProposal && overlap(value, d.lastProposal) >= 0.6)
     throw new Error(
-      `the journalist did not accept your proposed ${field} as you wrote it. Their last answer was ${JSON.stringify(d.lastJournalist.slice(0, 120))}: if that answers the ${field}, record exactly those words; if it answers another question, ask them only this, in one short sentence ("Shall I record ${field}: ${value}?"), and end your turn.`,
+      `the journalist did not accept your proposed ${field} as you wrote it. Their last answer was ${JSON.stringify(d.lastJournalist.slice(0, 120))}: if that answers the ${field}, record exactly those words; if it answers another question, ask the journalist "Shall I record ${field}: ${value.replace(/"/g, "'")}?" and end your turn.`,
     );
   const question = FIELD_QUESTIONS[field];
   if (question)
     throw new Error(
-      `${field} must be the journalist's own words. Their last message was ${JSON.stringify(d.lastJournalist.slice(0, 160))}: if that answers the ${field}, record it exactly as they wrote it — no rewording, no translation; if it does not, ask them exactly this and end your turn: "${question}"`,
+      `${field} must be the journalist's own words. Their last message was ${JSON.stringify(d.lastJournalist.slice(0, 160))}: if that answers the ${field}, record it exactly as they wrote it — no rewording, no translation; if it does not, ask the journalist "${question}" and end your turn`,
     );
   throw new Error(
     `${field} must be the journalist's own answer, or a proposal you made that they accepted. Their last message was: ${JSON.stringify(d.lastJournalist.slice(0, 200))}. If that message answers this field, record it in their own words, not a rewording; otherwise ask them, end your turn, and record what they say.`,
