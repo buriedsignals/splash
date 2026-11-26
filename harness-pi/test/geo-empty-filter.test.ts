@@ -28,3 +28,15 @@ describe("a filter that names no place", () => {
     expect(() => strictly(() => stageGeo(input()))).toThrow(/names none/);
   });
 });
+
+// The next seeded run: `{ do: "filter", marks: rows.map((r) => r.key) }`, every place, refused three times.
+describe("a filter that keeps every place", () => {
+  const all = () => ({ ...input(), gestures: [{ do: "filter", marks: rows.map((r) => r.key) }, { do: "highlight", mark: "ISL" }] });
+  it("should be dropped by the harness", () => {
+    expect(stageGeo(all()).valid.map((g: { do: string }) => g.do)).toEqual(["highlight"]);
+  });
+
+  it("should still be refused in a measurement", () => {
+    expect(() => strictly(() => stageGeo(all()))).toThrow(/keeps every place/);
+  });
+});

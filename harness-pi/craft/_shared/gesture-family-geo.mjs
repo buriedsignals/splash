@@ -484,7 +484,7 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
             });
       }
       if (g.do === "filter" && names?.length >= marks.length)
-        throw new GestureRefusal(`gestures[${i}].marks`, `the filter keeps every place, so nothing steps back: drop it, or keep only the places the claim is about`, { remove: i });
+        throw new GestureRefusal(`gestures[${i}].marks`, `the filter keeps every place, so nothing steps back: drop it, or keep only the places the claim is about`, { remove: i }, { safe: true });
       if (g.do === "compare" && names?.length > 2)
         throw new GestureRefusal(`gestures[${i}].marks`, `a map compare rings two places, the subject first: give marks: [${names.slice(0, 2).map((n) => JSON.stringify(n)).join(", ")}]`, {
           set: { index: i, field: "marks", value: names.slice(0, 2) },
