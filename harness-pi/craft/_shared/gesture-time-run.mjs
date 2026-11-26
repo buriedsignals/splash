@@ -338,7 +338,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   assertNumbers(points.filter((p) => !Number.isNaN(p.value)).map((p) => [`${p.series} ${p.key}`, p.value]), "points");
   if (!(Number(beat.slots ?? 10) >= 2)) throw new Error(`beat.mjs: slots is ${JSON.stringify(beat.slots)}: give how many ranks the bump chart draws, e.g. 10`);
   const lang = beat.lang ?? front("language") ?? "en";
-  const model = timeModel({ variant, points, slots: Math.round(Number(beat.slots ?? 10)), lang, order: beat.order });
+  const model = timeModel({ variant, points, slots: Math.round(Number(beat.slots ?? 10)), lang, order: beat.order, unit: String(beat.unit ?? "") });
   if (model.times.length < 2) throw new Error(`points hold ${model.times.length} time(s): a ${WHAT[variant]} needs readings at two times at least`);
   if (!model.marks.length) throw new Error(`no reading of points can be drawn (every value is missing, or no series reaches the top ${model.slots})`);
   if (variant === "area-and-stacked-area" || variant === "streamgraph") refuseRunningTotal(points, here);

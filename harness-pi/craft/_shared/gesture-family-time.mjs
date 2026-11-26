@@ -137,7 +137,7 @@ const labelFor = (lang) =>
  *   order    the series order (a stacked area's bottom-up; defaults to the beat's order)
  * @param {{ variant: string, points: any[], slots?: number, order?: string[], lang?: string }} input
  */
-export function timeModel({ variant, points, slots = 10, order, lang }) {
+export function timeModel({ variant, points, slots = 10, order, lang, unit = "" }) {
   if (!VARIANTS.includes(variant)) throw new Error(`variant must be one of ${VARIANTS.join(", ")}, not ${JSON.stringify(variant)}`);
   const seriesNames = order ?? [...new Set(points.map((p) => p.series))];
   const finite = (v) => typeof v === "number" && Number.isFinite(v);
@@ -254,6 +254,7 @@ export function timeModel({ variant, points, slots = 10, order, lang }) {
 
   return {
     variant,
+    unit,
     slots,
     stacked,
     series: drawnSeries,
@@ -423,7 +424,7 @@ function changeDirection(note, n) {
 }
 
 /** The family's hooks for validateGestures: its own figures and its own refusals, per variant. */
-export function timeHooks(model, subject) {
+export function timeHooks(model, subject, format) {
   const additive = ADDITIVE.has(model.variant);
   const lastOf = (s) => model.marks.filter((m) => m.series === s).at(-1)?.name;
   const hooks = {
@@ -481,12 +482,39 @@ export function timeHooks(model, subject) {
         throw new GestureRefusal(`gestures[${i}].marks`, `a compare sets two readings side by side, and these two times are ${marks.length} readings: compare ${own}'s, marks: ${JSON.stringify(pair)}`, { set: { index: i, field: "marks", value: pair } }, { safe: true });
     },
     refuse(g, ctx) {
+      refuseEndLabel(g, ctx);
       refuseShape(g, ctx);
       refusePeak(g, ctx);
       refuseFigures(g, ctx, hooks.figures(g, ctx));
     },
   };
   return hooks;
+
+  /**
+   * A note on a line's last reading that says only what its end label prints there ("Africa 4.06"): the reading, its
+   * year, the series' name and the unit. Said twice side by side, it is dropped, the ring kept (sealed2-fr-world-halved,
+   * Qwen3.5-9B on Osaurus, 2026-11-26: "2023 : 4.06 children per woman" under "Africa 4.06").
+   */
+  function refuseEndLabel(g, { marks, index: i }) {
+    if (model.variant !== "line" || !["static", "web"].includes(format) || g.note === undefined || marks.length !== 1) return;
+    if (g.do !== "name" && g.do !== "annotate") return;
+    const m = model.markOf.get(marks[0]);
+    if (!m || lastOf(m.series) !== m.name) return;
+    const note = String(g.note);
+    const figures = figuresIn(note);
+    const isValue = (n) => Math.abs(n.value - m.value) <= 0.5 * 10 ** -n.decimals + 1e-9;
+    if (!figures.some(isValue) || !figures.every((n) => isValue(n) || n.value === m.t)) return;
+    let rest = note;
+    for (const n of [...figures].sort((a, b) => b.index - a.index)) rest = rest.slice(0, n.index) + rest.slice(n.index + n.raw.length);
+    const said = new Set(`${m.series} ${model.unit ?? ""} in at of on en à de du des`.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
+    if (rest.toLowerCase().split(/[^\p{L}]+/u).some((w) => w && !said.has(w))) return;
+    throw new GestureRefusal(
+      `gestures[${i}].note`,
+      `the note says only what ${m.series}'s end label prints beside it (${m.series} ${m.value}): drop the note`,
+      g.do === "name" ? { set: { index: i, field: "note", value: undefined } } : { remove: i },
+      { safe: true },
+    );
+  }
 
   /**
    * A note's numbers held to what THIS gesture draws on a time series. The core also admits the beat's whole and
@@ -681,7 +709,7 @@ export function validateTime({ gestures, model, format, claim = {}, fallbackSubj
   // A trace with no mark draws the claim's series: it touches the takeaway like any gesture on that series.
   if (Array.isArray(gestures))
     gestures = gestures.map((g) => (g?.do === "trace" && g.mark === undefined && g.marks === undefined ? { ...g, mark: subject ?? model.series[0] } : g));
-  const out = validateGestures({ gestures, rows, family: "time", format, claim: augmented, hooks: timeHooks(model, subject) });
+  const out = validateGestures({ gestures, rows, family: "time", format, claim: augmented, hooks: timeHooks(model, subject, format) });
   return { ...out, subject, versus };
 }
 
