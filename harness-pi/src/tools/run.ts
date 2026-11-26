@@ -579,6 +579,14 @@ export function localizeNames(dir: string): string {
   return `the harness read names from the page's language in beat.mjs (${done.join(", ")}): data.json's source column holds the source's spelling\n`;
 }
 
+/** What render_beat adds for the model to look at: every PNG the render wrote, by its full path, unless the runner
+ *  already named what to look at. A scrolly names card 1; appending its other cards sent Qwen3.5-9B through seven
+ *  looks, a minute each, past the craft's cap (sealed2-fr-france-italie, 2026-11-26). */
+export function lookList(output: string, pngs: string[]): string {
+  if (!pngs.length || /^look at: /m.test(output)) return "";
+  return `\nlook at: ${pngs.join(", ")}`;
+}
+
 export function runTools(bases: Bases) {
   const skill = (name: string, script: string) =>
     join(bases.root, "skills", name, "scripts", script);
@@ -697,15 +705,14 @@ export function runTools(bases: Bases) {
             rowByNameHint(beatDir(bases, beat)) +
             quotedTemplateHint(beatDir(bases, beat))
           : "");
-      // Name every PNG the render wrote by its full path, so the next call can look at it.
       const renders = join(beatDir(bases, beat), "renders");
-      if (existsSync(renders)) {
-        const pngs = readdirSync(renders)
-          .filter((f) => f.endsWith(".png"))
-          .map((f) => join(renders, f));
-        if (pngs.length)
-          result.content[0].text += `\nlook at: ${pngs.join(", ")}`;
-      }
+      if (existsSync(renders))
+        result.content[0].text += lookList(
+          result.content[0].text,
+          readdirSync(renders)
+            .filter((f) => f.endsWith(".png"))
+            .map((f) => join(renders, f)),
+        );
       return result;
     },
   });

@@ -179,4 +179,7 @@ export async function renderBeatScrolly({ here, render, states, textPerRegister,
   console.log(`screenshots (every card at 1600x900, card 1 at 375x812, JavaScript off): ${shots}`);
   console.log(`cards: ${cards.join(", ")}`);
   console.log(`look at: ${cards[0]}`);
+  // Each card's figures, direction and picture were checked against the readings before the page was built: one look
+  // is the model's check of the drawing, not seven (sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26: a minute a look).
+  console.log(`the harness checked every card's figures against the readings: look at card 1 only; if it reads right, the beat is done — stop.`);
 }
