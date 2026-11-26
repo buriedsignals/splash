@@ -156,6 +156,51 @@ function formatLike(n, f) {
   const sign = f < 0 ? (n.sign === "−" ? "−" : "-") : n.sign === "+" ? "+" : "";
   return sign + body;
 }
+// Words a card says a series ran with between two times, each with its opposite in the same form.
+const RAN = [
+  ["monte", "baisse"], ["augmente", "diminue"], ["grimpe", "chute"], ["progresse", "recule"], ["remonte", "rebaisse"],
+  ["montent", "baissent"], ["augmentent", "diminuent"], ["progressent", "reculent"],
+  ["a augmenté", "a diminué"], ["a progressé", "a reculé"], ["est monté", "a baissé"], ["est montée", "a baissé"],
+  ["rises", "falls"], ["rose", "fell"], ["increases", "decreases"], ["increased", "decreased"], ["grows", "shrinks"], ["grew", "shrank"], ["climbs", "drops"], ["climbed", "dropped"],
+].flatMap(([up, down]) => [[up, down, true], [down, up, false]]);
+const YEAR = "(\\d{4})";
+const SPAN = [
+  new RegExp(`\\b(?:de|from|between|entre)\\s+${YEAR}\\s+(?:à|a|au|to|until|and|et|jusqu['’]en)\\s+${YEAR}`, "i"),
+  new RegExp(`\\b(?:depuis|since)\\s+${YEAR}`, "i"),
+];
+/**
+ * A direction word a card says of one series between two times ("De 1950 à 1979, le taux français monte") that its
+ * readings contradict, with the opposite word to write. The series is the one the paragraph names, else the
+ * gesture's own, else the claim's subject.
+ */
+function wrongDirection(model, text, on, subject) {
+  let from, to;
+  for (const re of SPAN) {
+    const m = text.match(re);
+    if (!m) continue;
+    from = Number(m[1]);
+    to = m[2] ? Number(m[2]) : model.t1;
+    break;
+  }
+  if (from === undefined || !(from < to)) return undefined;
+  const lower = text.toLowerCase();
+  const named = model.series.filter((s) => lower.includes(String(s).toLowerCase()));
+  const own = [...new Set(on.map((n) => model.markOf.get(n)?.series ?? (model.series.includes(n) ? n : undefined)).filter(Boolean))];
+  const series = named.length === 1 ? named[0] : own.length === 1 ? own[0] : model.series.includes(subject) ? subject : undefined;
+  if (series === undefined) return undefined;
+  const readings = model.marks.filter((m) => m.series === series && Number.isFinite(m.value) && m.t >= from && m.t <= to);
+  if (readings.length < 2 || readings[0].t !== from) return undefined;
+  const a = readings[0].value;
+  const b = readings.at(-1).value;
+  if (Math.abs(b - a) <= Math.abs(a) * 0.02) return undefined;
+  for (const [word, instead, up] of RAN) {
+    const m = lower.match(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
+    if (!m || up === b > a) continue;
+    return { word: text.slice(m.index, m.index + word.length), instead, index: m.index, series, from, to: readings.at(-1).t, a, b };
+  }
+  return undefined;
+}
+
 const paragraphsOf = (card) => [card].flat().map((p) => (typeof p === "string" ? p : ""));
 
 /**
@@ -226,6 +271,17 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
           const fixed = text.slice(0, n.index) + formatLike(n, gap) + text.slice(n.index + n.raw.length);
           throw new GestureRefusal(`gestures[${k}].card`, `${where} states ${n.raw} as a gap, but its picture draws a gap of ${formatLike(n, gap)}: write "${fixed}"`, { set: { index: k, field: "card", value: setParagraph(p, fixed) } });
         }
+    if (model.variant !== "bump-ranking-over-time")
+      for (const [p, text] of paragraphs.entries()) {
+        const wrong = wrongDirection(model, text, on, subject);
+        if (!wrong) continue;
+        const fixed = text.slice(0, wrong.index) + wrong.instead + text.slice(wrong.index + wrong.word.length);
+        throw new GestureRefusal(
+          `gestures[${k}].card`,
+          `${where} says "${wrong.word}" of ${wrong.series} from ${wrong.from} to ${wrong.to}, but it reads ${format(wrong.a)} then ${format(wrong.b)}: write "${fixed}"`,
+          { set: { index: k, field: "card", value: setParagraph(p, fixed) } },
+        );
+      }
     const shown = item.shown.map((f) => f * 10 ** scale);
     if (shown.length && !stated.some((n) => shown.some((f) => matches(n, f))))
       throw new GestureRefusal(`gestures[${k}].card`, `${where} must state the figure its picture shows — ${format(primary)} — and states none`, {
