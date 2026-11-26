@@ -1588,6 +1588,31 @@ function offMonth(here, beat) {
 }
 
 /**
+ * Rows of one name each, kept for every year of data.json: sealed2-wp-rwanda-top (Qwen3.5-9B, 2026-11-26) drew 15314
+ * rows in which "Cuba" stood once a year, and spent its 15 minutes on labels printed through each other.
+ */
+function everyYear(here, beat) {
+  const dataPath = join(here, "data.json");
+  const rows = beat.rows;
+  if (!existsSync(dataPath) || !Array.isArray(rows) || rows.length < 2) return null;
+  if (!rows.every((r) => r && typeof r === "object" && Object.keys(r).every((k) => k === "name" || k === "value"))) return null;
+  const counts = new Map();
+  for (const r of rows) counts.set(r.name, (counts.get(r.name) ?? 0) + 1);
+  const [name, times] = [...counts].sort((a, b) => b[1] - a[1])[0];
+  if (times < 2) return null;
+  const table = JSON.parse(readFileSync(dataPath, "utf8"));
+  const columns = (table.columns ?? []).map((c) => c.name);
+  const time = (table.columns ?? []).find((c) => c.type === "number" && /^(year|years|date|period|time|annee|année|jahr|ano|año)$/i.test(c.name))?.name;
+  if (!time) return null;
+  const held = new Set((table.rows ?? []).map((r) => Number(r[columns.indexOf(time)])).filter(Number.isFinite));
+  if (held.size < 2) return null;
+  const said = [beat.title, beat.eyebrow].flat().filter((t) => typeof t === "string").join(" ");
+  const named = [...said.matchAll(/\b(\d{4})\b/g)].map((m) => Number(m[1])).find((y) => held.has(y));
+  const year = named ?? Math.max(...held);
+  return `beat.rows holds ${rows.length} rows for ${counts.size} names — "${name}" ${times} times, once per ${time} of data.json — so every bar is drawn ${times} times over: keep one ${time}, add .filter((r) => r[col("${time}")] === ${year}) to data.rows before .map`;
+}
+
+/**
  * What a lookup on undefined or null missed, read from data.json. Run 12 of sealed2-fr-europe-lowest (Qwen3.5-9B, 2026-11-25)
  * looked "UKR" up in entity — a code — then called toUpperCase() on the aggregates' empty codes; told only the columns, it
  * stopped after three renders.
@@ -1670,6 +1695,8 @@ export async function importBeat(here) {
   beat.check = claimCheck(here);
   const month = offMonth(here, beat);
   if (month) throw new Error(`${month} — ${readingHint(here)}`);
+  const years = everyYear(here, beat);
+  if (years) throw new Error(`${years} — ${readingHint(here)}`);
   if (typeof beat.format === "function") beat.format = compactLarge(beat.format);
   return printable(beat);
 }
