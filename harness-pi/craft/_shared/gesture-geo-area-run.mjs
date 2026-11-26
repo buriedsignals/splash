@@ -179,6 +179,7 @@ export async function readGeoBeat(here, variant) {
     }
     const dataPath = join(here, "data.json");
     const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
+    rows = onePlaceRow(rows, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
     namesFromData(rows, table);
     if (variant === "choropleth") {
       const note = assertEuropeDrawn(rows, drawable, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
@@ -228,6 +229,26 @@ export async function readGeoBeat(here, variant) {
 export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined) {
   for (const a of [alt].flat().filter((x) => typeof x === "string"))
     assertHeadlineNumbersDrawn(a, readings, what, dataPath, { percent, field: "alt", counts: true, drawnCount: values.length });
+}
+
+/**
+ * One row per place. A beat that keeps every year of data.json and blanks the value outside the one it maps has given
+ * the same place once per year (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26): an unreported row is not a mark, so
+ * the place keeps its one reading. Two readings of one place are a choice the beat must make, named with the column.
+ */
+export function onePlaceRow(rows, table, takeaway) {
+  const byKey = new Map();
+  for (const r of rows) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r]);
+  return [...byKey].map(([key, all]) => {
+    const read = all.filter((r) => r.value !== null);
+    if (read.length <= 1) return read[0] ?? all[0];
+    const year = (table?.columns ?? []).find((c) => /^(year|date|period|time)$/i.test(c.name))?.name;
+    const asked = String(takeaway ?? "").match(/\b(1[89]\d\d|20\d\d)\b/)?.[1];
+    const how = year
+      ? ` — data.json holds a row per place and ${year}, so keep one ${year}${asked ? `, the takeaway's: .filter((row) => row[table.columns.findIndex((c) => c.name === "${year}")] === ${asked})` : ""}`
+      : "";
+    throw new Error(`${key} is drawn twice (${all[0].name}: ${read.map((r) => r.value).join(" and ")}): keep one row per place${how}`);
+  });
 }
 
 export function readShapes(here) {
