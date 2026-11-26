@@ -183,6 +183,41 @@ const SCALES = [0, -3, -6, -9, -12, 3, 6, 9, 12, -2, 2];
 const matches = (n, f) =>
   (n.value !== 0 || f === 0) && [f, ...(n.exp ? [f / 10 ** n.exp] : [])].some((x) => Math.abs(n.value - x) <= 0.5 * 10 ** -n.decimals + 1e-9);
 
+// A figure written right after a row's name ("Europe at 31.8%", "Cuba (55.7") states that row's reading, and nothing
+// else the gesture draws: sealed2-wp-world-rise (Qwen3.5-9B on Osaurus, 2026-11-26) wrote "Europe at 31.8%, Africa at
+// 24.8%" on a compare of their 2025 readings; 31.8 passed as Europe's lead in per cent, and Africa's true 24.8 was
+// rewritten as 24.1, its gap below Europe — two false figures beside the end labels "Europe 32.6" and "Africa 24.8".
+const NAMED_BETWEEN = /^(?:['’]s)?\s*(?:[(:=,–—-]\s*)?(?:(?:at|is|was|reads|reached|stood at|with|à|a|est|était|avec|de|bei|mit|con|en)\s+)?$/iu;
+const NAMED_RELATIVE = /^\s?(?:%|per ?cent\b|pour ?cent\b|procent\b)?\s*(?:pp\b|points?\b|pts?\b|above|below|more|less|higher|lower|ahead|behind|over|under|times\b|fois\b|x\b|×|de plus|de moins)/iu;
+function namedReading(g, i, marks, rows, valueOf) {
+  if (typeof g.note !== "string" || g.do === "zoom" || g.do === "reference") return;
+  const labelled = marks
+    .filter((m) => Number.isFinite(valueOf.get(m)) && valueOf.get(m) !== 0)
+    .map((m) => { const r = rows.find((x) => x.name === m); return { m, label: String(r?.series ?? r?.name ?? m) }; });
+  // Two readings of one series (World's 1990 and 2025) are both "World": its name alone says neither.
+  const labels = labelled.filter((l) => labelled.filter((x) => x.label === l.label).length === 1);
+  const note = g.note;
+  for (const n of figuresIn(note)) {
+    const before = note.slice(0, n.index);
+    const hit = labels
+      .map((l) => ({ ...l, at: before.lastIndexOf(l.label) }))
+      .filter((l) => l.at >= 0 && !/\p{L}$/u.test(before.slice(0, l.at)) && NAMED_BETWEEN.test(before.slice(l.at + l.label.length)))
+      .sort((a, b) => b.at - a.at)[0];
+    if (!hit || NAMED_RELATIVE.test(note.slice(n.index + n.raw.length))) continue;
+    const v = valueOf.get(hit.m);
+    const off = (k) => Math.abs(Math.log10(Math.abs(n.value) / Math.abs(v * 10 ** k)));
+    const k = n.value === 0 ? 0 : SCALES.reduce((a, b) => (off(b) < off(a) ? b : a), 0);
+    // A figure at no scale near the reading ("Mazowieckie: 9,1" against 312) is not a misread one: the checks after
+    // this one drop it.
+    if (matches(n, v * 10 ** k) || !(off(k) < Math.log10(1.5))) continue;
+    const said = formatLike(n, v * 10 ** k);
+    const fixed = note.slice(0, n.index) + said + note.slice(n.index + n.raw.length);
+    throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw} beside ${hit.label}, but ${hit.label} reads ${said} here: write "${fixed}"`, {
+      set: { index: i, field: "note", value: fixed },
+    }, { safe: true });
+  }
+}
+
 /** A gesture's value as a refusal says it: a missing one is named missing, never printed as "undefined". */
 export function valueSaid(v) {
   return v == null || v === "" ? "the missing value" : String(v);
@@ -798,6 +833,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     const familyFigures = hooks.figures ? hooks.figures(g, ctx).filter(Number.isFinite) : [];
     own.push(...familyFigures);
     percents.push(...familyFigures);
+    namedReading(g, i, marks, rows, valueOf);
     hooks.refuse?.(g, ctx);
     // The whole only where values add up, and ranks only for a few marks: a highlighted series of thirty readings made
     // every integer up to thirty a "rank", and a sum of ranks at a power of ten passed for "rank 2".
@@ -873,6 +909,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         );
       }
       const asPercent = [...percents, ...marks.map((m) => valueOf.get(m)), ...marks.flatMap((m) => claim.facts?.[m] ?? [])];
+      // Shares drawn on a 0–1 scale read as per cent: Europe's 0.3263 is "32.6%".
+      if (rows.some((r) => Number.isFinite(r.value)) && rows.every((r) => !Number.isFinite(r.value) || Math.abs(r.value) <= 1))
+        asPercent.push(...marks.map((m) => valueOf.get(m) * 100), ...familyFigures.map((f) => f * 100));
       // One power-of-ten scale for the whole note: the rows may be in tonnes and the note in Gt.
       const scale = SCALES.map((k) => ({ k, hits: stated.filter((n) => !n.percent && [...own, ...context].some((f) => matches(n, f * 10 ** k))).length }))
         .reduce((best, c) => (c.hits > best.hits ? c : best), { k: 0, hits: -1 }).k;

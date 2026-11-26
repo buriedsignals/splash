@@ -371,7 +371,8 @@ describe("choropleth", () => {
       claim: LOWCARBON,
       repair: true,
     });
-    expect(out.gestures[0].note).toBe("Albania, 100.0 %");
+    // A figure beside its place's name is fixed as that place's reading, a safe fix the core applies to what it draws.
+    expect(out.valid[0].note).toBe("Albania, 100.0 %");
   });
   it("should print every note in story order in the callout forms", () => {
     const plate = { notes: [{ text: "one" }, { text: "two." }] };
