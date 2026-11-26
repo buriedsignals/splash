@@ -38,6 +38,8 @@ export interface ConverseOptions {
   askedAgain?: (said: string) => string | undefined;
   /** After each tool call: why the session's work is done though the model has not said so (src/craft-settle.ts). */
   settle?: (tool: string, isError: boolean) => string | undefined;
+  /** After each tool call: the tools the NEXT turn is narrowed to, and what it is told, ending this turn now. */
+  narrowOn?: (tool: string, isError: boolean, text: string) => { tools: string[]; prompt: string } | undefined;
 }
 
 export interface ConverseResult {
@@ -221,6 +223,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   const handedOver = new Map<string, number>();
   let lastSent = "";
   let harnessAsks = "";
+  let forced: { tools: string[]; prompt: string } | undefined;
   const off = o.session.subscribe((e) => {
     if (e.type === "turn_start") armMute();
     if (e.type === "message_update" && /^(text|toolcall|thinking)_(start|delta)$/.test(e.assistantMessageEvent?.type ?? "")) armMute(false);
@@ -320,6 +323,13 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     }
     const settled = o.settle?.(e.toolName ?? "", !!e.isError);
     if (settled) stop ||= settled;
+    // sealed2-wp-europe-map seeded run 15 (Qwen3.5-9B, 2026-11-26): every read refused with the write it owed, and
+    // sixteen more reads in the same turn. A refusal told is not a tool taken away: the turn ends, the next has the write.
+    const narrowing = !forced && !stop ? o.narrowOn?.(e.toolName ?? "", !!e.isError, String(e.result?.content?.[0]?.text ?? "")) : undefined;
+    if (narrowing) {
+      forced = narrowing;
+      abort();
+    }
     if (toolCalls >= limits.toolCalls) stop ||= "tool-call cap";
     if (sameFailure + 1 >= limits.sameFailure)
       stop ||= `same failure ${limits.sameFailure}x`;
@@ -337,15 +347,18 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   let rounds = 0;
   // A stalled step's next turn offers only the record tools: talk cannot be its answer.
   let narrow = false;
+  let narrowTo: string[] | undefined;
   try {
     for (; rounds < limits.rounds && !stop; rounds++) {
       const lastRound = rounds === limits.rounds - 1;
       const callsBefore = toolCalls;
       armMute();
-      if ((narrow || (lastRound && rounds > 0)) && o.recordTools?.length) {
+      const keep = narrowTo ?? ((narrow || (lastRound && rounds > 0)) && o.recordTools?.length ? o.recordTools : undefined);
+      narrowTo = undefined;
+      if (keep) {
         const all = o.session.getActiveToolNames();
-        o.session.setActiveToolsByName(all.filter((t) => o.recordTools?.includes(t)));
-        o.log.push(`HARNESS: tools narrowed to ${o.recordTools.join(", ")}`);
+        o.session.setActiveToolsByName(all.filter((t) => keep.includes(t)));
+        o.log.push(`HARNESS: tools narrowed to ${keep.join(", ")}`);
         try {
           await send(prompt);
         } finally {
@@ -398,6 +411,13 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         continue;
       }
       capped = 0;
+      if (forced) {
+        prompt = `[harness] ${forced.prompt}`;
+        narrowTo = forced.tools;
+        forced = undefined;
+        o.log.push(`HARNESS: ${prompt}`);
+        continue;
+      }
       if (harnessAsks) {
         const question = harnessAsks;
         harnessAsks = "";

@@ -466,7 +466,8 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
             },
           } as T)
         : t;
-    const cf = fsTools({ ...bases, ...craftReads(beatDir, beat, staging?.pending, () => renderTried) });
+    const reads = craftReads(beatDir, beat, staging?.pending, () => renderTried);
+    const cf = fsTools({ ...bases, ...reads });
     const sess = await session(
       "skill:chart-beat",
       beat,
@@ -499,6 +500,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
         done: async () => false,
         gaps: async () => "",
         settle: craftSettle(),
+        narrowOn: reads.narrowOn,
         log: transcript,
         limits: { minutes: 15 },
       });

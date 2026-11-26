@@ -118,3 +118,20 @@ describe("craft reads — a budget before the beat is written", () => {
     expect((out.content[0] as { text: string }).text).toContain("source-forms.mjs");
   });
 });
+
+// sealed2-wp-europe-map seeded run 15 (Qwen3.5-9B, 2026-11-26): the gate refused and the model read on to the stop.
+describe("craft reads — the gate's refusal narrows the next turn", () => {
+  const gateText = async () => {
+    const { read } = beat();
+    for (const f of ["BRIEF.md", "DATA-NOTES.md", "countries.mjs"]) await read(f);
+    return read("source-forms.mjs").then(() => "", (e: Error) => e.message);
+  };
+
+  it("should narrow the next turn to write_file on the gate's own refusal", async () => {
+    expect(craftReads("/x", "1").narrowOn("read_file", true, await gateText())?.tools).toEqual(["write_file"]);
+  });
+
+  it("should not narrow on any other refusal", () => {
+    expect(craftReads("/x", "1").narrowOn("read_file", true, "no such file")).toBeUndefined();
+  });
+});

@@ -159,6 +159,52 @@ describe("converse bounds (Spotlight's watchdog: 16 / 12 / 6)", () => {
   const refused = (i: number): Ev => ({ type: "tool_execution_end", toolName: "record_slot", isError: true, result: { content: [{ text: `refused ${i}` }] } });
   const record: Ev = { type: "tool_execution_end", toolName: "record_slot", result: { content: [{ text: "ok" }] } };
 
+  // sealed2-wp-europe-map seeded run 15 (Qwen3.5-9B, 2026-11-26): the read gate refused and the model read on.
+  describe("narrowing on a refusal", () => {
+    const gated = async () => {
+      let active = ["read_file", "list_dir", "write_file"];
+      const offered: string[][] = [];
+      const log: string[] = [];
+      const base = scripted((i) => (i === 0 ? [refusedRead, refusedRead, refusedRead] : [{ type: "turn_end" }])).session;
+      const session = {
+        ...base,
+        prompt: async () => (offered.push([...active]), base.prompt()),
+        getActiveToolNames: () => active,
+        setActiveToolsByName: (names: string[]) => void (active = names),
+      };
+      const r = await converse({
+        session: session as never,
+        first: "Start.",
+        journalist: { answer: async () => "" },
+        dialogue: { lastJournalist: "", lastProposal: "" },
+        conversational: false,
+        done: async () => false,
+        gaps: async () => "",
+        narrowOn: (_t, isError, text) => (isError && text.includes("no more reads") ? { tools: ["write_file"], prompt: "Write the beat." } : undefined),
+        limits: { rounds: 3 },
+        log,
+      });
+      return { offered, log, r, after: active };
+    };
+    const refusedRead: Ev = { type: "tool_execution_end", toolName: "read_file", isError: true, result: { content: [{ text: "no more reads before the beat exists" }] } };
+
+    it("should offer only the named tools on the next turn", async () => {
+      expect((await gated()).offered[1]).toEqual(["write_file"]);
+    });
+
+    it("should end the refused turn before its next read", async () => {
+      expect((await gated()).r.refusals).toBe(1);
+    });
+
+    it("should tell the next turn why", async () => {
+      expect((await gated()).log).toContain("HARNESS: [harness] Write the beat.");
+    });
+
+    it("should give the tools back after that turn", async () => {
+      expect((await gated()).after).toEqual(["read_file", "list_dir", "write_file"]);
+    });
+  });
+
   // sealed2-fr-france-italie seeded run 4 (Qwen3.5-9B, 2026-11-26): the craft ran to its cap after a passing, looked-at render.
   it("should end the session when its settle rule says the work is done", async () => {
     const tool = (toolName: string): Ev => ({ type: "tool_execution_end", toolName, result: { content: [{ text: "ok" }] } });
