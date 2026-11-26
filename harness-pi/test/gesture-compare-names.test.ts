@@ -55,7 +55,8 @@ describe("a compare's words name the row it lays under its subject", () => {
 // sealed2-fr-france-italie (12B, 2026-11-25): "2023 : 1,64, 2023 : 1,20" compared France and Italy in 2023 and named
 // the year twice and neither country; a line's note is not drawn beside its point, so it names both.
 describe("a time compare's words name what sets its readings apart", () => {
-  const points = ["France", "Italie"].flatMap((series, s) => [2022, 2023].map((t, k) => ({ series, t, key: String(t), value: s ? 1.21 - k * 0.01 : 1.6 + k * 0.04 })));
+  // 2024 drawn after: 2023 is no last reading, whose note the end labels would already say (time-note-restates-end-label).
+  const points = ["France", "Italie"].flatMap((series, s) => [2022, 2023, 2024].map((t, k) => ({ series, t, key: String(t), value: s ? 1.21 - k * 0.01 : 1.6 + k * 0.04 })));
   const model = timeModel({ variant: "line", points, lang: "fr" });
   const claim = { takeaway: "La France a un taux de fécondité supérieur à celui de l'Italie.", unit: "enfants par femme" };
   const fixOf = (marks: string[], note: string) => {

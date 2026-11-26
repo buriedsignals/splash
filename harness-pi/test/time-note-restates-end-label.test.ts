@@ -34,3 +34,49 @@ describe("a note on a line's last reading that only restates its end label", () 
     expect(staged("Still the highest, 4.06")).toBe("Still the highest, 4.06");
   });
 });
+
+// sealed2-wp-world-rise seeded (12B on Osaurus, 2026-11-26): the video printed "World: 27.0%" and "Europe: 32.6%,
+// Africa: 24.8%" over the end labels "World 27", "Europe 32.6" and "Africa 24.8" — three readings said twice, the notes
+// crowding the labels they repeat.
+const rise = timeModel({
+  variant: "line",
+  unit: "%",
+  points: readPoints(
+    (
+      [
+        ["World", 1990, 9.3],
+        ["World", 2025, 27.0],
+        ["Europe", 1990, 13.5],
+        ["Europe", 2025, 32.6],
+        ["Africa", 1990, 7.3],
+        ["Africa", 2025, 24.8],
+      ] as [string, number, number][]
+    ).map(([series, t, value]) => ({ series, t, value })),
+  ),
+});
+const riseClaim = {
+  takeaway: "The average share of women in the world's parliaments almost tripled between 1990 and 2025, from 9.3 per cent to 27.0 per cent, Europe's reaching 32.6 and Africa's 24.8.",
+  subject: "World",
+};
+const video = (g: object) =>
+  stageTime({ gestures: [{ do: "trace", mark: "World" }, g, { do: "pull-back", mark: "World" }], model: rise, format: "video", claim: riseClaim, repair: true }).gestures.find(
+    (x: any) => x.do !== "trace" && x.do !== "pull-back",
+  )?.note;
+
+describe("a video note that only restates end labels", () => {
+  it("should drop a name's note that repeats its end label", () => {
+    expect(video({ do: "name", mark: "2025 · World", note: "World: 27.0%" })).toBeUndefined();
+  });
+
+  it("should drop a compare's note that repeats both end labels", () => {
+    expect(video({ do: "compare", marks: ["2025 · Europe", "2025 · Africa"], note: "Europe: 32.6%, Africa: 24.8%" })).toBeUndefined();
+  });
+
+  it("should keep a compare's note on a reading no end label prints", () => {
+    expect(video({ do: "compare", marks: ["1990 · World", "2025 · World"], note: "World: 9.3% in 1990, 27.0% in 2025" })).toBe("World: 9.3% in 1990, 27.0% in 2025");
+  });
+
+  it("should keep a compare's note that says more than the readings", () => {
+    expect(video({ do: "compare", marks: ["2025 · Europe", "2025 · Africa"], note: "Europe still leads Africa: 32.6% and 24.8%" })).toBe("Europe still leads Africa: 32.6% and 24.8%");
+  });
+});

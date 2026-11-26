@@ -496,22 +496,27 @@ export function timeHooks(model, subject, format) {
    * Qwen3.5-9B on Osaurus, 2026-11-26: "2023 : 4.06 children per woman" under "Africa 4.06").
    */
   function refuseEndLabel(g, { marks, index: i }) {
-    if (model.variant !== "line" || !["static", "web"].includes(format) || g.note === undefined || marks.length !== 1) return;
-    if (g.do !== "name" && g.do !== "annotate") return;
-    const m = model.markOf.get(marks[0]);
-    if (!m || lastOf(m.series) !== m.name) return;
+    // A scrolly prints its notes in the card's header, away from the labels: only the plates that print them beside.
+    if (model.variant !== "line" || !["static", "web", "video"].includes(format) || g.note === undefined || !marks.length) return;
+    // A compare of last readings too (sealed2-wp-world-rise seeded, 12B, 2026-11-26: "Europe: 32.6%, Africa: 24.8%"
+    // over the end labels "Europe 32.6" and "Africa 24.8").
+    if (!(g.do === "name" || g.do === "annotate" ? marks.length === 1 : g.do === "compare")) return;
+    const ms = marks.map((n) => model.markOf.get(n));
+    if (ms.some((m) => !m || lastOf(m.series) !== m.name) || new Set(ms.map((m) => m.series)).size !== ms.length) return;
     const note = String(g.note);
     const figures = figuresIn(note);
-    const isValue = (n) => Math.abs(n.value - m.value) <= 0.5 * 10 ** -n.decimals + 1e-9;
-    if (!figures.some(isValue) || !figures.every((n) => isValue(n) || n.value === m.t)) return;
+    const isValue = (n, m) => Math.abs(n.value - m.value) <= 0.5 * 10 ** -n.decimals + 1e-9;
+    if (!ms.every((m) => figures.some((n) => isValue(n, m)))) return;
+    if (!figures.every((n) => ms.some((m) => isValue(n, m) || n.value === m.t))) return;
     let rest = note;
     for (const n of [...figures].sort((a, b) => b.index - a.index)) rest = rest.slice(0, n.index) + rest.slice(n.index + n.raw.length);
-    const said = new Set(`${m.series} ${model.unit ?? ""} in at of on en à de du des`.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
+    const said = new Set(`${ms.map((m) => m.series).join(" ")} ${model.unit ?? ""} in at of on en à de du des and vs versus et und y e`.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
     if (rest.toLowerCase().split(/[^\p{L}]+/u).some((w) => w && !said.has(w))) return;
+    const labels = ms.map((m) => `${m.series} ${m.value}`).join(", ");
     throw new GestureRefusal(
       `gestures[${i}].note`,
-      `the note says only what ${m.series}'s end label prints beside it (${m.series} ${m.value}): drop the note`,
-      g.do === "name" ? { set: { index: i, field: "note", value: undefined } } : { remove: i },
+      `the note says only what the end labels print beside it (${labels}): drop the note`,
+      g.do === "annotate" ? { remove: i } : { set: { index: i, field: "note", value: undefined } },
       { safe: true },
     );
   }

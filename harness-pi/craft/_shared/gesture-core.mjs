@@ -210,6 +210,9 @@ function namedReading(g, i, marks, rows, valueOf) {
     // A figure at no scale near the reading ("Mazowieckie: 9,1" against 312) is not a misread one: the checks after
     // this one drop it.
     if (matches(n, v * 10 ** k) || !(off(k) < Math.log10(1.5))) continue;
+    // The row's reading stated elsewhere in the note: the figure beside its name is another row's, listed
+    // ("Europe still leads Africa: 32.6% and 24.8%").
+    if (figuresIn(note).some((x) => x.index !== n.index && matches(x, v * 10 ** k))) continue;
     const said = formatLike(n, v * 10 ** k);
     const fixed = note.slice(0, n.index) + said + note.slice(n.index + n.raw.length);
     throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw} beside ${hit.label}, but ${hit.label} reads ${said} here: write "${fixed}"`, {

@@ -66,6 +66,11 @@ describe("a figure a note sets beside a series' name", () => {
     expect(() => staged("Europe 31.8% above Africa")).not.toThrow();
   });
 
+  // The 12B rerun's own wording: both readings listed after the second name, in the marks' order.
+  it("should accept a list of both readings after a colon", () => {
+    expect(() => staged("Europe still leads Africa: 32.6% and 24.8%")).not.toThrow();
+  });
+
   it("should still accept a lead the compare draws", () => {
     expect(() => staged("Europe ahead of Africa by 31.8%")).not.toThrow();
   });
