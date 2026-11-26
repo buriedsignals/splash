@@ -586,16 +586,17 @@ export function timeHooks(model, subject) {
         throw new GestureRefusal(`gestures[${i}].of`, `the whole of a time series is every reading added up, which nothing here draws: compare two readings (marks: ["<time> · <series>", "<time> · <series>"]) or two series`, { remove: i });
       if (g.do === "reference" && model.variant === "streamgraph")
         throw new GestureRefusal(`gestures[${i}]`, `a streamgraph has no value axis, so a rule at a value draws nothing a reader can measure: annotate the band's reading instead`, { remove: i });
+      // A time every series reads ("2023") is the claim's series' reading then, applied by the harness.
+      const times = new Set(marks.map((n) => model.markOf.get(n)?.t));
+      const own = series.includes(subject) ? subject : series[0];
+      const at = times.size === 1 ? model.marks.find((m) => m.series === own && m.t === [...times][0])?.name : undefined;
       if ((g.do === "name" || g.do === "annotate") && marks.length !== 1) {
-        const target = series.length ? lastOf(series[0]) : model.marks.at(-1).name;
-        throw new GestureRefusal(`gestures[${i}].mark`, `${g.do} writes on ONE reading, and "${g.mark ?? g.marks}" is ${marks.length} of them: name one, e.g. its last, "${target}"`, { set: { index: i, field: "mark", value: target } });
+        const target = at ?? (series.length ? lastOf(series[0]) : model.marks.at(-1).name);
+        throw new GestureRefusal(`gestures[${i}].mark`, `${g.do} writes on ONE reading, and "${g.mark ?? g.marks}" is ${marks.length} of them: name one, e.g. "${target}"`, { set: { index: i, field: "mark", value: target } }, { safe: at !== undefined });
       }
       if (g.do === "trace" && series.length > 1) {
         // A trace written on a time every series reads ("1979") means "up to then": the claim's series is traced to it,
         // the year kept (sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26: offered "France", it wrote "1979" thrice).
-        const times = new Set(marks.map((n) => model.markOf.get(n)?.t));
-        const own = series.includes(subject) ? subject : series[0];
-        const at = times.size === 1 ? model.marks.find((m) => m.series === own && m.t === [...times][0])?.name : undefined;
         throw new GestureRefusal(`gestures[${i}].mark`, `a trace draws ONE series in time order; this one names ${series.join(", ")}: trace one of them`, { set: { index: i, field: "mark", value: at ?? own } }, { safe: at !== undefined });
       }
       if (g.do === "compare" && marks.length > 2) {

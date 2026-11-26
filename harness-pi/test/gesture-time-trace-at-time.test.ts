@@ -19,3 +19,11 @@ describe("a trace written on a time that every series reads", () => {
     expect(v.gestures[0].mark).toBe("1979 · France");
   });
 });
+
+// Same run, next render: a name written on "1950" was offered "2023 · France" — the last reading, not the year written.
+describe("a name written on a time that every series reads", () => {
+  it("should name the claim's series' reading at that time", () => {
+    const v = validateTime({ gestures: [{ do: "name", mark: "1950" }], model: timeModel({ variant: "line", points }), format: "scrolly", claim });
+    expect(v.gestures[0].mark).toBe("1950 · France");
+  });
+});
