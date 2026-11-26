@@ -72,7 +72,7 @@ export type Staged = {
   stepBack: string[];
   notes: StagedNote[];
   brackets: { index: number; span: string[]; whole?: boolean; note?: string }[];
-  copies: { index: number; onto: string; value: number }[];
+  copies: { index: number; onto: string; value: number; of?: string[] }[];
   references: { index: number; value: number; note?: string }[];
   top: number | null;
   keep: string[];
@@ -384,11 +384,20 @@ export function GestureColumns({
    *  printed 233 twice over the column. Only when the values ARE printed — at 166 rows they were not, and dropping
    *  Rwanda's "63.8" left the headline's numbers nowhere on the plate. */
   // "Cuba 55.7" beside Cuba's bar repeats both its axis name and its value label (sealed2-wp-rwanda-top seeded, 2026-11-26).
+  // So does a compare's "55.7 and 55.0 (Nicaragua)" beside two bars that each print their value.
   const repeatsValue = (note: StagedNote) => {
-    if (!labelled || note.marks.length !== 1) return false;
-    const name = note.marks[0];
-    const rest = String(note.text).split(name).join(" ").replace(/\s*(%|per ?cent\b|pour ?cent\b)/giu, "").replace(/^[\s:,·–—-]+|[\s:,·–—-]+$/gu, "").trim();
-    return rest === format(plate.find((r) => r.name === name)?.value ?? NaN);
+    if (!labelled || !note.marks.length) return false;
+    // A compare's note sits on its subject; the rows it compares against are its gesture's too.
+    const marks = [...new Set([...note.marks, ...staged.copies.filter((c) => c.index === note.index).flatMap((c) => c.of ?? [])])];
+    const values = new Set(marks.map((name) => format(plate.find((r) => r.name === name)?.value ?? NaN)));
+    let rest = String(note.text);
+    for (const name of marks) rest = rest.split(name).join(" ");
+    const said = rest
+      .replace(/\s*(%|per ?cent\b|pour ?cent\b)/giu, " ")
+      .replace(/\b(and|vs|versus|against|et|contre|und|y|e)\b/giu, " ")
+      .split(/[\s:,;·–—()/-]+/u)
+      .filter(Boolean);
+    return said.length > 0 && said.every((t) => values.has(t)) && [...values].every((v) => said.includes(v));
   };
   const {
     titleLines,
@@ -484,9 +493,14 @@ export function GestureColumns({
   const yOf = (v: number) => plotFrame.y + plotFrame.height - along(v);
   /** A compare's copy of the compared length, laid in the subject's band beside it from the baseline
    *  (the adapter's `copyOnto`): Porto's length standing inside Lisboa's column. */
+  // Two neighbours are compared where they stand, on one baseline: a copy laid between them, in their one grey, read
+  // only as a white seam through Cuba's bar (sealed2-wp-rwanda-top seeded, Qwen3.5-9B, 2026-11-26).
+  const at = (name: string) => plate.findIndex((r) => r.name === name);
+  const neighbours = (copy: { onto: string; of?: string[] }) =>
+    copy.of?.length === 1 && at(copy.of[0]) >= 0 && at(copy.onto) >= 0 && Math.abs(at(copy.of[0]) - at(copy.onto)) === 1;
   const copies = staged.copies.flatMap((copy) => {
     const t = columnOf(copy.onto);
-    if (!t) return [];
+    if (!t || neighbours(copy)) return [];
     return [
       ROWS
         ? { ...copy, x: Math.min(xOf(0), xOf(copy.value)), y: t.y + t.h / 2, w: Math.max(Math.abs(xOf(copy.value) - xOf(0)), 1), h: t.h / 2 }

@@ -75,6 +75,19 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static plate under 
     expect(svg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).not.toContain(`Country B ${ROWS[1].value.toFixed(1)}`);
   });
 
+  // The next rerun: compare Cuba with Nicaragua laid Nicaragua's length in Cuba's band — two neighbours of one grey,
+  // so the copy read only as a white seam through Cuba's bar — under a note "55.7 and 55.0 (Nicaragua)" that both
+  // value labels already print.
+  const compared = () => render([{ do: "highlight", mark: "Country A" }, { do: "compare", marks: ["Country B", "Country C"], note: `${ROWS[1].value.toFixed(1)} and ${ROWS[2].value.toFixed(1)} (Country C)` }]);
+
+  it("should lay no copy between two neighbouring bars", () => {
+    expect(compared().svg).not.toMatch(/<rect[^>]*stroke="#FFFFFF"[^>]*stroke-width="1"/i);
+  });
+
+  it("should not print a compare note that only repeats both bars' values", () => {
+    expect(compared().svg).not.toContain(`(Country C)`);
+  });
+
   it("should print a note that repeats its bar's value once", () => {
     expect(render().svg.match(/>64\.0</g)?.length).toBe(1);
   });
