@@ -843,6 +843,22 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       const fixed = g.note.replace(/[ \u00a0\u202f]+([:;!?])/gu, "$1");
       throw new GestureRefusal(`gestures[${i}].note`, `spaces a colon off as French does, in a story written in ${claim.language}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
     }
+    // Readings printed together at one precision: a format stripping ".0" wrote "27% in 2025 vs 9.3% in 1990" beside the
+    // end label "World 27.0" (sealed2-wp-world-rise seeded, 12B, 2026-11-26). Only a figure that IS a drawn reading of
+    // this gesture's marks at the others' decimals gets its zeros back.
+    if (typeof g.note === "string") {
+      const readings = marks.map((m) => valueOf.get(m)).filter(Number.isFinite);
+      const figs = figuresIn(g.note).filter((n) => !n.exp && readings.some((v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9));
+      const d = Math.max(0, ...figs.map((n) => n.decimals));
+      const mark = figs.find((n) => n.decimals === d)?.separator;
+      const short = figs.filter((n) => n.decimals < d && !n.grouped && readings.some((v) => Number(v.toFixed(d)) === n.value));
+      if (d && mark && short.length) {
+        let fixed = g.note;
+        for (const n of [...short].sort((a, b) => b.index - a.index))
+          fixed = fixed.slice(0, n.index) + `${n.raw}${n.decimals ? "" : mark}`.padEnd(n.raw.length + (n.decimals ? 0 : 1) + d - n.decimals, "0") + fixed.slice(n.index + n.raw.length);
+        throw new GestureRefusal(`gestures[${i}].note`, `prints its readings at two precisions (${figs.map((n) => n.raw).join(", ")}): write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
+      }
+    }
     hooks.refuse?.(g, ctx);
     // The whole only where values add up, and ranks only for a few marks: a highlighted series of thirty readings made
     // every integer up to thirty a "rank", and a sum of ranks at a power of ten passed for "rank 2".

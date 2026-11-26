@@ -27,7 +27,7 @@ const schedule = () => {
     gestures: [
       { do: "highlight", mark: "ISL" },
       { do: "name", mark: "CYP" },
-      { do: "compare", marks: ["ISL", "CYP"], note: "Iceland 46 % against Cyprus 14.7 %" },
+      { do: "compare", marks: ["ISL", "CYP"], note: "Iceland 46.0 % against Cyprus 14.7 %" },
       { do: "filter", marks: ["ISL", "FIN", "CYP", "HUN"] },
     ],
     geo: g,

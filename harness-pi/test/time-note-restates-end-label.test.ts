@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { strictly } from "../craft/_shared/gesture-core.mjs";
 import { readPoints, stageTime, timeModel } from "../craft/_shared/gesture-family-time.mjs";
 
 // sealed2-fr-world-halved (Qwen3.5-9B on Osaurus, 2026-11-26): a name on Africa's 2023 reading said "2023 : 4.06
@@ -78,5 +79,32 @@ describe("a video note that only restates end labels", () => {
 
   it("should keep a compare's note that says more than the readings", () => {
     expect(video({ do: "compare", marks: ["2025 · Europe", "2025 · Africa"], note: "Europe still leads Africa: 32.6% and 24.8%" })).toBe("Europe still leads Africa: 32.6% and 24.8%");
+  });
+});
+
+// The rerun after that fix: the beat's own format stripped ".0", and the compare's note read "27% in 2025 vs 9.3% in
+// 1990" beside the end label "World 27.0".
+describe("a note's readings printed together", () => {
+  it("should print a stripped trailing zero at the other reading's decimals", () => {
+    expect(video({ do: "compare", marks: ["2025 · World", "1990 · World"], note: "27% in 2025 vs 9.3% in 1990" })).toBe("27.0% in 2025 vs 9.3% in 1990");
+  });
+
+  it("should keep a decimal comma", () => {
+    expect(video({ do: "compare", marks: ["2025 · World", "1990 · World"], note: "27 % en 2025 contre 9,3 % en 1990" })).toBe("27,0 % en 2025 contre 9,3 % en 1990");
+  });
+
+  it("should not pad a rounded reading into a false one", () => {
+    // Asked strictly: a later rule would correct "14.0" to 13.5 under repair and hide the false offer.
+    let offered: string | undefined;
+    try {
+      strictly(() => stageTime({ gestures: [{ do: "trace", mark: "World" }, { do: "compare", marks: ["1990 · Europe", "2025 · World"], note: "14% in 1990, 27.0% in 2025" }, { do: "pull-back", mark: "World" }], model: rise, format: "video", claim: riseClaim }));
+    } catch (e: any) {
+      offered = e.fix?.set?.value;
+    }
+    expect(offered ?? "").not.toContain("14.0");
+  });
+
+  it("should keep a whole figure that is no reading", () => {
+    expect(video({ do: "compare", marks: ["2025 · World", "1990 · World"], note: "9.3% in 1990, 27.0% in 2025: 3 times as much" })).toBe("9.3% in 1990, 27.0% in 2025: 3 times as much");
   });
 });
