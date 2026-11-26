@@ -2154,6 +2154,19 @@ export function assertSubjectCountWhole(note, { drawnSubject, totalSubject } = {
  * the journalist's limits as "10 / 166 Lower or single chamber only." (sealed2-wp-rwanda-top, 12B, 2026-11-25).
  * @param {string | undefined} language
  */
+/**
+ * The scope line a static plate prints before the standfirst: the beat's own sentence, closed, or the language's. Qwen
+ * wrote `(shown, all) => \`The ${shown} largest of ${all}\`` and the plate read "The 8 largest of 166 Lower or single
+ * chamber only." (sealed2-wp-rwanda-top seeded, 2026-11-26).
+ */
+export function closedScope(scope, language) {
+  if (typeof scope !== "function") return scopeSentence(language);
+  return (shown, all) => {
+    const said = String(scope(shown, all)).trim();
+    return /[.!?…]["»”’)]*$/u.test(said) ? said : `${said}.`;
+  };
+}
+
 export function scopeSentence(language) {
   const lang = String(language ?? "en").toLowerCase().slice(0, 2);
   const say = { en: (s, a) => `${s} of ${a} shown.`, fr: (s, a) => `${s} sur ${a} affichés.`, de: (s, a) => `${s} von ${a} gezeigt.`, es: (s, a) => `${s} de ${a} mostrados.`, it: (s, a) => `${s} su ${a} mostrati.`, pt: (s, a) => `${s} de ${a} mostrados.`, nl: (s, a) => `${s} van ${a} getoond.` }[lang];

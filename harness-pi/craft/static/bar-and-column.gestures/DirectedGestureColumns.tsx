@@ -113,7 +113,9 @@ export function GestureColumns({
    *  Absent means this beat has no R8 and the ladder stops at the word rungs. */
   scope?: (drawn: number, all: number) => string;
   direction: any;
-  treatments: string[];
+  /** The treatments offered, or a FUNCTION of the rows R8 left: a value on every mark does not hold at 166 rows
+   *  and does at the 8 the ladder drew (sealed2-wp-rwanda-top, 2026-11-26, printed no value at all). */
+  treatments: string[] | ((drawn: Column[]) => string[]);
   /** The frame this render draws at — `sizeFor(size)` halved, so one component
    *  serves landscape, portrait and square. Absent means the landscape this beat was accepted at. */
   frame?: { width: number; height: number };
@@ -121,7 +123,8 @@ export function GestureColumns({
   const { width, height } = frame ?? FRAME;
   const { ink, muted, grid } = deriveFurniture(direction.ground);
   const PAD = direction.pad;
-  const on = (id: string) => treatments.includes(id);
+  // Called only once the ladder has fixed the plate.
+  const on = (id: string) => (typeof treatments === "function" ? treatments(plate) : treatments).includes(id);
 
   const reg = (name: RegisterName) => registerOf(direction, name);
   const display = reg("display");
@@ -376,6 +379,12 @@ export function GestureColumns({
     return last!;
   })();
   const plate = layout.plate;
+  const labelled = on("value-on-the-mark") || on("every-bar-labelled-lets-the-axis-go");
+  /** A note on one row that only repeats the value printed on it is drawn once: a 12B "name" on Sul with note "233"
+   *  printed 233 twice over the column. Only when the values ARE printed — at 166 rows they were not, and dropping
+   *  Rwanda's "63.8" left the headline's numbers nowhere on the plate. */
+  const repeatsValue = (note: StagedNote) =>
+    labelled && note.marks.length === 1 && String(note.text).trim() === format(plate.find((r) => r.name === note.marks[0])?.value ?? NaN);
   const {
     titleLines,
     limitsTop,
@@ -429,7 +438,7 @@ export function GestureColumns({
    *  running off the frame. Two notes on one row share its line. */
   const besideText = new Map<string, { text: string; index: number }>();
   if (ROWS)
-    for (const note of staged.notes.filter(besideRow)) {
+    for (const note of staged.notes.filter((n) => besideRow(n) && !repeatsValue(n))) {
       const held = besideText.get(note.marks[0]);
       besideText.set(note.marks[0], { text: held ? `${held.text} · ${note.text}` : note.text, index: held?.index ?? note.index });
     }
@@ -479,7 +488,6 @@ export function GestureColumns({
         : { ...copy, x: t.x + t.w / 2, y: Math.min(yOf(0), yOf(copy.value)), w: t.w / 2, h: Math.max(Math.abs(yOf(copy.value) - yOf(0)), 1) },
     ];
   });
-  const labelled = on("value-on-the-mark") || on("every-bar-labelled-lets-the-axis-go");
 
   // ── the labels that compete for space, arbitrated ─────────────────────────
   const requests = [
@@ -605,6 +613,7 @@ export function GestureColumns({
   };
   if (!ROWS)
     for (const item of stackItems) {
+      if (item.kind === "note" && repeatsValue(item.note)) continue;
       if (item.kind === "bracket") {
         const [x0, x1] = spanOf(item.bracket.whole ? plate.map((r) => r.name) : item.bracket.span);
         const y = floorOver(x0, x1) - NOTE_GAP - BRACKET_RISE;

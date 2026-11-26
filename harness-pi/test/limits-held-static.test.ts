@@ -13,7 +13,7 @@ const dir = join(BENCH, "stories", `zz-limits-held-${process.pid}`);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const NAMED = "Lower or single chamber only. Country A reserves 24 of its 80 seats for women. A share of seats says nothing about power within parliament.";
-const ROWS = Array.from({ length: 60 }, (_, i) => ({ name: `Country ${String.fromCharCode(65 + (i % 26))}${i >= 26 ? Math.floor(i / 26) : ""}`, value: Math.round((64 - i * 0.7) * 10) / 10 }));
+const ROWS = Array.from({ length: 166 }, (_, i) => ({ name: `Country ${String.fromCharCode(65 + (i % 26))}${i >= 26 ? Math.floor(i / 26) : ""}`, value: Math.round((64 - i * 0.35) * 10) / 10 }));
 
 function render() {
   const at = join(dir, "beats", "1");
@@ -22,7 +22,7 @@ function render() {
   writeFileSync(join(dir, "PALETTE.md"), `---\nground: "#FFFFFF"\naccent: "#0B7A75"\norigin: newsroom\n---\n`);
   writeFileSync(
     join(dir, "STORYBOARD.md"),
-    `---\ntakeaway: "Country A holds 64 per cent of its parliament's seats for women, the highest share of 60 countries."\nlimits: "${NAMED}"\ncredit: "Source: IPU Parline · data 2025"\nlanguage: "en"\n---\n`,
+    `---\ntakeaway: "Country A holds 64 per cent of its parliament's seats for women, the highest share of any country."\nlimits: "${NAMED}"\ncredit: "Source: IPU Parline · data 2025"\nlanguage: "en"\n---\n`,
   );
   writeFileSync(join(at, "BRIEF.md"), `---\ntype: bar\nformat: static\nmedium: chart\n---\n`);
   for (const f of readdirSync(KIT)) cpSync(join(KIT, f), join(at, f));
@@ -37,12 +37,13 @@ const rows = data.rows.map((r) => ({ name: r[0], value: r[1] }));
 export default {
   eyebrow: "Parliaments · 2025",
   rows,
-  gestures: [{ do: "highlight", mark: "Country A" }],
+  gestures: [{ do: "highlight", mark: "Country A", note: "64.0" }],
   format: (v) => v.toFixed(1),
-  title: "Country A holds 64 per cent of its parliament's seats for women, the highest share of 60 countries.",
+  title: "Country A holds 64 per cent of its parliament's seats for women, the highest share of any country.",
   limits: [${JSON.stringify(`${NAMED} Country A's share is 64.0%, compared with Country B at 63.3% and Country C at 62.6%.`)}, "Share of women in parliament, per cent."],
   source: "",
   alt: (drawn) => \`Bars of \${drawn.length} countries by share of women in parliament; Country A leads with 64.0.\`,
+  scope: (shown, all) => \`The \${shown} largest of \${all}\`,
   check() { if (rows[0].value !== 64) throw new Error("Country A no longer holds 64"); },
 };
 `,
@@ -57,5 +58,17 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static plate under 
   it("should print the journalist's words and draw fewer rows rather than drop them", () => {
     const { output, svg } = render();
     expect({ said: svg.includes("Lower or single chamber only"), output: output.slice(-600) }).toEqual({ said: true, output: expect.any(String) });
+  });
+
+  it("should close the beat's own scope sentence before the journalist's words", () => {
+    expect(render().svg).toMatch(/largest of 166\. Lower or single chamber only/);
+  });
+
+  it("should print a value on every bar the ladder kept", () => {
+    expect(render().svg.includes(`>${ROWS[1].value.toFixed(1)}<`)).toBe(true);
+  });
+
+  it("should print a note that repeats its bar's value once", () => {
+    expect(render().svg.match(/>64\.0</g)?.length).toBe(1);
   });
 });

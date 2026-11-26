@@ -14,6 +14,6 @@ describe("the sentence a plate prints for rows it leaves out", () => {
   });
 
   it("should be the bar kit's default scope", () => {
-    expect(readFileSync(new URL("../craft/static/bar-and-column.gestures/render-beat.mjs", import.meta.url), "utf8")).toMatch(/scope: beat\.scope \?\? scopeSentence\(front\("language"\)\)/);
+    expect(readFileSync(new URL("../craft/static/bar-and-column.gestures/render-beat.mjs", import.meta.url), "utf8")).toMatch(/scope: closedScope\(beat\.scope, front\("language"\)\)/);
   });
 });
