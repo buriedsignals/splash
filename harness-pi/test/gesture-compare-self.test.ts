@@ -28,3 +28,14 @@ describe("compare against itself", () => {
     expect((refusal() as any)?.fix?.set?.value).toEqual({ do: "compare", mark: "Lisboa", of: "whole", note: "World peak: 1,148,499" });
   });
 });
+
+// sealed2-fr-france-italie run 6 (Qwen3.5-9B on Osaurus, 2026-11-26): marks: ["2023", "2023"] reached the core as both
+// 2023 rows twice over; refused as "the same row twice (2023 · France, 2023 · Italie)", a message that reads false.
+describe("a compare whose repeated marks still name two rows", () => {
+  const twice = [{ do: "compare", marks: ["Lisboa", "Porto", "Lisboa", "Porto"], note: "214 against 96" }];
+
+  it("should keep each row once and draw the compare", () => {
+    const out = validateGestures({ gestures: twice, rows: ROWS, family: "length", format: "static", claim: CLAIM });
+    expect(out.gestures[0].marks).toEqual(["Lisboa", "Porto"]);
+  });
+});

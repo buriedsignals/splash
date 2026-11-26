@@ -554,7 +554,8 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       const rest = Object.fromEntries(Object.entries(g).filter(([k]) => k !== "mark" && k !== "marks"));
       throw new GestureRefusal(`gestures[${i}].marks`, `the compare names the same row twice (${kept.join(", ")}): compare it with another row, or with the whole`, {
         set: { index: i, value: kept.length > 1 ? { ...rest, marks: kept } : { do: g.do, mark: kept[0], of: "whole", ...rest } },
-      });
+        // Two rows or more once each is the same picture, not a choice (marks: ["2023", "2023"], sealed2-fr-france-italie).
+      }, { safe: kept.length > 1 });
     }
     // A rate's rows add up to no whole: a compare of South Korea's fertility rate with of: "whole" drew a bar for the sum
     // of ten countries' rates and shrank every real bar to a sliver (sealed2-fr-korea-lowest, 12B, 2026-11-24).
