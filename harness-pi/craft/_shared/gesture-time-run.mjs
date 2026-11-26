@@ -10,7 +10,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, evenDecimals, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
 export function frontOf(here) {
@@ -306,7 +306,7 @@ export function timeFormat(model, variant, raw, titles) {
   // Each set is held apart on its own: the ends among the ticks would dilute a collapse of two ends.
   let format = legibleFormat(ends, raw ?? ((v) => String(Math.round(v * 100) / 100)));
   if (ticks.length) format = legibleFormat(ends, legibleFormat(ticks, format));
-  return titleDecimals(format, titles, model.marks.map((m) => model.measureOf.get(m.name)));
+  return evenDecimals(titleDecimals(format, titles, model.marks.map((m) => model.measureOf.get(m.name))), ends);
 }
 
 export async function loadTimeBeat(here, variant, { required = [], format: wanted = "static" } = {}) {

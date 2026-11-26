@@ -224,6 +224,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   recordPrinted(beat);
   const field = front(here);
   if (!field) return;
+  storySpelling(beat, field);
   const credit = field("credit");
   const asOf = field("effectiveDate");
   const dated = credit && asOf ? datedCredit(credit, asOf, field("language")) : credit;
@@ -499,6 +500,40 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   );
 }
 
+/**
+ * An eyebrow word spelt as another language spells one of the story's own words takes the story's spelling: an English
+ * video's eyebrow read "PARLEMENT" for the takeaway's "parliaments" (sealed2-wp-world-rise seeded, 12B, 2026-11-26) — one
+ * word, which no function-word reading can place. Only a long word two edits from a story word (or its singular), with
+ * the same first and last three letters (a different ending is an inflection: "Europe" and "européen", "country" and
+ * "counted") is respelt; the eyebrow's case is kept.
+ */
+function storySpelling(beat, field) {
+  if (typeof beat.eyebrow !== "string") return;
+  const story = [field("takeaway"), field("limits"), field("subject")].filter((t) => typeof t === "string").join(" ").toLowerCase();
+  const said = [...new Set(story.split(/[^\p{L}]+/u).filter((w) => w.length >= 5))];
+  if (!said.length) return;
+  const forms = [...new Set(said.flatMap((w) => (w.endsWith("s") ? [w, w.slice(0, -1)] : [w])))];
+  const fixed = beat.eyebrow.replace(/\p{L}{6,}/gu, (word) => {
+    const w = word.toLowerCase();
+    const near = forms.filter((s) => s.slice(0, 3) === w.slice(0, 3) && s.slice(-3) === w.slice(-3) && editDistance(s, w) <= 2).sort((a, b) => editDistance(a, w) - editDistance(b, w))[0];
+    if (!near) return word;
+    return word === word.toUpperCase() ? near.toUpperCase() : /^\p{Lu}/u.test(word) ? near[0].toUpperCase() + near.slice(1) : near;
+  });
+  if (fixed === beat.eyebrow) return;
+  console.log(`NOTE — eyebrow: "${beat.eyebrow}" spells a word of the story as another language does: printed "${fixed}"`);
+  beat.eyebrow = fixed;
+}
+
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
 /** Function words of other languages that no English plate prints, read on notes too short for languageOf. */
 const NOT_ENGLISH = new Set(["de", "des", "du", "le", "les", "et", "em", "da", "dos", "das", "contra", "und", "der", "mit", "von", "para", "com", "mais", "del", "los", "más"]);
 
@@ -606,6 +641,28 @@ export function legibleFormat(values, format) {
     if (!collapsed(f)) return f;
   }
   return format;
+}
+
+/**
+ * The beat's format with labels printed together at one precision: a format that strips a trailing ".0" printed "World
+ * 27" beside "Europe 32.6" (sealed2-wp-world-rise seeded, 12B, 2026-11-26). Only a plain figure whose value IS the reading
+ * at the others' decimals gets its zeros back; any other output is left as the beat wrote it.
+ */
+export function evenDecimals(format, values) {
+  if (typeof format !== "function" || values.length < 2) return format;
+  const PLAIN = /^(-?\d+)(?:([.,])(\d+))?$/;
+  const read = values.map((v) => String(format(v)).match(PLAIN));
+  if (read.some((m) => !m)) return format;
+  const d = Math.max(...read.map((m) => (m[3] ?? "").length));
+  const mark = read.find((m) => m[2])?.[2];
+  if (!d || !mark) return format;
+  return (v) => {
+    const out = String(format(v));
+    const m = out.match(PLAIN);
+    // Only the labels printed together: an axis tick 10 stays "10".
+    if (!values.includes(v) || !m || (m[3] ?? "").length >= d || Number(Number(v).toFixed(d)) !== Number(`${m[1]}.${m[3] ?? "0"}`)) return out;
+    return `${m[1]}${mark}${(m[3] ?? "").padEnd(d, "0")}`;
+  };
 }
 
 /**
