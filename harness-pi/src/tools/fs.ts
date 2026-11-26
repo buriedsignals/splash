@@ -293,6 +293,27 @@ function dropAddedIndent(body: string, oldText: string, newText: string): [strin
   return [bare, newText.startsWith(lead) ? newText.slice(lead.length) : newText];
 }
 
+/** old_text and new_text shifted by the indentation every line of the file's passage carries and old_text dropped,
+ *  when exactly one run of whole lines matches that way. sealed2-fr-world-halved, Qwen3.5-9B on Osaurus, 2026-11-26:
+ *  the gestures stood four spaces in, the model typed them at column 0, and three edits were refused "occurs 0 times". */
+function restoreDroppedIndent(body: string, oldText: string, newText: string): [string, string] {
+  if (body.includes(oldText) || !oldText.trim()) return [oldText, newText];
+  const want = oldText.replace(/\n+$/, "").split("\n");
+  const first = want.findIndex((w) => w.trim());
+  const lines = body.split("\n");
+  const hits: string[] = [];
+  for (let s = 0; s + want.length <= lines.length; s++) {
+    const line = lines[s + first];
+    if (!line.endsWith(want[first])) continue;
+    const delta = line.slice(0, line.length - want[first].length);
+    if (!delta || delta.trim()) continue;
+    if (want.every((w, i) => (w.trim() ? lines[s + i] === delta + w : !lines[s + i].trim()))) hits.push(delta);
+  }
+  if (hits.length !== 1) return [oldText, newText];
+  const shift = (t: string) => t.split("\n").map((l) => (l.trim() ? hits[0] + l : l)).join("\n");
+  return [shift(oldText), shift(newText)];
+}
+
 /**
  * An edit an earlier call already made: old_text is gone and new_text is there, once. Moving formats, 2026-11-16: 48
  * of 227 "occurs 0 times" refusals were this, and the 12B then looped on edits that changed nothing.
@@ -619,6 +640,7 @@ export function fsTools(bases: Bases) {
             `new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`,
         );
       [old_text, new_text] = dropAddedIndent(body, old_text, new_text);
+      [old_text, new_text] = restoreDroppedIndent(body, old_text, new_text);
       const found = locate(body, old_text);
       if ("count" in found && found.count === 0 && appliedAlready(body, new_text))
         return text(`${path} already holds this edit's new_text: an earlier edit applied it, and nothing changed. ${NOTHING_CHANGED}`);
@@ -750,6 +772,7 @@ export function beatTools(bases: Bases, beat: string, { render }: { render?: () 
         return unchanged(`new_text is old_text: this edit changes nothing. ${NOTHING_CHANGED}`);
       }
       [old_text, new_text] = dropAddedIndent(body, old_text, new_text);
+      [old_text, new_text] = restoreDroppedIndent(body, old_text, new_text);
       const found = locate(body, old_text);
       if ("count" in found && found.count === 0 && appliedAlready(body, new_text))
         return unchanged(`${file} already holds this edit's new_text: an earlier edit applied it, and nothing changed. ${NOTHING_CHANGED}`, false);
