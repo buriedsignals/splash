@@ -5,7 +5,7 @@
 // Browser-safe: no Node module.
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { localNames } from "./country-names.mjs";
-import { countWordsIn } from "./number-words.mjs";
+import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
 export class GestureRefusal extends Error {
@@ -117,6 +117,24 @@ export function countsPlaces(text, n) {
   const before = String(text).slice(Math.max(0, n.index - 12), n.index);
   const after = String(text).slice(n.index + n.raw.length, n.index + n.raw.length + 40);
   return COUNT_AFTER.test(after) || (COUNT_BEFORE.test(before) && /^\s*(?:[:(]|$|\s+\p{L})/u.test(after));
+}
+
+/**
+ * The count of places a comparison names beside the subject ("the next seven lowest", "les cinq autres pays", "the other
+ * 15 countries"), else undefined. A total ("les 213 pays du jeu de données") or an amount ("8 900 autres sites") is not one.
+ */
+export function othersCounted(text) {
+  const t = String(text ?? "");
+  const OTHER = /(?<![\p{L}])(?:next|other|others|further|more|remaining|autres|suivants|suivantes)(?![\p{L}])/iu;
+  for (const m of t.matchAll(/[\p{L}]+(?:-[\p{L}]+)*|\d+/gu)) {
+    const n = /^\d+$/.test(m[0]) ? Number(m[0]) : NUMBER_WORDS[m[0].toLowerCase()];
+    if (!(n > 1) || n > 99) continue;
+    const before = t.slice(Math.max(0, m.index - 12), m.index);
+    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    const near = OTHER.test(before.split(/\s+/).slice(-2).join(" ")) || OTHER.test(after.trimStart().split(/\s+/)[0] ?? "");
+    if (near && countsPlaces(t, { index: m.index, raw: m[0] })) return n;
+  }
+  return undefined;
 }
 
 export function figuresIn(text) {
@@ -346,6 +364,14 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   // Then the storyboard's own subject, when it names one drawn row: a takeaway may name the row compared against first
   // ("… un seul a doublé la France", subject "La Finlande": France took the accent in web, video and scrolly).
   const ofSubject = rowsNamedIn(claim.subject ?? "", rows);
+  // A comparison counting the places beside the subject needs them drawn: "The next seven lowest" under three subjects
+  // was sliced to the seven lowest in all, and four of the seven compared rows were missing (sealed2-fr-korea-lowest,
+  // 2026-11-26). Only when data.json holds that many names: the beat cannot add rows the data lacks.
+  const others = othersCounted(claim.comparison);
+  const wanted = others && Math.max(1, ofSubject.length) + others;
+  const factNames = Object.keys(claim.facts ?? {}).length;
+  if (wanted && rows.length < wanted && (!claim.facts || factNames >= wanted))
+    throw new Error(`rows: the comparison "${claim.comparison}" counts ${others} places beside the subject, and rows holds ${rows.length}: keep at least ${wanted} rows (the subject and the ${others} compared), filtering data.json to that many`);
   // A subject naming several drawn rows that the takeaway counts is a set: no one of them is the subject, and each
   // highlight accents its own row ("Six countries …", subject "Rwanda, Cuba, … and the United Arab Emirates" left
   // Cuba accented on every card, Bolivia's included). "Ukraine and Malta, the two lowest" under a takeaway about
