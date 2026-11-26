@@ -437,7 +437,13 @@ export function GestureGeoAreaStatic({
         }).filter(Boolean)
       : []),
   ];
-  const breakLabels = breaks.map((b) => set(format(b), axis));
+  // The unit line prints right above the key: a limit that repeats it ("1.00 children per woman") only widens every
+  // swatch until the key wraps and the standfirst is dropped (sealed2-fr-europe-lowest, 12B, 2026-11-26).
+  const bareOfUnit = (t: string) => {
+    const u = unit.trim();
+    return u && t.toLowerCase().endsWith(` ${u.toLowerCase()}`) && t.length > u.length + 1 ? t.slice(0, t.length - u.length - 1).trimEnd() : t;
+  };
+  const breakLabels = breaks.map((b) => set(bareOfUnit(format(b)), axis));
   // A wide frame sets the words in a side column and gives the map the height; a tall one stacks them under it.
   const side = width / height > 1.25;
   // The side column widens in steps before the ladder gives up: four notes under a three-line headline once left it
@@ -452,7 +458,8 @@ export function GestureGeoAreaStatic({
     const noteLines = noteTexts.map((n) => wrap(set(n, annot), w, annot));
     const unitLines = wrap(set(unit, axis), w, axis);
     const readingLines = r < 0 ? [] : wrap(set(reading[r], annot), w, annot);
-    const swatch = Math.max(30, ...breakLabels.map((b) => widthOf(b, axis) + 10));
+    // The floor's limit prints bold: a swatch sized on the regular weight let it run into its neighbour.
+    const swatch = Math.max(30, ...breakLabels.map((b) => widthOf(b, { ...axis, fontWeight: 700 }) + 10));
     const perRow = Math.max(1, Math.floor(w / swatch));
     const keyRows = isDots ? 0 : Math.ceil(classCount / perRow);
     const missingRow = hasMissing && !isDots ? 1 : 0;
@@ -554,8 +561,10 @@ export function GestureGeoAreaStatic({
         if (i > 0) {
           const floor = plate.floor === i;
           // A row the key wraps to starts on a limit: centred on the column's edge, half of it would leave the plate.
+          // Its whole row then reads from each limit's edge, or the first runs under the next one's centred half
+          // (sealed2-fr-europe-lowest, 12B, 2026-11-26).
           nodes.push(
-            <text key={`b${i}`} x={sx} y={rowTop + axisBand.ascent * 2 + 4} textAnchor={j === 0 ? "start" : "middle"} {...line(axis)} fill={floor ? ink : mutedInk} fontWeight={floor ? 700 : axis.fontWeight}>
+            <text key={`b${i}`} x={sx} y={rowTop + axisBand.ascent * 2 + 4} textAnchor={k > 0 ? "start" : "middle"} {...line(axis)} fill={floor ? ink : mutedInk} fontWeight={floor ? 700 : axis.fontWeight}>
               {breakLabels[i - 1]}
             </text>,
           );
