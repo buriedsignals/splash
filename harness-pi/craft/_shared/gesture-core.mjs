@@ -497,6 +497,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         `gestures[${i}].${field}: "${name}" — no drawn point belongs to the series "${ofSeries}"; the beat's points carry only ${drawnSeries.join(", ")}. ` +
           `Fix the code in beat.mjs that builds ${ofSeries}'s points: it kept none — compare its filter with data.json's values (a name spelt another way, a column in another language)`,
       );
+    // A place the plate does not draw, named alone, is a gesture on nothing: it goes, rather than move to the closest place.
+    if (field === "mark" && hooks.leftOut?.(name))
+      throw new GestureRefusal(`gestures[${i}].mark`, `"${name}" is a row the plate does not draw: the ${gestures[i]?.do ?? "gesture"} acts on nothing`, { remove: i }, { safe: true });
     // A family may know why a name has no mark (a sankey's zero flow) and which drawn marks stand nearest in meaning.
     const why = typeof name === "string" ? hooks.undrawn?.(name) : null;
     const pool = why?.pool?.length ? rows.filter((r) => why.pool.includes(r.name)) : [];
@@ -570,6 +573,18 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (g.marks != null) {
       const given = (Array.isArray(g.marks) ? g.marks : [g.marks]).flatMap((m) => listed(m) ?? [asName(m)]);
       const drawn = (m) => named(m);
+      // A row the beat gave that the plate does not hold (a map of Europe given the world's countries) is dropped, not
+      // replaced by the closest drawn row: "CUB" became Cyprus and five others Iran (sealed2-wp-europe-map seeded, 12B,
+      // 2026-11-26).
+      const off = given.filter((m) => !drawn(m) && hooks.leftOut?.(m));
+      const kept = given.filter((m) => !off.includes(m));
+      if (off.length && kept.length)
+        throw new GestureRefusal(
+          `gestures[${i}].marks`,
+          `${off.map((m) => `"${m}"`).join(", ")} ${off.length > 1 ? "are rows" : "is a row"} the plate does not draw: the marks are the ones it does`,
+          { set: { index: i, field: "marks", value: kept.map((m) => resolve(m, i, "marks")) } },
+          { safe: true },
+        );
       const bad = given.findIndex((m) => !drawn(m));
       if (bad >= 0) {
         // Every wrong entry is fixed at once: one at a time, a 38-year run took 38 repairs and never converged.

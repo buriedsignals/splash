@@ -143,7 +143,7 @@ export const zoomFactor = (from, to) => 2 ** (to.camZoom - from.camZoom);
 const THRESHOLD_AFTER = /^\s*%?\s*(?:ou plus|et plus|or more|or above|or higher|and above|and over)\b/i;
 const THRESHOLD_BEFORE = /(?:plus de|au moins|at least|more than|over|above|dépass\p{L}*|exceed\p{L}*|au-dessus de|≥|>)\s*$/iu;
 
-export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, groups = {} }) {
+export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, groups = {}, leftOut = [] }) {
   if (!VARIANTS.has(variant)) throw new Error(`"${variant}" is not a registered geo variant (${[...VARIANTS.keys()].join(", ")})`);
   const marks = geoMarks(rows);
   const byKey = new Map(marks.map((m) => [m.key, m]));
@@ -395,7 +395,10 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
 
   // ââ the core's hooks ââ
   const nearestBreak = (v) => BREAKS.reduce((p, b) => (Math.abs(b - v) < Math.abs(p - v) ? b : p), BREAKS[0]);
+  const outside = new Set(leftOut.flatMap((r) => [r.key, r.name]).filter((x) => x != null).map((x) => String(x).toLowerCase()));
   const hooks = {
+    /** A row the beat gave that the map does not hold (outside its window): a mark naming it is dropped. */
+    leftOut: (name) => typeof name === "string" && outside.has(name.toLowerCase()),
     /** The figures a geo gesture draws beyond its marks' values: a filter's count and floor, a reference's counts. */
     figures(g, { marks: names }) {
       const keys = (names ?? []).map((n) => {

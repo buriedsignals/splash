@@ -158,6 +158,7 @@ export async function readGeoBeat(here, variant) {
   let rows;
   let points;
   let held;
+  let leftOut = [];
   if (variant === "dot-density") {
     if (!Array.isArray(beat.points) || !beat.points.length) throw new Error("points must be one { lon, lat, group } per dot (see CONTRACT.md)");
     const bad = beat.points.filter((p) => !Number.isFinite(p.lon) || !Number.isFinite(p.lat) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180);
@@ -177,6 +178,7 @@ export async function readGeoBeat(here, variant) {
     const { kept, outside } = rowsOnMap(rows, drawable);
     if (outside.length && kept.length) {
       rows = kept;
+      leftOut = outside;
       console.log(`left out ${outside.length} rows the map does not hold (it draws ${drawable.size} places in its window): ${outside.slice(0, 12).map((r) => r.name).join(", ")}${outside.length > 12 ? "…" : ""}`);
     }
     const dataPath = join(here, "data.json");
@@ -206,7 +208,7 @@ export async function readGeoBeat(here, variant) {
   const titles = [beat.title].flat();
   beat.format = mapFormat(beat.format, titles, values);
   const breaks = beat.breaks ?? undefined;
-  const geo = createGeo({ variant, rows, breaks });
+  const geo = createGeo({ variant, rows, breaks, leftOut });
   // Shares in % are the map's own readings, and so is their mean (what pull-back states).
   const percent = typeof beat.format === "function" && /%/.test(String(beat.format(50)));
   const mean = values.reduce((t, v) => t + v, 0) / (values.length || 1);
