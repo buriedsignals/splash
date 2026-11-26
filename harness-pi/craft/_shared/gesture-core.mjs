@@ -376,6 +376,16 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       console.log(`NOTE — gestures[${i}].${field}: "${name}" is drawn as "${holding[0].name}", the one row holding its words`);
       return holding[0].name;
     }
+    // A reading on a series no drawn point belongs to is a beat.mjs defect, not a name to correct: Qwen filtered the
+    // English entity column on "Italie" and kept no point, and the fix "2023 · France" led to "the compare names the same
+    // row twice", three times (sealed2-fr-france-italie, 2026-11-26). A misspelt series still takes the closest one.
+    const drawnSeries = [...new Set(rows.map((r) => r.series).filter((x) => x !== undefined))];
+    const ofSeries = typeof name === "string" && drawnSeries.length ? name.split(" · ").at(-1) : undefined;
+    if (ofSeries && name.includes(" · ") && !drawnSeries.some((x) => distance(fold(x), fold(ofSeries)) <= 2))
+      throw new Error(
+        `gestures[${i}].${field}: "${name}" — no drawn point belongs to the series "${ofSeries}"; the beat's points carry only ${drawnSeries.join(", ")}. ` +
+          `Fix the code in beat.mjs that builds ${ofSeries}'s points: it kept none — compare its filter with data.json's values (a name spelt another way, a column in another language)`,
+      );
     // A family may know why a name has no mark (a sankey's zero flow) and which drawn marks stand nearest in meaning.
     const why = typeof name === "string" ? hooks.undrawn?.(name) : null;
     const pool = why?.pool?.length ? rows.filter((r) => why.pool.includes(r.name)) : [];

@@ -63,3 +63,35 @@ export function localNames(name) {
   }
   return [...(locals.get(norm(name)) ?? [])];
 }
+
+// Every region name Intl knows, in the page languages → its two-letter code; groupings (EU, UN…) are no country.
+const GROUPINGS = new Set(["EU", "EZ", "UN", "QO", "ZZ"]);
+let regionNames;
+function regions() {
+  if (!regionNames) {
+    regionNames = new Map();
+    const shown = ["en", "fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    for (let i = 0; i < 26; i++)
+      for (let j = 0; j < 26; j++) {
+        const code = String.fromCharCode(65 + i, 65 + j);
+        if (GROUPINGS.has(code)) continue;
+        for (const d of shown) {
+          const name = d.of(code);
+          if (name && name !== code) regionNames.set(words(name), code);
+        }
+      }
+  }
+  return regionNames;
+}
+const words = (s) => norm(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** The two-letter code of a name that is a country's, in any page language, or undefined. */
+export const regionOf = (name) => regions().get(words(name));
+
+/** The countries a text names, whole words only: code → the name as written. */
+export function regionsNamedIn(text) {
+  const hay = ` ${words(text ?? "")} `;
+  const found = new Map();
+  for (const [name, code] of regions()) if (name.length > 3 && hay.includes(` ${name} `) && !found.has(code)) found.set(code, name);
+  return found;
+}
