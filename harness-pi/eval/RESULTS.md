@@ -2712,3 +2712,9 @@ One run per sealed story per student (Osaurus route: optiq serve, MLX OptiQ 4-bi
 **Stream bug impact:** the 6 sealed runs that hit "provider error 3x" all PASSED (final render exit 0); no failing cell hit it → pass/fail unaffected, no re-measure needed.
 
 **Union:** 5/8 stories pass on at least one student (12B-only: none; Qwen-only: map-2024; both: niger-europe, india-china, world-online). Fail on both: africa-gap, world-fall, least-connected, online-extremes.
+
+### Seeded craft reruns 2026-11-26 (12B, Osaurus, `SPLASH_STOP_AFTER_CRAFT=1`)
+- korea-lowest (video bars): defects = drawn bars at decimals that read alike, compare name after another row's figure → d3d1ed77c, b9707c212; offline replay clean.
+- europe-lowest (static choropleth gestures, exit 0): limit labels overlapped on the key's second row, "238 countries" standfirst for 61 drawn → c0ef27cba, c158f73cb; replay clean.
+- world-halved (web slopegraph gestures, exit 0, 496 s): 2023 labels struck through by their own line, ring cut "Africa", standfirst reworded the title → aa8c9eb13, 45dde1c98; replay clean.
+- Full suite after: 3242 pass, 0 fail. Open (minor): a neighbour line close under one slope label when two ends sit 0.37 apart.
