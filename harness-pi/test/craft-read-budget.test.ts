@@ -131,6 +131,19 @@ describe("craft reads — the gate's refusal narrows the next turn", () => {
     expect(craftReads("/x", "1").narrowOn("read_file", true, await gateText())?.tools).toEqual(["write_file"]);
   });
 
+  // sealed2-wp-half-seats seeded (Qwen3.5-9B on Osaurus, 2026-11-26): ten reads of files the harness answers, the
+  // same answered path asked again three times, and the same-failure stop before any beat.
+  it("should narrow the next turn to write_file on an answered reread before the beat exists", () => {
+    const text = "/x/CONTRACT.md was already answered above, and the answer has not changed: CONTRACT.md is your first message";
+    expect(craftReads(mkdtempSync(join(tmpdir(), "splash-narrow-")), "1").narrowOn("read_file", true, text)?.tools).toEqual(["write_file"]);
+  });
+
+  it("should not narrow on an answered reread once the beat exists", () => {
+    const dir = mkdtempSync(join(tmpdir(), "splash-narrow-"));
+    writeFileSync(join(dir, "beat.mjs"), "export default {};\n");
+    expect(craftReads(dir, "1").narrowOn("read_file", true, "/x/CONTRACT.md was already answered above, and the answer has not changed")).toBeUndefined();
+  });
+
   it("should not narrow on any other refusal", () => {
     expect(craftReads("/x", "1").narrowOn("read_file", true, "no such file")).toBeUndefined();
   });

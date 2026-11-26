@@ -314,8 +314,12 @@ export function craftReads(beatDir: string, beat: string, pending?: () => string
       : `no more reads before the beat exists: everything beats/${beat}/beat.mjs needs is in your first message (the worked example, the takeaway, the data summary). Your call now is write_file of beats/${beat}/beat.mjs.`;
   // sealed2-wp-europe-map seeded run 15 (Qwen3.5-9B, 2026-11-26): the gate refused and the model read on, sixteen
   // calls, until the same-failure stop. Once it refuses, the next turn holds write_file alone.
+  // An answered path asked again before the beat exists is the same loop (sealed2-wp-half-seats seeded, Qwen3.5-9B,
+  // 2026-11-26): answered reads do not spend the gate's budget, and three rereads were the same-failure stop.
   const narrowOn = (_tool: string, isError: boolean, text: string) =>
-    isError && text.includes("no more reads before the beat exists")
+    isError &&
+    (text.includes("no more reads before the beat exists") ||
+      (text.includes("was already answered above") && !existsSync(join(beatDir, "beat.mjs"))))
       ? { tools: ["write_file"], prompt: `Reads are closed until beats/${beat}/beat.mjs exists, and write_file is the one tool this turn: write beats/${beat}/beat.mjs now, this story's own, from the worked example in your first message.` }
       : undefined;
   return {
