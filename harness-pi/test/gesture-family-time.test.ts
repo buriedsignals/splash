@@ -631,3 +631,19 @@ describe("the web compare's control", () => {
     expect(s.controls.find((c: any) => c.do === "compare").chip).toMatch(/^2024 · [\d.,]+ \/ 1967 · [\d.,]+$/);
   });
 });
+
+// Same story, seeded run 2: a trace's card ("la courbe française") stated no reading; the repair only appends a true
+// one, yet it went back to the model and cost a turn. The harness applies it, as it does the core's safe fixes.
+describe("a scrolly card repaired by appending its picture's reading", () => {
+  it("should be applied by the runners' repair loop outside repair mode", async () => {
+    const { staged } = await import("../craft/_shared/gesture-time-run.mjs");
+    const list = [{ do: "name", mark: "1973", card: "C'est l'année du choc pétrolier." }];
+    const out = staged((l: unknown) => {
+      const v = validateTime({ gestures: l, model: LINE.model, format: "scrolly", claim: LINE.claim });
+      const s = scheduleTimeScrolly({ model: LINE.model, valid: v.gestures, format: fmt, subject: v.subject });
+      checkTimeCards({ model: LINE.model, valid: v.gestures, plan: s.plan, format: fmt, subject: v.subject });
+      return {};
+    }, list, { repair: false });
+    expect(out.gestures[0].card).toMatch(/\(Suisse 1973 : [\d.]+\)$/);
+  });
+});

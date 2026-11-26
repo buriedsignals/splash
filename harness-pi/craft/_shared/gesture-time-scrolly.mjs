@@ -286,14 +286,14 @@ export function checkTimeCards({ model, valid, plan, format = String, subject, f
     if (shown.length && !stated.some((n) => shown.some((f) => matches(n, f))))
       throw new GestureRefusal(`gestures[${k}].card`, `${where} must state the figure its picture shows — ${format(primary)} — and states none`, {
         set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${readingOf(primary)})`) },
-      });
+      }, { safe: true });
     // A card whose picture shows no figure of its own still carries the takeaway: it names the claim's series or
     // states a figure of the readings.
     const named = model.series.some((s) => paragraphs.some((p) => p.toLowerCase().includes(String(s).toLowerCase())));
     if (!shown.length && !stated.length && !named && subject !== undefined)
       throw new GestureRefusal(`gestures[${k}].card`, `${where} shows no figure of its own, so its card must carry the takeaway: name ${subject} or state one of its readings`, {
         set: { index: k, field: "card", value: setParagraph(paragraphs.length - 1, `${paragraphs.at(-1).trim()} (${subjectLine})`) },
-      });
+      }, { safe: true });
     for (const [p, text] of paragraphs.entries())
       for (const [word, x] of RATIO_WORDS) {
         const said = text.match(word);

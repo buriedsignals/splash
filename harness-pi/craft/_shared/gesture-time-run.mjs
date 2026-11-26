@@ -8,7 +8,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { applyFix, GestureRefusal } from "./gesture-core.mjs";
+import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
@@ -396,8 +396,10 @@ export function staged(stage, gestures, { repair = process.env.SPLASH_GESTURE_RE
       return { ...stage(list), gestures: list };
     } catch (error) {
       if (!(error instanceof GestureRefusal)) throw error;
-      if (!repair || step >= steps) throw new Error(refusalText(error));
-      console.log(`REPAIRED gestures: ${error.field} → ${JSON.stringify(error.fix)}`);
+      // A safe fix (a true reading appended, nothing lost) is applied outside repair mode too, as validateGestures does.
+      const safe = error.safe && !isStrict();
+      if (!(repair || safe) || step >= steps) throw new Error(refusalText(error));
+      console.log(repair ? `REPAIRED gestures: ${error.field} → ${JSON.stringify(error.fix)}` : `NOTE — ${error.message} — the harness applied it`);
       list = applyFix(list, error.fix);
     }
   }
