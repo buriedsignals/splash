@@ -148,9 +148,19 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
   const marks = geoMarks(rows);
   const byKey = new Map(marks.map((m) => [m.key, m]));
   const byName = new Map(marks.map((m) => [m.name, m]));
-  const BREAKS = [...(breaks?.length ? breaks : roundBreaks(marks.map((m) => m.value)))].map(Number);
+  let BREAKS = [...(breaks?.length ? breaks : roundBreaks(marks.map((m) => m.value)))].map(Number);
   for (let i = 1; i < BREAKS.length; i++)
     if (!(BREAKS[i] > BREAKS[i - 1])) throw new Error(`breaks must rise: ${BREAKS.join(", ")}`);
+  // A limit past every place's value keys a class no place wears: dropped, end by end, keeping one (sealed2-wp-europe-
+  // map, Qwen3.5-9B, 2026-11-26: [10, 25, 40, 55, 70] over 14.7 to 46 keyed six classes, three empty).
+  const drawnValues = marks.map((m) => m.value).filter(Number.isFinite);
+  if (drawnValues.length) {
+    const [lo, hi] = [Math.min(...drawnValues), Math.max(...drawnValues)];
+    const given = BREAKS;
+    while (BREAKS.length > 1 && BREAKS[0] <= lo) BREAKS = BREAKS.slice(1);
+    while (BREAKS.length > 1 && BREAKS.at(-1) > hi) BREAKS = BREAKS.slice(0, -1);
+    if (BREAKS.length < given.length) console.log(`NOTE — breaks: [${given.join(", ")}] keyed classes no place wears; the map keys [${BREAKS.join(", ")}] — the harness applied it`);
+  }
   // Limits set at the named places' own values leave every other place in one class, and the map compares nothing
   // (sealed2-fr-europe-lowest run 11, Qwen3.5-9B, 2026-11-25: breaks [0.98, 1.10], 61 of 63 places in one class).
   if (breaks?.length) {

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { GestureGeoAreaWeb } from "./GestureGeoAreaWeb.tsx";
 import { stageGeo } from "./gesture-geo-area-static.mjs";
 import { scheduleGeoWeb } from "./gesture-geo-area-web.mjs";
-import { assertZoomFactors, readGeoBeat, readShapes, REPAIR } from "./gesture-geo-area-run.mjs";
+import { assertZoomFactors, figureWithUnit, readGeoBeat, readShapes, REPAIR } from "./gesture-geo-area-run.mjs";
 import { layoutCells, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
 
@@ -44,7 +44,7 @@ export async function renderGeoAreaWeb(here, variant) {
     const classLabels = geo.classes.map((c, i) => (i === 0 ? `< ${format(geo.breaks[0])}` : i === geo.breaks.length ? `≥ ${format(geo.breaks.at(-1))}` : `${format(c.from)} – ${format(c.to)}`));
     // What every place answers a pointer with: its value, its class and its rank — nothing the plate prints whole.
     const details = Object.fromEntries(
-      geo.marks.map((m) => [m.key, plain(`${m.name} · ${format(m.value)}${unit && variant !== "dot-density" ? ` ${unit}` : ""} · ${classLabels[geo.classOf(m.key)]} · ${ranked.findIndex((r) => r.key === m.key) + 1} / ${n}`)]),
+      geo.marks.map((m) => [m.key, plain(`${m.name} · ${variant !== "dot-density" ? figureWithUnit(format(m.value), unit) : format(m.value)} · ${classLabels[geo.classOf(m.key)]} · ${ranked.findIndex((r) => r.key === m.key) + 1} / ${n}`)]),
     );
     const restNotes = resting.notes.map((x) => plain(x.text));
     const restLabel = plain(beat.restLabel ?? (/^fr/.test(storyLanguage(here) ?? "") ? "la carte" : "the map"));

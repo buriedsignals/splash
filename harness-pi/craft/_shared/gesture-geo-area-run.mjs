@@ -237,6 +237,16 @@ export function assertAltsDrawn(alt, readings, what, values, percent = false, da
 }
 
 /**
+ * A place's figure followed by the unit, its sign stated once: "40.5 %" and "% of seats held by women" read "40.5 % of
+ * seats held by women" (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: "40.5 % % of seats held by women").
+ */
+export function figureWithUnit(figure, unit) {
+  if (!unit) return figure;
+  const sign = String(unit).match(/^([^\p{L}\p{N}\s]+)\s*/u);
+  return sign && figure.trimEnd().endsWith(sign[1]) ? `${figure.trimEnd()} ${unit.slice(sign[0].length)}` : `${figure} ${unit}`;
+}
+
+/**
  * The alt's count of every place the beat holds, once the map has left some out, is the count of the places it draws
  * (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: "across 166 European countries" over a plate of 50).
  */
