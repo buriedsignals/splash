@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
-import { applyFix, GestureRefusal, ownSharesOf, validateGestures } from "./gesture-core.mjs";
+import { applyFix, GestureRefusal, labelPrecision, ownSharesOf, validateGestures } from "./gesture-core.mjs";
 import { valueText } from "./gesture-video.mjs";
 import { assertEventFramesReadable, numberFormat, pickDirection, plain, refusing, renderBeatVideo, storyLanguage } from "./video.mjs";
 
@@ -83,12 +83,13 @@ await refusing(HERE, async () => {
   const { buildGestureVideo, textPerRegisterOf } = await import("./build.mjs");
   const { label, chosen } = pickDirection(HERE, textPerRegisterOf(copy, rows, beat.gestures.filter((g) => g && typeof g === "object")), beat.evidenceLevels ?? 2);
   const stage = (gestures) => {
-    const { gestures: valid, entities } = validateGestures({ gestures, rows, family: "length", format: "video", claim });
+    // A note's reading is written at the decimals its bar's value label prints (labelPrecision), in the format as it stands.
+    const { gestures: valid, entities } = validateGestures({ gestures, rows, family: "length", format: "video", claim, hooks: { refuse: labelPrecision(rows, (v) => valueText(v, format)) } });
     return buildGestureVideo({ id: label, chosen, rows, gestures: valid, entities, copy, size: SIZE, shares: ownSharesOf(rows, claim) });
   };
   let gestures = beat.gestures;
   let built;
-  for (let step = 0; ; step++) {
+  const settle = () => { for (let step = 0; ; step++) {
     try {
       built = stage(gestures);
       break;
@@ -103,7 +104,8 @@ await refusing(HERE, async () => {
       console.log(`REPAIRED gestures: ${error.field} → ${JSON.stringify(error.fix)}`);
       gestures = applyFix(gestures, error.fix);
     }
-  }
+  } };
+  settle();
   // The default format is chosen over every row before the gestures pick the drawn ones: eleven fertility rates near 6
   // and under 1 printed as six labels and the kit refused its own default (sealed2-fr-korea-lowest, 2026-11-24). With no
   // decimals in beat.mjs, choose them again over the drawn bars and stage once more — the kit chooses, it does not refuse.
@@ -111,7 +113,7 @@ await refusing(HERE, async () => {
     const drawn = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimal: beat.decimal, values: built.props.rows.map((r) => r.value) });
     if (drawn.decimals !== format.decimals || drawn.small !== format.small) {
       format = copy.format = drawn;
-      built = stage(gestures);
+      settle();
     }
   }
   const { props, report, direction } = built;

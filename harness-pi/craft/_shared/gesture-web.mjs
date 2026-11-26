@@ -18,7 +18,7 @@
 // any leader, long names, zero and negative values. What it refuses is staging that changes nothing (a reorder into
 // the order already drawn, a zoom or rescale that keeps the scale) and a gesture with no web control; each refusal
 // names the field and carries a fix, so SPLASH_GESTURE_REPAIR repairs it like any other. Browser-safe: no Node module.
-import { applyFix, figuresIn, GestureRefusal, implicitAccent, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
+import { applyFix, bothHooks, figuresIn, GestureRefusal, implicitAccent, labelPrecision, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { WEB_RESTING } from "./gesture-registry.mjs";
 // The rows a page draws: the same rule as the scrolly page (every gesture's rows, then the largest, the rest stated).
 import { CAPACITY, selectRows } from "./gesture-scrolly.mjs";
@@ -345,7 +345,7 @@ export function stageWeb({ gestures, rows, claim, format = String, capacity = CA
   const repairs = [];
   for (let step = 0; ; step++) {
     try {
-      const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "web", claim, hooks: { refuse: valueLabelEcho(rows) } });
+      const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "web", claim, hooks: { refuse: bothHooks(valueLabelEcho(rows), labelPrecision(rows, (v) => String(format(v)))) } });
       assertWebMapping(valid, controls);
       const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
       const scheduled = scheduleWeb({ gestures: valid, rows: drawn, rest, format, entities });

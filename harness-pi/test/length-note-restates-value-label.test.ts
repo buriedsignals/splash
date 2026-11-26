@@ -41,5 +41,5 @@ describe("the bar kits", () => {
 
 it("should be wired into the static bar kit", async () => {
   const { readFileSync } = await import("node:fs");
-  expect(readFileSync(new URL("../craft/static/bar-and-column.gestures/render-beat.mjs", import.meta.url), "utf8")).toMatch(/hooks: \{ refuse: valueLabelEcho\(beat\.rows/);
+  expect(readFileSync(new URL("../craft/static/bar-and-column.gestures/render-beat.mjs", import.meta.url), "utf8")).toMatch(/refuse: bothHooks\(valueLabelEcho\(beat\.rows/);
 });

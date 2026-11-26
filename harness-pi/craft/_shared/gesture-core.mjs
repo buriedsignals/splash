@@ -1430,3 +1430,38 @@ export function valueLabelEcho(rows, unit = "") {
     );
   };
 }
+
+/**
+ * A `refuse` hook for a kit that prints each bar's value beside it: a note figure that is one bar's reading rounded
+ * shorter than its label is written at the label's decimals. The labels printed "0.801" so that 0.717 and 0.720 read
+ * apart, and a compare's note said "Next lowest: 0.80" beside it (sealed2-fr-korea-lowest seeded, 12B, 2026-11-26).
+ * `label(v)` is the text a bar's value label prints. A figure two bars round to alike, or a bound, is left as written.
+ */
+export function labelPrecision(rows, label) {
+  const values = [...new Set(rows.map((r) => r.value).filter(Number.isFinite))];
+  const isValue = (n, v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9;
+  return (g, { index: i }) => {
+    if (typeof g.note !== "string") return;
+    let fixed = g.note;
+    const said = [];
+    for (const n of [...figuresIn(g.note)].sort((a, b) => b.index - a.index)) {
+      if (!n.decimals || n.exp || n.grouped) continue;
+      if ([BOUND_ABOVE, BOUND_BELOW].some((re) => re.test(g.note.slice(Math.max(0, n.index - 30), n.index)))) continue;
+      const hits = values.filter((v) => isValue(n, v));
+      if (hits.length !== 1) continue;
+      const v = hits[0];
+      // Read the label's decimals by writing the reading in the note's own marks: "0,801" alone reads as a thousands group.
+      const shown = String(label(v));
+      const decimals = [6, 5, 4, 3, 2, 1].find((d) => d > n.decimals && shown.includes(formatLike({ ...n, decimals: d }, v)));
+      if (!decimals) continue;
+      const text = formatLike({ ...n, decimals }, v);
+      fixed = fixed.slice(0, n.index) + text + fixed.slice(n.index + n.raw.length);
+      said.unshift(`${n.raw} where the value label prints ${text}`);
+    }
+    if (fixed === g.note) return;
+    throw new GestureRefusal(`gestures[${i}].note`, `says ${said.join(", ")}: write "${fixed}"`, { set: { index: i, field: "note", value: fixed } }, { safe: true });
+  };
+}
+
+/** Two `refuse` hooks asked in turn: the first refusal stands. */
+export const bothHooks = (...hooks) => (g, ctx) => hooks.forEach((h) => h?.(g, ctx));
