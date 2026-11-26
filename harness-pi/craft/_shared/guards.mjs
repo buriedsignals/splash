@@ -174,11 +174,52 @@ function refusePrintedNothing(beat) {
     throw new Error(`${found.join("; ")} — it is built from a key its object does not carry, or from an empty cell: read the expression that builds it, and use a key the object has`);
 }
 
+const RATIO_FIGURE = /(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu;
+const RATIO_WORD = /^\s*(?:×|x\b|times\b|fois\b|mal\b|veces\b|vezes\b|razy\b)/iu;
+const figureOf = (t) => Number(t.replace(/[ \u00a0\u202f]|,(?=\d{3}\b)/g, "").replace(",", "."));
+
+/**
+ * "A is N times B" in a sentence the beat prints: N must be A / B (or B / A), at the places N is written. Code restates
+ * it rather than refusing: the figures are in the sentence, so the ratio is arithmetic, not a judgement. The limits of
+ * sealed2-wp-rwanda-top said "Rwanda's 63.8 % is 1.3 times Cuba's 55.7 %" (1.15) and printed (Qwen3.5-9B, 2026-11-26).
+ */
+export function restateRatios(text) {
+  if (typeof text !== "string") return text;
+  const sentences = text.split(/(?<=[.!?…;])\s+/u);
+  const restated = sentences.map((sentence) => {
+      const figures = [...sentence.matchAll(RATIO_FIGURE)].map((m) => ({ at: m.index, end: m.index + m[0].length, raw: m[0], n: figureOf(m[0]) }));
+      const ratios = figures.filter((f) => RATIO_WORD.test(sentence.slice(f.end)));
+      const isYear = (f) => Number.isInteger(f.n) && f.n >= 1700 && f.n <= 2100 && !/[.,]/.test(f.raw);
+      let out = sentence;
+      for (const r of [...ratios].reverse()) {
+        const before = figures.filter((f) => f.end <= r.at && !ratios.includes(f) && !isYear(f) && f.n > 0);
+        const after = figures.find((f) => f.at > r.end && !ratios.includes(f) && !isYear(f) && f.n > 0);
+        if (!before.length || !after) continue;
+        const places = (r.raw.split(/[.,]/)[1] ?? "").length;
+        const holds = (x) => Math.abs(x - r.n) <= 0.5 * 10 ** -places + 1e-9;
+        if (before.some((a) => holds(a.n / after.n) || holds(after.n / a.n))) continue;
+        const a = before[0].n;
+        // Written below 1 ("0.9 times"), the ratio is the smaller figure over the larger.
+        const ratio = (r.n < 1) === (a < after.n) ? a / after.n : after.n / a;
+        const written = ratio.toFixed(Math.max(places, 1));
+        const restated = r.raw.includes(",") ? written.replace(".", ",") : written;
+        out = out.slice(0, r.at) + restated + out.slice(r.end);
+        console.log(`ratio restated: "${r.raw}" → "${restated}" (${before[0].raw} / ${after.raw})`);
+      }
+      return out;
+    });
+  return restated.every((t, i) => t === sentences[i]) ? text : restated.join(" ");
+}
+
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
   if (!beat || typeof beat !== "object")
     throw new Error("beat.mjs has no default export: put every field in one object, export default { title: …, limits: …, source: …, check(…) { … } } (see CONTRACT.md)");
   explainFaults(beat);
+  for (const key of [title, standfirst])
+    if (!(key in beat)) continue;
+    else if (Array.isArray(beat[key])) beat[key] = beat[key].map(restateRatios);
+    else beat[key] = restateRatios(beat[key]);
   refusePrintedNothing(beat);
   recordPrinted(beat);
   const field = front(here);

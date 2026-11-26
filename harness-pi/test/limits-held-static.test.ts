@@ -15,7 +15,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const NAMED = "Lower or single chamber only. Country A reserves 24 of its 80 seats for women. A share of seats says nothing about power within parliament.";
 const ROWS = Array.from({ length: 166 }, (_, i) => ({ name: `Country ${String.fromCharCode(65 + (i % 26))}${i >= 26 ? Math.floor(i / 26) : ""}`, value: Math.round((64 - i * 0.35) * 10) / 10 }));
 
-function render() {
+function render(gestures: object[] = [{ do: "highlight", mark: "Country A", note: "64.0" }]) {
   const at = join(dir, "beats", "1");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(at, { recursive: true });
@@ -37,7 +37,7 @@ const rows = data.rows.map((r) => ({ name: r[0], value: r[1] }));
 export default {
   eyebrow: "Parliaments · 2025",
   rows,
-  gestures: [{ do: "highlight", mark: "Country A", note: "64.0" }],
+  gestures: ${JSON.stringify(gestures)},
   format: (v) => v.toFixed(1),
   title: "Country A holds 64 per cent of its parliament's seats for women, the highest share of any country.",
   limits: [${JSON.stringify(`${NAMED} Country A's share is 64.0%, compared with Country B at 63.3% and Country C at 62.6%.`)}, "Share of women in parliament, per cent."],
@@ -66,6 +66,13 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static plate under 
 
   it("should print a value on every bar the ladder kept", () => {
     expect(render().svg.includes(`>${ROWS[1].value.toFixed(1)}<`)).toBe(true);
+  });
+
+  // The seeded rerun after that fix: Qwen's name gestures printed "Cuba 55.7" beside Cuba's bar, which the axis already
+  // names and the bar's own label already values.
+  it("should not print a name note beside a bar its axis names and its label values", () => {
+    const { svg } = render([{ do: "highlight", mark: "Country A" }, { do: "name", mark: "Country B" }]);
+    expect(svg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).not.toContain(`Country B ${ROWS[1].value.toFixed(1)}`);
   });
 
   it("should print a note that repeats its bar's value once", () => {

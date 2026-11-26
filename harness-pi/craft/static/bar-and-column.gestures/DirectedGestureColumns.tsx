@@ -383,8 +383,13 @@ export function GestureColumns({
   /** A note on one row that only repeats the value printed on it is drawn once: a 12B "name" on Sul with note "233"
    *  printed 233 twice over the column. Only when the values ARE printed — at 166 rows they were not, and dropping
    *  Rwanda's "63.8" left the headline's numbers nowhere on the plate. */
-  const repeatsValue = (note: StagedNote) =>
-    labelled && note.marks.length === 1 && String(note.text).trim() === format(plate.find((r) => r.name === note.marks[0])?.value ?? NaN);
+  // "Cuba 55.7" beside Cuba's bar repeats both its axis name and its value label (sealed2-wp-rwanda-top seeded, 2026-11-26).
+  const repeatsValue = (note: StagedNote) => {
+    if (!labelled || note.marks.length !== 1) return false;
+    const name = note.marks[0];
+    const rest = String(note.text).split(name).join(" ").replace(/\s*(%|per ?cent\b|pour ?cent\b)/giu, "").replace(/^[\s:,·–—-]+|[\s:,·–—-]+$/gu, "").trim();
+    return rest === format(plate.find((r) => r.name === name)?.value ?? NaN);
+  };
   const {
     titleLines,
     limitsTop,
