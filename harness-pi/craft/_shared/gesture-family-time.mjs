@@ -423,7 +423,7 @@ function changeDirection(note, n) {
 }
 
 /** The family's hooks for validateGestures: its own figures and its own refusals, per variant. */
-export function timeHooks(model) {
+export function timeHooks(model, subject) {
   const additive = ADDITIVE.has(model.variant);
   const lastOf = (s) => model.marks.filter((m) => m.series === s).at(-1)?.name;
   const hooks = {
@@ -590,8 +590,14 @@ export function timeHooks(model) {
         const target = series.length ? lastOf(series[0]) : model.marks.at(-1).name;
         throw new GestureRefusal(`gestures[${i}].mark`, `${g.do} writes on ONE reading, and "${g.mark ?? g.marks}" is ${marks.length} of them: name one, e.g. its last, "${target}"`, { set: { index: i, field: "mark", value: target } });
       }
-      if (g.do === "trace" && series.length > 1)
-        throw new GestureRefusal(`gestures[${i}].mark`, `a trace draws ONE series in time order; this one names ${series.join(", ")}: trace one of them`, { set: { index: i, field: "mark", value: series[0] } });
+      if (g.do === "trace" && series.length > 1) {
+        // A trace written on a time every series reads ("1979") means "up to then": the claim's series is traced to it,
+        // the year kept (sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26: offered "France", it wrote "1979" thrice).
+        const times = new Set(marks.map((n) => model.markOf.get(n)?.t));
+        const own = series.includes(subject) ? subject : series[0];
+        const at = times.size === 1 ? model.marks.find((m) => m.series === own && m.t === [...times][0])?.name : undefined;
+        throw new GestureRefusal(`gestures[${i}].mark`, `a trace draws ONE series in time order; this one names ${series.join(", ")}: trace one of them`, { set: { index: i, field: "mark", value: at ?? own } }, { safe: at !== undefined });
+      }
       if (g.do === "compare" && marks.length > 2) {
         if (series.length !== 2)
           throw new GestureRefusal(`gestures[${i}].marks`, `a compare sets two readings, or two whole series, side by side; this one names ${marks.length} readings of ${series.length} series: give two`, {
@@ -646,7 +652,7 @@ export function validateTime({ gestures, model, format, claim = {}, fallbackSubj
   // A trace with no mark draws the claim's series: it touches the takeaway like any gesture on that series.
   if (Array.isArray(gestures))
     gestures = gestures.map((g) => (g?.do === "trace" && g.mark === undefined && g.marks === undefined ? { ...g, mark: subject ?? model.series[0] } : g));
-  const out = validateGestures({ gestures, rows, family: "time", format, claim: augmented, hooks: timeHooks(model) });
+  const out = validateGestures({ gestures, rows, family: "time", format, claim: augmented, hooks: timeHooks(model, subject) });
   return { ...out, subject, versus };
 }
 
