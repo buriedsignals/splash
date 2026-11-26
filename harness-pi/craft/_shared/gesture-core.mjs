@@ -861,6 +861,17 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           set: { index: i, field: "note", value: fixed },
         }, { safe: true });
       }
+      // Shares of their own bases written as an addition ("55.7% + 55.0% + 50.8% = …") still add them up, whatever the
+      // result says (sealed2-wp-half-seats seeded, Qwen3.5-9B, 2026-11-26: "… = 50.2–55.7%" printed beside the bracket).
+      if (ownShares && family === "length" && g.do === "bracket" && marks.length > 1 && !oneWholeOf(marks) && stated.length && /\d\s*%?\s*\+\s*\d/.test(read)) {
+        const fixed = asRange(stated[0].raw, { ...stated[0], index: 0 }, marks) + (stated[0].percent ? "%" : "");
+        throw new GestureRefusal(
+          `gestures[${i}].note`,
+          `"${g.note}" adds up ${marks.length} rows that are each a share of their own base: shares of different places do not add up — state their range: write "${fixed}"`,
+          { set: { index: i, field: "note", value: fixed } },
+          { safe: true },
+        );
+      }
       const asPercent = [...percents, ...marks.map((m) => valueOf.get(m)), ...marks.flatMap((m) => claim.facts?.[m] ?? [])];
       // One power-of-ten scale for the whole note: the rows may be in tonnes and the note in Gt.
       const scale = SCALES.map((k) => ({ k, hits: stated.filter((n) => !n.percent && [...own, ...context].some((f) => matches(n, f * 10 ** k))).length }))

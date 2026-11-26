@@ -48,4 +48,10 @@ describe("a scrolly card over rows that are each a share of their own base", () 
     }).plan;
     expect(plan[1].steps).toEqual([]);
   });
+
+  it("should refuse a bracket note that writes the shares as an addition", () => {
+    expect(refusalOf([bracket("x")[0], { ...bracket("Brava, Corla and Delta each held between 51 and 56 per cent.")[1], note: "56% + 55% + 51% = 51–56%" }])?.fix).toEqual({
+      set: { index: 1, field: "note", value: "51–56%" },
+    });
+  });
 });
