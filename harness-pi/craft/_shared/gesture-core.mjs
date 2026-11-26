@@ -620,6 +620,17 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         // Two rows or more once each is the same picture, not a choice (marks: ["2023", "2023"], sealed2-fr-france-italie).
       }, { safe: kept.length > 1 });
     }
+    // A filter on every row sets nothing apart, and a page that draws every row a gesture names drew 165 bars whose
+    // names piled into one smear (sealed2-wp-half-seats, Qwen3.5-9B, 2026-11-26: marks [6 targets, …159 others], note
+    // "6 of 165 countries"). The count its words state is the rows it keeps, in the order it listed them.
+    // The other families refuse it in their own words (a place, a circle, a key); the length family had none.
+    if (g.do === "filter" && family === "length" && rows.length > 1 && new Set(marks).size >= rows.length) {
+      const text = [g.note, ...[g.card ?? []].flat()].filter((t) => typeof t === "string").join(" ");
+      const count = figuresIn(text).find((n) => !n.percent && Number.isInteger(n.value) && n.value > 0 && n.value < rows.length)?.value;
+      const rest = Object.fromEntries(Object.entries(g).filter(([k]) => k !== "mark" && k !== "marks"));
+      throw new GestureRefusal(`gestures[${i}].marks`, `the filter keeps every row, so it sets nothing apart: ${count ? `keep the ${count} its words count` : "give only the rows it keeps, or drop it"}`,
+        count ? { set: { index: i, value: { ...rest, marks: [...new Set(marks)].slice(0, count) } } } : { remove: i }, { safe: true });
+    }
     // A rate's rows add up to no whole: a compare of South Korea's fertility rate with of: "whole" drew a bar for the sum
     // of ten countries' rates and shrank every real bar to a sliver (sealed2-fr-korea-lowest, 12B, 2026-11-24).
     const rate = !FAMILIES[family]?.counts && RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
@@ -688,6 +699,8 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       own.push(mean);
       percents.push(mean);
     }
+    // A filter's reading is "6 of 165": the rows it keeps out of all the rows drawn (gesture-scrolly's own label).
+    if (g.do === "filter") own.push(rows.length);
     if (g.do === "count") own.push(marks.length || rows.length, sumOf(marks.length ? marks : rows.map((r) => r.name)));
     if (g.do === "bracket") {
       const s = sumOf(marks);
