@@ -100,6 +100,14 @@ describe("craft reads — a budget before the beat is written", () => {
     }
   });
 
+  // sealed2-fr-korea-lowest (Qwen3.5-9B on Osaurus, 2026-11-26): STORYBOARD.md read fourteen times in a row, each
+  // answered with the same text, six minutes before the beat was written.
+  it("should refuse an answered read asked a second time, saying it was answered", async () => {
+    const { read } = beat();
+    await read("../../STORYBOARD.md");
+    await expect(read("../../STORYBOARD.md")).rejects.toThrow(/already answered.*write_file of beats\/1\/beat\.mjs/s);
+  });
+
   it("should read again once beat.mjs is written", async () => {
     const { beatDir, read } = beat();
     await read("BRIEF.md");

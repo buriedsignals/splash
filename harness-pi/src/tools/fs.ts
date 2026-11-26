@@ -469,6 +469,15 @@ export function stillInContext(ctx: { sessionManager?: { buildContextEntries(): 
 
 export function fsTools(bases: Bases) {
   const seen = new Map<string, { stamp: string; id: string }>();
+  // sealed2-fr-korea-lowest (Qwen3.5-9B, 2026-11-26): fourteen asks of one answered path, each given the same text;
+  // asked again, it is a refusal, so the loop shows and the session's stops see it.
+  const asked = new Set<string>();
+  const answered = (path: string) => {
+    const done = answeredFor(bases, path);
+    if (done && asked.has(path)) throw new Error(`${path} was already answered above, and the answer has not changed: ${done}`);
+    if (done) asked.add(path);
+    return done;
+  };
   // gx-histogram web (Qwen3.5-9B, 2026-11-16): a description naming a folder the session may not read sent the
   // model there fourteen times; the tools name only what this session can read.
   const dirs = (bases.readBases ?? READ_BASES).map((b) => `${b}/`);
@@ -481,7 +490,7 @@ export function fsTools(bases: Bases) {
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
       // A read the harness answers costs the model nothing, so it is not counted against the read budget.
-      const done = answeredFor(bases, path);
+      const done = answered(path);
       if (done) return text(done);
       const gate = bases.readGate?.();
       if (gate) throw new Error(gate);
@@ -533,7 +542,7 @@ export function fsTools(bases: Bases) {
     parameters: Type.Object({ path: Type.String() }),
     async execute(id, { path }, _signal, _onUpdate, ctx) {
       // A read the harness answers costs the model nothing, so it is not counted against the read budget.
-      const done = answeredFor(bases, path);
+      const done = answered(path);
       if (done) return text(done);
       const gate = bases.readGate?.();
       if (gate) throw new Error(gate);
