@@ -21,7 +21,7 @@ import { GestureStackStatic } from "./GestureStackStatic.tsx";
 import { validateStack } from "./gesture-family-stack.mjs";
 import { composeStackStatic } from "./gesture-stack-static.mjs";
 import { loadStackBeat, stageWithRepair, textPerRegister } from "./gesture-stack-beat.mjs";
-import { errorText } from "./guards.mjs";
+import { errorText, heldForms, storyLimits } from "./guards.mjs";
 
 const VARIANT = "waterfall-bridge";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -62,7 +62,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
         plate,
         format: beat.format,
         title: [beat.title].flat(),
-        limits: [beat.limits].flat(),
+        limits: heldForms([beat.limits].flat(), storyLimits(HERE)),
         source: beat.source,
         alt: beat.alt,
         eyebrow: beat.eyebrow,

@@ -22,6 +22,20 @@ export function storyLimits(here) {
 }
 
 /**
+ * The limits forms a static plate may print: those that hold the journalist's words, when any does. A static ladder
+ * spends its standfirst forms before its rows, and sealed2-wp-rwanda-top seeded (Qwen3.5-9B, 2026-11-26) printed the
+ * beat's "Share of women in parliament, per cent." over nine bars, the journalist's caveats gone; rows go first now.
+ * @param {unknown[]} forms
+ * @param {string | undefined} named
+ */
+export function heldForms(forms, named) {
+  if (!named) return forms;
+  const plain = (t) => t.replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, " ");
+  const held = forms.filter((form) => typeof form === "string" && plain(form).includes(plain(named)));
+  return held.length ? held : forms;
+}
+
+/**
  * What the journalist recorded, held on the plate: the credit line with its as-of date (a 12B beat
  * printed "unattributed" with no date), the takeaway as the headline's first form, word for word (one
  * translated it into German, another computed its percentage from the July table), and the named limits

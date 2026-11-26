@@ -29,7 +29,7 @@ import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
-import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText, importBeat, rowFacts, heldForms, storyLimits } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The format this copy of the runner renders: the web, scrolly and video kits carry the same runner with FORMAT set. */
@@ -143,7 +143,7 @@ const bandsWords = flows.map((f) => beat.names[f.code]);
 const textPerRegister = {
   display: forms(beat.title).join(" "),
   eyebrow: beat.eyebrow,
-  body: `${forms(beat.limits).join(" ")} ${beat.source}`,
+  body: `${heldForms(forms(beat.limits), storyLimits(HERE)).join(" ")} ${beat.source}`,
   axis: `${bandsWords.join(" ")} ${plate.notes.map((n) => n.text).join(" ")} ${beat.originLabel} ${beat.dottedNote(99, "99", true)} ${beat.keyNote(99, 99, total)} ${beat.unit}`,
   annot: forms(beat.reading).join(" "),
   value: `${beat.format(total)} ${flows.map((f) => beat.format(f.people)).join(" ")}`,
@@ -360,7 +360,7 @@ for (const { label: id, direction: picked } of chosen) {
         total,
         aspect: CAMERA_ASPECT,
         title: forms(beat.title),
-        limits: forms(beat.limits),
+        limits: heldForms(forms(beat.limits), storyLimits(HERE)),
         reading: forms(beat.reading),
         source: beat.source,
         alt: beat.alt,

@@ -33,7 +33,7 @@ import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, setNotesDrawn, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
-import { applyStoryboard, assertSubjectCountWhole, assertNumbers, assertDrawsClaimColumn, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart, errorText, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertSubjectCountWhole, assertNumbers, assertDrawsClaimColumn, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart, errorText, importBeat, rowFacts, heldForms, storyLimits } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The format this copy of the runner renders: the web, scrolly and video kits carry the same runner with FORMAT set. */
@@ -189,7 +189,7 @@ const plain = (s) => String(s).replace(/[   ]/g, " ");
 const textFor = (cut) => ({
   display: forms(beat.title).join(" "),
   eyebrow: beat.eyebrow,
-  body: `${forms(beat.limits).join(" ")} ${beat.source}`,
+  body: `${heldForms(forms(beat.limits), storyLimits(HERE)).join(" ")} ${beat.source}`,
   axis: cut ? forms(beat.limitNote(cut)).join(" ") : "",
   annot: `${forms(beat.reading).join(" ")} ${beat.dotIs} ${cut ? beat.subjectNote(cut) : ""} ${plate.notes.map((n) => n.text).join(" ")}`,
   value: `${total} ${stations.filter((s) => s.subject).length}`,
@@ -396,7 +396,7 @@ for (let { label: id, direction: picked } of chosen) {
           }),
         limitNote,
         title: forms(beat.title),
-        limits: forms(beat.limits),
+        limits: heldForms(forms(beat.limits), storyLimits(HERE)),
         reading: forms(beat.reading),
         source: beat.source,
         alt: typeof beat.alt === "function" ? beat.alt(cut) : beat.alt,

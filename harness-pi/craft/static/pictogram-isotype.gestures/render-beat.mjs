@@ -24,7 +24,7 @@ import { GestureUnitsStatic } from "./GestureUnitsStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { headlineFigures, partitionOf, refusalText, runUnitsCheck, stageUnits } from "./gesture-family-units.mjs";
 import { composeUnitsStatic } from "./gesture-units-static.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, heldForms, storyLimits } from "./guards.mjs";
 
 const VARIANT = "pictogram-isotype";
 const PARTITION = VARIANT === "histogram" ? ["binWidth", "binCount"] : ["blocks"];
@@ -101,7 +101,7 @@ const plate = staged.scheduled;
 console.log(`  ${partition.groups.length} groups, ${partition.total} units · gestures: ${staged.valid.map((g) => `${g.do}${g.marks.length ? ` ${g.marks.join(", ")}` : ""}`).join(" · ")}`);
 
 const titles = [beat.title].flat();
-const limits = [beat.limits].flat();
+const limits = heldForms([beat.limits].flat(), storyLimits(HERE));
 const textPerRegister = {
   display: titles.join(" "),
   eyebrow: beat.eyebrow,

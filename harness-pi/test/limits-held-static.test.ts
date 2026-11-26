@@ -1,0 +1,61 @@
+import { afterAll, describe, expect, it } from "bun:test";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+
+// sealed2-wp-rwanda-top seeded (Qwen3.5-9B on Osaurus, 2026-11-26): 166 rows, a first form opening with the journalist's
+// limits and a short one after; the static ladder printed the short one over nine bars and the caveats were gone.
+const HARNESS = resolve(import.meta.dirname, "..");
+const KIT = join(HARNESS, "craft", "static", "bar-and-column.gestures");
+const SHARED = join(HARNESS, "craft", "_shared");
+const BENCH = join(homedir(), ".splash-harness", "bench", "root");
+const dir = join(BENCH, "stories", `zz-limits-held-${process.pid}`);
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+const NAMED = "Lower or single chamber only. Country A reserves 24 of its 80 seats for women. A share of seats says nothing about power within parliament.";
+const ROWS = Array.from({ length: 60 }, (_, i) => ({ name: `Country ${String.fromCharCode(65 + (i % 26))}${i >= 26 ? Math.floor(i / 26) : ""}`, value: Math.round((64 - i * 0.7) * 10) / 10 }));
+
+function render() {
+  const at = join(dir, "beats", "1");
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(at, { recursive: true });
+  writeFileSync(join(dir, "PALETTE.md"), `---\nground: "#FFFFFF"\naccent: "#0B7A75"\norigin: newsroom\n---\n`);
+  writeFileSync(
+    join(dir, "STORYBOARD.md"),
+    `---\ntakeaway: "Country A holds 64 per cent of its parliament's seats for women, the highest share of 60 countries."\nlimits: "${NAMED}"\ncredit: "Source: IPU Parline · data 2025"\nlanguage: "en"\n---\n`,
+  );
+  writeFileSync(join(at, "BRIEF.md"), `---\ntype: bar\nformat: static\nmedium: chart\n---\n`);
+  for (const f of readdirSync(KIT)) cpSync(join(KIT, f), join(at, f));
+  for (const f of readdirSync(SHARED)) cpSync(join(SHARED, f), join(at, f));
+  writeFileSync(join(at, "data.json"), JSON.stringify({ columns: [{ name: "country", type: "string" }, { name: "share", type: "number" }], rows: ROWS.map((r) => [r.name, r.value]) }));
+  writeFileSync(
+    join(at, "beat.mjs"),
+    `import { readFileSync } from "node:fs";
+import { join } from "node:path";
+const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
+const rows = data.rows.map((r) => ({ name: r[0], value: r[1] }));
+export default {
+  eyebrow: "Parliaments · 2025",
+  rows,
+  gestures: [{ do: "highlight", mark: "Country A" }],
+  format: (v) => v.toFixed(1),
+  title: "Country A holds 64 per cent of its parliament's seats for women, the highest share of 60 countries.",
+  limits: [${JSON.stringify(`${NAMED} Country A's share is 64.0%, compared with Country B at 63.3% and Country C at 62.6%.`)}, "Share of women in parliament, per cent."],
+  source: "",
+  alt: (drawn) => \`Bars of \${drawn.length} countries by share of women in parliament; Country A leads with 64.0.\`,
+  check() { if (rows[0].value !== 64) throw new Error("Country A no longer holds 64"); },
+};
+`,
+  );
+  const run = Bun.spawnSync(["bun", join(at, "render-beat.mjs"), "--size", "landscape"], { cwd: BENCH, stdout: "pipe", stderr: "pipe" });
+  const renders = join(at, "renders");
+  const svg = existsSync(renders) ? readdirSync(renders).filter((f) => f.endsWith(".svg")).map((f) => readFileSync(join(renders, f), "utf8")).join("") : "";
+  return { output: `${run.stdout}${run.stderr}`, svg };
+}
+
+describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static plate under the journalist's limits", () => {
+  it("should print the journalist's words and draw fewer rows rather than drop them", () => {
+    const { output, svg } = render();
+    expect({ said: svg.includes("Lower or single chamber only"), output: output.slice(-600) }).toEqual({ said: true, output: expect.any(String) });
+  });
+});

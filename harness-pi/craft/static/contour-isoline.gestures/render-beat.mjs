@@ -30,7 +30,7 @@ import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
-import { importBeat, rowFacts, applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, errorText } from "./guards.mjs";
+import { importBeat, rowFacts, applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, errorText, heldForms, storyLimits } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The format this copy of the runner renders: the web, scrolly and video kits carry the same runner with FORMAT set. */
@@ -59,7 +59,7 @@ if (beat.field?.kind !== "distance-to-sea" || !beat.field?._grid)
   );
 const field = beat.field;
 const titles = [beat.title].flat();
-const limits = [beat.limits].flat();
+const limits = heldForms([beat.limits].flat(), storyLimits(HERE));
 const reading = [beat.reading].flat();
 for (const [name, forms] of [["title", titles], ["limits", limits], ["reading", reading]])
   if (!forms.length || forms.some((f) => typeof f !== "string" || !f.trim()))

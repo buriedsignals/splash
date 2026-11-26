@@ -23,7 +23,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { GestureColumns } from "./DirectedGestureColumns.tsx";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { composeStatic } from "./gesture-static.mjs";
-import { applyStoryboard, scopeSentence, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const beat = await importBeat(HERE).catch((error) => {
@@ -119,7 +119,7 @@ for (let step = 0; ; step++) {
 }
 const offered = applicableTreatments(factsOf(drawn, staged));
 const titles = [beat.title].flat();
-const limits = [beat.limits].flat();
+const limits = heldForms([beat.limits].flat(), storyLimits(HERE));
 const textPerRegister = {
   display: titles.join(" "),
   eyebrow: beat.eyebrow,

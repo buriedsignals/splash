@@ -29,7 +29,7 @@ import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
-import { importBeat, rowFacts, applyStoryboard, assertNumbers, errorText } from "./guards.mjs";
+import { importBeat, rowFacts, applyStoryboard, assertNumbers, errorText, heldForms, storyLimits } from "./guards.mjs";
 import { sourceSpelling } from "./place-labels.mjs";
 import { storyLanguage } from "./web.mjs";
 
@@ -187,7 +187,7 @@ const areaCodes = Object.keys(beat.areas ?? {});
 const textPerRegister = {
   display: forms(beat.title).join(" "),
   eyebrow: beat.eyebrow,
-  body: `${forms(beat.limits).join(" ")} ${beat.source}`,
+  body: `${heldForms(forms(beat.limits), storyLimits(HERE)).join(" ")} ${beat.source}`,
   axis: `${Object.values(beat.areas).join(" ")} ${beat.waters.flatMap((w) => forms(w.forms)).join(" ")}`,
   annot: `${forms(beat.reading).join(" ")} ${settlementRows.map((p) => p.name).join(" ")} ${forms(beat.subjectLines).join(" ")} ${plate.notes.map((n) => n.text).join(" ")}`,
   value: forms(beat.subjectLines).slice(1).join(" "),
@@ -376,7 +376,7 @@ for (let { label: id, direction: picked } of chosen) {
         subject,
         aspect: CAMERA_ASPECT,
         title: forms(beat.title),
-        limits: forms(beat.limits),
+        limits: heldForms(forms(beat.limits), storyLimits(HERE)),
         reading: forms(beat.reading),
         source: beat.source,
         alt: beat.alt,

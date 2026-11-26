@@ -19,7 +19,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
 import { partMarks, validatePart, SEP } from "./gesture-family-part.mjs";
 import { composePartStatic } from "./gesture-part-static.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertPanelsAccounted, errorText, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertPanelsAccounted, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
 
 /** The beat.mjs fields every part-to-whole gesture beat gives (CONTRACT.md). */
 export const REQUIRED = ["eyebrow", "rows", "gestures", "format", "unit", "restLabel", "title", "limits", "source", "alt", "check"];
@@ -124,7 +124,7 @@ export async function runPartStatic({ here, variant, Component }) {
   }
   console.log(`  ${marks.length} parts · gestures: ${valid.map((g) => g.do).join(", ")} · accent: ${plate.accent.join(", ") || "—"}`);
 
-  const limits = [beat.limits].flat().map(String);
+  const limits = heldForms([beat.limits].flat(), storyLimits(here)).map(String);
   const notesText = [...plate.notes.map((n) => n.text), ...plate.brackets.map((b) => b.note ?? "")].join(" ");
   const textPerRegister = {
     display: title.join(" "),
