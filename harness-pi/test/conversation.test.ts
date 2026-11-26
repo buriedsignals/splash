@@ -159,6 +159,24 @@ describe("converse bounds (Spotlight's watchdog: 16 / 12 / 6)", () => {
   const refused = (i: number): Ev => ({ type: "tool_execution_end", toolName: "record_slot", isError: true, result: { content: [{ text: `refused ${i}` }] } });
   const record: Ev = { type: "tool_execution_end", toolName: "record_slot", result: { content: [{ text: "ok" }] } };
 
+  // sealed2-fr-france-italie seeded run 4 (Qwen3.5-9B, 2026-11-26): the craft ran to its cap after a passing, looked-at render.
+  it("should end the session when its settle rule says the work is done", async () => {
+    const tool = (toolName: string): Ev => ({ type: "tool_execution_end", toolName, result: { content: [{ text: "ok" }] } });
+    const seen: string[] = [];
+    const r = await converse({
+      session: scripted(() => [tool("render_beat"), tool("look"), tool("look"), tool("read_file"), { type: "turn_end" }]).session as never,
+      first: "Start.",
+      journalist: { answer: async () => "" },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: false,
+      done: async () => false,
+      gaps: async () => "",
+      settle: (name) => (seen.push(name), seen.length >= 3 ? "settled" : undefined),
+      log: [],
+    });
+    expect([r.stop, seen.length]).toEqual(["settled", 3]);
+  });
+
   it("should stop a session that made no first record within 16 model turns", async () => {
     const r = await go((i) => [read(i), { type: "turn_end" }]);
     expect(r.stop).toBe("no first record in 16 model turns");

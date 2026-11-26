@@ -46,6 +46,7 @@ import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./to
 import { askedAgain, type Dialogue, dropUnsizedSizes, gapsForModel, storyboardTools } from "./tools/storyboard.ts";
 export { adapterFor } from "./adapters.ts";
 import { deliverTools } from "./tools/deliver.ts";
+import { craftSettle } from "./craft-settle.ts";
 
 const CHECKOUT = join(import.meta.dirname, "..", "..");
 /** The craft skills whereIs names per medium and format (where.mjs CRAFT_SKILLS); each runs through a zone kit. */
@@ -497,6 +498,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
         conversational: false,
         done: async () => false,
         gaps: async () => "",
+        settle: craftSettle(),
         log: transcript,
         limits: { minutes: 15 },
       });

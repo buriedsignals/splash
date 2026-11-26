@@ -36,6 +36,8 @@ export interface ConverseOptions {
   recordTools?: string[];
   /** What the harness answers instead of the journalist when a turn only asks fields already recorded. */
   askedAgain?: (said: string) => string | undefined;
+  /** After each tool call: why the session's work is done though the model has not said so (src/craft-settle.ts). */
+  settle?: (tool: string, isError: boolean) => string | undefined;
 }
 
 export interface ConverseResult {
@@ -316,6 +318,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       harnessAsks = handed;
       abort();
     }
+    const settled = o.settle?.(e.toolName ?? "", !!e.isError);
+    if (settled) stop ||= settled;
     if (toolCalls >= limits.toolCalls) stop ||= "tool-call cap";
     if (sameFailure + 1 >= limits.sameFailure)
       stop ||= `same failure ${limits.sameFailure}x`;
