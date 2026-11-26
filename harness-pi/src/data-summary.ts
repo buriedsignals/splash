@@ -23,7 +23,10 @@ function aggregateLine(table: Table, told: string): string {
   const col = table.columns[code].name;
   const shown = aggregates.slice(0, 12).map((a) => JSON.stringify(a)).join(", ") + (aggregates.length > 12 ? `, and ${aggregates.length - 12} more` : "");
   const keep = named.length ? ` except ${named.map((a) => JSON.stringify(a)).join(", ")}, which the storyboard names — keep ${named.length > 1 ? "those rows" : "that row"} as data.json holds ${named.length > 1 ? "them" : "it"}` : "";
-  return `data.json mixes ${aggregates.length} aggregates (${shown}) with countries. Never draw an aggregate among countries${keep}: keep a country row with .filter((row) => /^([A-Z]{3}|OWID_KOS)$/.test(row[table.columns.findIndex((c) => c.name === "${col}")])), never with a list of names you write.\n`;
+  // The named aggregates kept by name, in the same filter: told to keep them beside a country filter, Qwen3.5-9B guessed
+  // their codes (OWID_AS for Asia's OWID_ASI) and dropped Asia from the plate (sealed2-fr-world-halved, 2026-11-26).
+  const byName = named.length ? ` || ${JSON.stringify(named)}.includes(row[table.columns.findIndex((c) => c.name === "${table.columns[name].name}")])` : "";
+  return `data.json mixes ${aggregates.length} aggregates (${shown}) with countries. Never draw an aggregate among countries${keep}: keep ${named.length ? "the rows to draw" : "a country row"} with .filter((row) => /^([A-Z]{3}|OWID_KOS)$/.test(row[table.columns.findIndex((c) => c.name === "${col}")])${byName}), never with a list of names you write.\n`;
 }
 
 /**

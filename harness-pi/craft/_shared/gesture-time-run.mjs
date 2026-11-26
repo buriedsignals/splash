@@ -10,7 +10,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
 export function frontOf(here) {
@@ -353,6 +353,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   assertLegibleLabels(measures, format, printedTogether(model, variant).ends);
   assertDrawsClaimColumn(measures, here);
   assertNoAggregates(model.series, here);
+  assertNamedAggregatesDrawn(model.series, here);
   const titleForms = [beat.title].flat().map(String);
   const ranks = variant === "bump-ranking-over-time" ? model.marks.map((m) => m.value) : [];
   assertHeadlineNumbersDrawn(titleForms[0], [...measures, ...ranks], WHAT[variant]);

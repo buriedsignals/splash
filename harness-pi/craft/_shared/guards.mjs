@@ -1309,6 +1309,35 @@ export function assertNoAggregates(names, here) {
 }
 
 /**
+ * Every aggregate the storyboard's subject or comparison names is drawn, as data.json holds it. Told to keep "Africa",
+ * "Asia" and "World", Qwen3.5-9B filtered on codes it guessed and drew two of the three under an eyebrow naming all
+ * three (sealed2-fr-world-halved, 2026-11-26). The takeaway alone does not ask for one: "the world's lowest" is no
+ * request for a World line. Applies only when a code column tells countries from aggregates.
+ */
+export function assertNamedAggregatesDrawn(names, here) {
+  const dataPath = join(here, "data.json");
+  const field = front(here);
+  if (!existsSync(dataPath) || !field) return;
+  const table = JSON.parse(readFileSync(dataPath, "utf8"));
+  const columns = table.columns ?? [];
+  const rows = table.rows ?? [];
+  const iso = (v) => /^([A-Z]{3}|OWID_KOS)$/.test(String(v ?? ""));
+  const code = columns.findIndex((_, c) => rows.filter((r) => iso(r[c])).length >= rows.length * 0.6);
+  if (code < 0) return;
+  const name = columns.findIndex((c, i) => i !== code && c.type !== "number");
+  if (name < 0) return;
+  const told = ["subject", "comparison"].map((k) => field(k) ?? "").join(" ").toLowerCase();
+  const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const aggregates = [...new Set(rows.filter((r) => !iso(r[code]) && r[name]).map((r) => String(r[name])))];
+  const named = aggregates.filter((a) => new RegExp(`(?<![\\p{L}])${escape(a.toLowerCase())}(?![\\p{L}])`, "u").test(told));
+  const missing = named.filter((a) => !names.includes(a));
+  if (missing.length)
+    throw new Error(
+      `points: the storyboard names ${missing.map((a) => `"${a}"`).join(", ")}, and data.json holds ${missing.length > 1 ? "their rows" : "its rows"}, but points draw no such series: keep them with .filter((row) => /^([A-Z]{3}|OWID_KOS)$/.test(row[table.columns.findIndex((c) => c.name === "${columns[code].name}")]) || ${JSON.stringify(named)}.includes(row[table.columns.findIndex((c) => c.name === "${columns[name].name}")])), each drawn as data.json holds it`,
+    );
+}
+
+/**
  * A printed name is the one a reader knows, never the code beside it: a beat built { name: code } and the page printed
  * FRA, SWE, DEU over the plot and "FRA stands alone" in a card (gx-connected-scatter scrolly, Qwen3.5-9B,
  * 2026-11-17). Refused only when data.json holds a name for that row; a table of codes alone prints its codes.
