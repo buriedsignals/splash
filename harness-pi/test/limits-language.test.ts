@@ -34,4 +34,10 @@ describe("a limits form in another language than the story's", () => {
     applyStoryboard(beat, beatDir());
     expect(beat.limits).toBe(`${LIMITS} Estimates from V-Dem based on seat counts.`);
   });
+
+  it("should restore a sentence of the journalist's limits the beat left out when it copied another", () => {
+    const beat = { limits: "Figures are estimates of women's share of parliamentary seats in 2025. In the United Arab Emirates half the Federal National Council seats go to women by decree, and the council is advisory." };
+    applyStoryboard(beat, beatDir());
+    expect(beat.limits).toStartWith("Lower or single chamber only.");
+  });
 });

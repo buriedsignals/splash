@@ -208,6 +208,18 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       const opened = [closed, ...kept].join(" ");
       beat[standfirst] = Array.isArray(beat[standfirst]) ? [opened, ...beat[standfirst].slice(1)] : opened;
       console.log(`${standfirst}: opened with the journalist's words — ${opened}`);
+    } else {
+      // The beat copied one of the journalist's sentences and left another out: "Lower or single chamber only." went
+      // from a plate that kept the UAE sentence (sealed2-wp-half-seats seeded, Qwen3.5-9B, 2026-11-26).
+      const unsaid = named.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u).filter((sentence) => {
+        const ws = words(sentence);
+        return ws.length && ws.filter((w) => said.has(w)).length / ws.length < 0.5;
+      });
+      if (unsaid.length) {
+        const opened = [...unsaid, String(first).trim()].join(" ");
+        beat[standfirst] = Array.isArray(beat[standfirst]) ? [opened, ...beat[standfirst].slice(1)] : opened;
+        console.log(`${standfirst}: opened with the journalist's words it left out — ${unsaid.join(" ")}`);
+      }
     }
   }
   // A sentence that restates one of the journalist's limits keeps their figures: the beat copied "Rwanda reserves 24 of
