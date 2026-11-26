@@ -94,3 +94,10 @@ describe("a web page's note", () => {
     expect(out.valid.find((g: any) => g.do === "compare")?.note).toBe("Next lowest: 0.801 (Saint Barthelemy)");
   });
 });
+
+describe("a reading two bars round to alike", () => {
+  it("should be read as the gesture's own bar's", () => {
+    const run = (note: string) => () => labelPrecision(rows, label)({ do: "compare", note }, { marks: ["Hong Kong", "Macao"], index: 1 });
+    expect(run("The next lowest (Hong Kong 0.72, Macao 0.66)")).toThrow(/write "The next lowest \(Hong Kong 0\.717, Macao 0\.662\)"/);
+  });
+});

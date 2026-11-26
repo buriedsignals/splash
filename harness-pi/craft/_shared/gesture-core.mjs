@@ -940,7 +940,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       if (g.do === "compare" && !stated.length && marks.length === 2 && marks.every((m) => Number.isFinite(valueOf.get(m)))) {
         // No connective word: the note may be in any language; a parenthesis reads in all of them.
         const comma = /[àâçéèêëîïôûùüœ’]/i.test(`${claim.takeaway ?? ""}${g.note}`);
-        const say = (v) => { const s = Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(1); return comma ? s.replace(".", ",") : s; };
+        // At the fewest decimals (one at least) that set the two readings apart, up to their own: one decimal printed 0.717
+        // and 0.662 as "0.7, 0.7" (sealed2-fr-korea-lowest seeded, 12B, 2026-11-26).
+        const pair = marks.map((m) => valueOf.get(m));
+        const own = Math.min(6, Math.max(1, ...pair.map(decimalsOf)));
+        const places = [1, 2, 3, 4, 5, 6].find((d) => d >= own || pair[0].toFixed(d) !== pair[1].toFixed(d));
+        const say = (v) => { const s = Math.abs(v) >= 100 && Math.round(pair[0]) !== Math.round(pair[1]) ? String(Math.round(v)) : v.toFixed(places); return comma ? s.replace(".", ",") : s; };
         const label = (m) => { const r = rows.find((x) => x.name === m); return String(r?.series ?? r?.name ?? m); };
         const fixed = `${String(g.note).trim().replace(/[.!]+$/, "")} (${marks.map((m) => `${label(m)} ${say(valueOf.get(m))}`).join(comma ? " ; " : ", ")})`;
         // The fix keeps every word of the note and appends the drawn readings: applied, not refused.
@@ -1440,14 +1445,18 @@ export function valueLabelEcho(rows, unit = "") {
 export function labelPrecision(rows, label) {
   const values = [...new Set(rows.map((r) => r.value).filter(Number.isFinite))];
   const isValue = (n, v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9;
-  return (g, { index: i }) => {
+  const valueOf = new Map(rows.map((r) => [r.name, r.value]));
+  return (g, { index: i, marks = [] }) => {
     if (typeof g.note !== "string") return;
+    // The gesture's own bars first: "(Hong Kong 0.72, Macao 0.66)" — 0.72 is Hong Kong's 0.717 here, not South Korea's 0.720.
+    const own = marks.map((m) => valueOf.get(m)).filter(Number.isFinite);
     let fixed = g.note;
     const said = [];
     for (const n of [...figuresIn(g.note)].sort((a, b) => b.index - a.index)) {
       if (!n.decimals || n.exp || n.grouped) continue;
       if ([BOUND_ABOVE, BOUND_BELOW].some((re) => re.test(g.note.slice(Math.max(0, n.index - 30), n.index)))) continue;
-      const hits = values.filter((v) => isValue(n, v));
+      const mine = [...new Set(own.filter((v) => isValue(n, v)))];
+      const hits = mine.length ? mine : values.filter((v) => isValue(n, v));
       if (hits.length !== 1) continue;
       const v = hits[0];
       // Read the label's decimals by writing the reading in the note's own marks: "0,801" alone reads as a thousands group.
