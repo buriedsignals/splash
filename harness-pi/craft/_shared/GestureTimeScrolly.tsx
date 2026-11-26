@@ -323,7 +323,7 @@ export function GestureTimeScrolly({
               return (
                 <text
                   key={`e${i}`}
-                  x={sx(p[0]) + 6}
+                  x={sx(p[0]) + 13 /* clear of a name's ring (radius 7) at the head */}
                   y={(endY.get(i) ?? 0) + 4}
                   style={
                     {

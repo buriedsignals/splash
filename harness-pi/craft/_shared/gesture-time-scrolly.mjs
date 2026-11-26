@@ -368,7 +368,10 @@ export function applyTimeState(root, state, context) {
   const top = c.lineH + 6;
   const bottom = SH - c.lineH - 8;
   const left = c.ylabelW ? c.ylabelW + 10 : 2;
-  const right = SW - Math.min(SW * 0.34, c.endW + 10);
+  // An end label starts past the widest mark a head can carry (a name's ring, radius 7) plus a gap, so the margin
+  // that holds the widest label grows by the same amount.
+  const endGap = 7 + 6;
+  const right = SW - Math.min(SW * 0.34, c.endW + endGap + 4);
   set(c.clip, { x: left, y: 0, width: Math.max(1, right - left), height: SH });
   const X = (t) => left + ((t - state.x0) / (state.x1 - state.x0 || 1)) * (right - left);
   const Y = (v) => bottom - ((v - d.domain[0]) / (d.domain[1] - d.domain[0] || 1)) * (bottom - top);
@@ -455,7 +458,7 @@ export function applyTimeState(root, state, context) {
       if (s.name !== undefined && endEl.textContent !== text) endEl.textContent = text;
       endEl.style.color = accent ? d.colours.accentInk : d.colours.ink;
       endEl.style.fontWeight = accent ? "700" : "";
-      ends.push({ el: endEl, x: Math.min(X(last[0]), right) + 6, y, opacity: shown ? 1 - 0.6 * back : 0 });
+      ends.push({ el: endEl, x: Math.min(X(last[0]), right) + endGap, y, opacity: shown ? 1 - 0.6 * back : 0 });
     } else if (endEl) endEl.style.opacity = "0";
   });
   ends.sort((a, b) => a.y - b.y);
