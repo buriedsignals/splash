@@ -8,7 +8,7 @@
 // `toggle-a-comparison` (the second place ringed beside the subject, both named), zoom → `zoom-and-pan` (the camera
 // frames the places, its factor printed). Anything else that is not resting has no map control and is refused with a
 // fix that drops it. Browser-safe: no Node module.
-import { GestureRefusal } from "./gesture-core.mjs";
+import { GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { WEB_RESTING } from "./gesture-registry.mjs";
 import { accentKey } from "./gesture-geo-area-static.mjs";
 
@@ -34,10 +34,20 @@ export function scheduleGeoWeb({ valid, geo, format = String }) {
     else
       throw new GestureRefusal(`gestures[${i}]`, `${g.do} has no reader control on a map page; the controls are ${Object.keys(GEO_WEB_CONTROLS).join(", ")}: drop it`, { remove: i });
   });
-  const controls = later.map(([g, i]) => {
+  // A control's picture is what it paints: a note alone prints under the map and leaves the drawing as it rests. A
+  // compare of two places resting gestures already name and ring painted nothing new, and the chart-web verification
+  // refused the whole page (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26). Dropping it loses no reading.
+  // The plate names the accent with its value whether or not a gesture names it (GestureGeoAreaWeb.tsx, `named`).
+  const painted = (s) => ({ ...s, notes: [], named: [...new Set([...s.named, ...(s.accent ? [s.accent] : [])])] });
+  const paints = later.filter(([g, i]) => {
+    if (!geo.equal(painted(geo.apply(resting, g)), painted(resting))) return true;
+    const refusal = new GestureRefusal(`gestures[${i}]`, `${g.do} on ${g.marks.join(", ")} leaves the page as it rests: drop it`, { remove: i }, { safe: true });
+    if (isStrict()) throw refusal;
+    console.log(`NOTE: ${refusal.message} (dropped)`);
+    return false;
+  });
+  const controls = paints.map(([g, i]) => {
     const state = geo.apply(resting, g);
-    if (geo.equal(state, resting))
-      throw new GestureRefusal(`gestures[${i}]`, `${g.do} on ${g.marks.join(", ")} leaves the page as it rests: drop it`, { remove: i });
     const keys = g.marks.map(geo.resolve);
     const names = keys.map((k) => geo.nameOf(k));
     // A reading the resting page does not hold: the kept places' span, the two values and their ratio, the factor.
