@@ -1067,7 +1067,11 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       const set = new Set(marks);
       const same = (side) => side.length === set.size && side.every((m) => set.has(m));
       const sized = sides.find(([, side]) => side.length === set.size && side.length < rows.length);
-      if (sized && !sides.some(([, side]) => same(side))) {
+      // The k highest or lowest rows are a set the ranking computes, not a hand-typed copy of a side ("Cyprus and
+      // Hungary, at the bottom" beside a line at 45, sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26).
+      const ranked = [...rows].filter((r) => Number.isFinite(r.value)).sort((a, b) => b.value - a.value).map((r) => r.name);
+      const end = (names) => names.length === set.size && names.every((m) => set.has(m));
+      if (sized && !sides.some(([, side]) => same(side)) && !end(ranked.slice(0, set.size)) && !end(ranked.slice(-set.size))) {
         const [where, side] = sized;
         const stray = marks.filter((m) => !side.includes(m));
         throw new GestureRefusal(
