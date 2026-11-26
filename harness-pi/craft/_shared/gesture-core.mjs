@@ -741,6 +741,27 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       if (ofWhole) percents.push((a / whole) * 100);
     }
     if (g.do === "reference") own.push(Number(g.value));
+    // A rule's note that places named rows on a side of it states each one's side: "Above 15 %: Cyprus and Hungary at
+    // or below this level" put Hungary, 15.6, under a line at 15 (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26).
+    if (g.do === "reference" && g.axis !== "x" && g.note && Number.isFinite(Number(g.value))) {
+      const v = Number(g.value);
+      const text = fold(String(g.note));
+      const SIDE = /\b(at or below|at or above|below|under|beneath|above|over|au-dessus|en dessous|en-dessous|sous)\b/g;
+      const sides = [...text.matchAll(SIDE)].map((m) => ({ at: m.index, low: /below|under|beneath|dessous|sous/.test(m[1]), word: m[1] }));
+      const placed = rowsNamedIn(String(g.note), rows)
+        .map((name) => ({ name, at: text.indexOf(fold(name)), value: valueOf.get(name) }))
+        .filter((x) => x.at >= 0 && Number.isFinite(x.value))
+        .map((x) => ({ ...x, side: sides.find((sd) => sd.at > x.at) }))
+        .filter((x) => x.side);
+      const wrong = placed.filter((x) => (x.side.low ? x.value > v : x.value < v));
+      if (wrong.length) {
+        const hold = placed.filter((x) => !wrong.includes(x));
+        const fr = /dessous|dessus|sous/.test(wrong[0].side.word);
+        const fixed = hold.length ? `${hold.map((x) => x.name).join(fr ? " et " : " and ")} ${hold[0].side.word} ${valueSaid(g.value)}` : undefined;
+        throw new GestureRefusal(`gestures[${i}].note`, `places ${wrong.map((x) => `${x.name} (${valueSaid(x.value)})`).join(", ")} ${wrong[0].side.word} the line at ${valueSaid(g.value)}, on its other side${fixed ? `: write "${fixed}"` : ": drop the note"}`,
+          fixed ? { set: { index: i, field: "note", value: fixed } } : { set: { index: i, field: "note", value: undefined } }, { safe: true });
+      }
+    }
     // A rule sits on the drawn measure's axis: one placed at another column's figure draws it as if it were that
     // measure (a 12B ruled Centro's raw count, 412, across a per-100,000 axis). Said in a note it stays true.
     if (g.do === "reference" && g.axis !== "x" && !rows.some((r) => Math.abs(r.value - Number(g.value)) <= 0.5 * 10 ** -decimalsOf(g.value) + 1e-9) && Object.values(claim.facts ?? {}).flat().some((f) => Math.abs(f - Number(g.value)) < 1e-9))
