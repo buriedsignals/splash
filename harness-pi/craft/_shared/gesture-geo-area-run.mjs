@@ -12,7 +12,7 @@ export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { rowsOnMap } from "./world-codes.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 export const AREA_VARIANTS = ["choropleth", "cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram", "dot-density"];
 
@@ -182,6 +182,13 @@ export async function readGeoBeat(here, variant) {
     const dataPath = join(here, "data.json");
     const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
     rows = onePlaceRow(rows, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
+    if (beat.limits !== undefined) {
+      const said = rowCountSaid([beat.limits].flat(), beat.rows.length, rows.length);
+      if (said.some((t, i) => t !== [beat.limits].flat()[i])) {
+        console.log(`NOTE: limits counted beat.rows (${beat.rows.length}) — one row per place and year — where the map draws ${rows.length} places; printed ${rows.length}`);
+        beat.limits = Array.isArray(beat.limits) ? said : said[0];
+      }
+    }
     namesFromData(rows, table);
     if (variant === "choropleth") {
       const note = assertEuropeDrawn(rows, drawable, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
@@ -197,7 +204,7 @@ export async function readGeoBeat(here, variant) {
   runCheck(beat);
   const values = rows.filter((r) => r.value !== null).map((r) => r.value);
   const titles = [beat.title].flat();
-  beat.format = titleDecimals(beat.format, titles, values);
+  beat.format = mapFormat(beat.format, titles, values);
   const breaks = beat.breaks ?? undefined;
   const geo = createGeo({ variant, rows, breaks });
   // Shares in % are the map's own readings, and so is their mean (what pull-back states).
@@ -276,6 +283,27 @@ export function onePlaceRow(rows, table, takeaway) {
       : "";
     throw new Error(`${key} is drawn twice (${all[0].name}: ${readings.join(" and ")}): keep one row per place${how}`);
   });
+}
+
+/**
+ * A count of the beat's own rows, written in its prose before the rows became one per place ("across ${rows.length}
+ * countries" with a row per country and year: "across 15314 countries" under a map of 50, sealed2-wp-europe-map seeded,
+ * 12B, 2026-11-26), is the number of places the map draws. Only a figure followed by a word for places counts them.
+ */
+const PLACES = "countries|country|places|nations|states|territories|economies|regions|départements|pays|nations|États|territoires|régions|Länder|Staaten|países|paesi";
+export function rowCountSaid(texts, raw, drawn) {
+  const grouped = raw.toLocaleString("en-US");
+  const forms = [...new Set([String(raw), grouped, grouped.replace(/,/g, " "), grouped.replace(/,/g, "\u202f"), grouped.replace(/,/g, "\u00a0")])];
+  const said = new RegExp(`(?<![\\d.,])(?:${forms.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=\\s+(?:${PLACES})\\b)`, "giu");
+  return raw === drawn ? texts : texts.map((t) => (typeof t === "string" ? t.replace(said, String(drawn)) : t));
+}
+
+/**
+ * The map's labels at the title's decimals, then at one precision: the 12B europe-map printed "Iceland 46 %" beside
+ * "Finland 45.5 %" (sealed2-wp-europe-map seeded, 2026-11-26).
+ */
+export function mapFormat(format, titles, values) {
+  return evenDecimals(titleDecimals(format, titles, values), values);
 }
 
 /** The frozen country shapes beside the beat (choropleth, dot map), or none. */

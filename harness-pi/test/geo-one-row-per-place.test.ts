@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { onePlaceRow } from "../craft/_shared/gesture-geo-area-run.mjs";
+import { mapFormat, onePlaceRow, rowCountSaid } from "../craft/_shared/gesture-geo-area-run.mjs";
 
 // sealed2-wp-europe-map (Qwen3.5-9B on Osaurus, 2026-11-26): the beat kept every year of data.json and set the value to
 // null outside 2025, so Albania came once per year, and the render refused "ALB is drawn twice" for 15 minutes.
@@ -27,5 +27,34 @@ describe("rows that repeat a place", () => {
 
   it("should refuse two readings of one place, naming the year column and the takeaway's year", () => {
     expect(() => onePlaceRow([row("ALB", "Albania", 30), row("ALB", "Albania", 35.7)], TABLE, "In 2025 women held 46 per cent")).toThrow(/=== "year"\)\] === 2025/);
+  });
+});
+
+// sealed2-wp-europe-map seeded (12B on Osaurus, 2026-11-26): the beat's limits said "across ${rows.length} countries",
+// counted before its rows were one per place — "across 15314 countries" printed under a map of 50.
+describe("a count of the beat's rows in its prose", () => {
+  it("should be the number of places the map draws", () => {
+    expect(rowCountSaid(["Women's share of seats in 2025, across 15314 countries."], 15314, 50)).toEqual(["Women's share of seats in 2025, across 50 countries."]);
+  });
+
+  it("should read a grouped count", () => {
+    expect(rowCountSaid(["across 15,314 countries"], 15314, 50)).toEqual(["across 50 countries"]);
+  });
+
+  it("should leave a count that is the places drawn", () => {
+    expect(rowCountSaid(["across 50 countries"], 50, 50)).toEqual(["across 50 countries"]);
+  });
+
+  it("should leave a figure that counts no place", () => {
+    expect(rowCountSaid(["15314 is the row total; 46 per cent in Iceland"], 15314, 50)).toEqual(["15314 is the row total; 46 per cent in Iceland"]);
+  });
+});
+
+// The same render printed "Iceland 46 %" beside "Finland 45.5 %".
+describe("a map's labels printed together", () => {
+  it("should print a whole reading at the others' decimals", () => {
+    const values = [46, 45.5, 14.7, 15.6];
+    const format = mapFormat((v: number) => `${v} %`, ["In 2025 women held 46 per cent in Iceland and 45.5 per cent in Finland."], values);
+    expect(values.map(format)).toEqual(["46.0 %", "45.5 %", "14.7 %", "15.6 %"]);
   });
 });
