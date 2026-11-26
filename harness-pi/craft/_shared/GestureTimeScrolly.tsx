@@ -494,13 +494,16 @@ export function GestureTimeScrolly({
                     strokeWidth={1.5}
                     opacity={0}
                   />
+                  {/* The stem measures a height, it is no reading: a rule's weight with a tick at the level, never the
+                      series' own stroke (sealed2-wp-world-rise: World seemed to jump to 27 % in 1990). */}
                   <line
                     data-pk={p.k}
                     stroke={accentMark}
-                    strokeWidth={2.2}
+                    strokeWidth={1.25}
                     opacity={0}
                   />
                   <circle data-pk={p.k} fill={accentMark} opacity={0} />
+                  <line data-pk={p.k} stroke={accentMark} strokeWidth={1.25} opacity={0} />
                 </g>
               );
             if (p.do === "compare")

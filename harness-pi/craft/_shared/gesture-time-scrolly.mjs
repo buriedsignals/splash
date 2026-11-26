@@ -511,6 +511,7 @@ export function applyTimeState(root, state, context) {
       set(els[1], { cx: X(tb), cy: Y(yb), r: 4.5, opacity: g });
       set(els[2], { x1: X(ta), x2: X(ta), y1: Y(yb), y2: Y(yb) + (Y(ya) - Y(yb)) * clamp((g - 0.6) / 0.4), opacity: g > 0.6 ? 1 : 0 });
       set(els[3], { cx: X(ta), cy: Y(ya), r: 4.5, opacity: clamp((g - 0.6) / 0.4) });
+      if (els[4]) set(els[4], { x1: X(ta) - 4, x2: X(ta) + 4, y1: Y(yb), y2: Y(yb), opacity: g > 0.6 ? 1 : 0 });
     } else if (p.do === "compare" && p.kind === "copy") {
       const [ta, , ya0] = p.a;
       const [tb, , yb0, yb1] = p.b;

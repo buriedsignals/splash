@@ -324,15 +324,13 @@ export function GestureTimeFrame(
                   stroke={C.text.name}
                   strokeWidth={props.strokes.rule}
                 />
+                {/* The stem measures a height, it is no reading: a rule's weight with a tick at the level, never the
+                    series' own stroke (sealed2-wp-world-rise: World seemed to jump to 27 % in 1990). */}
                 {it.g >= 1 ? (
-                  <line
-                    x1={it.a.x}
-                    x2={it.a.x}
-                    y1={it.b.y}
-                    y2={it.a.y}
-                    stroke={C.accent}
-                    strokeWidth={props.strokes.series}
-                  />
+                  <g>
+                    <line x1={it.a.x} x2={it.a.x} y1={it.b.y} y2={it.a.y} stroke={C.accent} strokeWidth={props.strokes.rule} />
+                    <line x1={it.a.x - props.gap * 0.45} x2={it.a.x + props.gap * 0.45} y1={it.b.y} y2={it.b.y} stroke={C.accent} strokeWidth={props.strokes.rule} />
+                  </g>
                 ) : null}
                 {it.g >= 1 ? (
                   <circle

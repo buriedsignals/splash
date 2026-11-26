@@ -503,9 +503,12 @@ export function GestureTimeWeb({
             y1={yb}
             y2={ya}
             stroke={accent}
-            strokeWidth={2.5}
+            strokeWidth={1.25}
             vectorEffect="non-scaling-stroke"
           />,
+          // The stem measures a height, it is no reading: a rule's weight with a tick at the level, never the
+          // series' own stroke (sealed2-wp-world-rise: World seemed to jump to 27 % in 1990).
+          <line key="lvk" x1={X(a.t) - 4} x2={X(a.t) + 4} y1={yb} y2={yb} stroke={accent} strokeWidth={1.25} vectorEffect="non-scaling-stroke" />,
         );
         overlay.push(
           <circle key="lva" cx={X(a.t)} cy={ya} r={4} fill={accent} />,

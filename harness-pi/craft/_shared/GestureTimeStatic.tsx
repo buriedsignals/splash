@@ -672,6 +672,8 @@ export function GestureTimeStatic({
         strokeWidth={1.4}
       />,
     );
+    // The stem measures a height, it is no reading: a rule's weight with a tick at the level, never the series' own
+    // stroke (sealed2-wp-world-rise: World seemed to jump to 27 % in 1990).
     overlay.push(
       <line
         key={`lvt${l.k}`}
@@ -680,8 +682,9 @@ export function GestureTimeStatic({
         y1={yb}
         y2={ya}
         stroke={accent}
-        strokeWidth={2}
+        strokeWidth={1.25}
       />,
+      <line key={`lvk${l.k}`} x1={X(l.a.t) - 4} x2={X(l.a.t) + 4} y1={yb} y2={yb} stroke={accent} strokeWidth={1.25} />,
     );
     overlay.push(
       <circle key={`lva${l.k}`} cx={X(l.a.t)} cy={ya} r={4} fill={accent} />,
