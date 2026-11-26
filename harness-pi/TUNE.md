@@ -7,6 +7,28 @@ file holds such misses (plan K9); nothing below is proved untunable yet.
 Source: `bun eval/replay-scan.ts --since 2026-10-28` (92 sessions, 58 kept runs, local 12B, route
 `llama-server`), 2026-11-07. "Next call succeeds" = the refusal's feedback worked, through any tool.
 
+## Recount 2026-11-27 — no clean training input since 2026-11-24
+
+Every kept run since 2026-11-24 is a `sealed2-*` run (35 on the 12B, 37 on Qwen, Osaurus): seeded craft reruns with
+harness fixes landing between cells. They are not training input and not a clean measure: the counts below only say
+whether the tripwires moved, not why. Per craft session, against the non-sealed runs of 2026-11-14 to 11-24:
+
+| | 12B before → since | Qwen before → since |
+|---|---|---|
+| craft sessions | 235 → 37 | 187 → 42 |
+| T1 no-op edit + write, per session | 1.10 → 0.30 | 0.26 → 0.38 |
+| T9 refused rereads, per session | 0.20 → 0.32 | 1.12 → 0.86 |
+| T9 missing paths, per session | 0.03 → 0.08 | 0.57 → 0.36 |
+| T3 runs with a hidden-reasoning cut (from 11-15) | 32 of 157 → 10 of 35 | 0 → 0 |
+| T3 runs with a "no first record" stop (from 11-15) | 0 of 157 → 2 of 35 | 8 of 140 → 4 of 37 |
+
+**Reading.** T1 fell on the 12B (the 2026-11-15 record_gestures change and the sealed2 fixes); it did not on Qwen. T9 is
+still Qwen's miss, a little lower. T3 holds on both: the 12B's hidden-reasoning cuts stay near one run in four to five,
+and only one Qwen craft session since 11-24 ended without a `write_file` (sealed2-wp-half-seats: eleven reads, three of
+CONTRACT.md and three of beat.example.mjs, then the cap). Nothing here changes the tune targets below; the next clean
+count needs the sealed3 pass or new non-sealed runs. Counted by a one-off script over
+`~/.splash-harness/kept-runs` (toolResult lines matching each refusal's text; T3 from `report.json`).
+
 ## Sealed baseline 2026-11-23/24 (before any tune)
 
 The eight `stories/sealed-*`, one run per story per student, Osaurus route (optiq serve, MLX OptiQ 4-bit), scored only:
