@@ -547,12 +547,22 @@ export function sceneOf({ model, state, frame, text }) {
     // than a line away is drawn without its labels (sealed2-fr-world-halved: nine 1950 ends crowded between 5.6 and
     // 7.3 pushed "4.85" 50 px under World's point). The row pushed furthest goes first, then the dodge runs again.
     const marked = (nme) => accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme);
+    // Inside the rails a label stands off its point on the side its own line leaves free: above a falling line's first
+    // end, below its last (sealed2-fr-world-halved: lifted above the 2023 ends, "4.06 Africa" sat across its own line).
+    const offOf = (nme, end) => {
+      if (!inside) return 0;
+      const r = byName.get(nme);
+      const falls = pos(r.to) >= pos(r.from);
+      return lh * 0.6 * (falls === (end === 0) ? -1 : 1);
+    };
+    const leftAt = (nme) => pos(byName.get(nme).from) + offOf(nme, 0);
+    const rightAt = (nme) => pos(byName.get(nme).to) + offOf(nme, 1);
     let visible = priority.slice(0, room);
     let leftY, rightY;
     for (;;) {
-      leftY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).from) })), lh);
-      rightY = dodge(visible.map((nme) => ({ name: nme, y: pos(byName.get(nme).to) })), lh);
-      const shift = (nme) => Math.max(Math.abs(leftY.get(nme) - pos(byName.get(nme).from)), Math.abs(rightY.get(nme) - pos(byName.get(nme).to)));
+      leftY = dodge(visible.map((nme) => ({ name: nme, y: leftAt(nme) })), lh);
+      rightY = dodge(visible.map((nme) => ({ name: nme, y: rightAt(nme) })), lh);
+      const shift = (nme) => Math.max(Math.abs(leftY.get(nme) - leftAt(nme)), Math.abs(rightY.get(nme) - rightAt(nme)));
       const worst = visible.filter((nme) => !marked(nme) && shift(nme) > lh).sort((p, q) => shift(q) - shift(p))[0];
       if (worst === undefined) break;
       visible = visible.filter((nme) => nme !== worst);
@@ -568,9 +578,10 @@ export function sceneOf({ model, state, frame, text }) {
       add({ id: `p0-${name}`, kind: "circle", cx: xa, cy: ya, r: strong ? 4 : 3, o, role: colourOf(name) });
       add({ id: `p1-${name}`, kind: "circle", cx: xb, cy: yb, r: strong ? 4 : 3, o, role: colourOf(name) });
       const labelled = leftY.has(name);
-      const lift = inside ? lh * 0.6 * (yb >= ya ? 1 : -1) : 0;
-      add({ id: `v0-${name}`, kind: "text", x: inside ? xa + 8 : xa - 8, y: (leftY.get(name) ?? ya) - lift, text: fmt(row.from), anchor: inside ? "start" : "end", reg: "value", role: accent.has(name) ? "accent" : "muted", o: labelled ? o : 0 });
-      add({ id: `name-${name}`, kind: "text", x: inside ? xb - 8 : xb + 8, y: (rightY.get(name) ?? yb) - lift, text: `${fmt(row.to)}  ${name}`, anchor: inside ? "end" : "start", reg: "annot", role: accent.has(name) ? "accent" : strong ? "ink" : "muted", bold: strong, o: labelled ? o : 0 });
+      // A ringed end's label clears the ring (r 9) as well as the point.
+      const gap = rings.has(name) ? 13 : 8;
+      add({ id: `v0-${name}`, kind: "text", x: inside ? xa + 8 : xa - 8, y: leftY.get(name) ?? ya + offOf(name, 0), text: fmt(row.from), anchor: inside ? "start" : "end", reg: "value", role: accent.has(name) ? "accent" : "muted", o: labelled ? o : 0 });
+      add({ id: `name-${name}`, kind: "text", x: inside ? xb - gap : xb + gap, y: rightY.get(name) ?? yb + offOf(name, 1), text: `${fmt(row.to)}  ${name}`, anchor: inside ? "end" : "start", reg: "annot", role: accent.has(name) ? "accent" : strong ? "ink" : "muted", bold: strong, o: labelled ? o : 0 });
       if (rings.has(name)) add({ id: `ring-${name}`, kind: "circle", cx: xb, cy: yb, r: 9, o, role: "ink", stroke: true });
       out.anchors.set(name, { x: (xa + xb) / 2, y: (ya + yb) / 2, top: Math.min(ya, yb), side: "above", rowY: (ya + yb) / 2 });
     });
