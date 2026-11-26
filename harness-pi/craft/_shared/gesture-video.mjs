@@ -63,7 +63,7 @@ const prefixSums = (values) => {
  * @param rest     the rows the frame had no room for: { count, sum } (their sum closes a count of the whole)
  * @returns        { states, windows, linear, plan, pictures }
  */
-export function scheduleVideo({ gestures, rows, rest = { count: 0, sum: 0 } }) {
+export function scheduleVideo({ gestures, rows, rest = { count: 0, sum: 0 }, shares = false }) {
   if (gestures.length !== VIDEO_EVENTS.length)
     throw new GestureRefusal("gestures", `a video takes exactly ${VIDEO_EVENTS.length} gestures; this list has ${gestures.length}`, { remove: gestures.length - 1 });
   const names = rows.map((r) => r.name);
@@ -201,7 +201,8 @@ export function scheduleVideo({ gestures, rows, rest = { count: 0, sum: 0 } }) {
         const ofWhole = own.length === 1 && g.of === "whole";
         const members = (ofWhole ? names : own).slice().sort((a, b) => state[`slot${at.get(a)}`] - state[`slot${at.get(b)}`]);
         item.members = members;
-        item.steps = prefixSums([...members.map((n) => valueOf.get(n)), ...(ofWhole && rest.count ? [rest.sum] : [])]);
+        // Shares each of their own base add up to nothing: no sum climbs beside the spine, the note states their range.
+        item.steps = shares && !ofWhole ? [] : prefixSums([...members.map((n) => valueOf.get(n)), ...(ofWhole && rest.count ? [rest.sum] : [])]);
         picture = length.with(picture, { bracket: members });
         break;
       }

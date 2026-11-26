@@ -105,7 +105,7 @@ function creditOf({ registers, forms, size, k }) {
  * @param copy      { eyebrow, title, source: forms, unit(text), unitWord, format, scope(shown, all) }
  * @param size      landscape | square | portrait
  */
-export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entities = [], copy, size }) {
+export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entities = [], copy, size, shares = false }) {
   const direction = resolveDirectionFamilies(chosen, textPerRegisterOf(copy, allRows, gestures));
   const resolved = Object.fromEntries(REGISTER_NAMES.map((name) => [name, registerOf(direction, name)]));
   const registers = videoRegistersOf(resolved, size);
@@ -226,7 +226,7 @@ export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entitie
     const rightReserve = Math.max(...chains) + (brackets.length ? gap + tick + gap : 0);
 
     // The bracket's figures: the texts its count climbs through, then its note by a cut.
-    const scheduled = scheduleVideo({ gestures, rows: drawn, rest });
+    const scheduled = scheduleVideo({ gestures, rows: drawn, rest, shares });
     const climbing = countedTexts(scheduled.plan, copy.format).map(copy.unit);
     for (const { g, i } of brackets) {
       const item = scheduled.plan[i];

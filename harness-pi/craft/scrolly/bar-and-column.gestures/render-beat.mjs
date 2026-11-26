@@ -97,7 +97,11 @@ await refusing(HERE, async () => {
     own: idx(p.own),
     ...(p.do === "compare" ? { value: p.value, label: format(p.value) } : {}),
     ...(p.do === "reference" ? { value: p.value, label: format(p.value) } : {}),
-    ...(p.do === "bracket" ? { members: idx(p.members), whole: p.whole, steps: p.steps.map(format), label: format(p.steps.at(-1)) } : {}),
+    ...(p.do === "bracket"
+      ? p.range
+        ? { members: idx(p.members), whole: false, steps: [`${format(p.range[0])}–${format(p.range[1])}`], label: `${format(p.range[0])}–${format(p.range[1])}` }
+        : { members: idx(p.members), whole: p.whole, steps: p.steps.map(format), label: format(p.steps.at(-1)) }
+      : {}),
     ...(p.do === "count" ? { steps: p.steps.map(format), noteText: notes[j] } : {}),
   }));
   const closing = scheduled.states.at(-1);

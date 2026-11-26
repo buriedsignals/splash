@@ -28,6 +28,18 @@ describe("rows that are each a share of their own base", () => {
     });
   });
 
+  // sealed2-wp-half-seats seeded (Qwen3.5-9B on Osaurus, 2026-11-26): a compare of Rwanda with every other country,
+  // note "63.8% vs 2401.3%", refused three times with the same fix and never applied; the craft stopped with no render.
+  it("should repair a compare with several rows outside strict mode", () => {
+    const out = validateGestures({ gestures: [{ do: "highlight", mark: "Rwanda" }, { do: "compare", marks: ["Rwanda", "Cuba", "Nicaragua"], note: "63.8 % vs 55.7 %" }], rows: ROWS, family: "length", format: "static", claim: CLAIM });
+    expect(out.gestures[1].marks).toEqual(["Rwanda", "Cuba"]);
+  });
+
+  it("should drop a compare whose words state the others' sum", () => {
+    const out = validateGestures({ gestures: [{ do: "highlight", mark: "Rwanda" }, { do: "compare", marks: ["Rwanda", "Cuba", "Nicaragua", "Bolivia"], note: "63.8 % vs 158.9 %" }], rows: ROWS, family: "length", format: "static", claim: CLAIM });
+    expect(out.gestures.map((g: { do: string }) => g.do)).toEqual(["highlight"]);
+  });
+
   it("should offer the range, never the sum, for a bracket whose note states neither", () => {
     expect(fixOf({ do: "bracket", marks: ["Cuba", "Nicaragua", "Bolivia"], note: "The next three: 140.0 %" })).toEqual({
       set: { index: 0, field: "note", value: "The next three: 48.2–55.7 %" },

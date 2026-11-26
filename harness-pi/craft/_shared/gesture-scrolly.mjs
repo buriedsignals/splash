@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 import { countWordsIn } from "./number-words.mjs";
 
@@ -57,7 +57,7 @@ const prefixSums = (values) => {
  * @param rest     the rows it had no room for: { count, sum }
  * @returns        { states, plan, whole } — one state per gesture card, then the closing card's
  */
-export function scheduleScrolly({ gestures, rows, rest = { count: 0, sum: 0 } }) {
+export function scheduleScrolly({ gestures, rows, rest = { count: 0, sum: 0 }, shares = false }) {
   const names = rows.map((r) => r.name);
   const at = new Map(names.map((n, i) => [n, i]));
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
@@ -180,6 +180,16 @@ export function scheduleScrolly({ gestures, rows, rest = { count: 0, sum: 0 } })
         const members = (ofWhole ? names : own).slice().sort((a, b) => state[`slot${at.get(a)}`] - state[`slot${at.get(b)}`]);
         item.members = members;
         item.whole = ofWhole;
+        // Shares each of its own base add up to nothing: the spine's label is their range, not a climbing sum
+        // (sealed2-wp-half-seats seeded, Qwen3.5-9B, 2026-11-26: four countries' shares summed to 214.4 %).
+        if (shares && !ofWhole) {
+          const vs = own.map((n) => valueOf.get(n));
+          item.range = [Math.min(...vs), Math.max(...vs)];
+          item.steps = [];
+          item.shown = [...item.range];
+          picture = length.with(picture, { bracket: members });
+          break;
+        }
         item.steps = prefixSums([...members.map((n) => valueOf.get(n)), ...(ofWhole && rest.count ? [rest.sum] : [])]);
         const s = sum(own);
         item.shown = ofWhole ? [s, whole, (s / whole) * 100] : [s];
@@ -289,18 +299,19 @@ export const PERCENT_UNIT = /%|per ?cent|pour ?cent|prozent/i;
  * @param percent whether the rows are in per cent, so a marked row at 50 is the "half" a card may name
  */
 
-export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {}, percent = false }) {
+export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {}, percent = false, shares = false }) {
   // A filter or a highlight of several rows shows how many it keeps: "these six places" states its picture
   // (sealed2-wp-half-seats, 12B, 2026-11-25: refused, and repaired with a bare "(64)").
   const countOf = (p) => ((p.do === "filter" || p.do === "highlight") && p.own.length > 1 ? p.own.length : undefined);
   const whole = rows.reduce((s, r) => s + r.value, 0);
   const rankOf = new Map([...rows].sort((a, b) => b.value - a.value).map((r, i) => [r.name, i + 1]));
+  // Shares each of their own base have no sum: neither their total nor the rest's is a figure a card may state.
   const known = [
-    whole,
+    ...(shares ? [] : [whole]),
     rows.length,
     drawn.length,
     rest.count,
-    rest.sum,
+    ...(shares ? [] : [rest.sum]),
     ...rows.map((r) => r.value),
     ...gestures.flatMap((g) => g.figures ?? []),
     ...plan.flatMap((p) => [...p.shown, ...(p.steps ?? [])]),
@@ -347,10 +358,13 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
       const text = paragraphs[n.p];
       // A true sum of other rows, or nothing near: the nearest figure would print a false sentence (a repair wrote
       // "the next five … combined for 12,289,037,000", China's own total), so the sentence becomes the picture's own.
-      if (runs.some((f) => matches(n, f * 10 ** scale)) || Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
+      const summed = runs.some((f) => matches(n, f * 10 ** scale)) || (shares && matches(n, whole * 10 ** scale));
+      if (summed || Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
         throw new GestureRefusal(
           `gestures[${k}].card`,
-          `${where} states ${n.raw}, which its picture does not draw: check the rows the gesture acts on, or say what the picture shows`,
+          shares && summed
+            ? `${where} states ${n.raw}, a sum of rows that are each a share of their own base: shares of different places do not add up — state their range or one row's figure`
+            : `${where} states ${n.raw}, which its picture does not draw: check the rows the gesture acts on, or say what the picture shows`,
           { set: { index: k, field: "card", value: setParagraph(n.p, fallback) } },
         );
       const fixed = text.slice(0, n.index) + formatLike(n, best) + text.slice(n.index + n.raw.length);
@@ -459,8 +473,9 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
     try {
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
       const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
-      const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest });
-      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")) });
+      const shares = ownSharesOf(rows, claim ?? {});
+      const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest, shares });
+      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")), shares });
       return { gestures: list, valid, drawn, rest, scheduled, cards, repairs };
     } catch (error) {
       if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;

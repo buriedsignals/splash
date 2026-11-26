@@ -333,14 +333,19 @@ export function validateGestures(input) {
   }
 }
 
+/** Rows that are each a share of their own base (people online in each country): percentages that sum past 100 %. */
+export function ownSharesOf(rows, claim = {}) {
+  return rows.length > 1 && rows.every((r) => r.value >= 0 && r.value <= 100) && rows.reduce((t, r) => t + r.value, 0) > 100.5
+    && SHARE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
+}
+
 function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   if (!rows?.length) throw new Error("the beat draws no row, so no gesture can name one: check the readings beat.mjs passes (names and values)");
   const additive = FAMILIES[family]?.additive !== false;
   // Shares each of its own base (people online in each country) are not parts of one whole: rows that are all
   // percentages and sum past 100 % add up to nothing. A bracket noted "796.3%" for eight countries' shares online
   // (sealed-itu-least-connected, 12B, 2026-11-23) and was offered its own note as the fix, three times.
-  const ownShares = additive && rows.length > 1 && rows.every((r) => r.value >= 0 && r.value <= 100) && rows.reduce((t, r) => t + r.value, 0) > 100.5
-    && SHARE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
+  const ownShares = additive && ownSharesOf(rows, claim);
   // Parts of one whole (a stack's cells for one country: "France · Gaz") do add: they share a key, group or series.
   const oneWholeOf = (ms) => ["key", "group", "series"].some((k) => ms.every((m) => {
     const r = rows.find((x) => x.name === m) ?? {}, r0 = rows.find((x) => x.name === ms[0]) ?? {};
@@ -649,9 +654,15 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (g.do === "compare" && (rate || sharesApart) && against.length > 1) {
       const rest = Object.fromEntries(Object.entries(g).filter(([k]) => !["mark", "marks", "of"].includes(k)));
       const pair = [marks[0], against[0]];
-      throw new GestureRefusal(`gestures[${i}].marks`, `the measure is ${rate ? "a rate" : "a share of each row's own base"}, and a compare with several rows lays their sum, which ${rate ? "a rate does" : "shares do"} not have: compare ${marks[0]} with one row, marks: [${pair.map((m) => JSON.stringify(m)).join(", ")}]`, {
-        set: g.of === undefined && !("mark" in g) ? { index: i, field: "marks", value: pair } : { index: i, value: { ...rest, marks: pair } },
-      });
+      // Applied in code: told three times, Qwen3.5-9B never sent the pair and the craft stopped with no render
+      // (sealed2-wp-half-seats seeded, 2026-11-26). Words that state the others' sum state a figure no row holds, so
+      // the gesture goes rather than keep them under two bars.
+      const sum = against.map((m) => rows.find((r) => r.name === m)?.value).filter(Number.isFinite).reduce((a, b) => a + b, 0);
+      const words = [g.note, ...[g.card ?? []].flat()].filter((t) => typeof t === "string").join(" ");
+      const statesSum = figuresIn(words).some((n) => Math.abs(n.value - sum) <= Math.max(0.05, sum * 0.005));
+      throw new GestureRefusal(`gestures[${i}].marks`, `the measure is ${rate ? "a rate" : "a share of each row's own base"}, and a compare with several rows lays their sum, which ${rate ? "a rate does" : "shares do"} not have: ${statesSum ? "its words state that sum, so drop it" : `compare ${marks[0]} with one row, marks: [${pair.map((m) => JSON.stringify(m)).join(", ")}]`}`,
+        statesSum ? { remove: i } : g.of === undefined && !("mark" in g) ? { set: { index: i, field: "marks", value: pair } } : { set: { index: i, value: { ...rest, marks: pair } } },
+        { safe: true });
     }
     if (g.do === "compare" && marks.length === 1 && !ofWhole && !of.length) {
       // The row the note sets against the mark is the second row: "Cyprus, 14.7% vs Hungary, 15.6%" compares the two,
@@ -704,7 +715,8 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     if (g.do === "count") own.push(marks.length || rows.length, sumOf(marks.length ? marks : rows.map((r) => r.name)));
     if (g.do === "bracket") {
       const s = sumOf(marks);
-      own.push(s, ...marks.map((m) => valueOf.get(m)));
+      // Shares each of their own base add up to nothing: the bracket draws their range, not their sum.
+      own.push(...(ownShares && !oneWholeOf(marks) ? [] : [s]), ...marks.map((m) => valueOf.get(m)));
       // How many rows the bracket holds ("the next 8") is a figure it draws.
       if (marks.length > 1) own.push(marks.length);
       if (ofWhole) own.push((s / whole) * 100, s / whole);
@@ -926,12 +938,6 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         }
         // Nothing this gesture draws is near the figure: the nearest would only swap one false number for another (a
         // China bracket on the wrong rows was offered the United States' total as "the next five"), so the note goes.
-        if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
-          throw new GestureRefusal(
-            `gestures[${i}].note`,
-            `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on`,
-            { set: { index: i, field: "note", value: undefined } },
-          );
         // Shares of their own bases: the bracket's figure is their range, never the sum it would offer next and then refuse
         // (sealed2-wp-rwanda-top, 12B, 2026-11-25: "448.3 %" offered, then refused as a sum of shares).
         if (ownShares && family === "length" && !ofWhole && g.do === "bracket" && marks.length > 1 && !oneWholeOf(marks) && !n.sign) {
@@ -940,6 +946,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             set: { index: i, field: "note", value: fixed },
           });
         }
+        if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on`,
+            { set: { index: i, field: "note", value: undefined } },
+          );
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);
         // The nearest drawn figure, when another figure of the note already reads it, only repeats that one: a list of
         // seven false rates was rewritten into five 0.72s, still false (sealed2-fr-korea-lowest run i). The note goes.
