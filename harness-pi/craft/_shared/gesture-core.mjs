@@ -238,6 +238,18 @@ const RANK_WORDS = [
   [word("fourth|czwart\\p{L}*|quatrième|quart\\p{L}*|viert\\p{L}*"), (rank) => rank === 4, "fourth"],
 ];
 
+/**
+ * An ordinal before a rank word ranks from that end: "second lowest" is the row second from the bottom
+ * (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: refused as calling Hungary, 40th of 41, the lowest).
+ */
+const ORDINALS = { second: 2, third: 3, fourth: 4, "deuxième": 2, "troisième": 3, "quatrième": 4 };
+const COMPOUND = new RegExp(`(?<![\\p{L}])(${Object.keys(ORDINALS).join("|")})[\\s-]+(?:(?:le|la)\\s+plus\\s+)?(highest|largest|biggest|greatest|most|lowest|smallest|least|fewest|élevée?|grande?|faible|basse?|petite?)(?![\\p{L}])`, "iu");
+export function compoundRank(text) {
+  const m = String(text ?? "").match(COMPOUND);
+  if (!m) return undefined;
+  return { k: ORDINALS[m[1].toLowerCase()], low: /^(lowest|smallest|least|fewest|faible|basse?|petite?)$/i.test(m[2]), raw: m[0] };
+}
+
 /** The text ranks a place first or last among all the others ("the lowest … in Europe", "le plus élevé"). */
 export const ranksAgainstAll = (text) => RANK_WORDS.slice(0, 2).some(([re]) => re.test(String(text ?? "")));
 
@@ -947,12 +959,23 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           }
         }
       }
+      const compound = marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do) ? compoundRank(g.note) : undefined;
+      if (compound) {
+        const rank = rankOf.get(marks[0]);
+        if (rank !== (compound.low ? rows.length - compound.k + 1 : compound.k))
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `calls ${marks[0]} the ${compound.raw}, but ${marks[0]} ranks ${rank} of ${rows.length}: drop the words, or write the note on the row that is`,
+            { set: { index: i, field: "note", value: g.note.replace(compound.raw, "").replace(/\s{2,}/g, " ").replace(/[\s:,;]+$/, "").trim() } },
+          );
+      }
+      const ranked = compound ? g.note.replace(compound.raw, "") : g.note;
       if (marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do))
         for (const [word, holds, said] of RANK_WORDS) {
           // A rank word may speak of another column the row is ranked by ("the most beds", raw, beside a rate).
           const columns = Math.max(0, ...rows.map((r) => claim.facts?.[r.name]?.length ?? 0));
           const rankIn = (c) => 1 + rows.filter((r) => (claim.facts?.[r.name]?.[c] ?? -Infinity) > (claim.facts?.[marks[0]]?.[c] ?? -Infinity)).length;
-          if (!word.test(g.note) || holds(rankOf.get(marks[0]), rows.length) || Array.from({ length: columns }, (_, c) => rankIn(c)).some((r) => holds(r, rows.length))) continue;
+          if (!word.test(ranked) || holds(rankOf.get(marks[0]), rows.length) || Array.from({ length: columns }, (_, c) => rankIn(c)).some((r) => holds(r, rows.length))) continue;
           const actual = [...rankOf].find(([, r]) => (said === "the highest" ? r === 1 : said === "the lowest" ? r === rows.length : r === ["second", "third", "fourth"].indexOf(said) + 2));
           throw new GestureRefusal(
             `gestures[${i}].note`,
