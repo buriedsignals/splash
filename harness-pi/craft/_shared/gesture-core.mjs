@@ -1403,3 +1403,30 @@ export function noteHoles(text) {
   }
   return holes.sort((a, b) => a.at - b.at);
 }
+
+/**
+ * A `hooks.refuse` for a plate that prints every drawn bar's value beside it: a note that says only that bar's name and
+ * reading is said twice in a row, so it is dropped (an annotate goes whole), the ring kept. sealed2-wp-rwanda-top seeded
+ * (12B on Osaurus, 2026-11-26): "Cuba 55.7 %" printed beside the value label "55.7 %".
+ */
+export function valueLabelEcho(rows, unit = "") {
+  const valueOf = new Map(rows.map((r) => [r.name, r.value]));
+  return (g, { marks, index: i }) => {
+    if (typeof g.note !== "string" || !marks?.length || !["highlight", "name", "annotate"].includes(g.do)) return;
+    const values = marks.map((m) => valueOf.get(m));
+    if (values.some((v) => !Number.isFinite(v))) return;
+    const figures = figuresIn(g.note);
+    const isValue = (n, v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9;
+    if (!figures.length || !figures.every((n) => values.some((v) => isValue(n, v))) || !values.every((v) => figures.some((n) => isValue(n, v)))) return;
+    let rest = g.note;
+    for (const n of [...figures].sort((a, b) => b.index - a.index)) rest = rest.slice(0, n.index) + rest.slice(n.index + n.raw.length);
+    const said = new Set(`${marks.join(" ")} ${unit} per cent pour procent and et und y e`.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
+    if (rest.toLowerCase().split(/[^\p{L}]+/u).some((w) => w && !said.has(w))) return;
+    throw new GestureRefusal(
+      `gestures[${i}].note`,
+      `the note says only what ${marks.join(", ")}'s value label prints beside it: drop the note`,
+      g.do === "annotate" ? { remove: i } : { set: { index: i, field: "note", value: undefined } },
+      { safe: true },
+    );
+  };
+}

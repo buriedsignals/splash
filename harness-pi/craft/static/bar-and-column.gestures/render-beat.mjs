@@ -21,7 +21,7 @@ import { composeDirections, filedDirections, report as composeReport, resolveDir
 import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { GestureColumns } from "./DirectedGestureColumns.tsx";
-import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
+import { applyFix, GestureRefusal, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { composeStatic } from "./gesture-static.mjs";
 import { applyStoryboard, closedScope, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
 
@@ -85,7 +85,8 @@ const factsOf = (order, plate, extra = {}) =>
   );
 /** Validate, compose onto one plate, and judge each drawn gesture by its treatment on the plate's own rows. */
 function stage(gestures) {
-  const { gestures: valid } = validateGestures({ gestures, rows: beat.rows, family: "length", format: "static", claim });
+  // Every drawn bar prints its value beside it: a note saying only that is dropped (valueLabelEcho).
+  const { gestures: valid } = validateGestures({ gestures, rows: beat.rows, family: "length", format: "static", claim, hooks: { refuse: valueLabelEcho(beat.rows, beat.unit ?? "") } });
   const plate = composeStatic({ gestures: valid, rows: beat.rows, format: beat.format });
   const order = plate.order.map((name) => beat.rows.find((r) => r.name === name));
   for (const t of plate.treatments) {

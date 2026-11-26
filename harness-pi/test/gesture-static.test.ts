@@ -345,7 +345,7 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))(
         CHINA_STORYBOARD,
         CHINA_DATA,
         chinaBeat(
-          `[{ do: "highlight", mark: "Chine" }, { do: "annotate", mark: "Indonesia", note: "Indonesia : 0,8" }]`,
+          `[{ do: "highlight", mark: "Chine" }, { do: "annotate", mark: "Indonesia", note: "Indonesia, sixième : 0,8" }]`,
           long,
         ),
         "square",
@@ -353,7 +353,7 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))(
       expect([
         texts(without.svg).includes("Indonesia"),
         texts(annotated.svg).filter((t) => t.includes("Indonesia")).sort(),
-      ]).toEqual([false, ["Indonesia", "Indonesia : 0,8"]]);
+      ]).toEqual([false, ["Indonesia", "Indonesia, sixième : 0,8"]]);
     });
 
     it("should refuse on the title's figures, before any gesture check, when Lisboa is 150", () => {
