@@ -626,6 +626,10 @@ export function compactLarge(format) {
  * gesture kit never fails on the data's shape); the decimal mark and grouping are read from the beat's own format.
  */
 export function legibleFormat(values, format) {
+  return evenDecimals(legibleDigits(values, format), values);
+}
+
+function legibleDigits(values, format) {
   const collapsed = (f) => new Set(values.map((v) => f(v))).size < Math.min(new Set(values).size, values.length) * 0.75;
   if (!collapsed(format)) return format;
   // A compact format ("1.2M") shows no grouping; whole counts then read best grouped (runs 36 and 38: "406220.0").
@@ -649,19 +653,22 @@ export function legibleFormat(values, format) {
  * at the others' decimals gets its zeros back; any other output is left as the beat wrote it.
  */
 export function evenDecimals(format, values) {
-  if (typeof format !== "function" || values.length < 2) return format;
-  const PLAIN = /^(-?\d+)(?:([.,])(\d+))?$/;
+  if (typeof format !== "function" || !Array.isArray(values) || values.length < 2) return format;
+  // A unit around the figure ("55%", "$12.5") is kept; a grouped figure ("1,234.5") is left as the beat wrote it.
+  const PLAIN = /^([^\d]*?)(-?\d+)(?:([.,])(\d+))?([^\d.,]*)$/u;
   const read = values.map((v) => String(format(v)).match(PLAIN));
-  if (read.some((m) => !m)) return format;
-  const d = Math.max(...read.map((m) => (m[3] ?? "").length));
-  const mark = read.find((m) => m[2])?.[2];
+  // Each label must BE its value: "2,000" for 2000 is a thousands group, not 2.000.
+  const reads = (m, v) => m && Math.abs(Number(`${m[2]}.${m[4] ?? "0"}`) - v) <= 0.5 * 10 ** -(m[4] ?? "").length + 1e-9;
+  if (read.some((m, i) => !reads(m, Number(values[i])))) return format;
+  const d = Math.max(...read.map((m) => (m[4] ?? "").length));
+  const mark = read.find((m) => m[3])?.[3];
   if (!d || !mark) return format;
   return (v) => {
     const out = String(format(v));
     const m = out.match(PLAIN);
     // Only the labels printed together: an axis tick 10 stays "10".
-    if (!values.includes(v) || !m || (m[3] ?? "").length >= d || Number(Number(v).toFixed(d)) !== Number(`${m[1]}.${m[3] ?? "0"}`)) return out;
-    return `${m[1]}${mark}${(m[3] ?? "").padEnd(d, "0")}`;
+    if (!values.includes(v) || !m || (m[4] ?? "").length >= d || Number(Number(v).toFixed(d)) !== Number(`${m[2]}.${m[4] ?? "0"}`)) return out;
+    return `${m[1]}${m[2]}${mark}${(m[4] ?? "").padEnd(d, "0")}${m[5]}`;
   };
 }
 
