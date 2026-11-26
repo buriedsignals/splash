@@ -1280,7 +1280,28 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       // Only words already written are completed: a still plate drops a second note on a row, and naming an empty one
       // would put it back, turn after turn.
       if (unnamed.length && text) {
-        const value = `${text} (${unnamed.join(", ")})`;
+        // A name goes beside the figure that is its reading, or with its reading when the note never writes it: "South
+        // Korea vs. 0.720 (Saint Barthelemy)" gave Saint Barthelemy South Korea's 0.720 (sealed2-fr-korea-lowest seeded,
+        // 12B, 2026-11-26). A line's readings are named by series and year, which the end of its note already does.
+        let value = text;
+        if (timed) value = `${text} (${unnamed.join(", ")})`;
+        else {
+          const stated = figuresIn(text);
+          const tail = [];
+          for (const u of unnamed) {
+            const v = valueOf.get(u);
+            // Only a closing reading takes the bare name: one inserted mid-note makes the next figure read as its own.
+            const last = figuresIn(value).at(-1);
+            if (!tail.length && last && Number.isFinite(v) && matches(last, v) && /^\s?(%|per ?cent|pour ?cent)?[\s.!)]*$/i.test(value.slice(last.index + last.raw.length)))
+              value = `${value} (${u})`;
+            else if (Number.isFinite(v)) {
+              const places = stated.length ? Math.max(...stated.map((n) => n.decimals)) : Math.min(2, decimalsOf(v));
+              const reading = Math.abs(v) >= 100 && !stated.some((n) => n.decimals) ? String(Math.round(v)) : v.toFixed(places);
+              tail.push(`${u} ${stated.some((n) => n.separator === "," && n.decimals) ? reading.replace(".", ",") : reading}`);
+            } else tail.push(u);
+          }
+          if (tail.length) value = `${value} (${tail.join(", ")})`;
+        }
         const what = timed ? `compares ${marks.join(" with ")}, and its words never name ${unnamed.join(", ")}: a reader cannot tell which reading is which` : `lays ${unnamed.join(", ")} under ${marks[0]}, and its words never name ${unnamed.length > 1 ? "them" : "it"}: a reader cannot tell whose bar it is`;
         throw new GestureRefusal(`gestures[${i}].${field}`, `the compare ${what}. Name ${unnamed.length > 1 ? "them" : "it"}: ${field}: ${JSON.stringify(value)}`, {
           set: { index: i, field, value },
