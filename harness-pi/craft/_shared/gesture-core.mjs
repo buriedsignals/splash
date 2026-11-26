@@ -351,7 +351,15 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   // Cuba accented on every card, Bolivia's included). "Ukraine and Malta, the two lowest" under a takeaway about
   // Ukraine counts nothing: Ukraine stays the subject.
   const counted = [...countWordsIn(claim.takeaway ?? ""), ...figuresIn(claim.takeaway ?? "").map((n) => n.value)];
-  const isSet = ofSubject.length > 1 && counted.includes(ofSubject.length);
+  // Or that the takeaway names as one list, its names apart only by commas and "and" ("Macao, Hong Kong and South
+  // Korea had the lowest …", sealed2-fr-korea-lowest 2026-11-26: Macao took the accent and Hong Kong stayed grey).
+  const asList = () => {
+    const spots = ofSubject.map((name) => ({ i: at(name), len: fold(name).replace(/[^\p{L}\p{N}]+/gu, " ").length + 1 })).sort((a, b) => a.i - b.i);
+    if (spots.some((s) => s.i < 0)) return false;
+    const hay = ` ${fold(claim.takeaway ?? "").replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+    return spots.slice(1).every((s, k) => /^\s*(?:(?:and|et|y|e|und|og|en)\s+)?$/.test(hay.slice(spots[k].i + spots[k].len, s.i + 1)));
+  };
+  const isSet = ofSubject.length > 1 && (counted.includes(ofSubject.length) || asList());
   const subject = rowsNamedIn(claim.entity ?? "", rows)[0] ?? (ofSubject.length === 1 ? ofSubject[0] : undefined) ?? (isSet ? undefined : rows.map((r) => r.name).filter((n) => at(n) >= 0).sort((a, b) => at(a) - at(b))[0]);
   // Every figure the drawn rows hold: each value, the whole, and every run of rows in rank order added up (the next
   // five, the top three). A stated figure among these that a gesture does not draw belongs to other rows: swapping it
@@ -1048,6 +1056,23 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     }
     out.push({ ...g, marks: [...marks, ...of], ...(of.length ? { of } : {}), figures: own, ...(subject !== undefined ? { subject } : {}) });
   });
+
+  // A set subject in one picture: a highlight of part of it leaves the rest of the subject grey beside it. A scrolly's
+  // cards may each take their own row.
+  if (isSet && (format === "video" || format === "static")) {
+    const lit = new Set(out.filter((g) => g.do === "highlight").flatMap((g) => g.marks));
+    const first = out.findIndex((g) => g.do === "highlight" && g.marks.some((m) => ofSubject.includes(m)));
+    if (first >= 0 && ofSubject.some((m) => !lit.has(m))) {
+      const { mark, ...rest } = gestures[first];
+      const marks = [...ofSubject, ...out[first].marks.filter((m) => !ofSubject.includes(m))];
+      throw new GestureRefusal(
+        `gestures[${first}].marks`,
+        `the subject is ${ofSubject.join(", ")} together, and this highlight leaves ${ofSubject.filter((m) => !lit.has(m)).join(", ")} grey: highlight all of them`,
+        { set: { index: first, value: { ...rest, marks } } },
+        { safe: true },
+      );
+    }
+  }
 
   // format limits on the whole list
   if (format === "video") {
