@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
-import { niceTicks, readPoints, timeModel } from "./gesture-family-time.mjs";
+import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, errorText, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
@@ -167,6 +167,31 @@ export function dropExcludedTimes(points, limits) {
  * minus six continents, which is 0 in every year, and the plate labelled "Rest of World 0" (Osaurus runs 12, 13).
  * A line at zero stays: on a chart that does not stack, a flat zero is a reading.
  */
+/**
+ * Where data.json writes a name: its column, and what the same rows say in the other text columns. A filter on the
+ * English entity column for "Italie" kept nothing (sealed2-fr-france-italie, Qwen3.5-9B, 2026-11-26).
+ */
+export function whereDataNames(here) {
+  let table;
+  try {
+    table = JSON.parse(readFileSync(join(here, "data.json"), "utf8"));
+  } catch {
+    return () => "";
+  }
+  const fold = (v) => String(v).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  const names = (table.columns ?? []).map((c) => c?.name ?? String(c));
+  return (name) => {
+    const rows = (table.rows ?? []).filter((r) => r.some((cell) => typeof cell === "string" && fold(cell) === fold(name)));
+    if (!rows.length) return "";
+    const col = rows[0].findIndex((cell) => typeof cell === "string" && fold(cell) === fold(name));
+    const others = names
+      .map((n, j) => [n, rows[0][j]])
+      .filter(([, cell], j) => j !== col && typeof cell === "string" && /\p{L}{3}/u.test(cell) && !/^[A-Z_]+$/.test(cell) && fold(cell) !== fold(name));
+    const elsewhere = others.length ? `; the same rows say ${others.map(([n, cell]) => `"${cell}" in "${n}"`).join(", ")}` : "";
+    return `data.json writes "${rows[0][col]}" in its "${names[col]}" column${elsewhere}: filter that column on it, or the other on its own spelling.`;
+  };
+}
+
 /** The column names data.json holds, or none when it is absent or unreadable. */
 function dataColumns(here) {
   try {
@@ -341,6 +366,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
     facts: rowFacts(here),
     unit: beat.unit,
   };
+  undrawnCountry(model, claim, whereDataNames(here));
   const lastValue = Object.fromEntries(
     model.series.map((s) => {
       const last = model.marks.filter((m) => m.series === s).at(-1);

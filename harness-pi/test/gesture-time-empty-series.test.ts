@@ -47,3 +47,22 @@ describe("a takeaway naming a country the beat draws no series of", () => {
     expect(stageTime({ gestures: [{ do: "trace", mark: "1979", card: "En 1979, le monde est à 3,00." }], model: timeModel({ variant: "line", points: world }), format: "scrolly", claim: said, repair: true }).gestures.length).toBe(1);
   });
 });
+
+// The refusal alone sent the model back to data.json; naming the column that holds the name is the fix itself.
+describe("where data.json holds the undrawn country", () => {
+  it("should name the column that writes it and what the row says elsewhere", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { undrawnCountry } = await import("../craft/_shared/gesture-family-time.mjs");
+    const { whereDataNames } = await import("../craft/_shared/gesture-time-run.mjs");
+    const here = mkdtempSync(join(tmpdir(), "splash-undrawn-"));
+    writeFileSync(join(here, "data.json"), JSON.stringify({
+      columns: [{ name: "entity" }, { name: "code" }, { name: "year" }, { name: "rate" }, { name: "entity_fr" }],
+      rows: [["France", "FRA", 2023, 1.64, "France"], ["Italy", "ITA", 2023, 1.2, "Italie"]],
+    }));
+    expect(() => undrawnCountry(timeModel({ variant: "line", points }), claim, whereDataNames(here))).toThrow(
+      /data\.json writes "Italie" in its "entity_fr" column; the same rows say "Italy" in "entity"/,
+    );
+  });
+});

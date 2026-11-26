@@ -653,15 +653,16 @@ export function validateTime({ gestures, model, format, claim = {}, fallbackSubj
 // Lines that are each a country, under a takeaway naming one more: that country's points were never built. Qwen filtered
 // the English entity column on "Italie" and drew France alone under "la France … supérieur à celui de l'Italie"
 // (sealed2-fr-france-italie, 2026-11-26). A beat.mjs defect, no gesture can repair it.
-function undrawnCountry(model, claim) {
+export function undrawnCountry(model, claim, where = () => "") {
   const drawn = model.series.map((s) => regionOf(s));
   if (!drawn.length || drawn.some((c) => !c)) return;
   const missing = [...regionsNamedIn(claim?.takeaway)].filter(([code]) => !drawn.includes(code));
   if (!missing.length) return;
   const names = missing.map(([, n]) => n.replace(/^\p{L}/u, (c) => c.toUpperCase())).join(", ");
+  const held = missing.map(([, n]) => where(n)).filter(Boolean).join(" ");
   throw new Error(
     `the takeaway names ${names}, but the beat draws no point of it — only ${model.series.join(", ")}. ` +
-      `Fix the code in beat.mjs that builds those points: it kept none — compare its filter with data.json's values (a name spelt another way, a column in another language)`,
+      `Fix the code in beat.mjs that builds those points: it kept none — ${held || "compare its filter with data.json's values (a name spelt another way, a column in another language)"}`,
   );
 }
 
