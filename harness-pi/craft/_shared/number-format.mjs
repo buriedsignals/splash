@@ -11,7 +11,15 @@ export function numberFormat({ lang, max, decimals, decimal, values }) {
   const group = sep === "," ? " " : ",";
   if (decimals !== undefined) {
     if (!(Number.isInteger(decimals) && decimals >= 0 && decimals <= 3)) throw new Error(`decimals is ${JSON.stringify(decimals)}: give a whole number from 0 to 3`);
-    return { decimals, small: decimals, below: 0, decimal: sep, group };
+    // A 12B asked two decimals over fertility rates 0.717 and 0.720 and the video kit refused its own render
+    // (sealed2-fr-korea-lowest, 2026-11-26): with the drawn values given, the asked decimals rise until they read apart.
+    const asked = { decimals, small: decimals, below: 0, decimal: sep, group };
+    const seen = [...new Set((values ?? []).filter(Number.isFinite))];
+    const count = (d) => new Set(seen.map((v) => v.toFixed(d))).size;
+    if (seen.length < 2 || count(decimals) === seen.length) return asked;
+    const up = [1, 2, 3].map((k) => decimals + k).filter((d) => d <= 3);
+    const d = up.find((x) => count(x) === seen.length) ?? up.find((x) => count(x) >= seen.length * 0.75) ?? decimals;
+    return { ...asked, decimals: d, small: d };
   }
   const base = max < 100 ? { decimals: 1, small: 2, below: 0.995, decimal: sep, group } : { decimals: 0, small: 0, below: 0, decimal: sep, group };
   // Fertility rates of 0.66 to 6.1 at one decimal from 1 tied eleven drawn bars into six labels, and the kit refused its

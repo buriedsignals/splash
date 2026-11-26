@@ -109,8 +109,9 @@ await refusing(HERE, async () => {
   // The default format is chosen over every row before the gestures pick the drawn ones: eleven fertility rates near 6
   // and under 1 printed as six labels and the kit refused its own default (sealed2-fr-korea-lowest, 2026-11-24). With no
   // decimals in beat.mjs, choose them again over the drawn bars and stage once more — the kit chooses, it does not refuse.
-  if (beat.decimals === undefined) {
-    const drawn = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimal: beat.decimal, values: built.props.rows.map((r) => r.value) });
+  // Decimals beat.mjs asks for only rise, when they would tie two drawn bars (sealed2-fr-korea-lowest, 2026-11-26).
+  {
+    const drawn = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimals: beat.decimals, decimal: beat.decimal, values: built.props.rows.map((r) => r.value) });
     if (drawn.decimals !== format.decimals || drawn.small !== format.small) {
       format = copy.format = drawn;
       settle();

@@ -15,7 +15,8 @@ describe("the default number format over close values", () => {
   it("should keep the worked example's one decimal when it already tells values apart", () => {
     expect(numberFormat({ lang: "en", max: 6.1, values: [6.1, 4.2, 2.3, 1.5] }).decimals).toBe(1);
   });
-  it("should keep the decimals the beat gives", () => {
-    expect(numberFormat({ lang: "en", max: 6.1, values, decimals: 1 }).decimals).toBe(1);
+  // Asked decimals that tie drawn values rise (requested-decimals-read-apart.test.ts); ones that read apart are kept.
+  it("should keep the decimals the beat gives when they tell values apart", () => {
+    expect(numberFormat({ lang: "en", max: 6.1, values: [6.1, 4.2, 2.3, 1.5], decimals: 2 }).decimals).toBe(2);
   });
 });
