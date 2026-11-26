@@ -29,7 +29,7 @@ import {
 } from "#shared/chart-beat/colour.mjs";
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
-import { noteBelow } from "./gesture-time-notes.mjs";
+import { noteBelow, referenceLabelX } from "./gesture-time-notes.mjs";
 
 const { controlChromeCss } = await import(
   skillScriptFrom(
@@ -405,6 +405,7 @@ export function GestureTimeWeb({
       ref?: boolean;
       below?: boolean;
     }[] = [];
+    const inWin = (t: number) => t >= w0 - 1e-9 && t <= w1 + 1e-9;
     for (const r of resting.references) {
       overlay.push(
         <line
@@ -422,13 +423,19 @@ export function GestureTimeWeb({
       if (r.text)
         words.push({
           text: r.text,
-          x: 6,
+          x: referenceLabelX(
+            r.value,
+            lineLike ? [...geometry].filter(([s]) => !p.hide.has(s)).map(([, pts]) => pts.filter((q) => inWin(q.t))) : [],
+            X,
+            Y,
+            W,
+            H,
+          ),
           y: Y(r.value),
           fill: labelInk,
           ref: true,
         });
     }
-    const inWin = (t: number) => t >= w0 - 1e-9 && t <= w1 + 1e-9;
     for (const q of resting.points) {
       if (p.hide.has(q.at.series) || !inWin(q.at.t)) continue;
       const ax = X(q.at.t);

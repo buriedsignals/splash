@@ -98,3 +98,15 @@ export function noteBelow(pts, at, span, toRight) {
   const down = Math.max(...near.map((p) => p.y)) - at.y;
   return up > down;
 }
+
+/**
+ * Where a reference rule's words stand: its left end, unless a drawn line passes there through the band the words take
+ * just above the rule and the right end is clear. "4.85 in 1950" at the left end of a rule at World's 1950 reading
+ * covered the start of World's own line (sealed2-fr-world-halved, Qwen3.5-9B, 2026-11-26).
+ * @param runs  each drawn line's readings { t, y1 } in the window
+ */
+export function referenceLabelX(value, runs, X, Y, W, H) {
+  const at = Y(value);
+  const blocked = (from, to) => runs.flat().some((q) => Number.isFinite(q.y1) && X(q.t) >= from && X(q.t) <= to && Y(q.y1) >= at - H * 0.08 && Y(q.y1) <= at + H * 0.01);
+  return blocked(0, W * 0.15) && !blocked(W * 0.85, W) ? W - 6 : 6;
+}
