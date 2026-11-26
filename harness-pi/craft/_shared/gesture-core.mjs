@@ -243,11 +243,11 @@ const RANK_WORDS = [
  * (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: refused as calling Hungary, 40th of 41, the lowest).
  */
 const ORDINALS = { second: 2, third: 3, fourth: 4, "deuxième": 2, "troisième": 3, "quatrième": 4 };
-const COMPOUND = new RegExp(`(?<![\\p{L}])(${Object.keys(ORDINALS).join("|")})[\\s-]+(?:(?:le|la)\\s+plus\\s+)?(highest|largest|biggest|greatest|most|lowest|smallest|least|fewest|élevée?|grande?|faible|basse?|petite?)(?![\\p{L}])`, "iu");
+const COMPOUND = new RegExp(`(?<![\\p{L}])(${Object.keys(ORDINALS).join("|")})[\\s-]+(?:(?:le|la)\\s+plus\\s+|(?:from|to)[\\s-]+(?:the[\\s-]+)?)?(highest|largest|biggest|greatest|most|lowest|smallest|least|fewest|bottom|last|top|élevée?|grande?|faible|basse?|petite?)(?![\\p{L}])`, "iu");
 export function compoundRank(text) {
   const m = String(text ?? "").match(COMPOUND);
   if (!m) return undefined;
-  return { k: ORDINALS[m[1].toLowerCase()], low: /^(lowest|smallest|least|fewest|faible|basse?|petite?)$/i.test(m[2]), raw: m[0] };
+  return { k: ORDINALS[m[1].toLowerCase()], low: /^(lowest|smallest|least|fewest|bottom|last|faible|basse?|petite?)$/i.test(m[2]), raw: m[0] };
 }
 
 /** The text ranks a place first or last among all the others ("the lowest … in Europe", "le plus élevé"). */

@@ -22,6 +22,24 @@ describe("an ordinal before a rank word", () => {
     expect(stage("Finland", "Finland, 45.5 %: second-highest")).not.toThrow();
   });
 
+  // The next seeded run: "Hungary, 15.6 % : second from bottom" was read as "bottom", and the value offered as working
+  // was "Hungary, 15.6 % : second from".
+  it("should accept second from bottom on the row second from the bottom", () => {
+    expect(stage("Hungary", "Hungary, 15.6 % : second from bottom")).not.toThrow();
+  });
+
+  it("should accept second to last on the row second from the bottom", () => {
+    expect(stage("Hungary", "Hungary, 15.6 %: second-to-last")).not.toThrow();
+  });
+
+  it("should accept second from the top on the row second from the top", () => {
+    expect(stage("Finland", "Finland, 45.5 %: second from the top")).not.toThrow();
+  });
+
+  it("should refuse second from bottom on a row that is not", () => {
+    expect(stage("France", "France, 37 %: second from bottom")).toThrow(/second from bottom/);
+  });
+
   it("should refuse the second lowest on a row that is not", () => {
     expect(stage("France", "France, 37 %: second lowest")).toThrow(/second lowest/);
   });
