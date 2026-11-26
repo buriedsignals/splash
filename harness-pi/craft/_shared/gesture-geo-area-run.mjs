@@ -241,13 +241,15 @@ export function onePlaceRow(rows, table, takeaway) {
   for (const r of rows) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r]);
   return [...byKey].map(([key, all]) => {
     const read = all.filter((r) => r.value !== null);
-    if (read.length <= 1) return read[0] ?? all[0];
+    // One reading written on every row of the place (its 2025 value on each year's row) is still one reading.
+    const readings = [...new Set(read.map((r) => r.value))];
+    if (readings.length <= 1) return read[0] ?? all[0];
     const year = (table?.columns ?? []).find((c) => /^(year|date|period|time)$/i.test(c.name))?.name;
     const asked = String(takeaway ?? "").match(/\b(1[89]\d\d|20\d\d)\b/)?.[1];
     const how = year
       ? ` — data.json holds a row per place and ${year}, so keep one ${year}${asked ? `, the takeaway's: .filter((row) => row[table.columns.findIndex((c) => c.name === "${year}")] === ${asked})` : ""}`
       : "";
-    throw new Error(`${key} is drawn twice (${all[0].name}: ${read.map((r) => r.value).join(" and ")}): keep one row per place${how}`);
+    throw new Error(`${key} is drawn twice (${all[0].name}: ${readings.join(" and ")}): keep one row per place${how}`);
   });
 }
 

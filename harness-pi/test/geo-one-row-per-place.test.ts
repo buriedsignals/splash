@@ -16,6 +16,15 @@ describe("rows that repeat a place", () => {
     expect(onePlaceRow([row("XKX", "Kosovo", null), row("XKX", "Kosovo", null)], TABLE, "")).toEqual([row("XKX", "Kosovo", null)]);
   });
 
+  it("should keep one row for a place read the same in every row", () => {
+    // The re-run: the beat gave each of Albania's 35 yearly rows the 2025 reading.
+    expect(onePlaceRow([row("ALB", "Albania", 35), row("ALB", "Albania", 35), row("ALB", "Albania", 35)], TABLE, "")).toEqual([row("ALB", "Albania", 35)]);
+  });
+
+  it("should name each distinct reading once in the refusal", () => {
+    expect(() => onePlaceRow([row("ALB", "Albania", 30), row("ALB", "Albania", 30), row("ALB", "Albania", 35.7)], TABLE, "")).toThrow("(Albania: 30 and 35.7)");
+  });
+
   it("should refuse two readings of one place, naming the year column and the takeaway's year", () => {
     expect(() => onePlaceRow([row("ALB", "Albania", 30), row("ALB", "Albania", 35.7)], TABLE, "In 2025 women held 46 per cent")).toThrow(/=== "year"\)\] === 2025/);
   });
