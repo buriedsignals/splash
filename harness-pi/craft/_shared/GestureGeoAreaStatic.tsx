@@ -568,7 +568,8 @@ export function GestureGeoAreaStatic({
               {breakLabels[i - 1]}
             </text>,
           );
-          if (floor) nodes.push(<rect key={`fl${i}`} x={sx - 1} y={rowTop - 4} width={2} height={axisBand.ascent + 8} fill={ink} />);
+          // The tick stands above its own limit, 3 px clear of it (sealed2-fr-europe-lowest: "1.50" read with a bar through it).
+          if (floor) nodes.push(<rect key={`fl${i}`} x={sx - 1} y={rowTop - 4} width={2} height={axisBand.ascent + 5} fill={ink} />);
         }
       }
     }
