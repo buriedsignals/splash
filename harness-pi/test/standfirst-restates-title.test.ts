@@ -48,3 +48,27 @@ describe("a unit printed twice", () => {
     expect(beat.alt()).toBe("Rwanda is highest at 63.8 %, followed by Cuba at 55.7%.");
   });
 });
+
+// sealed2-fr-world-halved seeded (12B on Osaurus, 2026-11-26): "Fertility rate in 1950 and 2023, from 4.85 to 2.25
+// children per woman for the world, while Africa remains at 4.06." under a title with the same figures and every word but
+// one — "remains" for "was still" — so the all-words rule printed the headline twice.
+describe("a standfirst sentence that restates the title in one other word", () => {
+  const title = "The world's fertility rate more than halved between 1950 and 2023, from 4.85 to 2.25 children per woman, while Africa's was still 4.06.";
+  const run = (limits: string[]) => {
+    const root = mkdtempSync(join(tmpdir(), "splash-standfirst-reword-"));
+    const dir = join(root, "beats", "1");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(root, "STORYBOARD.md"), `---\nlanguage: en\ntakeaway: "${title}"\n---\n`);
+    const beat = { title: [title], limits };
+    applyStoryboard(beat, dir);
+    return beat.limits[0];
+  };
+
+  it("should be dropped", () => {
+    expect(run(["A period rate, not completed family size. Fertility rate in 1950 and 2023, from 4.85 to 2.25 children per woman for the world, while Africa remains at 4.06."])).toBe("A period rate, not completed family size.");
+  });
+
+  it("should keep a sentence on the title's figure that says more than one new thing", () => {
+    expect(run(["A period rate. Africa's 4.06 is nearly twice the replacement level."])).toBe("A period rate. Africa’s 4.06 is nearly twice the replacement level.");
+  });
+});

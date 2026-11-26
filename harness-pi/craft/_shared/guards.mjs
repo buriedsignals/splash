@@ -384,7 +384,10 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     const echoes = (sentence) => {
       const fs = figures(sentence);
       // A year alone dates the measure ("Share of women in parliament in 2025."): a reading must be among the figures.
-      return fs.some((f) => !/^(?:19|20)\d{2}$/.test(f)) && fs.every((f) => headFigures.has(f)) && words(sentence).every((w) => headWords.has(w)) && !theirs.includes(sentence.trim());
+      // One word of its own is a rewording, not news: "remains at 4.06" under "was still 4.06" (sealed2-fr-world-halved).
+      const ws = words(sentence);
+      const own = ws.filter((w) => !headWords.has(w)).length;
+      return fs.some((f) => !/^(?:19|20)\d{2}$/.test(f)) && fs.every((f) => headFigures.has(f)) && own <= (ws.length >= 5 ? 1 : 0) && !theirs.includes(sentence.trim());
     };
     const trimmed = (form) => {
       if (typeof form !== "string") return form;
