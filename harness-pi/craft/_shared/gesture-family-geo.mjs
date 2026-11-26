@@ -299,6 +299,9 @@ export function createGeo({ variant, rows, breaks, cameras = {}, seats = {}, gro
         break;
       case "reveal":
         s.classesShown = classes.length;
+        // A reveal of places shows them by name: "Lowest performers: Cyprus and Hungary" left both unlabelled on a map
+        // whose title gives their figures, Cyprus a speck (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26).
+        s.named = uniq([...s.named, ...keys]);
         if (g.note) s.notes.push({ text: g.note, kind: "whole" });
         break;
       case "pull-back":
