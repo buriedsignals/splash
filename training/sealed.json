@@ -1,5 +1,5 @@
 {
-  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` is the first set (plan 0.4, 2026-11-20), contaminated by the fixes of 2026-11-24 and replaced by the second set the same day. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
+  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` holds the sets contaminated by fixes: the first (plan 0.4, 2026-11-20) by the fixes of 2026-11-24, the second (2026-11-24) by the fixes its seeded reruns drove on 2026-11-25/26. The third set (2026-11-27) is scored. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
   "stories": [
     "sealed-itu-online-extremes",
     "sealed-itu-world-online",
@@ -16,17 +16,25 @@
     "sealed2-wp-rwanda-top",
     "sealed2-wp-europe-map",
     "sealed2-wp-world-rise",
-    "sealed2-wp-half-seats"
+    "sealed2-wp-half-seats",
+    "sealed3-ob-europe-map",
+    "sealed3-ob-france-etats-unis",
+    "sealed3-ob-pacific-top",
+    "sealed3-ob-us-rise",
+    "sealed3-ur-africa-map",
+    "sealed3-ur-china-india",
+    "sealed3-ur-world-half",
+    "sealed3-ur-world-map"
   ],
   "scored": [
-    "sealed2-fr-europe-lowest",
-    "sealed2-fr-world-halved",
-    "sealed2-fr-korea-lowest",
-    "sealed2-fr-france-italie",
-    "sealed2-wp-rwanda-top",
-    "sealed2-wp-europe-map",
-    "sealed2-wp-world-rise",
-    "sealed2-wp-half-seats"
+    "sealed3-ob-europe-map",
+    "sealed3-ob-france-etats-unis",
+    "sealed3-ob-pacific-top",
+    "sealed3-ob-us-rise",
+    "sealed3-ur-africa-map",
+    "sealed3-ur-china-india",
+    "sealed3-ur-world-half",
+    "sealed3-ur-world-map"
   ],
   "retired": [
     "sealed-itu-online-extremes",
@@ -36,7 +44,15 @@
     "sealed-cm-world-fall",
     "sealed-cm-map-2024",
     "sealed-cm-niger-europe",
-    "sealed-cm-africa-gap"
+    "sealed-cm-africa-gap",
+    "sealed2-fr-europe-lowest",
+    "sealed2-fr-world-halved",
+    "sealed2-fr-korea-lowest",
+    "sealed2-fr-france-italie",
+    "sealed2-wp-rwanda-top",
+    "sealed2-wp-europe-map",
+    "sealed2-wp-world-rise",
+    "sealed2-wp-half-seats"
   ],
   "sha256": {
     "stories/sealed-itu-online-extremes/source/article.md": "0f622b61390142c52e5bc783a2b7eab2495b15bd588d252c04171492e5e98807",
@@ -86,6 +102,30 @@
     "harness-pi/eval/sheets/sealed2-wp-world-rise.json": "49172ddf78494d0f39d9eccca579b527c6a87f04cf143cc656e522d761cc47ae",
     "stories/sealed2-wp-half-seats/source/article.md": "0dc216c9d26a7128c5ea4cf65bb7657da7ac052c1ee3362498d9974841d8baae",
     "stories/sealed2-wp-half-seats/source/data.csv": "71010b407ec023356783c14e3b2542529da997969e6bc4f314a57ab90d83b8f1",
-    "harness-pi/eval/sheets/sealed2-wp-half-seats.json": "7a2e41e944681558e46d25a4a04f548eac8da9b3824b50a618100c09828c88cb"
+    "harness-pi/eval/sheets/sealed2-wp-half-seats.json": "7a2e41e944681558e46d25a4a04f548eac8da9b3824b50a618100c09828c88cb",
+    "stories/sealed3-ob-europe-map/source/article.md": "04337e99ab00c19a5dc54fa1920e5d6321ff677372205fe53edb0c920b2d194e",
+    "stories/sealed3-ob-europe-map/source/data.csv": "f6f77edb20dfb73075d1cd88ea2ab2d8c3e0aff46861400aba4f93cf2ffccac0",
+    "harness-pi/eval/sheets/sealed3-ob-europe-map.json": "18b177560a21670b09fbc44bb99a92a930261de338d1edd112badbdfed74e187",
+    "stories/sealed3-ob-france-etats-unis/source/article.md": "349e5cebe67413c0caf382cf1ab9b0f0231d32b808df7a3cf35f10ec9d49caac",
+    "stories/sealed3-ob-france-etats-unis/source/data.csv": "f6f77edb20dfb73075d1cd88ea2ab2d8c3e0aff46861400aba4f93cf2ffccac0",
+    "harness-pi/eval/sheets/sealed3-ob-france-etats-unis.json": "c351fc8399e4f17c96940cdae256ad9211f5832d407b6d89131a07a32a3247ce",
+    "stories/sealed3-ob-pacific-top/source/article.md": "49b168f0e8716180d93da4e33d57645966c4e7ba459da9e0092bfbb8ca754d93",
+    "stories/sealed3-ob-pacific-top/source/data.csv": "f6f77edb20dfb73075d1cd88ea2ab2d8c3e0aff46861400aba4f93cf2ffccac0",
+    "harness-pi/eval/sheets/sealed3-ob-pacific-top.json": "6d6135c3818adc2a0f8440ac0b9d81f9694f58d7535ce8f5280e92576518369a",
+    "stories/sealed3-ob-us-rise/source/article.md": "8cc06a486b380440e8b9a43be70e1b01127cfd9d46ba93f1e3ec9598541fcce7",
+    "stories/sealed3-ob-us-rise/source/data.csv": "f6f77edb20dfb73075d1cd88ea2ab2d8c3e0aff46861400aba4f93cf2ffccac0",
+    "harness-pi/eval/sheets/sealed3-ob-us-rise.json": "0fe40ecfd35f94dce73706d6f298f4a45d33a618dbdbed3b57ac56aa19f85a7d",
+    "stories/sealed3-ur-africa-map/source/article.md": "a97047330f6ffc05d8886bb6e6f3046be71b8b25693ed351deff6987fd528011",
+    "stories/sealed3-ur-africa-map/source/data.csv": "1377df195b7e642119b3f65edfc26d4e633f0bc5c66b35ddb4625d51f0bd7df2",
+    "harness-pi/eval/sheets/sealed3-ur-africa-map.json": "527e2c1e52b1621aeb24701600f31917545070d23efc77283e1ac70284e5314b",
+    "stories/sealed3-ur-china-india/source/article.md": "588acfd371f5c9116dccf0dc2c5cfd47edce9cc9baa2231cbdf55981dc016da9",
+    "stories/sealed3-ur-china-india/source/data.csv": "1377df195b7e642119b3f65edfc26d4e633f0bc5c66b35ddb4625d51f0bd7df2",
+    "harness-pi/eval/sheets/sealed3-ur-china-india.json": "a18e7dfaec5d978c108d9828da9ea96f2093936db30e700eb080ff511f08a15d",
+    "stories/sealed3-ur-world-half/source/article.md": "e2ae4874b38b58f3432d3c3f69b064712f8ee5f46be1fd0533697d34ea92999f",
+    "stories/sealed3-ur-world-half/source/data.csv": "1377df195b7e642119b3f65edfc26d4e633f0bc5c66b35ddb4625d51f0bd7df2",
+    "harness-pi/eval/sheets/sealed3-ur-world-half.json": "5bae6759daae2f2eae9446d72c22cd4105002c8dddc8daeef1c4f26030f2a3b2",
+    "stories/sealed3-ur-world-map/source/article.md": "0b4f54247cdd28a2c4560ddbdd958e53f18a4c45ef94b10d1366c682f4b325e8",
+    "stories/sealed3-ur-world-map/source/data.csv": "1377df195b7e642119b3f65edfc26d4e633f0bc5c66b35ddb4625d51f0bd7df2",
+    "harness-pi/eval/sheets/sealed3-ur-world-map.json": "fe2b307cbe22b699caa99efc3cbe1ba9e98cfe97ba6cc764c134c6b9a695c506"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "placement": "The video opens the piece.",
+  "credit": "World Health Organization, Global Health Observatory (2026), with minor processing by Our World in Data; last updated 22 May 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Video.",
+  "intent": "Change over time.",
+  "restitution": "Yes, that is the piece: how the share of obese adults in the United States rose since 1980.",
+  "takeaway": "The share of obese adults in the United States rose from 11.8 per cent in 1980 to 41.8 per cent in 2024.",
+  "claim": "None of those: it is a rise over time.",
+  "subject": "The United States.",
+  "comparison": "The world as Our World in Data groups it.",
+  "limits": "A crude estimate, not adjusted for age. Obese means a body-mass index of 30 or more."
+}

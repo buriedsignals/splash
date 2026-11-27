@@ -1,0 +1,23 @@
+{
+  "placement": "The map goes under the paragraph that names Romania and France.",
+  "credit": "World Health Organization, Global Health Observatory (2026), with minor processing by Our World in Data; last updated 22 May 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Static.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: how the share of obese adults differs across Europe, country by country, in 2024.",
+  "takeaway": "In 2024 Romania had the highest share of obese adults in Europe, 37.7 per cent, and France the lowest, 12.5 per cent.",
+  "claim": "It is a maximum, about the column obese_adults_share in 2024: Romania.",
+  "subject": "Romania and France, the two ends.",
+  "comparison": "Every other European country on the same class scale.",
+  "limits": "A crude estimate, not adjusted for age. Obese means a body-mass index of 30 or more."
+}

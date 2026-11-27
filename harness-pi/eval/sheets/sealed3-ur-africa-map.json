@@ -1,0 +1,23 @@
+{
+  "placement": "The scrolly carries the second half of the piece.",
+  "credit": "UN DESA, Population Division (2025), with minor processing by Our World in Data; last updated 17 February 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Scrollytelling.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: how urban Africa's countries are, in 2025.",
+  "takeaway": "In 2025 Malawi and Niger were the least urban countries in Africa, 17.6 and 18.4 per cent, while Gabon was the most urban, 92.1 per cent.",
+  "claim": "It is a minimum, about the column urban_share in 2025: Malawi.",
+  "subject": "Malawi and Niger, and Gabon.",
+  "comparison": "Every other African country on the same class scale.",
+  "limits": "Each country defines urban in its own way. Réunion and Mayotte, French territories, are more urban than Gabon; they are not countries and are not ranked."
+}
