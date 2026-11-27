@@ -180,7 +180,7 @@ export function applyGeoAreaState(root, state, context) {
       const fs = Number(el.getAttribute("data-fs"));
       if (!fs) continue;
       el.setAttribute("font-size", String(fs * s));
-      el.setAttribute("y", String(Number(el.getAttribute("data-sy")) + Number(el.getAttribute("data-dy")) * s));
+      el.setAttribute("y", String(Number(el.getAttribute("data-sy")) + Number(el.getAttribute("data-reach")) + Number(el.getAttribute("data-dy")) * s));
       el.setAttribute("stroke-width", String(3 * s));
     }
     for (const el of svg.querySelectorAll("[data-r0]")) el.setAttribute("r", String(Number(el.getAttribute("data-r0")) * s));

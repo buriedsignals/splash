@@ -24,7 +24,7 @@ import {
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
-import { layoutCells, seatsBox } from "./gesture-geo-area-shapes.mjs";
+import { layoutCells, outlinesItself, reachOf, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
 const { controlChromeCss } = await import(
@@ -291,7 +291,7 @@ export function GestureGeoAreaWeb({
               ...regs.annot,
               ...toPct(
                 c.seat.x,
-                c.seat.y + ringR(c) * (v.h / H) + 12 * (v.h / H),
+                c.seat.y + (isShapes && outlinesItself(c.size, 9) ? reachOf(c) : ringR(c) * (v.h / H)) + 12 * (v.h / H),
               ),
               color: labelInk,
               fontWeight: 700,
@@ -417,7 +417,7 @@ export function GestureGeoAreaWeb({
             const c = cellOf(k);
             if (!c) return null;
             const shape = (stroke: string, width: number, key: string) =>
-              isShapes ? (
+              isShapes && !outlinesItself(c.size, 9) ? (
                 <circle
                   key={key}
                   cx={c.seat.x}

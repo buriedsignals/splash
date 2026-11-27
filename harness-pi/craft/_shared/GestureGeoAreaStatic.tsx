@@ -32,7 +32,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
-import { layoutCells } from "./gesture-geo-area-shapes.mjs";
+import { layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
 import { seatName } from "./geo-label-clear.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
@@ -158,7 +158,8 @@ export function GeoAreaBand({
   const isDots = variant === "dot-density";
   const isShapes = variant === "choropleth" || isDots;
   const rule = Math.max(direction.stroke.rule, 1.2);
-  const ringR = (size: number) => Math.max(9, Math.min(26, size * 0.32));
+  const RING_MIN = 9;
+  const ringR = (size: number) => Math.max(RING_MIN, Math.min(26, size * 0.32));
   const floorKeys =
     state.floor === null
       ? []
@@ -300,7 +301,7 @@ export function GeoAreaBand({
           const subject = colour !== ink;
           const w = subject ? rule * 2 : rule * 1.2;
           const shape = (stroke: string, width: number, key: string) =>
-            isShapes ? (
+            isShapes && !outlinesItself(c.size, RING_MIN) ? (
               <circle key={key} data-geo-ring={k} cx={c.seat.x} cy={c.seat.y} r={ringR(c.size)} fill="none" stroke={stroke} strokeWidth={width} />
             ) : (
               <path key={key} data-geo-ring={k} d={c.d} fill="none" stroke={stroke} strokeWidth={width} strokeLinejoin="round" />
@@ -321,7 +322,7 @@ export function GeoAreaBand({
           if (!c || c.value === null || !isShapes || isDots) return null;
           const text = `${c.name} ${format(c.value)}`;
           const w = measureText(applyCase(text, annot.transform), { fontSize: annot.fontSize, fontWeight: 700, fontFamily: annot.fontFamily });
-          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed });
+          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: outlinesItself(c.size, RING_MIN) ? reachOf(c) : ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed });
           return (
             <text
               key={`n${k}`}

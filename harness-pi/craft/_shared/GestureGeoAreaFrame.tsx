@@ -12,6 +12,7 @@
  * Every word is measured in Bun (data-width), the title card and the credit are the chart-video ones.
  */
 import type { Ref } from "react";
+import { outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
 import { fieldAt } from "./gesture-video.mjs";
 
 type Register = {
@@ -144,8 +145,13 @@ export function GestureGeoAreaFrame(
   const classes = f("classes");
   const mapInk = f("map");
   const rule = props.strokes.rule;
+  const RING_MIN = 14;
   const ringR = (c: { size: number }) =>
-    Math.max(14, Math.min(40, c.size * 0.32 * s));
+    Math.max(RING_MIN, Math.min(40, c.size * 0.32 * s));
+  // A shape map outlines a place large enough to read by its border, as a grid outlines every cell; a ring stays on
+  // the places too small for that.
+  const outlined = (c: { size: number }) =>
+    grids || (!isDots && outlinesItself(c.size * s, RING_MIN));
   const annotBand = r.annot.fontSize * 0.35;
 
   const fillOf = (c: (typeof cells)[number]) => {
@@ -285,8 +291,8 @@ export function GestureGeoAreaFrame(
                       ))
                   : [],
               )}
-            {grids &&
-              cells.flatMap((c) => [
+            {!isDots &&
+              cells.filter(outlined).flatMap((c) => [
                 ...(f(`a:${c.key}`) > 0.01
                   ? [
                       <path
@@ -324,7 +330,7 @@ export function GestureGeoAreaFrame(
           {/* Rings on a shape map and every word: placed through the camera, drawn at their measured size. */}
           {!grids &&
             !isDots &&
-            cells.flatMap((c) => {
+            cells.filter((c) => !outlined(c)).flatMap((c) => {
               const p = at(c.seat);
               return [
                 ...(f(`a:${c.key}`) > 0.01
@@ -415,7 +421,7 @@ export function GestureGeoAreaFrame(
                   line={{
                     ...c.named,
                     x: p.x,
-                    y: p.y + ringR(c) + r.annot.fontSize + annotBand,
+                    y: p.y + (outlined(c) ? reachOf(c) * s : ringR(c)) + r.annot.fontSize + annotBand,
                   }}
                   register={r.annot}
                   fill={C.ink}

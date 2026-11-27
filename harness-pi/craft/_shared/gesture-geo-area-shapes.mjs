@@ -299,3 +299,28 @@ export function wholeView({ box, W, H, card = { x: [0.33, 0.67], y: [0.38, 0.67]
   const k = Math.min(above, below);
   return { vx: (W - W * k) / 2, vy: k === above ? 0 : H - H * k, vw: W * k, vh: H * k };
 }
+
+/**
+ * Whether a marked place is outlined along its own border rather than ringed at its seat: a place at least four
+ * minimum rings wide reads by its border; a narrower one would vanish under an outline and keeps the ring. A ring 43px
+ * across at France's seat covered the middle of a 67px country in one light class, and the reader saw a grey disc,
+ * not France (sealed3 ob-europe-map, both students, 2026-11-27).
+ * @param {number} size the place's drawn width, in the units of the ring radius
+ * @param {number} minRing the smallest ring radius the frame draws, in the same units
+ */
+export function outlinesItself(size, minRing) {
+  return size >= 4 * minRing;
+}
+
+/**
+ * How far an outlined place reaches from its seat: the farthest edge of its drawn box. A name seated at a ring's
+ * radius from an outlined Germany sat across its southern border, over the outline it was naming.
+ * @param {{ d: string, seat: { x: number, y: number } }} c
+ */
+export function reachOf(c) {
+  const n = String(c.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (n.length < 2) return 0;
+  const xs = n.filter((_, i) => i % 2 === 0);
+  const ys = n.filter((_, i) => i % 2 === 1);
+  return Math.max(c.seat.x - Math.min(...xs), Math.max(...xs) - c.seat.x, c.seat.y - Math.min(...ys), Math.max(...ys) - c.seat.y);
+}
