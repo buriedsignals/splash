@@ -1268,6 +1268,36 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.showCandidates, { slot: "1", family: "0" })).rejects.toThrow(/ask the journalist/);
   });
 
+  // Deadlock S (three runs, both students): the student read 0 for "Comparison between places.", was told to
+  // record_slot intent again, and record_slot refused the same words as already recorded, until the step stopped.
+  it("should not send the student back to record an intent that is already recorded", async () => {
+    const tools = await withIntent("Comparison between places.");
+    const err = await call(tools.showCandidates, { slot: "1", family: "0" }).catch((e: Error) => e.message);
+    expect(err).not.toMatch(/record_slot 1 intent/);
+  });
+
+  it("should ask for the closest family once the journalist has answered the family question", async () => {
+    const tools = await withIntent("Comparison between places.");
+    await call(tools.showCandidates, { slot: "1", family: "0" }).catch(() => {});
+    dialogue.lastJournalist = "Comparison between places.";
+    await expect(call(tools.showCandidates, { slot: "1", family: "0" })).rejects.toThrow(/closest.*1\. comparison between categories.*0 is no longer/);
+  });
+
+  it("should read the family from the journalist's new answer when it names one", async () => {
+    const tools = await withIntent("Comparison between places.");
+    await call(tools.showCandidates, { slot: "1", family: "0" }).catch(() => {});
+    dialogue.lastJournalist = "Location.";
+    const out = await call(tools.showCandidates, { slot: "1", family: "0" });
+    expect(out.content[0].text).toMatch(/family location/);
+  });
+
+  it("should keep the family read earlier when a later pick reads none", async () => {
+    const tools = await withIntent("Comparison between places.");
+    await call(tools.showCandidates, { slot: "1", family: "1" });
+    await call(tools.showCandidates, { slot: "1", family: "0", need: "1" });
+    expect(meta().slots[0].candidates).toEqual(["Bar and column", "Pictogram (isotype)"]);
+  });
+
   it("should forget the student's family when the journalist gives a new intent", async () => {
     const tools = await withIntent("How it evolved since 2010.");
     await call(tools.showCandidates, { slot: "1", family: "2" });

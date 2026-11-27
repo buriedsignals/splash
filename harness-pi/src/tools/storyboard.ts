@@ -482,6 +482,8 @@ export function storyboardTools(
 
   /** The family the student read in each slot's free intent answer (show_candidates family), until a new intent. */
   const familyRead = new Map<string, string>();
+  // Picks that read no family since the intent was recorded: the first sends the question to the journalist, the next asks the closest.
+  const familyMisses = new Map<string, number>();
 
   /** Whether the journalist's own words, in any answer so far, name this type. */
   function journalistNamed(type: string, medium: string): boolean {
@@ -900,7 +902,10 @@ export function storyboardTools(
           if (row?.interaction?.kind) fields.interaction = row.interaction.kind;
         }
       }
-      if (field === "intent") familyRead.delete(slot);
+      if (field === "intent") {
+        familyRead.delete(slot);
+        familyMisses.delete(slot);
+      }
       // The local map kits carry Europe and its neighbours only: a map of Burundi and the Gulf states reached the craft
       // stage and failed there after 70 minutes (sealed-itu-online-extremes, Qwen3.5-9B, 2026-11-24).
       let offMap = "";
@@ -942,9 +947,17 @@ export function storyboardTools(
       const hasNeed = need !== undefined && String(need).trim() !== "";
       if (!named0 && current.intent && familyPick !== undefined && String(familyPick).trim() !== "") {
         // The student's narrow reading of a free answer (eval/choice: 37–39 of 42 held-out answers).
-        const read = familyByNumber(familyPick);
-        if (!read)
-          throw new Error(`the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer`);
+        // A pick that reads none keeps a family read earlier, or takes the one the journalist's newest answer names.
+        const read = familyByNumber(familyPick) ?? familyRead.get(slot) ?? familyFor(dialogue.lastJournalist ?? "", medium);
+        if (!read) {
+          // The intent is recorded: sending the student back to record_slot intent was refused as a repeat, and the
+          // step stopped (deadlock S, sealed3 world-map and africa-map, both students, 2026-11-27).
+          const misses = (familyMisses.get(slot) ?? 0) + 1;
+          familyMisses.set(slot, misses);
+          if (misses === 1)
+            throw new Error(`the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then call show_candidates ${slot} again with family = the number of the family their answer names (${FAMILY_MENU})`);
+          throw new Error(`the journalist has answered ${JSON.stringify(dialogue.lastJournalist || current.intent)}: give family = the number of the family closest to it — ${FAMILY_MENU}. 0 is no longer an answer: the closest family is your decision, do not ask the journalist again`);
+        }
         familyRead.set(slot, read);
         if (!hasNeed && !candidates.length)
           return text(`family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)} — ${NEED_IS_YOURS}`);
