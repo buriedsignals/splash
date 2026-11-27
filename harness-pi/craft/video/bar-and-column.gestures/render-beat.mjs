@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
 import { applyFix, GestureRefusal, labelPrecision, ownSharesOf, validateGestures } from "./gesture-core.mjs";
 import { valueText } from "./gesture-video.mjs";
 import { assertEventFramesReadable, numberFormat, pickDirection, plain, refusing, renderBeatVideo, storyLanguage } from "./video.mjs";
@@ -61,7 +61,7 @@ await refusing(HERE, async () => {
     unit: (text) => (unitWord ? `${text}${NB}${unitWord}` : text),
     unitWord,
     format,
-    scope: typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : (shown, all) => `${shown} / ${all}`,
+    scope: typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : scopeSentence(lang),
   };
   if (!copy.title.trim()) throw new Error("title must be the journalist's takeaway, copied as written");
   if (!copy.source.length || copy.source.some((t) => !t.trim())) throw new Error("source must hold at least one non-empty form");

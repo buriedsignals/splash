@@ -17,6 +17,7 @@
  * WHAT EACH CONTROL'S PLATE DRAWS:
  *   bracket  the bracketed rows leave their bands and stack onto the first of them (`stack.ts`'s gesture); a bracket
  *            of one row of the whole stacks every other row onto it, so the bar IS the whole; the sum at its end.
+ *            Rows that are each a share of their own base add up to nothing: they take the accent where they stand.
  *   compare  the subject's band splits: its own length above, a copy of the other length below, from the same zero
  *            (`level.ts`: measured against), each figure at its end.
  *   filter   only the kept rows, at the places they hold on the resting plate (`filter.ts`: the frame does not move).
@@ -78,6 +79,7 @@ export type Control = {
   base?: string;
   stacked?: string[];
   restStacked?: number;
+  grouped?: string[];
   total?: number;
   totalLabel?: string;
   subject?: string;
@@ -314,7 +316,14 @@ export function GestureBarWeb({
   controls.forEach((c, k) => {
     const id = k + 1;
     const x = xOn(hi);
-    if (c.do === "bracket") {
+    if (c.do === "bracket" && c.grouped?.length) {
+      // Shares of their own bases: the bracketed rows take the accent where they stand, and nothing is summed.
+      const p = restPlate(id);
+      const group = new Set(c.grouped);
+      p.bars = p.bars.map((b) => (group.has(b.key) ? { ...b, fill: accent } : b));
+      p.labels = p.labels.map((l) => (group.has(names[l.slot]) ? { ...l, accent: true } : l));
+      plates.push(p);
+    } else if (c.do === "bracket") {
       const p = restPlate(id);
       const moved = new Set(c.stacked);
       p.bars = p.bars.filter((b) => !moved.has(b.key));

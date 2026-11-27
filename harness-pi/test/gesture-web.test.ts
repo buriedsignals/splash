@@ -407,3 +407,29 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))(
     });
   },
 );
+
+// N/O/Q (12B, sealed3 pacific-top web, 2026-11-27): a bracket on eight countries' own shares of obese adults stacked
+// them into one bar printed "= 556", and the shared scale ran to 556, so the 75.8 bar filled a quarter of the page.
+describe("a web bracket on shares of their own bases", () => {
+  const SHARES = [
+    { name: "American Samoa", value: 75.8 }, { name: "Cook Islands", value: 72.4 }, { name: "Tonga", value: 72.3 },
+    { name: "Nauru", value: 71.4 }, { name: "Bahamas", value: 48.4 }, { name: "Kuwait", value: 45.3 },
+  ];
+  const claim = { takeaway: "American Samoa led, and the four highest shares of obese adults were Pacific islands.", unit: "share of obese adults, 2024" };
+  const staged = () => web.stageWeb({
+    gestures: [{ do: "highlight", mark: "American Samoa" }, { do: "bracket", marks: ["American Samoa", "Cook Islands", "Tonga", "Nauru"], label: "Pacific islands", note: "71.4% to 75.8%" }],
+    rows: SHARES, claim, format: (v: number) => v.toFixed(1), repair: true,
+  });
+
+  it("should set the rows apart in place instead of stacking them", () => {
+    expect(staged().scheduled.controls[0].stacked).toEqual([]);
+  });
+
+  it("should print the rows' range, never their sum", () => {
+    expect(staged().scheduled.controls[0].chip).toBe("71.4 - 75.8");
+  });
+
+  it("should keep the scale at the tallest row", () => {
+    expect(staged().scheduled.hi).toBeCloseTo(75.8);
+  });
+});

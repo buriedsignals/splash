@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { GestureBarWeb } from "./GestureBarWeb.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { HEADROOM, stageWeb } from "./gesture-web.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
@@ -121,7 +121,7 @@ await refusing(HERE, async () => {
     const text = plain(n.text);
     return n.marks.length && !n.marks.some((m) => text.includes(m)) ? `${n.marks.join(", ")}: ${text}` : text;
   });
-  const scope = typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : (shown, all) => `${shown} / ${all}`;
+  const scope = typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : scopeSentence(beat.lang ?? storyLanguage(HERE));
   const restLine = rest.count ? scope(drawn.length, count) : null;
 
   const eyebrow = plain(beat.eyebrow);

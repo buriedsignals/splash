@@ -19,7 +19,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { GestureBarScrolly } from "./GestureBarScrolly.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { APPLY, driveSource, stageScrolly } from "./gesture-scrolly.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -114,7 +114,7 @@ await refusing(HERE, async () => {
     hi: closing.hi,
     copies: scheduled.plan.filter((p) => p.do === "compare").map((p) => ({ row: indexOf.get(p.own[0]), value: p.value, label: format(p.value) })),
   };
-  const scope = typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : (shown, all) => `${shown} / ${all}`;
+  const scope = typeof beat.scope === "function" ? (shown, all) => plain(beat.scope(shown, all)) : scopeSentence(beat.lang ?? storyLanguage(HERE));
   const restLine = rest.count ? scope(drawn.length, rows.length) : null;
 
   const prose = [...cards.map((c) => c.prose.map(plain)), [plain([beat.limits].flat()[0])]];

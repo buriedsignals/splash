@@ -18,7 +18,7 @@
 // any leader, long names, zero and negative values. What it refuses is staging that changes nothing (a reorder into
 // the order already drawn, a zoom or rescale that keeps the scale) and a gesture with no web control; each refusal
 // names the field and carries a fix, so SPLASH_GESTURE_REPAIR repairs it like any other. Browser-safe: no Node module.
-import { applyFix, bothHooks, figuresIn, GestureRefusal, implicitAccent, labelPrecision, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
+import { applyFix, bothHooks, figuresIn, GestureRefusal, implicitAccent, labelPrecision, ownSharesOf, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { WEB_RESTING } from "./gesture-registry.mjs";
 // The rows a page draws: the same rule as the scrolly page (every gesture's rows, then the largest, the rest stated).
 import { CAPACITY, selectRows } from "./gesture-scrolly.mjs";
@@ -87,9 +87,10 @@ function numberWith(format) {
  * @param rest     the rows it has no room for: { count, sum }
  * @param format   how a value is printed (plain spaces)
  * @param entities the takeaway's rows (validateGestures' `entities`): what a filter with no marks keeps
+ * @param ownShares the rows are each a share of their own base (ownSharesOf): a bracket sets them apart, never sums them
  * @returns        { resting, controls, lo, hi, whole }
  */
-export function scheduleWeb({ gestures, rows, rest = { count: 0, sum: 0 }, format = String, entities = [] }) {
+export function scheduleWeb({ gestures, rows, rest = { count: 0, sum: 0 }, format = String, entities = [], ownShares = false }) {
   const names = rows.map((r) => r.name);
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
   const sum = (list) => list.reduce((s, n) => s + valueOf.get(n), 0);
@@ -154,6 +155,31 @@ export function scheduleWeb({ gestures, rows, rest = { count: 0, sum: 0 }, forma
         // whole. A run of rows: they stack onto the first of them. Either way the bar's end prints the sum.
         const ofWhole = own.length === 1 && g.of === "whole";
         const members = ofWhole ? [own[0], ...names.filter((n) => n !== own[0])] : names.filter((n) => [...own, ...of].includes(n));
+        // Shares of their own bases (each country's share of its adults) add up to no figure: the bracket sets the rows
+        // apart where they stand and prints their range. Stacked, eight shares printed "= 556" and the scale ran to it
+        // (sealed3 pacific-top web, the 12B, 2026-11-27). Parts of one whole (one key, group or series) still stack.
+        const oneWhole = ["key", "group", "series"].some((k) => members.every((m) => {
+          const r = rows.find((x) => x.name === m), r0 = rows.find((x) => x.name === members[0]);
+          return r?.[k] !== undefined && String(r[k]) === String(r0?.[k]);
+        }));
+        if (ownShares && !ofWhole && members.length > 1 && !oneWhole) {
+          const vs = members.map((m) => valueOf.get(m));
+          const range = `${F(Math.min(...vs))} - ${F(Math.max(...vs))}`;
+          Object.assign(control, {
+            base: members[0],
+            stacked: [],
+            grouped: members,
+            restStacked: 0,
+            ofWhole: false,
+            legend: short(members),
+            chip: range,
+            pieces: [range],
+            question: `Where do ${members.join(", ")} stand together?`,
+            changes: `${members.join(", ")} take the accent where they stand; each is a share of its own base, so they add up to no figure and their range is printed.`,
+            parameter: `whether the bracket of gestures[${i}] is drawn`,
+          });
+          break;
+        }
         const total = ofWhole ? whole : sum(members);
         const s = sum(ofWhole ? own : members);
         Object.assign(control, {
@@ -348,7 +374,7 @@ export function stageWeb({ gestures, rows, claim, format = String, capacity = CA
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "web", claim, hooks: { refuse: bothHooks(valueLabelEcho(rows), labelPrecision(rows, (v) => String(format(v)))) } });
       assertWebMapping(valid, controls);
       const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
-      const scheduled = scheduleWeb({ gestures: valid, rows: drawn, rest, format, entities });
+      const scheduled = scheduleWeb({ gestures: valid, rows: drawn, rest, format, entities, ownShares: ownSharesOf(rows, claim) });
       const subject = scheduled.resting.accent[0] ?? entities.find((e) => drawn.some((r) => r.name === e)) ?? drawn[0].name;
       const interaction = interactionPlan({ scheduled, rows: drawn, rest, subject });
       return { gestures: list, valid, drawn, rest, scheduled, interaction, subject, repairs };
