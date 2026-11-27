@@ -466,7 +466,20 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     const hay = ` ${fold(claim.takeaway ?? "").replace(/[^\p{L}\p{N}]+/gu, " ")} `;
     return spots.slice(1).every((s, k) => /^\s*(?:(?:and|et|y|e|und|og|en)\s+)?$/.test(hay.slice(spots[k].i + spots[k].len, s.i + 1)));
   };
-  const isSet = ofSubject.length > 1 && (counted.includes(ofSubject.length) || asList());
+  // Or that the storyboard's subject names as one list, each name the takeaway states too ("Japan and India" over "In
+  // 2025 Japan was 92.3 per cent urban and India 35.7 per cent", sealed3-ur-world-map, Qwen3.5-9B, 2026-11-27: Japan
+  // took the accent and India, whose figure the title prints, stayed grey). A subject naming a row the takeaway does
+  // not ("Ukraine and Malta" over a takeaway about Ukraine) keeps its one subject, and so does a takeaway that orders
+  // them ("Macao had the lowest rate, followed by Hong Kong"): the first it ranks is the subject.
+  const subjectList = () => {
+    if (ofSubject.some((name) => at(name) < 0)) return false;
+    const takeaway = String(claim.takeaway ?? "");
+    if (RANK_WORDS.some(([re]) => re.test(takeaway)) || /\b(?:followed by|ahead of|behind|suivie? (?:de|par)|devant|derrière)\b/iu.test(takeaway)) return false;
+    let rest = ` ${fold(claim.subject ?? "").replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+    for (const name of [...ofSubject].sort((a, b) => b.length - a.length)) rest = rest.replace(` ${fold(name).replace(/[^\p{L}\p{N}]+/gu, " ")} `, " ");
+    return /^\s*(?:(?:and|et|y|e|und|og|en)\s*)*$/.test(rest);
+  };
+  const isSet = ofSubject.length > 1 && (counted.includes(ofSubject.length) || asList() || subjectList());
   const subject = rowsNamedIn(claim.entity ?? "", rows)[0] ?? (ofSubject.length === 1 ? ofSubject[0] : undefined) ?? (isSet ? undefined : rows.map((r) => r.name).filter((n) => at(n) >= 0).sort((a, b) => at(a) - at(b))[0]);
   // Every figure the drawn rows hold: each value, the whole, and every run of rows in rank order added up (the next
   // five, the top three). A stated figure among these that a gesture does not draw belongs to other rows: swapping it
@@ -1312,9 +1325,10 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     out.push({ ...g, marks: [...marks, ...of], ...(of.length ? { of } : {}), figures: own, ...(subject !== undefined ? { subject } : {}) });
   });
 
-  // A set subject in one picture: a highlight of part of it leaves the rest of the subject grey beside it. A scrolly's
-  // cards may each take their own row.
-  if (isSet && (format === "video" || format === "static")) {
+  // A set subject in one picture: a highlight of part of it leaves the rest of the subject grey beside it. A web page
+  // rests on one picture too, its controls after it (sealed3-ur-world-map: India grey at rest under a title printing
+  // its figure). A scrolly's cards may each take their own row.
+  if (isSet && format !== "scrolly") {
     const lit = new Set(out.filter((g) => g.do === "highlight").flatMap((g) => g.marks));
     const first = out.findIndex((g) => g.do === "highlight" && g.marks.some((m) => ofSubject.includes(m)));
     if (first >= 0 && ofSubject.some((m) => !lit.has(m))) {
