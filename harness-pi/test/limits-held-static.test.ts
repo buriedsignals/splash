@@ -60,8 +60,9 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static plate under 
     expect({ said: svg.includes("Lower or single chamber only"), output: output.slice(-600) }).toEqual({ said: true, output: expect.any(String) });
   });
 
+  // The beat's "The 10 largest of 166" claims a rank, so the plate prints the count (sealed3-ur-world-map, AL).
   it("should close the beat's own scope sentence before the journalist's words", () => {
-    expect(render().svg).toMatch(/largest of 166\. Lower or single chamber only/);
+    expect(render().svg).toMatch(/10 of 166 shown\. Lower or single chamber only/);
   });
 
   it("should print a value on every bar the ladder kept", () => {

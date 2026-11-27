@@ -214,6 +214,28 @@ export function restateRatios(text) {
 const READING_LABEL = { en: "Reading: ", fr: "Lecture : ", de: "Lesehilfe: ", es: "Lectura: ", it: "Lettura: ", pt: "Leitura: ", nl: "Leeswijzer: " };
 const READING_LABELLED = new RegExp(`^\\s*(?:${Object.values(READING_LABEL).map((l) => l.replace(/\s*:\s*$/, "")).join("|")})\\s*:\\s*`, "u");
 
+const PLACE_NOUN = "countries|country|nations|places|territories|states|regions|cities|economies|islands|pays|territoires|régions|villes|états|îles|länder|staaten|países|paesi|regioni|città";
+const RANK_WORD = "highest|largest|biggest|greatest|top|lowest|smallest|bottom|premiers|premières|derniers|dernières";
+const COUNT_WORD = `\\d+|${Object.keys(NUMBER_WORDS).sort((a, b) => b.length - a.length).join("|")}`;
+const COUNT_OF_PLACES = new RegExp(`(?<![\\p{L}\\p{N}.,])(${COUNT_WORD})\\s+(?:[\\p{L}-]+\\s+){0,2}?(?:${PLACE_NOUN}|others|autres)(?![\\p{L}])`, "giu");
+const RANKED_COUNT = new RegExp(`(?<![\\p{L}])(?:${RANK_WORD})\\s+(${COUNT_WORD})(?![\\p{L}\\p{N}])`, "giu");
+const RANK_CLAIM = /(?<![\p{L}])(?:largest|highest|biggest|greatest|top|lowest|smallest|bottom|leading|most|least|plus|moins|premiers|premières|derniers|dernières|größten|höchsten|niedrigsten|kleinsten|mayores|menores|maggiori|minori|maiores)(?![\p{L}])/iu;
+
+const PART_OF = new RegExp(`(?<![\\p{L}\\p{N}.,])(${COUNT_WORD})\\s+(?:out\\s+of|of|sur|de|von|su)\\s+$`, "iu");
+
+/**
+ * The counts of places a sentence states ("13 countries", "the highest 13", "four others"); years are not counts. In
+ * "11 of 42 countries reported" the part is the count: the whole may be a region the rows never hold (the stress-t map's
+ * forty-two European countries, thirty-one of them no-data).
+ */
+function placeCounts(sentence) {
+  const s = String(sentence);
+  const n = (w) => (/^\d+$/.test(w) ? Number(w) : NUMBER_WORDS[w.toLowerCase()]);
+  return [...s.matchAll(COUNT_OF_PLACES), ...s.matchAll(RANKED_COUNT)]
+    .map((m) => n(s.slice(0, m.index + m[0].indexOf(m[1])).match(PART_OF)?.[1] ?? m[1]))
+    .filter((c) => c > 1 && !(c >= 1700 && c <= 2100));
+}
+
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
   if (!beat || typeof beat !== "object")
@@ -439,6 +461,51 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       return kept.join(" ");
     };
     if (heading && beat[standfirst] !== undefined) beat[standfirst] = Array.isArray(beat[standfirst]) ? beat[standfirst].map(trimmed) : trimmed(beat[standfirst]);
+  }
+  // A standfirst sentence of the beat's that counts places can only count what the rows hold: "Data reflects the highest
+  // 13 countries" over 12 bars of 190 (sealed3-ob-pacific-top, 12B, 2026-11-27), "across 8955 European countries" from
+  // one row per country and year (sealed3-ob-europe-map, 12B). A count the rows, data.json or the story hold stays; any
+  // other is not printed, since the kit's own scope line says how many are drawn. The journalist's sentences stay.
+  if (Array.isArray(beat.rows) && beat[standfirst] !== undefined) {
+    const theirs = named && !/^none$/i.test(named) ? named : "";
+    const placeOf = (r) => (r && typeof r === "object" ? r.key ?? r.name : undefined);
+    const held = new Set([new Set(beat.rows.map(placeOf).filter((p) => p != null)).size]);
+    const dataFile = join(here, "data.json");
+    if (existsSync(dataFile)) {
+      const data = JSON.parse(readFileSync(dataFile, "utf8"));
+      const at = (data.columns ?? []).findIndex((c) => c.name === "entity" || c.type === "text");
+      if (at >= 0) held.add(new Set((data.rows ?? []).map((r) => r[at])).size);
+    }
+    const story = [field("takeaway"), theirs, field("subject"), field("comparison"), ...[beat[title]].flat()].filter((s) => typeof s === "string").join(" ");
+    for (const m of story.matchAll(/\d+/g)) held.add(Number(m[0]));
+    for (const n of countWordsIn(story)) held.add(n);
+    const wrong = (sentence) => !theirs.includes(sentence.trim()) && placeCounts(sentence).some((n) => !held.has(n));
+    const pruned = (form) => {
+      if (typeof form !== "string") return form;
+      const sentences = form.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+      const kept = sentences.filter((s) => !wrong(s));
+      if (kept.length === sentences.length) return form;
+      console.log(`NOTE — ${standfirst}: "${sentences.filter(wrong).join(" ")}" counts places the rows do not hold, so it is not printed`);
+      return kept.join(" ");
+    };
+    const forms = [beat[standfirst]].flat();
+    const left = forms.map(pruned).filter((f) => f !== "");
+    // A form left with no sentence goes; with none left, the journalist's limits, else the beat's words as written.
+    const out = left.length ? left : theirs ? [theirs] : forms;
+    beat[standfirst] = Array.isArray(beat[standfirst]) ? out : out[0];
+  }
+  // A scope sentence that ranks ("The 12 largest of 237 countries") is true only when the frame draws the top rows, and
+  // the frame draws the rows the gestures act on: two windows around Japan and India were captioned the 12 largest
+  // (sealed3-ur-world-map, Qwen3.5-9B, 2026-11-27). The plate prints the count, which is always true.
+  if (typeof beat.scope === "function") {
+    let said;
+    try {
+      said = String(beat.scope(12, 237));
+    } catch {}
+    if (said && RANK_CLAIM.test(said)) {
+      console.log(`NOTE — scope: "${said}" claims a rank the drawn rows need not hold, so the plate prints the count`);
+      beat.scope = scopeSentence(told);
+    }
   }
   // The plate's own words print the typographic apostrophe: Qwen3.5-9B typed "dans l'électricité" on a video's axis
   // (gx-bullet, 2026-11-13). The title and the credit are the journalist's, and a data cell keeps its spelling for joins.
