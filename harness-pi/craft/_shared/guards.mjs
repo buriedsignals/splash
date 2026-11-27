@@ -4,7 +4,7 @@
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { codeFor, norm } from "./country-names.mjs";
+import { codeFor, norm, placeNameIn } from "./country-names.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 
@@ -211,6 +211,9 @@ export function restateRatios(text) {
   return restated.every((t, i) => t === sentences[i]) ? text : restated.join(" ");
 }
 
+const READING_LABEL = { en: "Reading: ", fr: "Lecture : ", de: "Lesehilfe: ", es: "Lectura: ", it: "Lettura: ", pt: "Leitura: ", nl: "Leeswijzer: " };
+const READING_LABELLED = new RegExp(`^\\s*(?:${Object.values(READING_LABEL).map((l) => l.replace(/\s*:\s*$/, "")).join("|")})\\s*:\\s*`, "u");
+
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
   if (!beat || typeof beat !== "object")
@@ -308,6 +311,44 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // English scrolly closed on "…the council is advisory. Lecture : estimation de VDEM pour 2025. Les chiffres sont…"
   // (sealed2-wp-half-seats, Qwen3.5-9B, 2026-11-26). The beat's own sentences in another language go.
   const told = String(field("language") ?? "").toLowerCase().slice(0, 2);
+  // A reading line keeps the worked example's label over a translated sentence: an English map printed "Lecture: the
+  // color represents a class…" (sealed3-ob-europe-map, 12B, 2026-11-27). The label is the story's language's.
+  const label = READING_LABEL[told];
+  if (label) {
+    const relabel = (t) => (typeof t === "string" ? t.replace(READING_LABELLED, label) : t);
+    if (Array.isArray(beat.reading)) beat.reading = beat.reading.map(relabel);
+    else beat.reading = relabel(beat.reading);
+  }
+  // A chart in another language names its countries in that language: a French chart printed "Marshall Islands" and
+  // "North Macedonia", data.json's English names (sealed3-ob-france-etats-unis, Qwen3.5-9B, 2026-11-27). The gestures
+  // follow the rows they name.
+  if (told && told !== "en" && Array.isArray(beat.rows)) {
+    const renamed = new Map();
+    for (const r of beat.rows) {
+      if (!r || typeof r.name !== "string" || renamed.has(r.name)) continue;
+      const [, place, rest] = r.name.match(/^(.*?)(\s*\([^()]*\))?$/u) ?? [];
+      const said = place && placeNameIn(place, told);
+      if (said) renamed.set(r.name, `${said}${rest ?? ""}`);
+    }
+    if (renamed.size) {
+      // A field that names a row (a mark, a subject, a comparison list) follows it; the words a gesture prints say the
+      // new name where they said the old one.
+      const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const inWords = (text) =>
+        [...renamed].reduce((s, [from, to]) => s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escape(from)}(?![\\p{L}\\p{N}])`, "gu"), to), text);
+      const follow = (v, k) =>
+        typeof v === "string"
+          ? ["note", "card", "label"].includes(k) ? inWords(v) : renamed.get(v) ?? v
+          : Array.isArray(v)
+            ? v.map((x) => follow(x, k))
+            : v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype
+              ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, follow(x, kk)]))
+              : v;
+      beat.rows = beat.rows.map((r) => (r && renamed.has(r.name) ? { ...r, name: renamed.get(r.name) } : r));
+      for (const key of Object.keys(beat)) if (key !== "rows" && !beat[key]?.[WRAPPED]) beat[key] = follow(beat[key], key);
+      console.log(`NOTE — rows: named in the story's language (${told}): ${[...renamed].map(([a, b]) => `${a} → ${b}`).join(", ")}`);
+    }
+  }
   const lead = [beat[standfirst]].flat()[0];
   if (told && typeof lead === "string") {
     // A label set French-style, a space before its colon ("Lecture : Estimates from V-Dem…"), is the worked example's,
@@ -540,6 +581,21 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
  */
 function storySpelling(beat, field) {
   if (typeof beat.eyebrow !== "string") return;
+  // A part of the eyebrow that names a place names it in the story's language: an English chart's eyebrow read
+  // "Urbanisation · Monde", the French worked example's place (sealed3-ur-china-india, Qwen3.5-9B, 2026-11-27).
+  const told = String(field("language") ?? "").toLowerCase().slice(0, 2);
+  if (told) {
+    const placed = beat.eyebrow.replace(/[^·|/•–—]+/gu, (part) => {
+      const said = placeNameIn(part.trim(), told);
+      if (!said) return part;
+      const cased = part.trim() === part.trim().toUpperCase() ? said.toUpperCase() : said;
+      return part.replace(part.trim(), cased);
+    });
+    if (placed !== beat.eyebrow) {
+      console.log(`NOTE — eyebrow: "${beat.eyebrow}" names a place in another language than the story's (${told}): printed "${placed}"`);
+      beat.eyebrow = placed;
+    }
+  }
   const story = [field("takeaway"), field("limits"), field("subject")].filter((t) => typeof t === "string").join(" ").toLowerCase();
   const said = [...new Set(story.split(/[^\p{L}]+/u).filter((w) => w.length >= 5))];
   if (!said.length) return;

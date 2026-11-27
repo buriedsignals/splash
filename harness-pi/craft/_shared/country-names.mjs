@@ -95,3 +95,51 @@ export function regionsNamedIn(text) {
   for (const [name, code] of regions()) if (name.length > 3 && hay.includes(` ${name} `) && !found.has(code)) found.set(code, name);
   return found;
 }
+
+// The world and its continents and subregions (UN M49), which Intl names as it names countries.
+const M49 = ["001", "002", "005", "009", "011", "013", "014", "015", "017", "018", "019", "021", "029", "030", "034", "035", "039", "053", "054", "057", "061", "142", "143", "145", "150", "151", "154", "155", "202", "419"];
+let places;
+/**
+ * A country's or a world region's name, in any page language, said in `language`; undefined for a word that names no
+ * place, or one already said so. An English chart's eyebrow read "Urbanisation · Monde" (sealed3-ur-china-india,
+ * Qwen3.5-9B, 2026-11-27).
+ */
+export function placeNameIn(name, language) {
+  const code = placeCode(name);
+  if (!code) return undefined;
+  let said;
+  try {
+    said = new Intl.DisplayNames([language], { type: "region" }).of(code);
+  } catch {
+    return undefined;
+  }
+  if (!said || said === code || words(said) === words(name)) return undefined;
+  return said[0].toUpperCase() + said.slice(1);
+}
+
+/** Every name of a country or world region in the page languages, from any one of them; [] for no place. */
+const namesOf = new Map();
+export function placeNamesOf(name) {
+  const code = placeCode(name);
+  if (!code) return [];
+  if (!namesOf.has(code)) namesOf.set(code, [...new Set(PAGE_LANGUAGES.map((l) => new Intl.DisplayNames([l], { type: "region" }).of(code)).filter((n) => n && n !== code))]);
+  return namesOf.get(code);
+}
+
+const PAGE_LANGUAGES = ["en", "fr", "de", "es", "it", "pt", "nl"];
+function placeCode(name) {
+  if (!places) {
+    places = new Map();
+    const shown = ["en", "fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    const codes = [...M49];
+    for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) codes.push(String.fromCharCode(65 + i, 65 + j));
+    for (const code of codes) {
+      if (GROUPINGS.has(code)) continue;
+      for (const d of shown) {
+        const said = d.of(code);
+        if (said && said !== code && !places.has(words(said))) places.set(words(said), code);
+      }
+    }
+  }
+  return places.get(words(name));
+}

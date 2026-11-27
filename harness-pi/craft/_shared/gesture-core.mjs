@@ -4,7 +4,7 @@
 // carries a fix that, applied, moves toward an accepted list — the 12B is told what works, never only what failed.
 // Browser-safe: no Node module.
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
-import { localNames } from "./country-names.mjs";
+import { localNames, placeNamesOf } from "./country-names.mjs";
 import { REGION_MEMBERS, regionScopeIn } from "./regions.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
@@ -60,8 +60,9 @@ export function rowsNamedIn(text, rows) {
   const code = (n) => /^[A-Z]{2,3}$/.test(n);
   const caps = ` ${String(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   return rows
-    // A country is also named in the page's language: "la Russie" names data.json's "Russia".
-    .filter((r) => (code(String(r.name)) ? caps.includes(` ${r.name} `) : [r.name, ...localNames(r.name)].some((n) => hay.includes(` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `))))
+    // A country is also named in the page's language: "la Russie" names data.json's "Russia", and data.json's
+    // "Indonesia" names a row a French plate renamed "Indonésie".
+    .filter((r) => (code(String(r.name)) ? caps.includes(` ${r.name} `) : [r.name, ...localNames(r.name), ...placeNamesOf(r.name)].some((n) => hay.includes(` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `))))
     .map((r) => r.name);
 }
 

@@ -350,10 +350,11 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))(
         ),
         "square",
       );
+      // A French plate names data.json's "Indonesia" in French (sealed3-ob-france-etats-unis, AG).
       expect([
-        texts(without.svg).includes("Indonesia"),
-        texts(annotated.svg).filter((t) => t.includes("Indonesia")).sort(),
-      ]).toEqual([false, ["Indonesia", "Indonesia, sixième : 0,80"]]);
+        texts(without.svg).includes("Indonésie"),
+        texts(annotated.svg).filter((t) => t.includes("Indonésie")).sort(),
+      ]).toEqual([false, ["Indonésie", "Indonésie, sixième : 0,80"]]);
     });
 
     it("should refuse on the title's figures, before any gesture check, when Lisboa is 150", () => {
