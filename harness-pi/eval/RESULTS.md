@@ -2756,3 +2756,38 @@ does not reach): 292 OK, 31 refused on the first pass. Against 11-20 (290 OK, 33
   gold beats re-render clean with the fix; desktop pages are unchanged.
 
 Net: 299 of 323 re-render clean (290 on 11-20).
+
+## Sealed3 baseline 2026-11-27
+
+Eight new `stories/sealed3-*`, one end-to-end run per story per student, Osaurus route, `SPLASH_RUN_CAP_MIN=60`.
+Scored only: no defect seen here drives a fix until it is reproduced on non-sealed data with a test that fails
+without it (Tom's rule).
+
+| Story | 12B | Qwen |
+|---|---|---|
+| ur-china-india | delivered, 9 refusals, 2720 s | delivered, 5, 3203 s (slope) |
+| ob-europe-map | delivered, 2, 3086 s | delivered, 4, 2813 s |
+| ob-france-etats-unis | **no** (production, 60-min cap), 17, 3602 s | delivered but wrong visual, 12, 2449 s |
+| ob-us-rise | delivered, 3, 2670 s | delivered, 2, 1811 s |
+| ob-pacific-top | delivered (weak bar kit), 0, 3352 s | delivered, 5, 2797 s |
+| ur-world-map | **no** (storyboard deadlock S), 16, 2961 s | delivered as web bar (after S, resumed), 8, 2883 s |
+| ur-africa-map | **no** (ground-claim loop T), 23, 3603 s | **no** (storyboard deadlock S), 13, 1492 s |
+| ur-world-half | delivered (video), 0, 2266 s | delivered (video), 1, 2474 s |
+| **Delivered** | **5/8** | **7/8** |
+
+First causes, by owner:
+- **Harness code, both students — deadlock S.** The journalist answers "Comparison between places."; `familyFor`
+  (`src/chart-choice.ts:63`) matches family names exactly, `show_candidates` asks to re-record the intent,
+  `record_slot` refuses it as already recorded. Hit 3 times (12B world-map, Qwen world-map and africa-map).
+  `familyByNumber` exists and is not used on that path. Costs one story per student on its own.
+- **Harness code — AF (Qwen france-etats-unis).** A time intent ("Évolution dans le temps.") was allowed to pick
+  bar, and the bar kit ranked country-year rows mixed across years.
+- **skills/ (Rémy's call) — T.** ground-claim refutes a true africa takeaway by binding "the most" (12B loop).
+- **Scope — V.** The harness maps draw Europe and neighbours only; 2 of 8 stories need Africa or the world, so both
+  become charts.
+
+Recurring render defects (seen on 2+ stories or both students, fixed in code once reproduced): web bar kit on the
+pacific story (N/O/Q/R, both students); a country marker hiding its own country (K/AB); language leaks on kickers
+and names (J/Y/AG); count wording in captions ("the 12 largest of 237", I/P/Z/AL); labels rounded unlike the title
+(AC/AO); the moving year tag in the accent colour on a grey line (AI/AP). Gemma thinking-channel token loops (W):
+19 across the 12B runs, to measure with Osaurus idle. Full defect log kept outside the repo (sealed).

@@ -29,6 +29,18 @@ CONTRACT.md and three of beat.example.mjs, then the cap). Nothing here changes t
 count needs the sealed3 pass or new non-sealed runs. Counted by a one-off script over
 `~/.splash-harness/kept-runs` (toolResult lines matching each refusal's text; T3 from `report.json`).
 
+## Sealed3 baseline 2026-11-27 (before any tune)
+
+Eight new `stories/sealed3-*`, one run per story per student. Detail: `eval/RESULTS.md` § Sealed3 baseline.
+
+| | 12B | Qwen |
+|---|---|---|
+| Reached delivery | **5/8** | **7/8** |
+
+None of the three failures is a Tune item: two are one harness deadlock (family read by exact name, S), one is a
+ground-claim refusal in `skills/` (T). The one wrong visual delivered (Qwen, time intent → ranked bar) is a harness
+hole too. Fix in code first, then re-measure; tuning waits.
+
 ## Sealed baseline 2026-11-23/24 (before any tune)
 
 The eight `stories/sealed-*`, one run per story per student, Osaurus route (optiq serve, MLX OptiQ 4-bit), scored only:
