@@ -2727,3 +2727,32 @@ One run per sealed story per student (Osaurus route: optiq serve, MLX OptiQ 4-bi
   - The title's "followed by Malta" is the journalist's own sentence (sealed sheet); it holds only without the microstates. That is the journalist's call, not the kit's.
   - Qwen's reference note says 1.5 is "replacement level" when the storyboard's own limits say 2.1: a model fact slip no guard reads.
   - The compare readout sits about 9 px above the unit line: measured, not a defect.
+
+## Re-census 2026-11-27 — guards and gold under today's code
+
+Same tools as 2026-11-20 (`eval/guard-census.ts`, `eval/guard-control.ts`, the gold re-render), on the current code.
+
+**Census.** 2015 sessions, 103 refusals parsed in `src/tools` (91 on 11-20). 40 never fired. None removed:
+- Most are safety or input-contract refusals (deliver, fs, palette, review, run): kept by rule.
+- The storyboard refusals added since 11-24 have had no storyboard exposure: every run since then is a seeded
+  craft rerun that starts after Gate 2. "Never fired" says nothing about them yet.
+- The oldest one checked by mutation (a takeaway that names a data column, `storyboard.ts:597`): with it off, its
+  test goes red and nothing downstream refuses the sentence. It stays.
+- 6 refusals throw a computed message and are not parsed (`storyboard.ts:1041`, `fs.ts:517/569/571/718/771`).
+
+**Control set.** 290 gold `beat.mjs` + 290 storyboards through today's tools: no guard refuses correct work.
+
+**Gold re-render** (323 kept beats under today's kits and `craft/_shared`, the render-time guards the control set
+does not reach): 292 OK, 31 refused on the first pass. Against 11-20 (290 OK, 33 refused):
+- 9 refused on 11-20 now render clean (locator ×5, choropleth, heatmap matrix, tile cartogram web, bubble-map video).
+- 24 still refused, all already out of the gold.
+- 7 newly refused. Six were machine load (load average 111 during the video renders): re-run alone, all six pass
+  (beeswarm web ×3, calendar heatmap web and scrolly, bubble-map web).
+- One was real: gx-area-and-stacked-area web (Qwen), "pic de 1973 : 46,2 Mt" printed over the "50" y tick at
+  375 px. Bisected over the 15 craft commits since 11-20 to fea453c3b, which widened the end gutter by 4 px; the
+  note, anchored left of a peak at 70 %, had no bound and ran past the plot's edge. A web time note now slides along
+  the plot instead of leaving it (`noteAnchorCss`, `test/time-web-note-inside-plot.test.ts`, red with the old anchor).
+  A wrap onto two lines was tried first and dropped: the note climbed over the units line. The 13 time-family web
+  gold beats re-render clean with the fix; desktop pages are unchanged.
+
+Net: 299 of 323 re-render clean (290 on 11-20).

@@ -142,3 +142,15 @@ export function stemFigureAt(x, yTop, yBottom, lines, width, lh, W, H) {
   ].filter((t) => boxOf(t).top >= 0 && boxOf(t).bottom <= H);
   return tries.find((t) => !crossesLine(lines, boxOf(t))) ?? { y: hi, below: false };
 }
+
+/**
+ * Where a web note stands along the plot, as CSS: a stretch away from its anchor (right of it on the left half, left
+ * of it on the right half), but never past the plot's own edge, where it printed over a y tick at 375 px ("pic de
+ * 1973 : 46,2 Mt" over "50", gx-area-and-stacked-area web re-render, 2026-11-27). The words keep a fixed CSS size, so
+ * `textPx` is known at build; where the stretch is too short, the note slides along it.
+ */
+export function noteAnchorCss(xPct, textPx) {
+  return xPct > 58
+    ? { right: `min(calc(${(100 - xPct).toFixed(3)}% + 8px), calc(100% - ${textPx}px))` }
+    : { left: `min(calc(${xPct.toFixed(3)}% + 8px), calc(100% - ${textPx}px))` };
+}

@@ -29,7 +29,7 @@ import {
 } from "#shared/chart-beat/colour.mjs";
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
-import { noteBelow, referenceLabelX, stemFigureAt } from "./gesture-time-notes.mjs";
+import { noteAnchorCss, noteBelow, referenceLabelX, stemFigureAt } from "./gesture-time-notes.mjs";
 import { measureText } from "#shared/chart-beat/render-still.mjs";
 
 const { controlChromeCss } = await import(
@@ -764,7 +764,7 @@ export function GestureTimeWeb({
         key={`o${p.id}`}
       >
         {words.map((w, i) => {
-          const right = pct(w.x, W) > 58;
+          const textPx = Math.ceil(measureText(w.text, { fontSize: parseFloat(String(regs.annot.fontSize)), fontWeight: Number(regs.annot.fontWeight ?? 400), fontStyle: regs.annot.fontStyle as string, fontFamily: String(regs.annot.fontFamily).split(",")[0].replace(/["']/g, "").trim() }));
           return (
             <span
               key={i}
@@ -772,9 +772,7 @@ export function GestureTimeWeb({
               style={{
                 ...regs.annot,
                 color: w.fill,
-                ...(right
-                  ? { right: `calc(${(100 - pct(w.x, W)).toFixed(3)}% + 8px)` }
-                  : { left: `calc(${pct(w.x, W).toFixed(3)}% + 8px)` }),
+                ...noteAnchorCss(pct(w.x, W), textPx),
                 top: `${pct(w.y, H).toFixed(3)}%`,
                 transform: w.ref ? undefined : w.below || (!stackedShape && pct(w.y, H) < 18) ? "translateY(25%)" : "translateY(-110%)",
               }}
