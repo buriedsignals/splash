@@ -245,6 +245,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     if (!(key in beat)) continue;
     else if (Array.isArray(beat[key])) beat[key] = beat[key].map(restateRatios);
     else beat[key] = restateRatios(beat[key]);
+  for (const key of [standfirst, "reading"]) if (key in beat) beat[key] = keyNotPlaced(beat[key]);
   refusePrintedNothing(beat);
   recordPrinted(beat);
   const field = front(here);
@@ -876,6 +877,21 @@ export function titleScale(values, titles) {
   if (reads(0)) return 0;
   const best = [-9, -6, -3, -2, -1, 1, 2, 3, 6, 9].map((k) => ({ k, n: reads(k) })).reduce((a, b) => (b.n > a.n ? b : a));
   return best.n ? best.k : 0;
+}
+
+/**
+ * A sentence placing the map's key ("its bounds are printed below the map") says where the key is, which the layout
+ * decides, not the beat: the kits' own example said "sous la carte" and two sealed3 runs copied it over a key set left
+ * of the map (sealed3-ob-europe-map, both students, 2026-11-27). The key is named instead of placed.
+ */
+const KEY_PLACED = [
+  [/\b(printed|shown|given|listed|marked)\s+(?:below|under|beneath|above|beside|next to|to the (?:left|right) of)\s+the map\b/giu, "$1 in the key"],
+  [/\b(imprimée?s?|indiquée?s?|donnée?s?|affichée?s?|lisibles?)\s+(?:sous|au-dessus de|à côté de|à (?:gauche|droite) de)\s+la carte\b/giu, "$1 dans la légende"],
+];
+export function keyNotPlaced(text) {
+  if (Array.isArray(text)) return text.map(keyNotPlaced);
+  if (typeof text !== "string") return text;
+  return KEY_PLACED.reduce((s, [re, to]) => s.replace(re, to), text);
 }
 
 /**

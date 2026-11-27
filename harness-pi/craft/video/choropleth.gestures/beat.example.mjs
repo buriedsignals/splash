@@ -64,7 +64,7 @@ export default {
     `Part de l’électricité produite à partir de sources bas-carbone — renouvelables et nucléaire réunis — en 2024, dans les ${withValue.length} pays européens dont la production est rapportée.`,
     `Électricité bas-carbone en 2024, ${withValue.length} pays européens.`,
   ],
-  reading: ["Lecture : la couleur est une classe, pas un nombre ; ses bornes sont imprimées sous la carte.", "Lecture : la couleur est une classe."],
+  reading: ["Lecture : la couleur est une classe, pas un nombre ; ses bornes sont imprimées dans la légende.", "Lecture : la couleur est une classe."],
   source: "Source : Ember / Energy Institute (2025), via Our World in Data",
   alt: `Carte choroplèthe de l’Europe : part de l’électricité bas-carbone par pays en 2024, ${withValue.length} pays. ${above.length} atteignent ${FLOOR} % ou plus — ${above.map((r) => `${r.name} ${fr1(r.value)} %`).join(", ")}.`,
   check() {

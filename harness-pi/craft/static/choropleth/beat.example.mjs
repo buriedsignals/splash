@@ -81,7 +81,7 @@ export default {
     `Électricité bas-carbone en 2024, ${withValue.length} pays européens.`,
   ],
   reading: [
-    "Lecture : la couleur est une classe, pas un nombre ; ses bornes sont imprimées sous la carte. La Russie et la Turquie sont colorées sur leur part nationale.",
+    "Lecture : la couleur est une classe, pas un nombre ; ses bornes sont imprimées dans la légende. La Russie et la Turquie sont colorées sur leur part nationale.",
     "Lecture : la couleur est une classe.",
   ],
   source: "Source : Ember / Energy Institute (2025), via Our World in Data · carte MapTiler",
