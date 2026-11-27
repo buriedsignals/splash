@@ -452,7 +452,7 @@ export function GestureTimeFrame(
             y: scene.playhead.y - props.gap * 0.6,
           }}
           register={r.value}
-          fill={C.text.accent}
+          fill={scene.playhead.accent ? C.text.accent : C.text.name}
           halo={halo(props.halo.value)}
         />
       ) : null}

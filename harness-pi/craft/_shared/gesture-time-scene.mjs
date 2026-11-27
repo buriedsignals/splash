@@ -88,7 +88,9 @@ export function sceneAt(props, frame) {
   if (drawingAny >= 0) {
     const s = series[drawingAny];
     const key = [...props.keys].reverse().find(([t]) => t <= s.tip.t + 1e-9);
-    if (key) playhead = { x: s.tip.x, y: s.tip.y, text: key[1], width: props.keyWidths[key[1]] };
+    // In the accent only on the accented series: a year riding a grey line was the frame's one accent (sealed3-ob-us-rise
+    // and sealed3-ur-world-half, line video, 2026-11-27).
+    if (key) playhead = { x: s.tip.x, y: s.tip.y, text: key[1], width: props.keyWidths[key[1]], accent: props.series[drawingAny].name === props.accent };
   }
 
   const zoomedTicks = x1 - x0 < (props.t1 - props.t0 + (props.zoomSpan ?? props.t1 - props.t0)) / 2;

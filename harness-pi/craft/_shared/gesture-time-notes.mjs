@@ -46,10 +46,29 @@ export function nudgeNotes(notes, { boxes, boxOf, leadOf, plot, lines = [], font
 
 const VIDEO_STEPS = [0, -1, 1, -2, 2, -3, 3, 4, -4];
 
+/** Whether the segment (a → b) crosses a drawn line away from `a`, the reading it leaves (its own line passes there). */
+export function leaderCrosses(lines, a, b, clear) {
+  const cut = (p, q, r, s) => {
+    const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]);
+    if (!d) return null;
+    const u = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d;
+    const v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+    return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])] : null;
+  };
+  return lines.some((pts) =>
+    pts.slice(1).some((q, i) => {
+      const at = cut(a, b, pts[i], q);
+      return at && Math.hypot(at[0] - a[0], at[1] - a[1]) > clear;
+    }),
+  );
+}
+
 /**
  * THE VIDEO'S NOTE beside its reading (ax, ay): on the side it fits (right first), stepped by whole leads until it
- * clears the notes already placed AND the drawn lines; at each distance the other side is tried before stepping
- * further. mvq39 (gx-line video, Qwen, 2026-11-17) set "pic de 1973 : 46,2 Mt" on the thirty-year plateau right of
+ * clears the notes already placed AND the drawn lines, its leader (drawn past a lead and a fifth) crossing none; at
+ * each distance the other side is tried before stepping further. A compare note set twelve leads under the world's
+ * 2025 reading drew its leader through Africa's line (sealed3-ur-world-half, Qwen3.5-9B, 2026-11-27): a place whose
+ * leader crosses a line is kept only when none other clears. mvq39 (gx-line video, Qwen, 2026-11-17) set "pic de 1973 : 46,2 Mt" on the thirty-year plateau right of
  * the peak, its halo erasing the line — notes cleared each other only; cleared of the line on the right side alone,
  * it fell four leads onto the comparison's rule, where the free space left of the peak sat unused. When nothing
  * clears the lines, the first place clear of the notes is kept (the old placement). Pushes into `placed`.
@@ -66,7 +85,9 @@ export function placeNoteBeside({ width, gap, lead, fontSize, plot, placed, line
   const clearOfNotes = (c) => !placed.some((m) => Math.min(m.x + m.width, c.x + c.width) - Math.max(m.x, c.x) > -2 * gap && Math.abs(m.y - c.y) < lead * 0.9);
   const boxOf = (c) => ({ left: c.x, right: c.x + c.width, top: c.y - fontSize, bottom: c.y + fontSize * 0.3 });
   let fallback = null;
+  let crossed = null;
   let chosen = null;
+  const leaderOf = (c, dx) => (Math.abs(c.y - ay + gap) > lead * 1.2 ? [[ax, ay], [c.x + (dx < 0 ? width : 0), c.y + gap * 0.3]] : null);
   // Past the near steps, every lead up to the plot's edges before falling back onto a line: sealed2-wp-world-rise
   // (12B, 2026-11-25) set a 470-px compare note on three lines when the space six leads above them was free.
   const far = Number.isFinite(plot.bottom) ? Math.ceil((plot.bottom - plot.top) / lead) : 0;
@@ -76,12 +97,16 @@ export function placeNoteBeside({ width, gap, lead, fontSize, plot, placed, line
       const c = { x: ax + dx, y: ay - gap + step * lead, width };
       if (c.y - lead < plot.top || (Number.isFinite(plot.bottom) && c.y > plot.bottom) || !clearOfNotes(c)) continue;
       fallback ??= { dx, step };
-      if (!crossesLine(lines, boxOf(c))) chosen = { dx, step };
+      if (!crossesLine(lines, boxOf(c))) {
+        const leader = leaderOf(c, dx);
+        if (leader && leaderCrosses(lines, leader[0], leader[1], gap * 2)) crossed ??= { dx, step };
+        else chosen = { dx, step };
+      }
       if (chosen) break;
     }
     if (chosen) break;
   }
-  const { dx, step } = chosen ?? fallback ?? { dx: sides[0], step: 0 };
+  const { dx, step } = chosen ?? crossed ?? fallback ?? { dx: sides[0], step: 0 };
   const dy = -gap + step * lead;
   placed.push({ x: ax + dx, y: ay + dy, width });
   return { dx, dy };

@@ -43,3 +43,15 @@ describe("a long video note among lines crowded for four leads around its readin
     expect(crossesLine(crowded, { left: 600 + n.dx, right: 600 + n.dx + 470, top: 300 + n.dy - 24, bottom: 300 + n.dy + 24 * 0.3 })).toBe(false);
   });
 });
+
+// sealed3-ur-world-half (Qwen3.5-9B, line video, 2026-11-27): the compare note at the world's 2025 reading was set
+// twelve leads under it and its leader ran through Africa's line, where a place above, its leader crossing nothing, was free.
+describe("a video note whose nearest clear place draws its leader through another line", () => {
+  // The reading at (600, 300); lines left of it through the note's band at steps 0, -1, 1 and -2; a short line right
+  // of the box under the reading, which the leader to step 2 would cross.
+  const lines = [[[450, 285], [580, 285]], [[450, 255], [580, 255]], [[450, 315], [580, 315]], [[450, 225], [580, 225]], [[594, 330], [610, 330]]];
+  it("should take a place whose leader crosses no line", () => {
+    const n = placeNoteBeside({ ...opts, width: 100, plot: { left: 0, right: 620, top: 0, bottom: 500 }, placed: [], lines, ax: 600, ay: 300 });
+    expect(n.dy).toBe(-8 - 3 * 30);
+  });
+});
