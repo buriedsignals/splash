@@ -1890,6 +1890,11 @@ describe("titleDecimals", () => {
   it("should keep the decimal comma of a French title", () => {
     expect(titleDecimals((v: number) => `${v} enfants`, ["L'Ukraine à 0,98 enfant par femme"], values)(0.977)).toBe("0,98 enfants");
   });
+  // sealed3-ob-europe-map (Qwen3.5-9B, 2026-11-27): `${Math.round(v)} %` labelled France "13 %" under a title giving 12.5.
+  it("should print a value rounded shorter than the title at the title's decimals", () => {
+    const europe = "In 2024 Romania had the highest share of obese adults in Europe, 37.7 per cent, and France the lowest, 12.5 per cent.";
+    expect(titleDecimals((v: number) => `${Math.round(v)} %`, [europe], [12.5, 37.7, 24.31])(12.5)).toBe("12.5 %");
+  });
   it("should leave a format the title states no decimal figure of", () => {
     const f = (v: number) => `${v}`;
     expect(titleDecimals(f, ["Ukraine had the lowest rate in Europe"], values)).toBe(f);

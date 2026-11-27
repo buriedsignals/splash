@@ -829,7 +829,7 @@ export function evenDecimals(format, values) {
 /**
  * The beat's format with each value printed at the decimals the title gives the same figures: `${v}` printed "Malta
  * 1.098" under a title stating 1.10 (sealed2-fr-europe-lowest, 12B, 2026-11-24). Only a label whose first figure IS the
- * raw value and carries more decimals than the title's is rounded; the title's decimal mark is kept. The kit chooses,
+ * raw value and carries more decimals than the title's is rounded, or one rounded to fewer; the title's decimal mark is kept. The kit chooses,
  * it does not refuse (the never-fail rule), and a rounding that would print different values alike is not applied.
  */
 export function titleDecimals(format, titles, values) {
@@ -843,12 +843,39 @@ export function titleDecimals(format, titles, values) {
   const out = (v) => {
     const s = String(format(v));
     const m = /-?\d+(?:[.,](\d+))?/.exec(s);
-    if (!m || (m[1]?.length ?? 0) <= d || Math.abs(Number(m[0].replace(",", ".")) - Number(v)) > 1e-9) return s;
+    if (!m) return s;
+    const shown = Number(m[0].replace(",", "."));
+    const places = m[1]?.length ?? 0;
+    // More decimals than the title's: only the raw value is rounded. Fewer: only a rounding of the value that lost what
+    // the title states — "France 13 %" under a title giving 12.5 (sealed3-ob-europe-map, Qwen3.5-9B, 2026-11-27).
+    const longer = places > d && Math.abs(shown - Number(v)) <= 1e-9;
+    const shorter = places < d && Math.abs(shown - Number(v)) > 1e-9 && Math.abs(shown - Number(Number(v).toFixed(places))) <= 1e-9;
+    if (!longer && !shorter) return s;
     return `${s.slice(0, m.index)}${Number(v).toFixed(d).replace(".", comma ? "," : ".")}${s.slice(m.index + m[0].length)}`;
   };
   const distinct = (f) => new Set(values.map((v) => f(v))).size;
   // As legibleFormat: a quarter of the values printing alike is too many (a map names a few; its scale reads them all).
   return distinct(out) < distinct(format) * 0.75 ? format : out;
+}
+
+/**
+ * The power of ten the drawn values must be multiplied by to read in the title's unit, or 0. A Qwen line divided data's
+ * per cent column by 100, so the axis and the end labels read 0.2…0.6 under a title giving 28.8 and 57.8 per cent
+ * (sealed3-ur-world-half, video, 2026-11-27); the headline check skips per cent figures, so nothing refused it. Only
+ * a title none of whose figures any value reads at its own scale, and at least one reads at one other, is followed.
+ * Years are not figures.
+ */
+export function titleScale(values, titles) {
+  const finite = values.filter(Number.isFinite);
+  if (!finite.length) return 0;
+  const figures = titles.flatMap((t) => [...String(t).matchAll(/(?<![\p{L}\d.,])(\d+)(?:[.,](\d+))?(?![\p{L}\d])/gu)])
+    .map((m) => ({ n: Number(`${m[1]}.${m[2] ?? 0}`), d: m[2]?.length ?? 0 }))
+    .filter((f) => f.n > 0 && !(f.d === 0 && f.n >= 1700 && f.n <= 2100));
+  if (!figures.length) return 0;
+  const reads = (k) => figures.filter((f) => finite.some((v) => Number((Math.abs(v) * 10 ** k).toFixed(f.d)) === f.n)).length;
+  if (reads(0)) return 0;
+  const best = [-9, -6, -3, -2, -1, 1, 2, 3, 6, 9].map((k) => ({ k, n: reads(k) })).reduce((a, b) => (b.n > a.n ? b : a));
+  return best.n ? best.k : 0;
 }
 
 /**

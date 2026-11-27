@@ -10,7 +10,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, evenDecimals, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, evenDecimals, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals, titleScale } from "./guards.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
 export function frontOf(here) {
@@ -326,7 +326,9 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
     gestures: beat.gestures,
     claim: { entity: front("claimEntity") ?? beat.entity, versus: front("claimVersus"), subject: front("subject"), comparison: front("comparison"), language: front("language"), takeaway: front("takeaway") ?? [beat.title].flat()[0] },
   });
-  const points = crowd.points;
+  const scale = titleScale(crowd.points.map((p) => p.value), [beat.title].flat().map(String));
+  if (scale) console.log(`NOTE — points: no figure of the title reads at the drawn scale and they read at ×${10 ** scale}, so every reading is drawn in the title's unit`);
+  const points = scale ? crowd.points.map((p) => ({ ...p, value: Number.isFinite(p.value) ? p.value * 10 ** scale : p.value })) : crowd.points;
   if (crowd.left.length)
     console.log(`NOTE — a line reads at most ${LINE_SERIES_MAX} series: drew ${[...new Set(points.map((p) => p.series))].join(", ")} and left out ${crowd.left.length} other(s) (${crowd.left.slice(0, 5).join(", ")}${crowd.left.length > 5 ? ", …" : ""}); a series a gesture or the takeaway names is drawn`);
   {
