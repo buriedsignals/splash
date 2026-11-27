@@ -1244,6 +1244,26 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.showCandidates, { slot: "1", need: "1" })).rejects.toThrow(/give family: .*2\. change over time.*0 if/);
   });
 
+  // X (Qwen, sealed3 china-india and france-etats-unis, 2026-11-27): the journalist said "Yes." to a proposal naming a
+  // shown candidate; the student recorded it with the menu line around it, or as the catalogue spells it, and the
+  // refusal said only "record their own words" — "Yes." — a value that never works.
+  it("should record the shown candidate a yes accepted, whatever the student wrote around it", async () => {
+    const tools = await withIntent();
+    await call(tools.showCandidates, { slot: "1", need: "1" });
+    dialogue.lastProposal = "I recommend **Bar and column (static)**: it compares the two values most precisely. Shall we go with it?";
+    dialogue.lastJournalist = "Yes.";
+    await call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column (static) — One value per category, encoded as the LENGTH of a rectangle from a shared baseline." });
+    expect(meta().slots[0].chosen).toBe("Bar and column");
+  });
+
+  it("should name the candidate a yes accepted when the student records another", async () => {
+    const tools = await withIntent();
+    await call(tools.showCandidates, { slot: "1", need: "1" });
+    dialogue.lastProposal = "Shall we go with a pictogram?";
+    dialogue.lastJournalist = "Yes.";
+    await expect(call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" })).rejects.toThrow(/record_slot 1 chosen Pictogram \(isotype\)/);
+  });
+
   it("should answer a family with that family's numbered needs", async () => {
     const tools = await withIntent("How it evolved since 2010.");
     const out = await call(tools.showCandidates, { slot: "1", family: "2" });

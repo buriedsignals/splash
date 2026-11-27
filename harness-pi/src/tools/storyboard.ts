@@ -165,6 +165,14 @@ export function assertJournalistOwns(field: string, value: string, d: Dialogue, 
   );
 }
 
+const shownIncludes = (shown: unknown, value: string) => Array.isArray(shown) && shown.includes(value);
+
+/** The shown candidates a text names, by their name before any parenthesis ("Dumbbell" for "Dumbbell (range plot)"). */
+export function candidatesNamed(text: string, shown: string[]): string[] {
+  const head = (c: string) => c.replace(/\s*\(.*$/, "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return shown.filter((c) => head(c) && new RegExp(`\\b${head(c)}`, "i").test(text));
+}
+
 /** "A, B" or a JSON array the model wrote as a string → the candidate names. */
 export function candidateList(value: string): string[] {
   try {
@@ -817,7 +825,19 @@ export function storyboardTools(
         if (named && named !== value && !type && LOCAL_MENU(named, medium0))
           throw new Error(`the journalist chose ${named}, and this harness draws a ${medium0} in ${named}: record format ${named}. Do not tell them a format is unavailable unless a tool said so.`);
       }
-      if (field === "chosen" && answers.some((a) => sameTreatment(value, a, String(currentSlot(slot)?.medium ?? "chart")))) {
+      // A "Yes." to a proposal that names a shown candidate chooses that candidate, whatever the student wrote around
+      // it; "record their own words" pointed at "Yes.", a value that never works (X, Qwen sealed3, 2026-11-27).
+      if (field === "chosen" && AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim())) {
+        const shown: string[] = Array.isArray(currentSlot(slot)?.candidates) ? currentSlot(slot)!.candidates : [];
+        const proposed = candidatesNamed(dialogue.lastProposal ?? "", shown);
+        const yes = candidatesNamed(value, proposed);
+        if (yes.length === 1) value = yes[0];
+        else if (proposed.length === 1) throw new Error(`the journalist said yes to your proposal, which names ${proposed[0]}: record_slot ${slot} chosen ${proposed[0]}`);
+        else if (proposed.length > 1) throw new Error(`your proposal named ${proposed.join(" and ")}, so "${dialogue.lastJournalist}" chooses neither: ask the journalist "${proposed.join(" or ")}?", end your turn, then record_slot ${slot} chosen with their answer`);
+      }
+      if (field === "chosen" && shownIncludes(currentSlot(slot)?.candidates, value) && AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) && candidatesNamed(dialogue.lastProposal ?? "", [value]).length) {
+        // The candidate the journalist said yes to.
+      } else if (field === "chosen" && answers.some((a) => sameTreatment(value, a, String(currentSlot(slot)?.medium ?? "chart")))) {
         // The journalist named this treatment, in whatever spelling.
       } else if (field === "format" && answers.some((a) => formatCode(a) === value)) {
         // The journalist named this format in their words ("Scrollytelling."); the record is its code.
