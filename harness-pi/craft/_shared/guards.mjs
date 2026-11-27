@@ -1467,6 +1467,30 @@ export function errorText(error) {
  * three-letter code column ("CHN"; "" or "OWID_WRL" for an aggregate). A 12B video ranked "Africa (GCP)" among the
  * next five emitters. Applies only when such a code column exists.
  */
+/**
+ * A bar ranks one value per category: a place named for two years ("France (1980)", "France (2024)") ranks the years
+ * mixed in one column (AF, Qwen sealed3 france-etats-unis, 2026-11-27: Kuwait 2024, Cyprus 1980, France 2024…).
+ */
+export function assertOnePeriodPerName(names) {
+  const years = new Map();
+  for (const name of names) {
+    const m = String(name).match(/^(.*?)[\s,(–-]*\b(1[89]\d\d|20\d\d)\)?\s*$/);
+    if (!m || !m[1].trim()) continue;
+    const place = m[1].trim();
+    years.set(place, [...(years.get(place) ?? []), m[2]]);
+  }
+  const twice = [...years].filter(([, ys]) => new Set(ys).size > 1);
+  // A before and after of two places (France and the United States, 1980 and 2024) is one comparison; the years mix
+  // into a ranking when more places are doubled, or when other places stand beside them once.
+  const once = names.filter((n) => !twice.some(([place]) => String(n).startsWith(place)));
+  if (!twice.length || (twice.length <= 2 && !once.length)) return;
+  const [place, ys] = twice[0];
+  const [first, last] = [...new Set(ys)].sort().filter((_, i, a) => i === 0 || i === a.length - 1);
+  throw new Error(
+    `the rows name ${place} for ${first} and ${last}${twice.length > 1 ? ` (and ${twice.length - 1} other place(s) the same way)` : ""}: a bar ranks one value per category, so both years would rank mixed in one column. In beat.mjs keep the rows of one year — filter them to ${last} — name each row by its place alone, and give ${first} as a note on the place the takeaway names (e.g. "${first}: <value>")`,
+  );
+}
+
 export function assertNoAggregates(names, here) {
   const dataPath = join(here, "data.json");
   if (!existsSync(dataPath)) return;

@@ -23,7 +23,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { GestureColumns } from "./DirectedGestureColumns.tsx";
 import { applyFix, bothHooks, GestureRefusal, labelPrecision, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { composeStatic } from "./gesture-static.mjs";
-import { applyStoryboard, closedScope, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
+import { applyStoryboard, closedScope, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, assertOnePeriodPerName, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const beat = await importBeat(HERE).catch((error) => {
@@ -46,6 +46,7 @@ beat.format = legibleFormat(beat.rows.map((r) => r.value), beat.format);
 assertLegibleLabels(beat.rows.map((r) => r.value), beat.format);
 runCheck(beat);
 assertDrawsClaimColumn(beat.rows.map((r) => r.value), dirname(fileURLToPath(import.meta.url)));
+assertOnePeriodPerName(beat.rows.map((r) => r.name));
 assertNoAggregates(beat.rows.map((r) => r.name), dirname(fileURLToPath(import.meta.url)));
 assertHeadlineNumbersDrawn([beat.title].flat()[0], beat.rows.map((r) => r.value), "bars");
 

@@ -9,6 +9,7 @@ import {
   assertLegibleLabels,
   assertTicksSayTheirValue,
   assertNoAggregates,
+  assertOnePeriodPerName,
   errorText,
   assertFigureMatchesValue,
   figureRefusal,
@@ -1893,4 +1894,37 @@ describe("titleDecimals", () => {
     const f = (v: number) => `${v}`;
     expect(titleDecimals(f, ["Ukraine had the lowest rate in Europe"], values)).toBe(f);
   });
+});
+
+// AF (Qwen, sealed3 france-etats-unis, 2026-11-27): a "before and after" bar beat named every country twice, as
+// "France (1980)" and "France (2024)", and the plate ranked the years mixed in one column of bars.
+describe("assertOnePeriodPerName", () => {
+  it("should refuse a bar plate that names one place for two years", () => {
+    expect(() => assertOnePeriodPerName(["Kuwait (2024)", "France (1980)", "France (2024)"])).toThrow(/France for 1980 and 2024.*keep the rows of one year/);
+  });
+
+  it("should accept a plate that names each place once", () => {
+    expect(() => assertOnePeriodPerName(["France", "United States", "Kuwait"])).not.toThrow();
+  });
+
+  it("should refuse a ranking of many places each drawn for both years", () => {
+    const names = ["Kuwait", "France", "United States", "Cyprus"].flatMap((c) => [`${c} (1980)`, `${c} (2024)`]);
+    expect(() => assertOnePeriodPerName(names)).toThrow(/for 1980 and 2024/);
+  });
+
+  it("should accept a before and after of the same places", () => {
+    expect(() => assertOnePeriodPerName(["France (1980)", "France (2024)", "United States (1980)", "United States (2024)"])).not.toThrow();
+  });
+
+  it("should accept names that carry one year each", () => {
+    expect(() => assertOnePeriodPerName(["Election 2019", "Election 2024"])).not.toThrow();
+  });
+});
+
+describe("the bar kits refuse a place drawn for two years", () => {
+  for (const format of ["static", "web", "video", "scrolly"])
+    it(`should check the ${format} bar plate's names for two periods`, () => {
+      const src = readFileSync(join(import.meta.dir, `../craft/${format}/bar-and-column.gestures/render-beat.mjs`), "utf8");
+      expect(src).toMatch(/assertOnePeriodPerName\(beat\.rows\.map\(\(r\) => r\.name\)\)/);
+    });
 });

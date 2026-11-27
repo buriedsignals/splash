@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { GestureBarWeb } from "./GestureBarWeb.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { HEADROOM, stageWeb } from "./gesture-web.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
@@ -51,6 +51,7 @@ await refusing(HERE, async () => {
   const values = rows.map((r) => r.value);
   const format = (v) => plain(beat.format(v));
   assertDrawsClaimColumn(values, HERE);
+  assertOnePeriodPerName(beat.rows.map((r) => r.name));
   assertNoAggregates(beat.rows.map((r) => r.name), HERE);
   const title = plain([beat.title].flat()[0]);
   assertHeadlineNumbersDrawn(title, values, "bars");

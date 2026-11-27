@@ -19,7 +19,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { GestureBarScrolly } from "./GestureBarScrolly.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { APPLY, driveSource, stageScrolly } from "./gesture-scrolly.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -49,6 +49,7 @@ await refusing(HERE, async () => {
   const values = rows.map((r) => r.value);
   const format = (v) => plain(beat.format(v));
   assertDrawsClaimColumn(values, HERE);
+  assertOnePeriodPerName(beat.rows.map((r) => r.name));
   assertNoAggregates(beat.rows.map((r) => r.name), HERE);
   const titleForms = [beat.title].flat().map(plain);
   assertHeadlineNumbersDrawn(titleForms[0], values, "bars");
