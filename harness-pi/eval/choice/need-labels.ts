@@ -97,6 +97,7 @@ export function dataLine(csv: string): string {
 const GREEDY = process.argv.includes("--greedy");
 // score --think: Qwen reasons before it picks, at Qwen's own thinking sampling (greedy decoding loops in thinking mode).
 const THINK = process.argv.includes("--think");
+let timedOut = 0;
 
 async function ask(
   model: string,
@@ -114,12 +115,21 @@ async function ask(
   // Every arm, not only Qwen: optiq serve starts Gemma 4 in thinking mode, and a 200-token pick then ends inside
   // its reasoning with no answer (0/141 on dev, 2026-11-21).
   body.chat_template_kwargs = { enable_thinking: THINK };
-  const r = await fetch(`http://127.0.0.1:${PORT}/v1/chat/completions`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(300_000),
-  });
+  let r: Response;
+  try {
+    r = await fetch(`http://127.0.0.1:${PORT}/v1/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(300_000),
+    });
+  } catch (e) {
+    // A thinking pick that runs past the deadline has given no answer: a miss, counted, not the end of the pass
+    // (Qwen --think on dev, 2026-11-28, crashed the whole score on one row).
+    if (!THINK || (e as Error).name !== "TimeoutError") throw e;
+    timedOut++;
+    return "";
+  }
   const j = (await r.json()) as {
     choices?: { message: { content: string } }[];
   };
@@ -281,7 +291,7 @@ async function label() {
     appendFileSync(TEACHER_PASS, `${JSON.stringify(r)}\n`);
   }
   for (const c of todo) {
-    const { family, teacher } = passed.get(c.id) as {
+    const { family, teacher } = passed.get(c.id) as unknown as {
       family: string | null;
       teacher: number | null;
     };
@@ -521,6 +531,7 @@ async function score() {
   );
   const hard = rows.filter((r) => r.reviewed).length;
   if (hard) console.log(`  of which settled in review: ${hardRight}/${hard}`);
+  if (timedOut) console.log(`  of which timed out (no answer, scored as a miss): ${timedOut}`);
   console.log(
     "misses (gold->pick):",
     Object.entries(misses).sort((a, b) => b[1] - a[1]),
