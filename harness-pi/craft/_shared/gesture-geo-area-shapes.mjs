@@ -470,6 +470,26 @@ export function seatsBox(cells, keys, pad = 40) {
   return { x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, width: Math.max(...xs) - Math.min(...xs) + 2 * pad, height: Math.max(...ys) - Math.min(...ys) + 2 * pad };
 }
 
+const GRIDS = new Set(["cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram"]);
+
+/**
+ * A shape map's frame at the map's own ratio, no taller than `height`: a world map laid in 900 × 600 filled 394 units
+ * of the height, and the page, whose plot is as tall as the window allows, drew it in less than half its column
+ * (sealed-cm-map-2024, 12B on Osaurus, 2026-11-28). A grid is designed for its frame and keeps it.
+ */
+export function fitFrame(variant, input, width = 900, height = 600) {
+  if (GRIDS.has(variant)) return { width, height };
+  const layout = layoutCells(variant, { ...input, box: { x: 0, y: 0, width, height } });
+  const drawn = layout.cells.map((c) => c.d).filter(Boolean);
+  const xy = (drawn.length ? drawn : layout.land.map((l) => l.d)).flatMap((d) => [...String(d).matchAll(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+  if (!xy.length) return { width, height };
+  const span = (k) => Math.max(...xy.map((p) => p[k])) - Math.min(...xy.map((p) => p[k]));
+  const used = span(1);
+  // A map the height already bounds (a tall country) fills it; only a map the width bounds leaves height over.
+  if (used / height >= span(0) / width) return { width, height };
+  return { width, height: Math.min(height, Math.max(Math.round(width / 3), Math.ceil(used + 0.04 * width))) };
+}
+
 /**
  * The box a close-up frames: the places' seats padded by their own size, not a fixed share of the frame. A fixed 8 %
  * pad (72 px on a 900 px scrolly) was wider than a small country, so Albania alone stood ×1.3 (gx-choropleth, 2026-11-22).

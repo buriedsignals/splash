@@ -9,11 +9,11 @@ import { GestureGeoAreaWeb } from "./GestureGeoAreaWeb.tsx";
 import { stageGeo } from "./gesture-geo-area-static.mjs";
 import { scheduleGeoWeb } from "./gesture-geo-area-web.mjs";
 import { assertZoomFactors, figureWithUnit, readGeoBeat, readShapes, REPAIR } from "./gesture-geo-area-run.mjs";
-import { layoutCells, seatsBox } from "./gesture-geo-area-shapes.mjs";
+import { fitFrame, layoutCells, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
 
-/** The plot's frame in geometry units: a grid is laid wider, a shape map at Europe's own ratio. */
-const FRAME = { width: 900, height: 600 };
+/** The plot's frame in geometry units at most: a shape map takes its own ratio inside it (fitFrame). */
+const PLOT = { width: 900, height: 600 };
 
 const QUESTION = {
   filter: ["Which places does the claim keep?", "The places the claim is about keep their class colour; every other place washes toward the ground. Nothing moves.", "which places keep their ink"],
@@ -25,6 +25,7 @@ export async function renderGeoAreaWeb(here, variant) {
   await refusing(here, async () => {
     const { renderWeb } = await import(chartWeb(here, "scripts", "render-web.mjs"));
     const { beat, rows, points, geo, claim, titles, limits } = await readGeoBeat(here, variant);
+    const FRAME = fitFrame(variant, { rows, shapes: readShapes(here), grid: beat.grid, points }, PLOT.width, PLOT.height);
     const format = (v) => plain(beat.format(v));
     const lang = beat.lang ?? storyLanguage(here) ?? "en";
     const staged = stageGeo({ gestures: beat.gestures, geo, format: "web", claim, repair: REPAIR(), stage: (valid) => {
