@@ -2809,3 +2809,29 @@ Decision (plan 3.3: keep the adapter only if it beats the bare student): **no ad
 keeps ranking the need's rows. What the tune bought on the hard rows (20 → 25) it paid back on easy ones. 176 rows is
 the likely ceiling here; more labels, not more iterations, would be the next lever. Adapters kept off-repo in
 `~/MLXModels/splash/adapters/need-pick-qwen-v{2,3}`.
+
+## Realignment B4 2026-11-28 — Osaurus serving probe
+
+`eval/osaurus-probe.ts` (755a831f7), Osaurus 0.25.31, both students, measured 2026-11-28 with Osaurus otherwise idle.
+Raw JSON was written to the session scratchpad, not kept.
+
+| | gemma-4-12B-it-OptiQ-4bit (`df39c399…`) | Qwen3.5-9B-OptiQ-4bit (`456b7ff1…`) |
+|---|---|---|
+| Shared prefix (~8.4–9k tokens): cold / warm / repeat TTFT | 61.8 s / 1.4 s / 0.6 s | 25.9 s / 0.57 s / 0.65 s |
+| Cached tokens reported on warm / repeat | 8,976 / 8,997 of 9,001 | 8,370 / 8,370 of 8,389 |
+| `tool_choice: "required"`, turn that needs the tool | 10/10 calls | 10/10 calls |
+| `tool_choice: "required"`, turn that needs no tool | 0/10 calls | 0/10 calls |
+| Cold prefill at 8.7k / 25.7k / 53.3k tokens (12B) | 68 s / 201 s / 450 s | — |
+| Cold prefill at 8.1k / 24.4k / 48.8k tokens (Qwen) | — | 34 s / 100 s / 204 s |
+| Process footprint at 8k / 24k / 48k | 14.0 / 15.0 / 14.0 GB | 11.0 / 13.0 / 15.0 GB |
+
+Reading:
+- The prefix cache works on both students: a stable system prompt and tool list are paid once per session, then cost
+  under 1.5 s. This holds only while the prefix stays byte-identical, so the tool list and the system prompt must
+  not change between turns of one session (they do not: `fixedResources`, `customTools` set once in `openSession`).
+- Osaurus does not enforce `"required"`: a turn that needs no tool gets no call. The harness never relies on it; code
+  routes and re-prompts (Tom's rule, code before model). An earlier Qwen probe gave 4/10 on the tool turn; it was
+  re-run with the final probe and gave 10/10.
+- Cold prefill is linear (12B about 120–130 tok/s, Qwen about 240 tok/s). A cold 48k context costs 3.5–7.5 min,
+  which is the reason the fold stays low (1.1) and the cache must stay warm.
+- Memory stays at 14–15 GB at any context size on this machine; the 48k ceiling is time, not memory.
