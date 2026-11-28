@@ -513,9 +513,28 @@ export function sceneOf({ model, state, frame, text }) {
       out.anchors.set(name, { x: Math.max(a, b) + r, y, top: y - r, side: "after", rowY: y, pitch });
     });
   } else if (variant === "slope-slopegraph") {
+    const marked = (nme) => accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme);
+    // Rows that print the same two readings are drawn on one line: one label names them all, the others print none
+    // (sealed3-ur-china-india, Qwen3.5-9B: four rows ran 100 → 100 and only "Monaco" was printed, under a standfirst
+    // that counted four). Three names at most, then how many more, in figures: no word to translate.
+    const lines = new Map();
+    for (const nme of shownRows.filter((x) => !hidden.has(x))) {
+      const key = `${fmt(byName.get(nme).from)}|${fmt(byName.get(nme).to)}`;
+      lines.set(key, [...(lines.get(key) ?? []), nme]);
+    }
+    const under = new Set();
+    const sharedName = new Map();
+    for (const group of lines.values()) {
+      if (group.length < 2) continue;
+      const first = group.find(marked) ?? group[0];
+      const rest = group.filter((x) => x !== first);
+      rest.forEach((x) => under.add(x));
+      sharedName.set(first, [first, ...rest.slice(0, 2)].join(" · ") + (rest.length > 2 ? ` +${rest.length - 2}` : ""));
+    }
+    const nameOf = (nme) => sharedName.get(nme) ?? nme;
     // On a web page (text.namesOutside) the words stand inside the rails, so a narrow window cannot push them out.
     const inside = !!text.web;
-    const labelW = inside ? 8 : Math.min(frame.width * 0.3, Math.max(...model.rows.map((r) => W(`${fmt(r.to)}  ${r.name}`, "annot")), 10) + 12);
+    const labelW = inside ? 8 : Math.min(frame.width * 0.3, Math.max(...model.rows.map((r) => W(`${fmt(r.to)}  ${nameOf(r.name)}`, "annot")), 10) + 12);
     const leftW = inside ? 8 : Math.max(...model.rows.map((r) => W(fmt(r.from), "value")), 10) + 12;
     plot = { x: frame.x + leftW, y: frame.y + lead("axis") + 8, width: Math.max(80, frame.width - leftW - labelW), height: frame.height - lead("axis") - 16 };
     pos = (v) => plot.y + plot.height - ((v - lo) / (hi - lo)) * plot.height;
@@ -541,12 +560,11 @@ export function sceneOf({ model, state, frame, text }) {
     // A rail holds as many end labels as its height: the rows a gesture marks first, then the extremes inward. A
     // line past that is drawn without its labels (never a label printed over another).
     const room = Math.max(1, Math.floor(plot.height / lh));
-    const byChange = [...shownRows.filter((nme) => !hidden.has(nme))].sort((p, q) => byName.get(q).change - byName.get(p).change);
-    const priority = [...new Set([...shownRows.filter((nme) => !hidden.has(nme) && (accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme))), ...byChange.flatMap((nme, k) => [nme, byChange[byChange.length - 1 - k]])])];
+    const byChange = [...shownRows.filter((nme) => !hidden.has(nme) && !under.has(nme))].sort((p, q) => byName.get(q).change - byName.get(p).change);
+    const priority = [...new Set([...shownRows.filter((nme) => !hidden.has(nme) && !under.has(nme) && (accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme))), ...byChange.flatMap((nme, k) => [nme, byChange[byChange.length - 1 - k]])])];
     // A label a reader matches by place sits by its own point: an unmarked row whose label the dodge pushes more
     // than a line away is drawn without its labels (sealed2-fr-world-halved: nine 1950 ends crowded between 5.6 and
     // 7.3 pushed "4.85" 50 px under World's point). The row pushed furthest goes first, then the dodge runs again.
-    const marked = (nme) => accent.has(nme) || rings.has(nme) || state.compares.some((c) => c.subject === nme || c.other === nme);
     // Inside the rails a label stands off its point on the side its own line leaves free: above a falling line's first
     // end, below its last (sealed2-fr-world-halved: lifted above the 2023 ends, "4.06 Africa" sat across its own line).
     const offOf = (nme, end) => {
@@ -581,7 +599,7 @@ export function sceneOf({ model, state, frame, text }) {
       // A ringed end's label clears the ring (r 9) as well as the point.
       const gap = rings.has(name) ? 13 : 8;
       add({ id: `v0-${name}`, kind: "text", x: inside ? xa + 8 : xa - 8, y: leftY.get(name) ?? ya + offOf(name, 0), text: fmt(row.from), anchor: inside ? "start" : "end", reg: "value", role: accent.has(name) ? "accent" : "muted", o: labelled ? o : 0 });
-      add({ id: `name-${name}`, kind: "text", x: inside ? xb - gap : xb + gap, y: rightY.get(name) ?? yb + offOf(name, 1), text: `${fmt(row.to)}  ${name}`, anchor: inside ? "end" : "start", reg: "annot", role: accent.has(name) ? "accent" : strong ? "ink" : "muted", bold: strong, o: labelled ? o : 0 });
+      add({ id: `name-${name}`, kind: "text", x: inside ? xb - gap : xb + gap, y: rightY.get(name) ?? yb + offOf(name, 1), text: `${fmt(row.to)}  ${nameOf(name)}`, anchor: inside ? "end" : "start", reg: "annot", role: accent.has(name) ? "accent" : strong ? "ink" : "muted", bold: strong, o: labelled ? o : 0 });
       if (rings.has(name)) add({ id: `ring-${name}`, kind: "circle", cx: xb, cy: yb, r: 9, o, role: "ink", stroke: true });
       out.anchors.set(name, { x: (xa + xb) / 2, y: (ya + yb) / 2, top: Math.min(ya, yb), side: "above", rowY: (ya + yb) / 2 });
     });
