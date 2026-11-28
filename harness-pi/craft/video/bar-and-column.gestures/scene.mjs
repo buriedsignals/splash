@@ -160,6 +160,8 @@ export function sceneAt(props, frame) {
     source: f("source"),
     x0,
     rows,
+    // A break between two drawn rows marks rows left out there only while every row still holds its own slot.
+    inOrder: props.rows.every((_, i) => Math.abs(f(`slot${i}`) - i) < 0.01),
     copies,
     brackets,
     rules,

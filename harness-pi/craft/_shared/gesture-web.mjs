@@ -373,11 +373,11 @@ export function stageWeb({ gestures, rows, claim, format = String, capacity = CA
     try {
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "web", claim, hooks: { refuse: bothHooks(valueLabelEcho(rows), labelPrecision(rows, (v) => String(format(v)))) } });
       assertWebMapping(valid, controls);
-      const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
+      const { drawn, rest, breaks } = selectRows({ rows, gestures: valid, entities, capacity });
       const scheduled = scheduleWeb({ gestures: valid, rows: drawn, rest, format, entities, ownShares: ownSharesOf(rows, claim) });
       const subject = scheduled.resting.accent[0] ?? entities.find((e) => drawn.some((r) => r.name === e)) ?? drawn[0].name;
       const interaction = interactionPlan({ scheduled, rows: drawn, rest, subject });
-      return { gestures: list, valid, drawn, rest, scheduled, interaction, subject, repairs };
+      return { gestures: list, valid, drawn, rest, breaks, scheduled, interaction, subject, repairs };
     } catch (error) {
       if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });

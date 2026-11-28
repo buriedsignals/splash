@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, breaksOf, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 import { countWordsIn } from "./number-words.mjs";
 
@@ -43,7 +43,7 @@ export function selectRows({ rows, gestures, entities = [], capacity = CAPACITY 
     }
   }
   const left = rows.filter((r) => !drawn.includes(r));
-  return { drawn, rest: { count: left.length, sum: left.reduce((s, r) => s + r.value, 0) } };
+  return { drawn, rest: { count: left.length, sum: left.reduce((s, r) => s + r.value, 0) }, breaks: breaksOf(rows, drawn) };
 }
 
 const prefixSums = (values) => {
@@ -472,11 +472,11 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
   for (let step = 0; ; step++) {
     try {
       const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
-      const { drawn, rest } = selectRows({ rows, gestures: valid, entities, capacity });
+      const { drawn, rest, breaks } = selectRows({ rows, gestures: valid, entities, capacity });
       const shares = ownSharesOf(rows, claim ?? {});
       const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest, shares });
       const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")), shares });
-      return { gestures: list, valid, drawn, rest, scheduled, cards, repairs };
+      return { gestures: list, valid, drawn, rest, breaks, scheduled, cards, repairs };
     } catch (error) {
       if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });
@@ -540,6 +540,7 @@ export function applyGestureState(root, state, context) {
       stage,
       svg: q('[data-part="field"]'),
       baseline: q('[data-part="baseline"]'),
+      breaks: (data.breaks ?? []).map((b) => ({ ...b, line: q(`[data-break-at="${b.at}"]`) })).filter((b) => b.line),
       rest: q('[data-part="rest"]'),
       rows,
       plan,
@@ -622,6 +623,12 @@ export function applyGestureState(root, state, context) {
     else place(r.value, b + 6, y, "translateY(-50%)", alpha[i]);
   });
   if (c.rest) place(c.rest, x0, slotY(n), "translateY(-50%)", c.data.reveal ? clamp(state.ink) : 1);
+  // Rows left out between two drawn rows: a dotted break at their slot boundary, while every row holds its own slot.
+  const inOrder = c.rows.every((_, i) => Math.abs(state[`slot${i}`] - i) < 0.01);
+  for (const b of c.breaks) {
+    const y = Math.max(top + b.at * pitch, 1);
+    set(b.line, { x1: 0, x2: SW, y1: y, y2: y, opacity: inOrder ? (c.data.reveal ? clamp(state.ink) : 1) : 0 });
+  }
 
   let column = x1 + c.valueW + 6 + gap;
   c.plan.forEach((p, j) => {

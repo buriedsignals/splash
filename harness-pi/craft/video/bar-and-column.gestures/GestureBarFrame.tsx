@@ -46,6 +46,9 @@ export type GestureBarFrameProps = {
   layout: {
     plotTop: number;
     plotBottom: number;
+    pitch: number;
+    /** Where the drawn rows skip rows of the full list: a dotted break across the frame before row `at`. */
+    breaks?: { at: number; skipped: number }[];
     barH: number;
     gap: number;
     tick: number;
@@ -150,6 +153,19 @@ export function GestureBarFrame(
             />
           );
         })}
+        {(scene.inOrder ? (L.breaks ?? []) : []).map((b) => (
+          <line
+            key={`break${b.at}`}
+            data-break={b.skipped}
+            x1={L.content.left}
+            x2={L.content.right}
+            y1={L.plotTop + b.at * L.pitch}
+            y2={L.plotTop + b.at * L.pitch}
+            stroke={colours.text.axis}
+            strokeWidth={props.strokes.grid}
+            strokeDasharray={`${props.strokes.grid * 2} ${props.strokes.grid * 5}`}
+          />
+        ))}
         {props.scope ? (
           <Text line={props.scope} register={r.axis} fill={colours.text.axis} />
         ) : null}

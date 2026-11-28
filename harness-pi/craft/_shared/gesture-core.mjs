@@ -115,6 +115,25 @@ export function fillRows({ rows, keep, capacity }) {
     .map(({ r }) => r);
 }
 
+/**
+ * Where a window of the rows skips some: one { at, skipped } per drawn row with rows of the full list left out just
+ * before it (at 0 when the window starts below the list's first row). Two windows of six, around Japan (20th) and
+ * India, were drawn as one run with no break: it read as one ranking, Japan at its top (sealed3-ur-world-map,
+ * Qwen3.5-9B, web, 2026-11-27).
+ */
+export function breaksOf(rows, drawn) {
+  const index = new Map(rows.map((r, i) => [r, i]));
+  const out = [];
+  let last = -1;
+  drawn.forEach((r, at) => {
+    const i = index.get(r);
+    if (i === undefined) return;
+    if (i > last + 1) out.push({ at, skipped: i - last - 1 });
+    last = i;
+  });
+  return out;
+}
+
 export function countsPlaces(text, n) {
   const before = String(text).slice(Math.max(0, n.index - 12), n.index);
   const after = String(text).slice(n.index + n.raw.length, n.index + n.raw.length + 40);

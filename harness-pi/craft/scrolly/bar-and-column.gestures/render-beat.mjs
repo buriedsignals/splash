@@ -80,7 +80,7 @@ await refusing(HERE, async () => {
     throw new Error(`${error.message}${hint}`);
   }
   for (const r of staged.repairs) console.log(`REPAIRED gestures: ${r.field} → ${JSON.stringify(r.fix)}`);
-  const { valid, drawn, rest, scheduled, cards } = staged;
+  const { valid, drawn, rest, breaks, scheduled, cards } = staged;
   // Only the drawn bars carry a printed value: their labels must read apart (the remainder is stated, not printed).
   beat.format = legibleFormat(drawn.map((r) => r.value), beat.format);
   assertLegibleLabels(drawn.map((r) => r.value), beat.format);
@@ -156,6 +156,7 @@ await refusing(HERE, async () => {
             plan,
             notes,
             still,
+            breaks,
             unit,
             alt,
             regs,

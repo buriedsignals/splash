@@ -123,6 +123,7 @@ export function GestureBarWeb({
   restLabel,
   restNotes,
   restLine,
+  breaks = [],
   gutterPx,
   wrapNames,
   title,
@@ -151,6 +152,8 @@ export function GestureBarWeb({
   restLabel: string;
   restNotes: string[];
   restLine: string | null;
+  /** Where the drawn rows skip rows of the full list: a dashed break across the plot before row `at`. */
+  breaks?: { at: number; skipped: number }[];
   gutterPx: number;
   wrapNames: boolean;
   title: string;
@@ -232,6 +235,8 @@ export function GestureBarWeb({
     top: number;
     /** Where a row's hit point sits when it is not on its own band (a segment of a stacked bar). */
     hitAt: Map<string, { cx: number; cy: number }>;
+    /** The rows sit in the list's own order, so a break between two of them still falls where rows were left out. */
+    inOrder: boolean;
   };
 
   const rowTop = (slot: number) => slot * ROW + (ROW - barH) / 2;
@@ -309,6 +314,7 @@ export function GestureBarWeb({
       asked: shown,
       hitAt: new Map(),
       top,
+      inOrder: order === names,
     };
   }
 
@@ -532,6 +538,20 @@ export function GestureBarWeb({
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
+        {(p.inOrder ? breaks : []).map((b) => (
+          <line
+            key={`break${b.at}`}
+            data-break={b.skipped}
+            x1={0}
+            x2={W}
+            y1={Math.max(b.at * ROW, 1)}
+            y2={Math.max(b.at * ROW, 1)}
+            stroke={labelInk}
+            strokeWidth={1}
+            strokeDasharray="2 4"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
         {p.rules.map((u, i) => (
           <line
             key={`rule${i}`}

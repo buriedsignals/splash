@@ -22,7 +22,7 @@ import { frameInsetFor, sizeFor } from "#shared/chart-video/sizes.mjs";
 import { EYEBROW_TO_DISPLAY, registerOf } from "#shared/design-base/register.mjs";
 import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
-import { fillRows, keptRows } from "./gesture-core.mjs";
+import { breaksOf, fillRows, keptRows } from "./gesture-core.mjs";
 import { countedTexts, EVENTS, scheduleVideo, valueText } from "./gesture-video.mjs";
 import { GESTURE_VIDEO_TIMING } from "./timing-contract.ts";
 
@@ -284,6 +284,7 @@ export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entitie
         valueLeft,
         span: Math.max(span, 0.1 * content.width),
         pitch,
+        breaks: breaksOf(allRows, drawn),
         barTop,
         barH,
         nameDy,
@@ -388,6 +389,6 @@ export function buildGestureVideo({ id, chosen, rows: allRows, gestures, entitie
     id,
     direction,
     props,
-    report: { mode: built.mode, notesInCaption: built.notesInCaption, drawn: built.drawn.length, of: allRows.length, pitch: built.layout.pitch.toFixed(1), span: Math.round(built.layout.span), titleLines: titleCard.title.length },
+    report: { mode: built.mode, notesInCaption: built.notesInCaption, drawn: built.drawn.length, of: allRows.length, pitch: built.layout.pitch.toFixed(1), span: Math.round(built.layout.span), titleLines: titleCard.title.length, breaks: built.layout.breaks },
   };
 }

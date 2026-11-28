@@ -124,6 +124,7 @@ await refusing(HERE, async () => {
   console.log(`direction ${label}`);
   for (const d of direction.decisions ?? []) console.log(`  ${d.register.padEnd(8)} ${d.role.padEnd(15)} -> ${d.family}`);
   console.log(`  names ${report.mode} · notes ${report.notesInCaption ? "on caption lines" : "on their rows"} · ${report.drawn} of ${report.of} rows · row pitch ${report.pitch} · bars ${report.span}px · title on ${report.titleLines} line(s)`);
+  if (report.breaks.length) console.log(`  breaks: ${report.breaks.map((b) => `${b.skipped} rows left out before drawn row ${b.at + 1}`).join(" · ")}`);
   console.log(`  gestures: ${props.plan.map((p) => `${p.event} ${p.do}${p.marks.length ? ` ${p.marks.join(", ")}` : ""}`).join(" · ")}`);
 
   const { GestureBarFrame } = await import("./GestureBarFrame.tsx");

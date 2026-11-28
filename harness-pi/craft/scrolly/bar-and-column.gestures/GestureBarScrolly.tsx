@@ -45,6 +45,7 @@ export function GestureBarScrolly({
   rank,
   reveal,
   rest,
+  breaks = [],
   plan,
   notes,
   still,
@@ -63,6 +64,8 @@ export function GestureBarScrolly({
   rank: number[];
   reveal: boolean;
   rest: string | null;
+  /** Where the drawn rows skip rows of the full list: a dotted break before drawn row `at`. */
+  breaks?: { at: number; skipped: number }[];
   plan: PlanItem[];
   /** per gesture, the note its card's header reads ("" for none) */
   notes: string[];
@@ -121,6 +124,7 @@ export function GestureBarScrolly({
           seen: seen[i],
         })),
         reveal,
+        breaks,
         plan: plan.map(({ label: _label, ...p }) => p),
         colours: { ink: inkOnGround, accent: accentInk },
       })}
@@ -186,8 +190,14 @@ export function GestureBarScrolly({
               columnGap: "12px",
             }}
           >
-            {still.order.map((i) => {
+            {still.order.map((i, at) => {
               const r = rows[i];
+              const broken =
+                still.order.every((o, k) => o === k) &&
+                breaks.some((b) => b.at === at);
+              const cut: CSSProperties = broken
+                ? { borderTop: `1px dotted ${mutedInk}` }
+                : {};
               const strong = still.accent[i];
               const colour = strong ? accentInk : inkOnGround;
               const from = pct(Math.min(0, r.value));
@@ -202,6 +212,11 @@ export function GestureBarScrolly({
                       fontWeight: strong ? 700 : regs.annot.fontWeight,
                       textAlign: "right",
                       opacity: still.back[i] ? 0.4 : 1,
+                      alignSelf: "stretch",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      ...cut,
                     }}
                   >
                     {r.name}
@@ -211,6 +226,7 @@ export function GestureBarScrolly({
                       position: "relative",
                       height: "100%",
                       opacity: still.back[i] ? 0.4 : 1,
+                      ...cut,
                     }}
                   >
                     <span
@@ -328,6 +344,17 @@ export function GestureBarScrolly({
             </g>
           ))}
           <line data-part="baseline" stroke={mutedInk} strokeWidth={1} />
+          {breaks.map((b) => (
+            <line
+              key={`break${b.at}`}
+              data-break-at={b.at}
+              data-break={b.skipped}
+              stroke={mutedInk}
+              strokeWidth={1}
+              strokeDasharray="2 4"
+              opacity={0}
+            />
+          ))}
           {plan.map((p) =>
             p.do === "compare" ? (
               <g key={p.k}>
