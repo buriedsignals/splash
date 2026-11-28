@@ -6,6 +6,7 @@ import {
   openForReview,
   settledNeed,
   needPrompt,
+  isValid,
   sftRows,
   splitOf,
 } from "../eval/choice/need-labels.ts";
@@ -62,6 +63,18 @@ describe("need-pick SFT rows", () => {
   it("should drop a label outside the row's family", () => {
     const { train, valid } = sftRows([row("a", "train", 999)]);
     expect(train.length + valid.length).toBe(0);
+  });
+
+  // 2026-11-28: one dataset in five held 10 valid rows, too few to pick a checkpoint by, so the checkpoint was picked
+  // on dev and dev stopped being held out. Valid is now big enough to pick on, and score reads the same rows.
+  const datasets = Array.from({ length: 40 }, (_, i) => `ds-${i}`);
+  it("should hold out about a quarter of the train datasets for checkpoint selection", () => {
+    expect(datasets.filter(isValid).length).toBeGreaterThanOrEqual(9);
+  });
+
+  it("should put a held-out dataset's rows in valid", () => {
+    const d = datasets.find(isValid)!;
+    expect(sftRows([row(d, "train", FAMILIES.distribution[0])]).valid.length).toBe(1);
   });
 });
 

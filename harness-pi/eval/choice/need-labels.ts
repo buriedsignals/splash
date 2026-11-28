@@ -434,9 +434,17 @@ form{border-top:1px solid #ccc;padding:12px 0}button{display:block;width:100%;te
 }
 
 /**
+ * A train-split dataset held out of training to pick the checkpoint by (`score --split valid`), by a second hash byte.
+ * One in five held 10 rows on 2026-11-28, too few to pick on, so the pick fell to dev; one in four holds about 50.
+ */
+export function isValid(dataset: string): boolean {
+  return createHash("sha256").update(dataset).digest()[1] % 4 === 0;
+}
+
+/**
  * The adapter's data, in mlx-lm chat format: the exact prompt the probe and the narrow call send, the in-family pick as
- * the answer. train.jsonl and valid.jsonl come from the train split only (valid = one dataset in five, by a second hash
- * byte), so the dev split stays unseen by training and by checkpoint selection, and 3.3 scores on it.
+ * the answer. train.jsonl and valid.jsonl come from the train split only (valid: see isValid), so the dev split stays
+ * unseen by training and by checkpoint selection, and 3.3 scores on it.
  */
 export function sftRows(
   rows: {
@@ -458,7 +466,7 @@ export function sftRows(
         { role: "assistant", content: JSON.stringify({ pick: k }) },
       ],
     });
-    (createHash("sha256").update(r.dataset).digest()[1] % 5 === 0
+    (isValid(r.dataset)
       ? out.valid
       : out.train
     ).push(line);
@@ -491,7 +499,11 @@ async function score() {
       ? read(LABELS)
           .filter((r) => r.split === split && r.review && r.written)
           .map((r) => ({ ...r, label: r.written }))
-      : finalLabels().filter((r) => r.split === split && (!process.argv.includes("--hard") || r.reviewed));
+      : finalLabels().filter(
+          (r) =>
+            (split === "valid" ? r.split === "train" && isValid(r.dataset) : r.split === split) &&
+            (!process.argv.includes("--hard") || r.reviewed),
+        );
   let right = 0;
   let hardRight = 0;
   const misses: Record<string, number> = {};
