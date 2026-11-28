@@ -40,3 +40,29 @@ export function assertUnitBase(takeaway, unit, values) {
     }
   }
 }
+
+const DENOMINATOR = String.raw`\s+(?:live\s+|[\p{L}-]+\s+)?(?:births?|people|persons|inhabitants|residents|population|children|women|men|naissances|habitants|personnes|enfants|Geburten|Einwohner)\b`;
+
+/**
+ * Refuses a text that counts the rate on another base than the beat's unit: Qwen's unit was "per cent" and its alt read
+ * "rate of deaths under five per thousand births" (sealed-cm-map-2024 seeded, 2026-11-28), a tenth of the rate drawn,
+ * read aloud to whoever cannot see the map. `texts` is [field, text] pairs; `percent` is a format that prints %.
+ */
+export function assertTextsBase(texts, unit, percent = false) {
+  const named = basesIn(String(unit ?? ""));
+  const own = named.length ? named : percent ? [100] : [];
+  if (!own.length) return;
+  const ownName = BASES.find(([b]) => b === own[0])[1];
+  for (const [field, text] of texts) {
+    for (const t of [text].flat().filter((x) => typeof x === "string")) {
+      for (const [base, name, src] of BASES) {
+        if (own.includes(base) || base === 100) continue;
+        const m = t.match(new RegExp(String.raw`(?:${src})${DENOMINATOR}`, "iu"));
+        if (m)
+          throw new Error(
+            `${field} reads "${m[0].trim()}", but the beat's unit is ${ownName} and so are the values drawn: read ${name}, the drawn values say a rate ${base / own[0]} times smaller than it is. A value that works: say ${ownName} in ${field}, as the unit does`,
+          );
+      }
+    }
+  }
+}

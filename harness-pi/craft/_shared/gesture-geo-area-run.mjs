@@ -11,6 +11,7 @@ import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { rowsOnMap } from "./world-codes.mjs";
+import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 
@@ -222,6 +223,7 @@ export async function readGeoBeat(here, variant) {
   assertHeadlineNumbersDrawn(titles[0], readings, what, undefined, { percent });
   // The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3).
   beat.alt = assertAltsDrawn(beat.alt, readings, what, values, percent, undefined, held);
+  assertTextsBase([["alt", beat.alt], ["title", titles], ["limits", beat.limits], ["reading", beat.reading]], beat.unit, percent);
 
   const front = storyFront(here);
   const claim = {
