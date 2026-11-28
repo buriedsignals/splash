@@ -931,15 +931,17 @@ export function storyboardTools(
         familyRead.delete(slot);
         familyMisses.delete(slot);
       }
-      // The local map kits carry Europe and its neighbours only: a map of Burundi and the Gulf states reached the craft
-      // stage and failed there after 70 minutes (sealed-itu-online-extremes, Qwen3.5-9B, 2026-11-24).
+      // A place no local map draws (a territory without its own country shape) failed at the craft stage after 70
+      // minutes (sealed-itu-online-extremes, Qwen3.5-9B, 2026-11-24). The kits carry the world's countries since
+      // 2026-11-28; the limits the journalist wrote for the map are theirs to restate for the chart, never carried.
       let offMap = "";
       if (field === "medium" && String(value).toLowerCase() === "map") {
         const m = parseStoryboard(readFileSync(path, "utf8")).meta as unknown as Record<string, unknown>;
         const off = offMapPlaces(bases.storyDir, [m.takeaway, m.subject, m.comparison, currentSlot(slot)?.proves].map((t) => String(t ?? "")));
         if (off.length) {
           fields.medium = "chart";
-          offMap = `this local harness's maps draw Europe and its neighbours only, and ${off.slice(0, 4).join(", ")}${off.length > 4 ? ` and ${off.length - 4} more` : ""} are not on them: recorded medium chart instead. In your next message, tell the journalist in one sentence that the map cannot be drawn here and the slot is a chart. `;
+          const mapLimits = /\b(maps?|borders?|boundar(y|ies)|shades?|tints?|colou?rs?|cartes?|frontières?|teintes?)\b/i.test(String(m.limits ?? ""));
+          offMap = `this local harness's maps draw each country by its own shape, and ${off.slice(0, 4).join(", ")}${off.length > 4 ? ` and ${off.length - 4} more` : ""} have none: recorded medium chart instead. In your next message, tell the journalist in one sentence that the map cannot be drawn here and the slot is a chart.${mapLimits ? " Their limits speak of the map: in the same message, ask how that limit reads on a chart, and record their answer as limits." : ""} `;
         }
       }
       await mutateStoryboard(path, { slot: { id: slot, fields } });

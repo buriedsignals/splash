@@ -1428,23 +1428,41 @@ describe("candidates from the reader's need", () => {
 });
 
 describe("a map medium for places no local map draws", () => {
-  // sealed-itu-online-extremes, Qwen3.5-9B (2026-11-24): a map was recorded for Burundi and the Gulf states, and the
-  // craft stage spent 70 minutes on bubble-map kits that carry Europe and its neighbours only.
+  // sealed-itu-online-extremes, Qwen3.5-9B (2026-11-24): a map was recorded for places no kit drew, and the craft stage
+  // spent 70 minutes on them. Since 2026-11-28 the kits carry the world's countries; a territory with no shape of its
+  // own (Tokelau, Mayotte) is still off them.
   const world = async (takeaway: string) => {
     writeFileSync(
       join(bases.storyDir, "source", "data.csv"),
-      "entity,code,year,share\nBurundi,BDI,2024,8.6\nBahrain,BHR,2024,100\nFrance,FRA,2024,87\nGermany,DEU,2024,93\n",
+      "entity,code,year,share\nBurundi,BDI,2024,8.6\nBahrain,BHR,2024,100\nFrance,FRA,2024,87\nGermany,DEU,2024,93\nTokelau,TKL,2024,40\nMayotte,MYT,2024,60\n",
     );
     dialogue.lastJournalist = takeaway;
     await call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: takeaway });
   };
 
   it("should record a chart and name the places the maps do not carry", async () => {
-    await world("In 2024 the share online ranged from 8.6 per cent in Burundi to 100 per cent in Bahrain.");
+    await world("In 2024 the share online ranged from 40 per cent in Tokelau to 60 per cent in Mayotte.");
     dialogue.lastJournalist = "A map.";
     const out = await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "medium", value: "map" });
-    expect(meta().slots[0].medium).toBe("chart");
-    expect(out.content[0].text).toMatch(/maps draw Europe and its neighbours only.*Burundi, Bahrain.*recorded medium chart instead.*tell the journalist/);
+    expect([meta().slots[0].medium, out.content[0].text]).toEqual(["chart", expect.stringMatching(/Tokelau, Mayotte have none.*recorded medium chart instead.*tell the journalist/)]);
+  });
+
+  it("should record the map for countries outside Europe", async () => {
+    await world("In 2024 the share online ranged from 8.6 per cent in Burundi to 100 per cent in Bahrain.");
+    dialogue.lastJournalist = "A map.";
+    await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "medium", value: "map" });
+    expect(meta().slots[0].medium).toBe("map");
+  });
+
+  // The audit of 2026-11-27 (AN): "a border between two shades can be a border between two definitions" was printed
+  // on the bar chart that replaced the map.
+  it("should ask the journalist to restate limits written for the map", async () => {
+    await world("In 2024 the share online ranged from 40 per cent in Tokelau to 60 per cent in Mayotte.");
+    const { mutateStoryboard } = await import("../../skills/storyboard/scripts/storyboard.mjs");
+    await mutateStoryboard(join(bases.storyDir, "STORYBOARD.md"), { topLevel: { limits: "A border between two shades can be a border between two definitions." } });
+    dialogue.lastJournalist = "A map.";
+    const out = await call(storyboardTools(bases, dialogue).recordSlot, { slot: "1", field: "medium", value: "map" });
+    expect(out.content[0].text).toMatch(/limits speak of the map.*ask how that limit reads on a chart/);
   });
 
   it("should record the map when every place the takeaway names is on the maps", async () => {
