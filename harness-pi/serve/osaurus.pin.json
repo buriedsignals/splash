@@ -1,0 +1,7 @@
+{
+  "osaurus": "0.25.31",
+  "weights": {
+    "gemma-4-12b-it-optiq-4bit": "df39c399f8a28621",
+    "qwen3.5-9b-optiq-4bit": "456b7ff1b76c0d2f"
+  }
+}

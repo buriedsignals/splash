@@ -14,9 +14,10 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { routeOf } from "../src/pi.ts";
+import { ARMS, routeOf } from "../src/pi.ts";
 import { createRunRoot, stageStory } from "../src/run-root.ts";
 import { mapKeyMissing } from "../src/tools/run.ts";
+import { runVersions } from "./osaurus-versions.ts";
 import { scoreRun } from "./score.ts";
 
 const CHECKOUT = resolve(import.meta.dirname, "..", "..");
@@ -76,6 +77,9 @@ export async function evaluate(story: string, arm: string, out: string, variant 
   // SPLASH_SHEET_DIR: sheets kept outside the tree, e.g. a craft-only sheet completed with the delivery answers.
   const sheet = join(process.env.SPLASH_SHEET_DIR ?? join(CHECKOUT, "harness-pi", "eval", "sheets"), `${story}${variant ? `.${variant}` : ""}.json`);
   const t0 = Date.now();
+  // Osaurus runs record the app and weights they measured; a run past the pin is not comparable with the baseline.
+  const pinned = runVersions(ARMS[arm]?.id, routeOf(arm));
+  if (pinned?.drift.length) console.error(`[run-eval] versions moved since serve/osaurus.pin.json: ${pinned.drift.join("; ")}`);
   if (seed) {
     await createRunRoot({ checkout: CHECKOUT, dir: root });
     await stageStory({ root, checkout: CHECKOUT, slug: story });
@@ -137,6 +141,7 @@ export async function evaluate(story: string, arm: string, out: string, variant 
   const line = {
     arm,
     route: routeOf(arm),
+    ...(pinned ? { osaurus: pinned } : {}),
     tag,
     wallSeconds: Math.round((Date.now() - t0) / 1000),
     report: report.trim().slice(0, 400),
