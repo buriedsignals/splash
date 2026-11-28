@@ -37,6 +37,7 @@ import { cameraFields, validateScrollyPlan, zoomShiftFor } from "#shared/map-bea
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { choroplethPlan, ISO, LAYER, LEVEL } from "./plan.mjs";
 import { computeSeats } from "./seats.mjs";
+import { keepDrawnRows } from "./world-codes.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
@@ -86,6 +87,7 @@ await refusing(HERE, async () => {
   // ── THE JOIN, loud: every row an ISO alpha-3 code the shapes carry and MapTiler keys on ──────────
   const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
   const shapeIsos = new Set(geo.features.map((f) => f.properties.iso));
+  keepDrawnRows(beat, shapeIsos);
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value } per country of the study set (see CONTRACT.md)");
   const seen = new Set();
   const badJoin = [];
@@ -98,7 +100,7 @@ await refusing(HERE, async () => {
     if (row.value !== null && row.value !== undefined && typeof row.value !== "number") throw new Error(`rows: ${row.iso}'s value is ${JSON.stringify(row.value)}: a number, or null for a country the source does not report`);
   }
   if (badJoin.length)
-    throw new Error(`these rows match no country on the map: ${badJoin.join(", ")}. iso must be an ISO 3166 alpha-3 code of a European or neighbouring country (resolve names with countries.mjs); this kit cannot draw anywhere else`);
+    throw new Error(`these rows match no country on the map: ${badJoin.join(", ")}. iso must be the ISO 3166 alpha-3 code of a country the map holds (resolve names with iso3Of from ./countries.mjs)`);
   const withValue = beat.rows.filter((r) => r.value !== null && r.value !== undefined);
   assertNumbers(withValue.map((r) => [r.iso, r.value]));
   const ISO2 = Object.fromEntries(beat.rows.map((r) => [r.iso, ISO3_TO_ISO2[r.iso]]));

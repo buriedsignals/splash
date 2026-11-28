@@ -8,6 +8,7 @@
 // countries keyed by ISO 3166 alpha-3 (`iso`), and the bake's bounds are fixed on them. A story about
 // another part of the world cannot be drawn with this kit, and the join says so.
 
+import { keepDrawnRows } from "./world-codes.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ticks } from "d3-array";
@@ -205,6 +206,7 @@ function derivedBreaks(values) {
 export function loadSubject(beat, dir) {
   const geo = JSON.parse(readFileSync(join(dir, SHAPES_FILE), "utf8"));
   const known = new Set(geo.features.map((f) => f.properties.iso).filter((iso) => iso !== "-99"));
+  keepDrawnRows(beat, known);
 
   const seen = new Set();
   for (const r of beat.rows) {
@@ -222,9 +224,7 @@ export function loadSubject(beat, dir) {
   if (unmatched.length)
     throw new Error(
       `the join fails: ${unmatched.join(", ")} match${unmatched.length === 1 ? "es" : ""} no frozen ` +
-        `shape. This kit's shapes are Europe and its neighbours only, keyed by ISO alpha-3: ` +
-        `${[...known].sort().join(" ")}. Fix the code (Kosovo and Northern Cyprus have no code here), ` +
-        `or leave out rows outside Europe and say so in the standfirst.`,
+        `shape: the map's countries are keyed by ISO alpha-3 (FRA, DEU…); resolve names with iso3Of from ./countries.mjs.`,
     );
 
   const label = (iso) => beat.rows.find((r) => r.iso === iso)?.name ?? geo.features.find((f) => f.properties.iso === iso)?.properties.name ?? iso;

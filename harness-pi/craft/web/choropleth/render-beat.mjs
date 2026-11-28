@@ -20,6 +20,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { guardColour } from "#shared/design-base/compose.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
+import { keepDrawnRows } from "./world-codes.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNumbers } from "./guards.mjs";
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
@@ -64,6 +65,7 @@ await refusing(HERE, async () => {
   const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
   const featureOf = new Map(geo.features.map((f) => [f.properties.iso, f]));
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value } per country of the study set (see CONTRACT.md)");
+  keepDrawnRows(beat, new Set(featureOf.keys()));
   const seen = new Set();
   const badJoin = [];
   for (const row of beat.rows) {
@@ -74,7 +76,7 @@ await refusing(HERE, async () => {
     if (!String(row.name ?? "").trim()) throw new Error(`rows: ${row.iso} has no name`);
   }
   if (badJoin.length)
-    throw new Error(`these rows match no country on the map: ${badJoin.join(", ")}. iso must be an ISO 3166 alpha-3 code of a European or neighbouring country (resolve names with countries.mjs); this kit cannot draw anywhere else`);
+    throw new Error(`these rows match no country on the map: ${badJoin.join(", ")}. iso must be the ISO 3166 alpha-3 code of a country the map holds (resolve names with iso3Of from ./countries.mjs)`);
   assertNumbers(beat.rows.filter((r) => r.value !== null).map((r) => [r.iso, r.value]));
   const ISO2 = Object.fromEntries(beat.rows.map((r) => [r.iso, ISO3_TO_ISO2[r.iso]]));
   const NAME = Object.fromEntries(beat.rows.map((r) => [r.iso, plain(r.name)]));

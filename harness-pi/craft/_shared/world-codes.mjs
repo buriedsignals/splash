@@ -26,9 +26,22 @@ export const isPlaceCode = (key) => WORLD_ISO3.has(String(key)) || /^OWID_[A-Z]+
  * The rows a map can draw, and the real places it cannot (outside its shapes or its grid): a place code the map does
  * not hold is a row left out, not a key to correct. Any other key stays, for the refusal that names the code it takes.
  */
-export function rowsOnMap(rows, drawable) {
+export function rowsOnMap(rows, drawable, keyOf = (r) => r.key) {
   const kept = [];
   const outside = [];
-  for (const r of rows) (!drawable.has(r.key) && isPlaceCode(r.key) ? outside : kept).push(r);
+  for (const r of rows) (!drawable.has(keyOf(r)) && isPlaceCode(keyOf(r)) ? outside : kept).push(r);
   return { kept, outside };
+}
+
+/**
+ * The same rule for the kits whose rows are keyed by `iso`: rows the map cannot draw (the World aggregate, a territory
+ * with no shape) are taken out of beat.rows and named, so the join refuses only a key that is no code. sealed4 web world
+ * map (12B, 2026-11-29) was refused "GIB" (Gibraltar) and "OWID_WRL" (World), told the kit drew Europe only.
+ */
+export function keepDrawnRows(beat, drawable) {
+  if (!Array.isArray(beat.rows)) return;
+  const { kept, outside } = rowsOnMap(beat.rows, drawable, (r) => String(r.iso));
+  if (!outside.length || !kept.length) return;
+  beat.rows = kept;
+  console.log(`NOTE — left out ${outside.length} rows the map has no shape for: ${outside.slice(0, 12).map((r) => `${r.name ?? r.iso} (${r.iso})`).join(", ")}${outside.length > 12 ? "…" : ""}; a figure for the world or a region belongs in the words, not on the map`);
 }

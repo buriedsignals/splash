@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { interiorSeatOf } from "./build.mjs";
+import { keepDrawnRows } from "./world-codes.mjs";
 import { SEATS } from "./map-plan.mjs";
 
 /** How many names the close-up places around the subject: every order of them is tried (build.mjs), so it is bounded. */
@@ -38,9 +39,10 @@ export function readingOf(beat, here) {
   const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
   const byIso = new Map(geo.features.filter((f) => f.properties.iso !== "-99").map((f) => [f.properties.iso, f]));
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("beat.mjs: rows must be a non-empty array of { iso, name, value }");
+  keepDrawnRows(beat, new Set(byIso.keys()));
   const unknown = beat.rows.filter((r) => !byIso.has(r.iso)).map((r) => JSON.stringify(r.iso));
   if (unknown.length)
-    throw new Error(`rows carry codes the map has no country for: ${unknown.join(", ")} — iso must be the ISO alpha-3 code of a European country (FRA, DEU…); resolve names with countries.mjs \`iso3Of\``);
+    throw new Error(`rows carry codes the map has no country for: ${unknown.join(", ")} — iso must be the ISO alpha-3 code of a country the map holds (FRA, DEU…); resolve names with countries.mjs \`iso3Of\``);
   const noA2 = beat.rows.filter((r) => !ISO3_TO_ISO2[r.iso]).map((r) => r.iso);
   if (noA2.length) throw new Error(`rows carry codes MapTiler Countries cannot paint (no ISO A2 code): ${noA2.join(", ")}`);
   const seen = new Set();
