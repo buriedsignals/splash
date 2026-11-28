@@ -591,7 +591,12 @@ export function storyboardTools(
           override = undefined;
         }
       // A "yes" to the desk's reading of the article is not the sentence the reader keeps (stress-x, 2026-11-12).
-      if (AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) && overlap(sentence, dialogue.lastJournalist) >= 0.6 && !/takeaway|one sentence|keep|retenir|reader/i.test(dialogue.lastProposal ?? ""))
+      // Only a turn that ASKED for the takeaway makes a yes one: "should I record the takeaway with your override?" named
+      // it, and the yes refused once was recorded on the fourth try (sealed3-ur-china-india, 12B, 2026-11-27). A yes
+      // recorded a turn late is still a yes to the reading.
+      const askedTakeaway = (p: string) => /one sentence|une (seule )?phrase|(reader|lecteur)\b.{0,40}\b(keep|retenir|retienne)|(keep|retenir)\b.{0,40}\b(reader|lecteur)/i.test(p ?? "");
+      const exchanges = [{ proposal: dialogue.lastProposal ?? "", answer: dialogue.lastJournalist ?? "" }, ...(dialogue.history ?? [])];
+      if (exchanges.some((e) => AFFIRMATIVE.test(e.answer.trim()) && overlap(sentence, e.answer) >= 0.6 && !askedTakeaway(e.proposal)))
         throw new Error(`that answer confirms your reading of the article; it is not the takeaway. Ask the journalist exactly this and end your turn: "${FIELD_QUESTIONS.takeaway}"`);
       const profile = JSON.parse(
         readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),

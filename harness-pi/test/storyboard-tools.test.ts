@@ -151,6 +151,29 @@ describe("storyboard tools", () => {
     ).rejects.toThrow(/confirms your reading of the article.*In one sentence, in your own words/);
   });
 
+  // sealed3-ur-china-india (12B on Osaurus, 2026-11-27): the same yes, refused once, was recorded on the fourth try
+  // because the model's question before it said "record the takeaway with your override" — the word, not the question.
+  it("should refuse a yes to the reading even when the question before it names the takeaway", async () => {
+    dialogue.lastProposal = "The data shows other figures. Would you like to correct the sentence, or should I record the takeaway with your override?";
+    dialogue.lastJournalist = `Yes, that is the piece: ${TAKEAWAY}`;
+    await expect(
+      call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: TAKEAWAY }),
+    ).rejects.toThrow(/confirms your reading of the article/);
+  });
+
+  it("should refuse a yes to the reading recorded a turn late", async () => {
+    dialogue.history = [{ proposal: "Here is what I read in the article: 1. Tunis leads. Is that the piece?", answer: `Yes, that is the piece: ${TAKEAWAY}` }];
+    dialogue.lastProposal = "Who is the subject of your piece?";
+    dialogue.lastJournalist = "Tunis governorate.";
+    try {
+      await expect(
+        call(storyboardTools(bases, dialogue).recordTakeaway, { sentence: TAKEAWAY }),
+      ).rejects.toThrow(/confirms your reading of the article/);
+    } finally {
+      dialogue.history = undefined;
+    }
+  });
+
   it("should record a takeaway given in answer to the takeaway question", async () => {
     dialogue.lastProposal = "In one sentence, in your own words, what should the reader keep from this graphic?";
     dialogue.lastJournalist = TAKEAWAY;
