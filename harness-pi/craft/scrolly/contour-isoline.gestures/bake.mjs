@@ -48,6 +48,13 @@ const flag = (name, fallback) => {
 const [width, height] = flag("--size", "860x760").split("x").map(Number);
 const outDir = flag("--out", join(HERE, "plate"));
 const countriesPath = flag("--countries", join(HERE, "countries.geojson"));
+// The camera a study set outside Europe needs: west,south,east,north from field.bounds (render-beat.mjs passes it).
+const boundsFlag = flag("--bounds", null);
+if (boundsFlag) {
+  const [w, so, e, n] = boundsFlag.split(",").map(Number);
+  if (![w, so, e, n].every(Number.isFinite)) throw new Error(`--bounds "${boundsFlag}" must be four numbers: west,south,east,north`);
+  BEAT.bounds = [[w, so], [e, n]];
+}
 const settleMs = Number(flag("--settle", "20000"));
 /** THE PLATE IS BAKED ONCE PER GROUND, not once per beat. A directed beat renders under three filed
  *  directions and two of them sit on a light ground while `nocturne` sits on a deep navy: a light

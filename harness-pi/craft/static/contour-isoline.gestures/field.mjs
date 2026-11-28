@@ -13,13 +13,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// ── the measuring camera, identical to the proof's ──────────────────────────
+// ── the measuring camera ──────────────────────────────────────────────────
+/** The worked example's window (Europe, the proof's own). A study set that fits inside it is measured in it
+ *  unchanged; any other study set gets a window of its own, derived from its countries (`studyWindow`). */
 export const WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+const WINDOW_EUROPE = WINDOW;
+/** The plate the worked example was baked at inside that window (bake.mjs's own Europe camera). */
+const EUROPE_PLATE = [[-25, 34], [42, 68]];
 const RAD = Math.PI / 180;
-const LAT0 = 52 * RAD;
-const LON0 = 10 * RAD;
 const EARTH_KM = 6371;
+/** The finest cell. A window wider than Europe's coarsens it so the grid stays near MAX_CELLS. */
 export const CELL_KM = 6;
+const MAX_CELLS = 4_000_000;
 const VIEW = 1000;
 /** The levels a reader is offered, finest first: the component takes the first set whose every line
  *  carries its own number. Trimmed to what the study area's own field reaches. */
@@ -30,44 +35,94 @@ const LEVEL_SETS = [
   [200, 500],
 ];
 
-function laea([lonDeg, latDeg]) {
-  const lat = latDeg * RAD;
-  const lon = lonDeg * RAD - LON0;
-  const cosc = Math.sin(LAT0) * Math.sin(lat) + Math.cos(LAT0) * Math.cos(lat) * Math.cos(lon);
-  const k = Math.sqrt(2 / Math.max(1e-9, 1 + cosc));
-  return [
-    k * Math.cos(lat) * Math.sin(lon),
-    -k * (Math.cos(LAT0) * Math.sin(lat) - Math.sin(LAT0) * Math.cos(lat) * Math.cos(lon)),
-  ];
+/** An equal-area (LAEA) grid over one window, centred on it: the projection, its inverse, and the raster. */
+function makeFrame(window) {
+  // The proof's own centre for its window (52°N 10°E), so the worked example measures what it always did.
+  const LAT0 = (window === WINDOW ? 52 : (window.south + window.north) / 2) * RAD;
+  const LON0 = (window === WINDOW ? 10 : (window.west + window.east) / 2) * RAD;
+  const laea = ([lonDeg, latDeg]) => {
+    const lat = latDeg * RAD;
+    const lon = lonDeg * RAD - LON0;
+    const cosc = Math.sin(LAT0) * Math.sin(lat) + Math.cos(LAT0) * Math.cos(lat) * Math.cos(lon);
+    const k = Math.sqrt(2 / Math.max(1e-9, 1 + cosc));
+    return [
+      k * Math.cos(lat) * Math.sin(lon),
+      -k * (Math.cos(LAT0) * Math.sin(lat) - Math.sin(LAT0) * Math.cos(lat) * Math.cos(lon)),
+    ];
+  };
+  const unlaea = ([x, yNeg]) => {
+    const y = -yNeg;
+    const rho = Math.hypot(x, y);
+    if (rho < 1e-12) return [(LON0 * 180) / Math.PI, (LAT0 * 180) / Math.PI];
+    const c = 2 * Math.asin(Math.min(1, rho / 2));
+    const lat = Math.asin(Math.cos(c) * Math.sin(LAT0) + (y * Math.sin(c) * Math.cos(LAT0)) / rho);
+    const lon =
+      LON0 + Math.atan2(x * Math.sin(c), rho * Math.cos(LAT0) * Math.cos(c) - y * Math.sin(LAT0) * Math.sin(c));
+    return [(lon * 180) / Math.PI, (lat * 180) / Math.PI];
+  };
+  const border = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120;
+    border.push(laea([window.west + t * (window.east - window.west), window.north]));
+    border.push(laea([window.west + t * (window.east - window.west), window.south]));
+    border.push(laea([window.west, window.south + t * (window.north - window.south)]));
+    border.push(laea([window.east, window.south + t * (window.north - window.south)]));
+  }
+  const BX0 = Math.min(...border.map((p) => p[0]));
+  const BX1 = Math.max(...border.map((p) => p[0]));
+  const BY0 = Math.min(...border.map((p) => p[1]));
+  const BY1 = Math.max(...border.map((p) => p[1]));
+  const fine = ((BX1 - BX0) * (BY1 - BY0)) / (CELL_KM / EARTH_KM) ** 2;
+  const cellKm = fine > MAX_CELLS ? CELL_KM * Math.sqrt(fine / MAX_CELLS) : CELL_KM;
+  const cell = cellKm / EARTH_KM;
+  return { window, laea, unlaea, BX0, BY0, cell, cellKm, W: Math.ceil((BX1 - BX0) / cell), H: Math.ceil((BY1 - BY0) / cell) };
 }
-const unlaea = ([x, yNeg]) => {
-  const y = -yNeg;
-  const rho = Math.hypot(x, y);
-  if (rho < 1e-12) return [(LON0 * 180) / Math.PI, (LAT0 * 180) / Math.PI];
-  const c = 2 * Math.asin(Math.min(1, rho / 2));
-  const lat = Math.asin(Math.cos(c) * Math.sin(LAT0) + (y * Math.sin(c) * Math.cos(LAT0)) / rho);
-  const lon =
-    LON0 + Math.atan2(x * Math.sin(c), rho * Math.cos(LAT0) * Math.cos(c) - y * Math.sin(LAT0) * Math.sin(c));
-  return [(lon * 180) / Math.PI, (lat * 180) / Math.PI];
+
+const bboxOf = (ring) => {
+  const lons = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  return { west: Math.min(...lons), east: Math.max(...lons), south: Math.min(...lats), north: Math.max(...lats) };
 };
 
-const border = [];
-for (let i = 0; i <= 120; i++) {
-  const t = i / 120;
-  border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.north]));
-  border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.south]));
-  border.push(laea([WINDOW.west, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
-  border.push(laea([WINDOW.east, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
+/** How the window meets one country: some part wholly in it, a part its edge runs through, or nothing in it. */
+function meets(feature, w) {
+  const inside = ([lon, lat]) => lon >= w.west && lon <= w.east && lat >= w.south && lat <= w.north;
+  const parts = feature.geometry.coordinates.map((poly) => {
+    const n = poly[0].filter(inside).length;
+    return n === 0 ? "out" : n === poly[0].length ? "in" : "cut";
+  });
+  return parts.includes("cut") ? "cut" : parts.includes("in") ? "in" : "absent";
 }
-const BX0 = Math.min(...border.map((p) => p[0]));
-const BX1 = Math.max(...border.map((p) => p[0]));
-const BY0 = Math.min(...border.map((p) => p[1]));
-const BY1 = Math.max(...border.map((p) => p[1]));
-const cell = CELL_KM / EARTH_KM;
-const W = Math.ceil((BX1 - BX0) / cell);
-const H = Math.ceil((BY1 - BY0) / cell);
 
-function rasterize(features) {
+/** THE WINDOW FOLLOWS THE STUDY SET. A set the proof's window measures (every country has a part in it, none is
+ *  cut; Svalbard or the Canaries left off-frame as before) stays in it. Otherwise each country's main parts (a part at least a twentieth of its largest; a part
+ *  across the antimeridian is never one) set the box; a far island stays out of it and is named in offFrame. The
+ *  pad is in degrees and grows until no study cell is nearer the paper's edge than its own measured distance:
+ *  past that, a coast beyond the edge could be the nearer sea, and the number would be wrong. */
+function studyWindow(features, pad) {
+  const main = features.flatMap((f) => {
+    const parts = f.geometry.coordinates.map((poly) => bboxOf(poly[0])).filter((b) => b.east - b.west <= 180);
+    const size = (b) => (b.east - b.west) * (b.north - b.south);
+    const largest = Math.max(0, ...parts.map(size));
+    return parts.filter((b) => size(b) >= largest / 20);
+  });
+  if (pad === 0 && features.every((f) => meets(f, WINDOW) === "in")) return WINDOW;
+  const box = {
+    west: Math.min(...main.map((b) => b.west)),
+    east: Math.max(...main.map((b) => b.east)),
+    south: Math.min(...main.map((b) => b.south)),
+    north: Math.max(...main.map((b) => b.north)),
+  };
+  const p = Math.max(8, pad, 0.25 * Math.max(box.east - box.west, box.north - box.south));
+  return {
+    west: Math.max(-180, box.west - p),
+    east: Math.min(180, box.east + p),
+    south: Math.max(-80, box.south - p),
+    north: Math.min(84, box.north + p),
+  };
+}
+
+function rasterize(features, { laea, W, H, BX0, BY0, cell }) {
   const edges = [];
   for (const f of features)
     for (const poly of f.geometry.coordinates)
@@ -150,7 +205,14 @@ const inRing = (ring, x, y) => {
 export function measureSeaDistance(dir, { study }) {
   if (!Array.isArray(study) || !study.length)
     throw new Error("study must list the ISO-3 codes of the countries the field is measured over, read from data.json");
-  const geo = JSON.parse(readFileSync(join(dir, "shapes.geojson"), "utf8"));
+  const raw = JSON.parse(readFileSync(join(dir, "shapes.geojson"), "utf8"));
+  // The world file mixes Polygon and MultiPolygon: every shape is read as a list of parts.
+  const geo = {
+    ...raw,
+    features: raw.features
+      .filter((f) => f.geometry && /Polygon$/.test(f.geometry.type))
+      .map((f) => (f.geometry.type === "Polygon" ? { ...f, geometry: { type: "MultiPolygon", coordinates: [f.geometry.coordinates] } } : f)),
+  };
   const known = new Map(geo.features.map((f) => [f.properties.iso, f]));
   const codes = study.map((c) => String(c).trim().toUpperCase());
   const unknown = codes.filter((c) => !known.has(c));
@@ -165,6 +227,20 @@ export function measureSeaDistance(dir, { study }) {
   // A polygon part the frame's edge runs THROUGH is cut (Russia, for the proof); a part wholly
   // outside it is an off-frame island (Svalbard, the Azores, the Canaries) — not measured, named in
   // `offFrame` so the standfirst can say so; a country with nothing inside the frame is refused.
+  const inStudy = codes.map((c) => known.get(c));
+  let pad = 0;
+  for (let attempt = 0; ; attempt++) {
+    const window = studyWindow(inStudy, pad);
+    const measured = measureIn(window, { geo, known, codes, inStudy });
+    // The proof's own window keeps the figures the worked example was measured and approved with.
+    if (window === WINDOW || measured.edgeSafe || attempt === 3 || (window.west === -180 && window.east === 180)) return measured.field;
+    pad = Math.max(16, pad * 2);
+  }
+}
+
+function measureIn(WINDOW, { geo, known, codes, inStudy }) {
+  const F = makeFrame(WINDOW);
+  const { laea, W, H, BX0, BY0, cell, cellKm: CELL_KM } = F;
   const inside = ([lon, lat]) => lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north;
   const cut = [];
   const offFrame = [];
@@ -185,10 +261,9 @@ export function measureSeaDistance(dir, { study }) {
         `distance. Leave ${cut.length > 1 ? "them" : "it"} out of study and say so in limitNote`,
     );
   if (absent.length)
-    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (Europe, ${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): this kit cannot measure ${absent.length > 1 ? "them" : "it"}`);
-  const inStudy = codes.map((c) => known.get(c));
-  const allLand = rasterize(geo.features);
-  const studyLand = rasterize(inStudy);
+    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): this kit cannot measure ${absent.length > 1 ? "them" : "it"}`);
+  const allLand = rasterize(geo.features, F);
+  const studyLand = rasterize(inStudy, F);
 
   const seeded = new Float64Array(W * H);
   for (let i = 0; i < W * H; i++) seeded[i] = allLand[i] ? 1e12 : 0;
@@ -200,7 +275,14 @@ export function measureSeaDistance(dir, { study }) {
   for (let i = 0; i < W * H; i++) grid[i] = Math.sqrt(squared[i]) * CELL_KM;
 
   const values = [];
-  for (let i = 0; i < W * H; i++) if (studyLand[i]) values.push(grid[i]);
+  let edgeSafe = true;
+  for (let i = 0; i < W * H; i++)
+    if (studyLand[i]) {
+      values.push(grid[i]);
+      const gx = i % W;
+      const gy = Math.floor(i / W);
+      if (grid[i] > (Math.min(gx, W - 1 - gx, gy, H - 1 - gy) + 0.5) * CELL_KM) edgeSafe = false;
+    }
   if (values.length < 50)
     throw new Error(`the study area covers ${values.length} cells of ${CELL_KM} km — too little land to draw a field over`);
   values.sort((a, b) => a - b);
@@ -233,8 +315,11 @@ export function measureSeaDistance(dir, { study }) {
         `this is a single figure, not a field`,
     );
 
-  return Object.freeze({
+  return { edgeSafe, field: Object.freeze({
     kind: "distance-to-sea",
+    window: WINDOW,
+    bounds: [[WINDOW.west, WINDOW.south], [WINDOW.east, WINDOW.north]],
+    plateBounds: WINDOW === WINDOW_EUROPE ? EUROPE_PLATE : [[WINDOW.west, WINDOW.south], [WINDOW.east, WINDOW.north]],
     study: codes,
     offFrame,
     cellKm: CELL_KM,
@@ -246,14 +331,15 @@ export function measureSeaDistance(dir, { study }) {
     landKm2: values.length * CELL_KM * CELL_KM,
     levels: sets[0],
     // Internals render-beat.mjs carries onto the plate; never read by a beat.
-    _grid: { grid, studyLand, farX, farY, sets, geo, codes: new Set(codes) },
-  });
+    _grid: { grid, studyLand, farX, farY, sets, geo, codes: new Set(codes), frame: F },
+  }) };
 }
 
 /** The field carried onto a baked plate: isolines per level set (traced on the measuring grid, then
  *  grid → LAEA → lon/lat → plate), the land shapes, the summit, in the component's VIEW units. */
 export function drawableField(field, { frame, corners }, { summitLabel, extraLevels = [] }) {
-  const { grid, studyLand, farX, farY, sets, geo, codes } = field._grid;
+  const { grid, studyLand, farX, farY, sets, geo, codes, frame: grid0 } = field._grid;
+  const { unlaea, W, H, BX0, BY0, cell } = grid0;
   const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const Y_NORTH = mercY(corners.north);
   const Y_SOUTH = mercY(corners.south);
@@ -377,5 +463,5 @@ export function drawableField(field, { frame, corners }, { summitLabel, extraLev
 
 /** The field's farthest point from the sea, in lon/lat (where a zoom onto the summit stands). */
 export function summitLonLat(field) {
-  return unlaea([field._grid.farX, field._grid.farY]);
+  return field._grid.frame.unlaea([field._grid.farX, field._grid.farY]);
 }

@@ -25,7 +25,7 @@ import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";
 import { markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
 import { plateWaterField } from "./plate-water.mjs";
-import { WINDOW, drawableField, summitLonLat } from "./field.mjs";
+import { drawableField, summitLonLat } from "./field.mjs";
 import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
@@ -96,7 +96,7 @@ try {
     claim: { takeaway: front("takeaway") ?? titles[0], subject: front("subject"), comparison: front("comparison"), entity: front("claimEntity"), facts: rowFacts(HERE), unit: "km" },
     format: FORMAT,
     // The whole camera is the measuring window; a close-up on the summit holds a region around it.
-    adapter: { field, bounds: [[WINDOW.west, WINDOW.south], [WINDOW.east, WINDOW.north]], span: { lon: 8, lat: 5 } },
+    adapter: { field, bounds: field.bounds, span: { lon: 8, lat: 5 } },
     repair: process.env.SPLASH_GESTURE_REPAIR === "1",
     schedule: (valid, adapter) => composeGeoPointStatic({ gestures: FORMAT === "static" ? valid : [], adapter, format: (v) => String(beat.levelLabel(Math.round(v))) , label: () => "" }),
   });
@@ -145,11 +145,13 @@ const LAND_DOSE = 0.07;
 const id = chosen.label;
 const plateDir = join(HERE, "plate", nameAtSize(id, SIZE));
 const tints = plateTints(chosen.direction, { landDose: LAND_DOSE });
-if (!plateWasPaintedWith(plateDir, tints)) {
+// A plate belongs to a camera too: one baked for another study set's window is baked again.
+const plateBounds = () => (existsSync(join(plateDir, "geometry.json")) ? JSON.stringify(JSON.parse(readFileSync(join(plateDir, "geometry.json"), "utf8")).bounds) : "");
+if (!plateWasPaintedWith(plateDir, tints) || plateBounds() !== JSON.stringify(field.plateBounds)) {
   console.log(`baking the ${id} plate (MapTiler, ${PLATE_SIZE})…`);
   const baked = spawnSync(
     "bun",
-    [join(HERE, "bake.mjs"), "--size", PLATE_SIZE, "--countries", join(HERE, "shapes.geojson"), "--water", tints.water, "--land", tints.land, "--out", plateDir],
+    [join(HERE, "bake.mjs"), "--size", PLATE_SIZE, "--countries", join(HERE, "shapes.geojson"), "--bounds", field.plateBounds.flat().join(","), "--water", tints.water, "--land", tints.land, "--out", plateDir],
     { cwd: HERE, stdio: "inherit" },
   );
   if (baked.status !== 0) throw new Error(`bake.mjs exited with ${baked.status}: the plate could not be baked (a MapTiler key in the environment, and Chrome, are needed)`);
