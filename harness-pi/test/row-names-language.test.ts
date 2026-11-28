@@ -49,6 +49,26 @@ describe("the row names of a chart in another language than English", () => {
     expect(beat.subject).toBe("Îles Marshall");
   });
 
+  // gx-bullet-scrolly seeded (12B on Osaurus, 2026-11-23): the beat printed its own French label and keyed a lookup on
+  // the English name ("no French article recorded for Allemagne" once the name was rewritten under it, 2026-11-28).
+  it("should keep the name of a row that prints its own label", () => {
+    const beat = { rows: [{ name: "Germany", label: "Allemagne", value: 40 }] };
+    applyStoryboard(beat, beatDir("fr"));
+    expect(beat.rows[0].name).toBe("Germany");
+  });
+
+  it("should name a row's printed label in the story's language", () => {
+    const beat = { rows: [{ name: "Germany", label: "Germany", value: 40 }] };
+    applyStoryboard(beat, beatDir("fr"));
+    expect(beat.rows[0].label).toBe("Allemagne");
+  });
+
+  it("should leave a gesture pointed at a labelled row's name", () => {
+    const beat = { rows: [{ name: "Germany", label: "Allemagne", value: 40 }], gestures: [{ do: "highlight", marks: ["Germany"] }] };
+    applyStoryboard(beat, beatDir("fr"));
+    expect(beat.gestures[0].marks).toEqual(["Germany"]);
+  });
+
   it("should leave an English chart's names as data.json gives them", () => {
     const beat = beatOf();
     applyStoryboard(beat, beatDir("en"));

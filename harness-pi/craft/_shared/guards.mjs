@@ -347,12 +347,24 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // "North Macedonia", data.json's English names (sealed3-ob-france-etats-unis, Qwen3.5-9B, 2026-11-27). The gestures
   // follow the rows they name.
   if (told && told !== "en" && Array.isArray(beat.rows)) {
+    const inLanguage = (name) => {
+      const [, place, rest] = name.match(/^(.*?)(\s*\([^()]*\))?$/u) ?? [];
+      const said = place && placeNameIn(place, told);
+      return said ? `${said}${rest ?? ""}` : undefined;
+    };
+    // A row that prints its own label keeps its name: the beat may key its own lookups on it ("no French article
+    // recorded for Allemagne" once the name was rewritten under a beat that printed label "Allemagne", gx-bullet-scrolly
+    // seeded, 12B, 2026-11-28). Only the label it prints follows the language.
+    beat.rows = beat.rows.map((r) => {
+      if (!r || typeof r.label !== "string") return r;
+      const said = inLanguage(r.label);
+      return said ? { ...r, label: said } : r;
+    });
     const renamed = new Map();
     for (const r of beat.rows) {
-      if (!r || typeof r.name !== "string" || renamed.has(r.name)) continue;
-      const [, place, rest] = r.name.match(/^(.*?)(\s*\([^()]*\))?$/u) ?? [];
-      const said = place && placeNameIn(place, told);
-      if (said) renamed.set(r.name, `${said}${rest ?? ""}`);
+      if (!r || typeof r.name !== "string" || typeof r.label === "string" || renamed.has(r.name)) continue;
+      const said = inLanguage(r.name);
+      if (said) renamed.set(r.name, said);
     }
     if (renamed.size) {
       // A field that names a row (a mark, a subject, a comparison list) follows it; the words a gesture prints say the
