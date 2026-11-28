@@ -624,14 +624,16 @@ function directionOf(word) {
   return null;
 }
 
+// None of the four two-year shapes below reads across a semicolon: "In 1950 India was more urban than China, 17.2
+// against 11.2; in 2025 China was 66.3" was read as China's trend from 1950 to 2025 (sealed3, 2026-11-28).
 // "less/lower/... in <yearA> than ... since <yearB>" — the exact Norway shape ("less CO2 in 2024
 // than in any year since 1993") and its "more/higher" mirror.
 const SINCE_EN_RE =
-  /\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[\s\S]{0,120}?\bin\s+(\d{4})\b[\s\S]{0,120}?\bthan\b[\s\S]{0,60}?\bsince\s+(\d{4})\b/gi;
+  /\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[^;]{0,120}?\bin\s+(\d{4})\b[^;]{0,120}?\bthan\b[^;]{0,60}?\bsince\s+(\d{4})\b/gi;
 
 // "less/lower/... in <yearA> than (in) <yearB>" — a plain two-year comparison, no "since".
 const PAIR_EN_RE =
-  /\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[\s\S]{0,120}?\bin\s+(\d{4})\b[\s\S]{0,120}?\bthan\b[\s\S]{0,40}?\bin\s+(\d{4})\b/gi;
+  /\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[^;]{0,120}?\bin\s+(\d{4})\b[^;]{0,120}?\bthan\b[^;]{0,40}?\bin\s+(\d{4})\b/gi;
 
 // ROUND SIX — THE SAME TWO SHAPES WITH THE DIRECTION WORD SECOND. Both patterns above demand the
 // comparative BEFORE the first year, so "There were fewer kilns in 2020 than in 1990" was decided
@@ -640,10 +642,10 @@ const PAIR_EN_RE =
 // puts the subject first at least as often as the comparative, and the frozen corpus is full of it.
 // The capture order differs (year, direction, year), so `extractComparisons` reads these separately.
 const SINCE_EN_SECOND_RE =
-  /\bin\s+(\d{4})\b[\s\S]{0,120}?\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[\s\S]{0,60}?\bthan\b[\s\S]{0,60}?\bsince\s+(\d{4})\b/gi;
+  /\bin\s+(\d{4})\b[^;]{0,120}?\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[^;]{0,60}?\bthan\b[^;]{0,60}?\bsince\s+(\d{4})\b/gi;
 
 const PAIR_EN_SECOND_RE =
-  /\bin\s+(\d{4})\b[\s\S]{0,120}?\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[\s\S]{0,60}?\bthan\b[\s\S]{0,40}?\bin\s+(\d{4})\b/gi;
+  /\bin\s+(\d{4})\b[^;]{0,120}?\b(less|fewer|lower|below|smaller|more|higher|greater|above|larger)\b[^;]{0,60}?\bthan\b[^;]{0,40}?\bin\s+(\d{4})\b/gi;
 
 // French pair form: "En <yearA>, ... moins/plus ... qu'en <yearB>" — the Swiss proof takeaway's
 // own shape ("En 2024, la Suisse a émis moins de CO₂ ... qu'en 1967").
@@ -1310,9 +1312,19 @@ function isClauseEnd(text, i) {
 const LEADING_CAPITAL_RE = /^\s*([A-ZÀ-Ý][\p{L}\p{N}'’.-]*(?:\s+[A-ZÀ-Ý][\p{L}\p{N}'’.-]*)*)/u;
 const CAPITALISED_PHRASE_RE = /[A-ZÀ-Ý][\p{L}\p{N}'’.-]*(?:\s+[A-ZÀ-Ý][\p{L}\p{N}'’.-]*)*/gu;
 
+// A contrast after a comma opens a clause with its own subject: "Malawi and Niger were the least urban, while Gabon
+// was the most urban" bound "the most" to Malawi and Niger and refuted a true sentence (sealed3, 2026-11-28).
+const CONTRAST_RE = /,\s*(?:while|whereas|but|alors que|tandis que|mais|mientras que|pero|während|aber)\s+/giu;
+
 function clauseStart(text, markerStart) {
-  for (let i = markerStart - 1; i >= 0; i -= 1) if (isClauseEnd(text, i)) return i + 1;
-  return 0;
+  let start = 0;
+  for (let i = markerStart - 1; i >= 0; i -= 1)
+    if (isClauseEnd(text, i)) {
+      start = i + 1;
+      break;
+    }
+  const contrast = [...text.slice(start, markerStart).matchAll(CONTRAST_RE)].pop();
+  return contrast ? start + contrast.index + contrast[0].length : start;
 }
 
 // The SENTENCE a marker sits in — wider than its clause, because the measure a claim is about is
@@ -3190,7 +3202,7 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
     if (values.length === 0)
       return { claim, verdict: "unverifiable", detail: `no row${within} of ${region.name} carries a numeric value in column "${valueColumn.name}"${refused}` };
     extremeValue = item.extreme === "min" ? Math.min(...values) : Math.max(...values);
-    within = `${within} among ${region.name}'s rows`;
+    within = region.countriesOnly ? `${within} among ${region.name}'s countries (territories left out)` : `${within} among ${region.name}'s rows`;
   }
 
   // The SENTENCE stands in for the clause when the marker's own clause is empty — a superlative can
@@ -3218,7 +3230,12 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
       const key = Object.values(r).find((v) => typeof v === "string" && v.trim() !== "");
       return key ? `"${key.trim()}"` : "an unnamed row";
     };
-    const other = beats.map((r) => `${nameOf(r)} (${r[valueColumn.name]})`).join(", ");
+    // The nearest three, not every row of the region: a refusal listing 50 countries is not read.
+    const nearest = [...beats].sort((a, b) => (ahead(Number(a[valueColumn.name]), Number(b[valueColumn.name])) ? -1 : 1));
+    const other = `${nearest
+      .slice(0, 3)
+      .map((r) => `${nameOf(r)} (${r[valueColumn.name]})`)
+      .join(", ")}${beats.length > 3 ? ` and ${beats.length - 3} more` : ""}`;
     return tied
       ? { claim, verdict: "unverifiable", detail: `${said} share the ${extremeName} values in "${valueColumn.name}"${within} with ${other}, which ties "${worstNamed.name}" (${worst}) and is not named${refused}` }
       : { claim, verdict: "contradicted", detail: `${said} are not the ${named.length} ${extremeName} values in "${valueColumn.name}"${within}: ${other} comes before "${worstNamed.name}" (${worst}) and is not named` };
@@ -4101,6 +4118,150 @@ export function resolveRecordedClaim(recorded, profile, takeaway) {
 // who reads it. `claims` keeps its own established shape (one `{ claim, verdict, detail }` entry
 // per recognised claim); this wraps it rather than changing it, so every existing reader of the
 // array itself only has to learn the one extra level.
+// A SUBJECT'S OWN FIGURE AT A PERIOD, AND TWO SUBJECTS COMPARED IN ONE (sealed3, 2026-11-28).
+//
+// "In 2025 Japan was 92.3 per cent urban and India 35.7 per cent" names two rows of a panel exactly — a subject and
+// a period each — and no shape above read it: the range check placed both numerals and confirmed nothing, so a true
+// takeaway stayed unverifiable. A clause that names as many subjects as figures pairs them in order, at the clause's
+// own period (or the one its sentence named last), and each figure is held to its subject's cell, rounded to the
+// decimals written. "A was more ... than B" in such a clause reads both subjects' cells at that period. Anything
+// less exact — more figures than subjects, a figure that counts something else, two periods in one clause — is left
+// to the shapes above and the range check, which say what they can.
+const SUBJECT_COMPARE_RE = /\b(more|less|higher|lower|greater|smaller|larger|fewer)\b[^;.]{0,40}?\bthan\s+/giu;
+const SUBJECT_COMPARE_UP = new Set(["more", "higher", "greater", "larger"]);
+const SCOPE_BEFORE_RE = /\b(?:in|across|among|throughout)\s+(?:the\s+)?$/u;
+const NOT_A_LEVEL_AFTER_RE = /^\s*(?:times|fold|-fold|x\b|million|billion|thousand|years?\b|points?\b|percentage\s+points?)/iu;
+
+function clauseSegments(text) {
+  const cuts = [];
+  for (let i = 0; i < text.length; i += 1)
+    if (isClauseEnd(text, i)) cuts.push({ at: i, end: i + 1, sentence: isSentenceEnd(text, i) });
+  for (const m of text.matchAll(CONTRAST_RE)) cuts.push({ at: m.index, end: m.index + m[0].length, sentence: false });
+  cuts.sort((a, b) => a.at - b.at);
+  const segments = [];
+  let start = 0;
+  let sentence = 0;
+  for (const cut of cuts) {
+    if (cut.at > start) segments.push({ start, end: cut.at, sentence });
+    start = Math.max(start, cut.end);
+    if (cut.sentence) sentence += 1;
+  }
+  if (start < text.length) segments.push({ start, end: text.length, sentence });
+  return segments;
+}
+
+function subjectFigureClaims(text, profile, consumedSpans) {
+  const columns = Array.isArray(profile.columns) ? profile.columns : [];
+  const rows = Array.isArray(profile.rows) ? profile.rows : null;
+  if (!rows || rows.length === 0) return { claims: [], spans: [] };
+  const panel = panelShapeOf(columns, rows);
+  if (!panel.isPanel || !panel.entityColumn || !panel.periodColumn) return { claims: [], spans: [] };
+  const periods = new Set(rows.map((r) => Number(r[panel.periodColumn.name])).filter(Number.isFinite));
+  const consumed = (start, end) => consumedSpans.some(([a, b]) => start < b && end > a);
+  const subjectOf = (phrase) => {
+    const words = phrase.split(/\s+/);
+    for (let k = 0; k < words.length; k += 1) {
+      const candidate = words.slice(k).join(" ");
+      for (const key of entityKeys(candidate)) {
+        const own = panelRowsFor(rows, panel, key);
+        if (own.length > 0) return { name: String(own[0][panel.entityColumn.name]).trim(), rows: own, skipped: words.slice(0, k).join(" ") };
+      }
+    }
+    return null;
+  };
+  const cellOf = (subject, period, column) => rowValue(subject.rows, panel.periodColumn.name, column.name, period);
+
+  const claims = [];
+  const spans = [];
+  let anchor = null;
+  let sentenceIndex = -1;
+  for (const seg of clauseSegments(text)) {
+    if (seg.sentence !== sentenceIndex) {
+      sentenceIndex = seg.sentence;
+      anchor = null;
+    }
+    const clause = text.slice(seg.start, seg.end);
+    const years = [...new Set([...clause.matchAll(/\b\d{4}\b/g)].map((m) => Number(m[0])).filter((y) => periods.has(y)))];
+    if (years.length > 1) {
+      anchor = null;
+      continue;
+    }
+    if (years.length === 1) anchor = years[0];
+    if (anchor === null) continue;
+    const sentence = sentenceAround(text, seg.start, seg.end);
+    const column = chooseValueColumn(columns, sentence).column;
+    if (!column) continue;
+
+    const subjects = [];
+    for (const m of clause.matchAll(CAPITALISED_PHRASE_RE)) {
+      const subject = subjectOf(m[0]);
+      if (!subject) continue;
+      const start = seg.start + m.index + (subject.skipped ? subject.skipped.length + 1 : 0);
+      if (SCOPE_BEFORE_RE.test(text.slice(seg.start, start))) continue;
+      subjects.push({ ...subject, start, end: seg.start + m.index + m[0].length });
+    }
+    if (subjects.length === 0) continue;
+
+    for (const m of clause.matchAll(SUBJECT_COMPARE_RE)) {
+      const at = seg.start + m.index;
+      const after = at + m[0].length;
+      const a = subjects.filter((x) => x.end <= at).pop();
+      const b = subjects.find((x) => x.start === after);
+      if (!a || !b || a.name === b.name || consumed(at, after)) continue;
+      const va = cellOf(a, anchor, column);
+      const vb = cellOf(b, anchor, column);
+      const claim = text.slice(a.start, b.end);
+      if (va.value === undefined || vb.value === undefined) {
+        claims.push({ claim, verdict: "unverifiable", detail: `"${column.name}" holds no single value for ${va.value === undefined ? `"${a.name}"` : `"${b.name}"`} in ${anchor}`, shape: null, entity: a.name });
+        continue;
+      }
+      const up = SUBJECT_COMPARE_UP.has(m[1].toLowerCase());
+      const holds = up ? va.value > vb.value : va.value < vb.value;
+      claims.push({
+        claim,
+        verdict: holds ? "supported" : "contradicted",
+        detail: `"${column.name}" in ${anchor}: "${a.name}" = ${va.value}, "${b.name}" = ${vb.value}`,
+        shape: null,
+        entity: a.name,
+      });
+    }
+
+    const figures = [];
+    for (const m of clause.matchAll(/(?<![\d.,\p{L}])-?\d+(?:\.\d+)?(?![\d\p{L}])/gu)) {
+      const start = seg.start + m.index;
+      const end = start + m[0].length;
+      const value = Number(m[0]);
+      if (/^\d{4}$/.test(m[0]) && periods.has(value)) continue;
+      if (consumed(start, end) || NOT_A_LEVEL_AFTER_RE.test(text.slice(end)) || /\bby\s+$/iu.test(text.slice(seg.start, start))) {
+        figures.length = 0;
+        figures.push(null);
+        break;
+      }
+      figures.push({ raw: m[0], start, end });
+    }
+    if (figures.includes(null) || figures.length !== subjects.length || figures[0].start < subjects[0].start) continue;
+    subjects.forEach((subject, i) => {
+      const figure = figures[i];
+      const claim = text.slice(subject.start, figure.end);
+      const cell = cellOf(subject, anchor, column);
+      spans.push([figure.start, figure.end]);
+      if (cell.value === undefined) {
+        claims.push({ claim, verdict: "unverifiable", detail: `"${column.name}" holds no single value for "${subject.name}" in ${anchor}`, shape: null, entity: subject.name });
+        return;
+      }
+      const holds = roundsTo(cell.value, figure.raw);
+      claims.push({
+        claim,
+        verdict: holds ? "supported" : "contradicted",
+        detail: `"${column.name}" for "${subject.name}" in ${anchor} = ${cell.value}${holds ? `, which is ${figure.raw} to the decimals written` : `, not ${figure.raw} even rounded to the decimals written`}`,
+        shape: null,
+        entity: subject.name,
+      });
+    });
+  }
+  return { claims, spans };
+}
+
 export function groundTakeaway(takeaway, profile, options = {}) {
   if (!takeaway || typeof takeaway !== "string") {
     return {
@@ -4141,7 +4302,8 @@ export function groundTakeaway(takeaway, profile, options = {}) {
   const consumedSpans = comparisons
     .filter((_, i) => !parsed[i].releaseSpan)
     .map((c) => [c.start, c.end]);
-  const numerals = checkNumericRanges(takeaway, columns, consumedSpans, {
+  const figures = subjectFigureClaims(takeaway, p, consumedSpans);
+  const numerals = checkNumericRanges(takeaway, columns, [...consumedSpans, ...figures.spans], {
     rows,
     rowCount: base.rowCount,
     duplicates: base.duplicates,
@@ -4151,7 +4313,7 @@ export function groundTakeaway(takeaway, profile, options = {}) {
   // that makes "a journalist who answers nothing gets exactly today's behaviour" a fact rather
   // than an intention.
   if (!options.recorded) {
-    const claims = [...parsed, ...numerals];
+    const claims = [...parsed, ...figures.claims, ...numerals];
     return { claims, coverage: computeCoverage(takeaway, claims) };
   }
 
@@ -4194,6 +4356,7 @@ export function groundTakeaway(takeaway, profile, options = {}) {
   const claims = [
     ...(recordedClaim ? [recordedClaim] : []),
     ...parsed.filter((c) => !superseded.includes(c)),
+    ...figures.claims,
     ...numerals,
   ];
   const coverage = computeCoverage(takeaway, claims);

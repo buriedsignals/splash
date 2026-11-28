@@ -39,6 +39,13 @@ const SCOPE_WORDS = [
   ["Oceania", /\bOceania(?:'s|’s)?\b/],
 ];
 
+// Territories that are not states: dependencies of another state, and Western Sahara. A sentence about a region's
+// COUNTRIES ranks states only — "Gabon was the most urban country in Africa" is true, and Réunion (97.3%, a French
+// department) is not a country (sealed3-ur-africa-map, whose own limits say so; 2026-11-28). A sentence that does
+// not say "country" keeps every member, territories included.
+export const TERRITORIES = Object.freeze(new Set(["ABW", "AIA", "ALA", "ASM", "ATF", "BES", "BLM", "BMU", "BVT", "CCK", "CUW", "CXR", "CYM", "ESH", "FLK", "FRO", "GGY", "GIB", "GLP", "GRL", "GUF", "GUM", "HKG", "HMD", "IMN", "IOT", "JEY", "MAC", "MAF", "MNP", "MSR", "MTQ", "MYT", "NCL", "NFK", "PCN", "PRI", "PYF", "REU", "SGS", "SHN", "SJM", "SPM", "SXM", "TCA", "TKL", "UMI", "VGB", "VIR", "WLF"]));
+const COUNTRIES_WORD = /\b(?:countr(?:y|ies)|nations?|states|pays|pa[íi]s(?:es)?|L[äa]nder|Land)\b/i;
+
 // "North America" is not one set: M49's Northern America is the US, Canada, Bermuda, Greenland and
 // Saint Pierre; Our World in Data's North America adds Central America and the Caribbean. Naming it
 // is answered as a region this file will not choose a reading of.
@@ -47,7 +54,7 @@ const AMBIGUOUS = { "North America": "M49's Northern America and the North Ameri
 /**
  * The region a sentence scopes its superlative to, or null when it names none. A sentence naming the
  * world as well ("the lowest in the world, and in Europe") is not scoped: the world is the default.
- * @returns {{ name: string, members?: ReadonlySet<string>, ambiguous?: string, several?: string[] } | null}
+ * @returns {{ name: string, members?: ReadonlySet<string>, countriesOnly?: true, ambiguous?: string, several?: string[] } | null}
  */
 export function regionScopeIn(sentence) {
   const text = String(sentence ?? "");
@@ -62,7 +69,9 @@ export function regionScopeIn(sentence) {
   if (named.length === 0) return null;
   if (named.length > 1) return { name: named[0], several: named };
   if (AMBIGUOUS[named[0]]) return { name: named[0], ambiguous: AMBIGUOUS[named[0]] };
-  return { name: named[0], members: new Set(REGION_MEMBERS[named[0]]) };
+  const countriesOnly = COUNTRIES_WORD.test(text);
+  const members = REGION_MEMBERS[named[0]].filter((code) => !countriesOnly || !TERRITORIES.has(code));
+  return { name: named[0], members: new Set(members), ...(countriesOnly ? { countriesOnly: true } : {}) };
 }
 
 /** The column of a table that holds ISO 3166-1 alpha-3 codes, or null. */

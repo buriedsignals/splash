@@ -28,7 +28,8 @@ const detail = (claims: any[]) => claims.map((c) => `${c.verdict}: ${c.detail}`)
 
 describe("a panel figure written to fewer decimals than its cell", () => {
   it("should find it in the sentence's own subject's row", () => {
-    expect(detail(ground("South Korea's fertility rate was 4.46 in 1970."))).toContain('holds it for "South Korea"');
+    // Since 2026-11-28 a subject's figure at a period is its own claim, decided against that cell.
+    expect(detail(ground("South Korea's fertility rate was 4.46 in 1970."))).toContain('supported: "fertility_rate" for "South Korea" in 1970 = 4.459');
   });
   it("should not name a place the sentence does not mention", () => {
     expect(detail(ground("South Korea's fertility rate was 4.46 in 1970."))).not.toContain("Cayman Islands");
