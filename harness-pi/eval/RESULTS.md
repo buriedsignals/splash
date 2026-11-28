@@ -2835,3 +2835,19 @@ Reading:
 - Cold prefill is linear (12B about 120–130 tok/s, Qwen about 240 tok/s). A cold 48k context costs 3.5–7.5 min,
   which is the reason the fold stays low (1.1) and the cache must stay warm.
 - Memory stays at 14–15 GB at any context size on this machine; the 48k ceiling is time, not memory.
+
+## Gold re-render and thinking pick 2026-11-28
+
+Gold re-render under the post-sealed3 guards (unit base, texts base, geo, gesture drop-marks, row names in the story's
+language), `MAPTILER_KEY` set: 294 of 323 clean. Against the last saved list (2026-11-27 07:38, 292 clean), three
+beats newly refused, none a defect of its beat:
+- two bullet scrollys: the French-name rewrite renamed `row.name` under a beat that printed its own French `label` and
+  keyed a lookup on the English name. Fixed in 6e805976a (a labelled row keeps its name; its label is translated),
+  tests turn red under both mutations. Both re-render clean.
+- one Qwen locator web page: browser verification failed under load and passes on a re-render with no change (flaky,
+  not a guard).
+Net 297 of 323; every other refusal is one the 2026-11-27 list already holds.
+
+Need pick with thinking on (`score --think`, dev, temperature 0.6, one draw): 12B 102/137 (hard 31/57) against 100/137
+(hard 26/57) without. One draw, so the +2 is noise and the +5 on hard rows needs a second draw before it counts. The
+Qwen pass stopped on one 5-minute timeout; a timed-out pick is now a counted miss (1646ec992), rerun after sealed4.
