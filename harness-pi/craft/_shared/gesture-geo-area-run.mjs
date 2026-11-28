@@ -11,6 +11,7 @@ import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { rowsOnMap } from "./world-codes.mjs";
+import { withRegions } from "./admin1.mjs";
 import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
@@ -177,7 +178,7 @@ export async function readGeoBeat(here, variant) {
     // about the ones the map holds; the others are drawn nowhere and named in the render's output.
     // A grid the beat does not give is generated over the world shapes for its own rows (an African tile map has no
     // designed grid), so the cells the map can hold are the generated grid's.
-    const shapes = readShapes(here);
+    const shapes = readShapes(here, rows.map((r) => r.key));
     const drawable = new Set(variant === "choropleth" ? (shapes?.features ?? []).map((f) => f.properties?.iso) : gridCodes(variant, beat.grid, rows, shapes));
     const { kept, outside } = rowsOnMap(rows, drawable);
     if (outside.length && kept.length) {
@@ -325,10 +326,13 @@ export function mapFormat(format, titles, values, breaks = []) {
   return evenDecimals(evenDecimals(titleDecimals(format, titles, values), values), breaks);
 }
 
-/** The frozen country shapes beside the beat (choropleth, dot map), or none. */
-export function readShapes(here) {
+/**
+ * The frozen country shapes beside the beat (choropleth, dot map), or none. Given the rows' keys, a country whose
+ * regions they name (CH-ZH, PL-MZ) is drawn as its regions (admin1.mjs).
+ */
+export function readShapes(here, keys = []) {
   const file = join(here, "shapes.geojson");
-  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+  return withRegions(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null, keys, here);
 }
 
 export const REPAIR = () => process.env.SPLASH_GESTURE_REPAIR === "1";

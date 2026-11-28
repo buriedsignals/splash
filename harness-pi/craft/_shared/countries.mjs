@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { ALIASES, distance, norm } from "./country-names.mjs";
+import { regionCodesOf } from "./admin1.mjs";
 
 // A country written in the page's language ("Royaume-Uni") → its English name, by Intl's region names: a French beat
 // refused every "Royaume-Uni" (closest: romania) through three passes (Qwen3.5-9B, gx-proportional-symbol web, 2026-11-13).
@@ -81,6 +82,17 @@ export function iso3Of(names, dir, rename = {}) {
   const numeric = names.filter((n) => n !== null && n !== "" && Number.isFinite(Number(n)));
   if (numeric.length)
     throw new Error(`these "country names" are numbers (${numeric.slice(0, 3).join(", ")}): beat.mjs reads the value column as the names. Read the names from the column whose cells are country names (find it by name in data.json's columns), and the value from the number column`);
+  // A table of one country's regions (Swiss cantons, Polish voivodeships) is keyed by their ISO 3166-2 codes, and the
+  // map draws that country as its regions (admin1.mjs). Tried only when some name is no country: "Georgia" alone stays one.
+  const regions = unresolved.length ? regionCodesOf(names.map((n) => rename[n] ?? n), dir) : null;
+  if (regions) {
+    const missed = Object.entries(regions.closest);
+    if (missed.length)
+      throw new Error(`these region names match no region of ${regions.adm0} on the map: ${missed.map(([n, c]) => `${JSON.stringify(n)} (closest: ${c})`).join(", ")} — a value that works: rename { ${missed.map(([n, c]) => `${JSON.stringify(n)}: ${JSON.stringify(c)}`).join(", ")} } as iso3Of's third argument in beat.mjs, said in the standfirst; a name that is no misspelling is a row to leave out AND name in limits`);
+    const codes = [...regions.codes];
+    names.forEach((name, i) => { if (!(String(name) in codes)) codes[String(name)] = codes[i]; });
+    return codes;
+  }
   if (unresolved.length)
     throw new Error(`these country names match no country on the map: ${unresolved.join(", ")} — a value that works: rename ${JSON.stringify(fix).replace(/":"/g, '": "').replace(/","/g, '", "').replace(/^\{/, "{ ").replace(/\}$/, " }")} as iso3Of's third argument in beat.mjs, said in the standfirst; a name that is no misspelling is a row to leave out AND name in limits`);
   // The codes in the order of the names, and also keyed by each name as written: a 12B beat read codes["Germany"]

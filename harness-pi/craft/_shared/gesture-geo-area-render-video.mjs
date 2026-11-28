@@ -117,7 +117,7 @@ export async function renderGeoAreaVideo(here, variant, { composition, timing })
         const noteLines = Math.max(1, ...notes.map((n) => n.length));
         const mapTop = noteTop + noteLines * annot.lead;
         const box = { x: inset, y: mapTop, width: content.width, height: creditAt.y - mapTop - axis.lead };
-        layout = layoutCells(variant, { rows, shapes: readShapes(here), grid: beat.grid, points, box });
+        layout = layoutCells(variant, { rows, shapes: readShapes(here, rows.map((r) => r.key)), grid: beat.grid, points, box });
         const W = stage.width;
         assertZoomFactors(valid, (g) => {
           const b = seatsBox(layout.cells, g.marks.map(geo.resolve), Math.max(box.width, box.height) * 0.08);

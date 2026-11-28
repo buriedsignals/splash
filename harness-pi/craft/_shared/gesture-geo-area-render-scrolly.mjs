@@ -20,7 +20,7 @@ export async function renderGeoAreaScrolly(here, variant) {
     const { renderScrolly } = await import(scrollySkill(here, "scripts", "render-scrolly.mjs"));
     const { beat, rows, points, geo, claim, titles, limits } = await readGeoBeat(here, variant);
     const format = (v) => plain(beat.format(v));
-    const shapes = readShapes(here);
+    const shapes = readShapes(here, rows.map((r) => r.key));
     const { width: W, height: H } = SCROLLY_FRAME;
     const layout = layoutCells(variant, { rows, shapes, grid: beat.grid, points, box: { x: 0, y: 0, width: W, height: H } });
     // The camera of a state: its close-up framed at the frame's ratio, else the whole map.

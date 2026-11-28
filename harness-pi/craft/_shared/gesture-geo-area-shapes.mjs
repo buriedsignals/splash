@@ -110,7 +110,7 @@ const overlapsWindow = (ft) =>
   outerRings(ft.geometry).some((r) => r.some(([lon, lat]) => lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north));
 
 /** The frame around lon/lat points: a regional equal-area window, or the world when they span most of it. */
-function frameAround(points) {
+function frameAround(points, floor = 3) {
   if (!points.length) return EUROPE_FRAME;
   // Longitudes unwrapped around their circular mean, so a study across the date line stays one region.
   const sx = points.reduce((t, [lon]) => t + Math.sin(lon * RAD), 0);
@@ -120,8 +120,8 @@ function frameAround(points) {
   const lats = points.map(([, lat]) => lat);
   const [w, e, s, n] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
   if (e - w > 160 || n - s > 110) return WORLD_FRAME;
-  const padLon = Math.max((e - w) * 0.12, 3);
-  const padLat = Math.max((n - s) * 0.12, 3);
+  const padLon = Math.max((e - w) * 0.12, floor);
+  const padLat = Math.max((n - s) * 0.12, floor);
   const win = { west: w - padLon, east: e + padLon, south: Math.max(-85, s - padLat), north: Math.min(85, n + padLat) };
   const proj = laeaAt((w + e) / 2, (s + n) / 2);
   return { name: "region", project: proj.project, seen: proj.seen, edges: edgesOf(win, proj.project) };
@@ -137,7 +137,10 @@ export function frameFor(features, points = []) {
       ? EUROPE_FRAME
       : frameAround(points.map((p) => [p.lon, p.lat]));
   if (features.every((ft) => EUROPE_CODES.has(ft.properties.iso) && overlapsWindow(ft))) return EUROPE_FRAME;
-  return frameAround(features.flatMap((ft) => mainRings(ft).flat()));
+  // One country's regions are the whole subject: a 3° floor, set so a small country keeps its neighbours, was wider
+  // than Switzerland and drew its 26 cantons as a speck in Europe (stress-n web, 2026-11-28).
+  const regional = features.length > 0 && features.every((ft) => /^[A-Z]{2}-/.test(ft.properties.iso));
+  return frameAround(features.flatMap((ft) => mainRings(ft).flat()), regional ? 0.1 : 3);
 }
 
 const cellsOfGrid = (grid, sep) => {
@@ -410,7 +413,7 @@ function layoutShapes({ rows, shapes, box, points = [], groups = [] }) {
       return !hit ? null : hit.exact ? `${JSON.stringify(k)} → "${hit.code}"` : `${JSON.stringify(k)} → "${hit.code}" (closest: ${hit.closest} — a misspelling: say so in the standfirst)`;
     });
     throw new Error(
-      `no shape for ${off.join(", ")}: the map holds ${known.size} countries keyed by ISO alpha-3 (FRA, DEU…), and key is that code, not the name${fixes.some(Boolean) ? `. Use: ${fixes.filter(Boolean).join(", ")} — iso3Of(names, here) from ./countries.mjs gives them` : ""}; or leave the row out and say so`,
+      `no shape for ${off.join(", ")}: the map holds ${known.size} places keyed by ISO alpha-3 (FRA, DEU…), or one country's regions by ISO 3166-2 (CH-ZH, PL-MZ), and key is that code, not the name${fixes.some(Boolean) ? `. Use: ${fixes.filter(Boolean).join(", ")} — iso3Of(names, here) from ./countries.mjs gives them` : ""}; or leave the row out and say so`,
     );
   }
   const cells = [];

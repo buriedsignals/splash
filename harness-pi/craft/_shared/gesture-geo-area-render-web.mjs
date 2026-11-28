@@ -25,12 +25,12 @@ export async function renderGeoAreaWeb(here, variant) {
   await refusing(here, async () => {
     const { renderWeb } = await import(chartWeb(here, "scripts", "render-web.mjs"));
     const { beat, rows, points, geo, claim, titles, limits } = await readGeoBeat(here, variant);
-    const FRAME = fitFrame(variant, { rows, shapes: readShapes(here), grid: beat.grid, points }, PLOT.width, PLOT.height);
+    const FRAME = fitFrame(variant, { rows, shapes: readShapes(here, rows.map((r) => r.key)), grid: beat.grid, points }, PLOT.width, PLOT.height);
     const format = (v) => plain(beat.format(v));
     const lang = beat.lang ?? storyLanguage(here) ?? "en";
     const staged = stageGeo({ gestures: beat.gestures, geo, format: "web", claim, repair: REPAIR(), stage: (valid) => {
         // The close-up's factor, from the same frame and seats the page draws (GestureGeoAreaWeb viewOf).
-        const layout = layoutCells(variant, { rows, shapes: readShapes(here), grid: beat.grid, points, box: { x: 0, y: 0, width: FRAME.width, height: FRAME.height } });
+        const layout = layoutCells(variant, { rows, shapes: readShapes(here, rows.map((r) => r.key)), grid: beat.grid, points, box: { x: 0, y: 0, width: FRAME.width, height: FRAME.height } });
         assertZoomFactors(valid, (g) => {
           const b = seatsBox(layout.cells, g.marks.map(geo.resolve), Math.max(FRAME.width, FRAME.height) * 0.08);
           return b ? 1 / Math.max(b.width / FRAME.width, b.height / FRAME.height, 0.12) : 1;
@@ -99,7 +99,7 @@ export async function renderGeoAreaWeb(here, variant) {
           props: {
             variant,
             rows,
-            shapes: readShapes(here),
+            shapes: readShapes(here, rows.map((r) => r.key)),
             layoutGrid: beat.grid,
             points,
             breaks: geo.breaks,

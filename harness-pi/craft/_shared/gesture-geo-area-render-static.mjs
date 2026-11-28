@@ -55,7 +55,7 @@ export async function renderGeoAreaStatic(here, variant) {
         element: createElement(GestureGeoAreaStatic, {
           variant,
           rows,
-          shapes: readShapes(here),
+          shapes: readShapes(here, rows.map((r) => r.key)),
           grid: beat.grid,
           points,
           breaks: geo.breaks,
