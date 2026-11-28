@@ -19,6 +19,8 @@ export function nextAction(stop: string, openGap?: string): string {
     return `The model kept writing prose past the server's token cap without calling a tool. Run the story again; if it stops here again, run it with the other student model.${gap}`;
   if (stop.startsWith("hidden reasoning cut"))
     return "The model went silent several turns in a row. Run the story again with thinking off, or with the other student model.";
+  if (stop.startsWith("turn ended mute"))
+    return `The model kept calling tools and then ending its turn with nothing said to you. Run the story again; if it stops here again, run it with the other student model.${gap}`;
   if (/min cap$|^round cap$|^tool-call cap$/.test(stop))
     return `The session ran out of its ${stop}. Nothing is lost: run the story again and it resumes from the saved story directory.${gap}`;
   if (stop.startsWith("error:"))

@@ -223,6 +223,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   const handedOver = new Map<string, number>();
   let lastSent = "";
   let harnessAsks = "";
+  // The question a refusal of this turn handed over, if any: asked by the harness when the turn then ends with nothing said.
+  let turnHanded = "";
   let forced: { tools: string[]; prompt: string } | undefined;
   const off = o.session.subscribe((e) => {
     if (e.type === "turn_start") armMute();
@@ -317,6 +319,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     // A refusal that hands over the journalist's question, told twice and still not asked: the harness asks it
     // (sealed-cm-world-fall, 12B: twelve record_hand calls, each with another invented date, none the same failure).
     const handed = e.isError ? String(e.result?.content?.[0]?.text ?? "").match(/ask the journalist "([^"]+)"/)?.[1] : undefined;
+    if (handed) turnHanded = handed;
     if (handed && (handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 && !harnessAsks) {
       harnessAsks = handed;
       abort();
@@ -352,6 +355,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     for (; rounds < limits.rounds && !stop; rounds++) {
       const lastRound = rounds === limits.rounds - 1;
       const callsBefore = toolCalls;
+      turnHanded = "";
       armMute();
       const keep = narrowTo ?? ((narrow || (lastRound && rounds > 0)) && o.recordTools?.length ? o.recordTools : undefined);
       narrowTo = undefined;
@@ -418,9 +422,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         o.log.push(`HARNESS: ${prompt}`);
         continue;
       }
-      if (harnessAsks) {
-        const question = harnessAsks;
-        harnessAsks = "";
+      const harnessAsk = async (question: string, why: string) => {
         handedOver.delete(question);
         o.log.push(`HARNESS: asked the journalist itself: ${question}`);
         const answer = await o.journalist.answer(question);
@@ -429,8 +431,13 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
           (o.dialogue.history ??= []).unshift({ proposal: o.dialogue.lastProposal, answer: o.dialogue.lastJournalist });
         o.dialogue.lastProposal = question;
         o.dialogue.lastJournalist = answer;
-        prompt = `[harness] The tools asked you twice to put ${JSON.stringify(question)} to the journalist; the harness asked it. Their answer: ${JSON.stringify(answer)}. Record it with the right tool, in their words.`;
+        prompt = `[harness] ${why}; the harness asked it. Their answer: ${JSON.stringify(answer)}. Record it with the right tool, in their words.`;
         o.log.push(`HARNESS: ${prompt}`);
+      };
+      if (harnessAsks) {
+        const question = harnessAsks;
+        harnessAsks = "";
+        await harnessAsk(question, `The tools asked you twice to put ${JSON.stringify(question)} to the journalist`);
         continue;
       }
       const said = o.session.getLastAssistantText() ?? "";
@@ -442,6 +449,22 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       if (!o.conversational) {
         stop ||= "ended";
         break;
+      }
+      // sealed3-ob-france-etats-unis (Qwen3.5-9B, 2026-11-27): record_credit refused with the question to ask, the turn
+      // ended with nothing said, and the empty turn went to the journalist, who answered their last answer again. A
+      // turn that called tools and then said nothing never reaches the journalist: a handed question is asked for it.
+      if (!said.trim() && toolCalls > callsBefore && !offered && !menu) {
+        if (turnHanded) {
+          await harnessAsk(turnHanded, `A tool asked you to put ${JSON.stringify(turnHanded)} to the journalist and your turn ended with nothing said`);
+          continue;
+        }
+        if (++cuts >= limits.sameFailure) {
+          stop = `turn ended mute ${cuts}x`;
+          break;
+        }
+        prompt = `[harness] Your last turn called tools and then ended with nothing said, so nothing went to the journalist. Read what the tools answered: call the tool it needs, or ask the journalist what is still open. ${await o.gaps()}`.trimEnd();
+        o.log.push(`HARNESS: ${prompt}`);
+        continue;
       }
       // Osaurus, stress-t web map (2026-11-11): a turn spent its whole talk budget in the thought channel and ended
       // with no word and no tool call; sent on, the empty turn drew "I don't know." from the journalist, twice.

@@ -1052,3 +1052,54 @@ describe("a turn that says it records", () => {
     expect(claimsRecord("Shall I record medium: chart?")).toBe(false);
   });
 });
+
+// sealed3-ob-france-etats-unis (Qwen3.5-9B, 2026-11-27): record_hand credit refused with the question to ask, the turn
+// ended with nothing said, and the empty turn went to the journalist, who repeated "Français.".
+describe("converse with a mute turn after tool calls", () => {
+  type Ev = { type: string; toolName?: string; isError?: boolean; result?: unknown };
+  const QUESTION = "Who does this data come from, how do you credit them, and as of what date?";
+  const mute = async (refusal: string) => {
+    const heard: string[] = [];
+    const prompts: string[] = [];
+    let listener: (e: Ev) => void = () => {};
+    let turn = 0;
+    const session = {
+      subscribe: (l: (e: Ev) => void) => ((listener = l), () => {}),
+      prompt: async (text: string) => {
+        prompts.push(text);
+        if (turn++ === 0) listener({ type: "tool_execution_end", toolName: "record_hand", isError: true, result: { content: [{ text: refusal }] } });
+      },
+      getLastAssistantText: () => (turn === 1 ? "" : "Which palette?"),
+      abort: async () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Continue.",
+      journalist: { answer: async (said: string) => (heard.push(said), "Our World in Data, 2025.") },
+      dialogue: { lastJournalist: "Français.", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { rounds: 3 },
+      log: [],
+    });
+    return { heard, prompts };
+  };
+  const handing = `credit must be the journalist's own words. Their last message was "Français.": if it does not, ask the journalist "${QUESTION}" and end your turn`;
+
+  it("should ask the journalist the question the refusal handed over", async () => {
+    expect((await mute(handing)).heard[0]).toBe(QUESTION);
+  });
+
+  it("should give the model the journalist's answer to record", async () => {
+    expect((await mute(handing)).prompts[1]).toContain('"Our World in Data, 2025."');
+  });
+
+  it("should not send the journalist an empty turn when the refusal handed no question", async () => {
+    expect((await mute("credit is not a known field")).heard).not.toContain("");
+  });
+
+  it("should tell the model its tool turn ended mute", async () => {
+    expect((await mute("credit is not a known field")).prompts[1]).toStartWith("[harness] Your last turn called tools and then ended with nothing said");
+  });
+});
