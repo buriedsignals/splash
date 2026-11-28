@@ -626,7 +626,21 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       // A row the beat gave that the plate does not hold (a map of Europe given the world's countries) is dropped, not
       // replaced by the closest drawn row: "CUB" became Cyprus and five others Iran (sealed2-wp-europe-map seeded, 12B,
       // 2026-11-26).
-      const off = given.filter((m) => !drawn(m) && hooks.leftOut?.(m));
+      // An entry no drawn row is spelt like goes the same way: Qwen kept only three-letter codes, named Kosovo
+      // ("OWID_KOS") in its filter anyway, and the closest spelling put Barbados on the page (sealed-cm-map-2024 seeded,
+      // 2026-11-28). A misspelt row ("Somallia") is still corrected.
+      const unlike = (m) => {
+        if (typeof m !== "string") return false;
+        try {
+          resolve(m, i, "marks");
+          return false;
+        } catch (error) {
+          if (!(error instanceof GestureRefusal)) return false;
+          const n = fold(m);
+          return distance(n, fold(closest(m, rows))) > Math.max(2, Math.floor(n.length / 3));
+        }
+      };
+      const off = given.filter((m) => !drawn(m) && (hooks.leftOut?.(m) || unlike(m)));
       const kept = given.filter((m) => !off.includes(m));
       if (off.length && kept.length)
         throw new GestureRefusal(
