@@ -7,6 +7,7 @@ import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { localNames, placeNamesOf } from "./country-names.mjs";
 import { REGION_MEMBERS, regionScopeIn } from "./regions.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
+import { assertUnitBase } from "./unit-base.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
 export class GestureRefusal extends Error {
@@ -406,6 +407,7 @@ export function ownSharesOf(rows, claim = {}) {
 
 function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
   if (!rows?.length) throw new Error("the beat draws no row, so no gesture can name one: check the readings beat.mjs passes (names and values)");
+  assertUnitBase(claim?.takeaway, claim?.unit, rows.map((r) => r.value));
   const additive = FAMILIES[family]?.additive !== false;
   // Shares each of its own base (people online in each country) are not parts of one whole: rows that are all
   // percentages and sum past 100 % add up to nothing. A bracket noted "796.3%" for eight countries' shares online
