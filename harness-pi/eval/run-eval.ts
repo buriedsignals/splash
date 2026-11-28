@@ -107,7 +107,7 @@ export async function evaluate(story: string, arm: string, out: string, variant 
   const report = await new Response(child.stdout).text();
   await child.exited;
   clearTimeout(timer);
-  const score = await scoreRun(root, story);
+  const score = await scoreRun(root, story, sheet);
   const keep = join(KEPT, tag);
   mkdirSync(keep, { recursive: true });
   if (existsSync(join(root, ".splash-harness")))

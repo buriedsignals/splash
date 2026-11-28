@@ -78,5 +78,29 @@ describe("fidelity", () => {
     writeFileSync(join(story, "beats/1/renders/a.svg"), '<svg><text x="1">Lisboa carries 214 of the</text><text x="1">394 million trips.</text><text>unattributed · as of 2026</text></svg>');
     expect(fidelity(story)).toEqual({ headline: true, credit: true });
   });
+
+  // sealed3-ur-china-india (12B on Osaurus, 2026-11-27): the harness recorded the journalist's yes to the reading as the
+  // takeaway, the craft drew it, and the score said headline=true — faithful to the record, not to the journalist.
+  it("should not count a headline that draws a recorded sentence other than the journalist's takeaway", async () => {
+    const { fidelity } = await import("../eval/score.ts");
+    const root = await mkdtemp(join(tmpdir(), "splash-fidelity-"));
+    const story = join(root, "s");
+    mkdirSync(join(story, "beats", "1", "renders"), { recursive: true });
+    const reading = "China and India, the two most populous countries, and how urban they are.";
+    writeFileSync(join(story, "STORYBOARD.md"), `---\ntakeaway: "${reading}"\ncredit: unattributed\n---\n`);
+    writeFileSync(join(story, "beats/1/renders/a.svg"), `<svg><text x="1">${reading}</text><text>unattributed</text></svg>`);
+    expect(fidelity(story, "In 1950 India was more urban than China, 17.2 per cent against 11.2.").headline).toBe(false);
+  });
+
+  it("should count the journalist's takeaway drawn as the headline", async () => {
+    const { fidelity } = await import("../eval/score.ts");
+    const root = await mkdtemp(join(tmpdir(), "splash-fidelity-"));
+    const story = join(root, "s");
+    mkdirSync(join(story, "beats", "1", "renders"), { recursive: true });
+    const takeaway = "In 1950 India was more urban than China, 17.2 per cent against 11.2.";
+    writeFileSync(join(story, "STORYBOARD.md"), `---\ntakeaway: "${takeaway}"\ncredit: unattributed\n---\n`);
+    writeFileSync(join(story, "beats/1/renders/a.svg"), `<svg><text x="1">${takeaway}</text><text>unattributed</text></svg>`);
+    expect(fidelity(story, takeaway).headline).toBe(true);
+  });
 });
 

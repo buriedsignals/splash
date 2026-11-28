@@ -38,8 +38,12 @@ export interface RunScore {
   faithful: { headline: boolean; credit: boolean };
 }
 
-/** Whether the newest render of the first beat draws the takeaway as its headline and the credit. */
-export function fidelity(storyDir: string): { headline: boolean; credit: boolean } {
+/**
+ * Whether the newest render of the first beat draws the takeaway as its headline and the credit. With the journalist's
+ * own takeaway (the sheet's), the recorded one must be it: a yes to the desk's reading recorded as the takeaway and
+ * drawn as the headline is faithful to the record, not to the journalist (sealed3-ur-china-india, 12B, 2026-11-27).
+ */
+export function fidelity(storyDir: string, journalistTakeaway?: string): { headline: boolean; credit: boolean } {
   const none = { headline: false, credit: false };
   const sb = join(storyDir, "STORYBOARD.md");
   const beats = join(storyDir, "beats");
@@ -55,7 +59,7 @@ export function fidelity(storyDir: string): { headline: boolean; credit: boolean
   const drawn = svgFacts(readFileSync(join(renders, svg), "utf8")).texts.join(" ").replace(/\s+/g, " ");
   const norm = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
   return {
-    headline: Boolean(meta.takeaway) && drawn.includes(norm(meta.takeaway)),
+    headline: Boolean(meta.takeaway) && drawn.includes(norm(meta.takeaway)) && (journalistTakeaway === undefined || norm(meta.takeaway) === norm(journalistTakeaway)),
     credit: Boolean(meta.credit) && drawn.includes(norm(meta.credit)),
   };
 }
@@ -118,7 +122,14 @@ async function deliveredAndClosed(storyDir: string): Promise<boolean> {
   return true;
 }
 
-export async function scoreRun(root: string, story: string): Promise<RunScore> {
+/** The journalist's takeaway in a scripted sheet, when the run had one. */
+function sheetTakeaway(sheet: string): string | undefined {
+  if (!existsSync(sheet)) return undefined;
+  const takeaway = JSON.parse(readFileSync(sheet, "utf8")).takeaway;
+  return typeof takeaway === "string" && takeaway.trim() ? takeaway : undefined;
+}
+
+export async function scoreRun(root: string, story: string, sheet = join(import.meta.dirname, "sheets", `${story}.json`)): Promise<RunScore> {
   const storyDir = join(root, "stories", story);
   const state = await whereIs(storyDir);
   const files = sessionFiles(join(root, ".splash-harness", "sessions", story));
@@ -187,7 +198,7 @@ export async function scoreRun(root: string, story: string): Promise<RunScore> {
     craftWithoutLook,
     failures,
     phaseSeconds,
-    faithful: fidelity(storyDir),
+    faithful: fidelity(storyDir, sheetTakeaway(sheet)),
   };
 }
 
