@@ -1639,3 +1639,38 @@ slots:
     expect(meta().slots[0].candidates).toContain("Proportional symbol (symbol / bubble map)");
   });
 });
+
+// gx-connected-scatter-full (12B on Osaurus, 2026-11-07) and real-gwis-wildfire-counts (12B, five runs): the credit
+// answer carried the as-of date, the model never recorded effectiveDate, and the storyboard ran out its cap on that
+// one gap, which named no question and no tool.
+describe("the as-of date the credit answer carries", () => {
+  const CREDIT_Q = "Who does this data come from, how do you credit them, and as of what date?";
+
+  it("should record the one date the credit answer wrote as the as-of date", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = "Global Wildfire Information System, burned-area counts; last updated 27 July 2026.";
+    await call(storyboardTools(bases, dialogue).recordHand, { field: "credit", value: dialogue.lastJournalist });
+    expect(String(meta().effectiveDate)).toBe("2026-07-27");
+  });
+
+  it("should record the one year a credit answer wrote when it gave no day", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = "Ember, Energy Institute – Statistical Review of World Energy (2025), via Our World in Data";
+    await call(storyboardTools(bases, dialogue).recordHand, { field: "credit", value: dialogue.lastJournalist });
+    expect(String(meta().effectiveDate)).toBe("2025");
+  });
+
+  it("should leave the as-of date open when the credit answer wrote two dates", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = "Destatis, published 2 June 2026, revised 7 July 2026.";
+    await call(storyboardTools(bases, dialogue).recordHand, { field: "credit", value: dialogue.lastJournalist });
+    expect(meta().effectiveDate).toBeUndefined();
+  });
+
+  it("should tell the model what to ask and what to call when the as-of date is missing", async () => {
+    const { gapsForModel } = await import("../src/tools/storyboard.ts");
+    expect(gapsForModel(["effectiveDate is missing"])[0]).toMatch(
+      /ask the journalist "What date is the data as of\?", end your turn, then record_hand effectiveDate/,
+    );
+  });
+});

@@ -259,6 +259,8 @@ export function gapsForModel(gaps: string[]): string[] {
       ? "grounding is missing — record_takeaway computes it when you record the journalist's takeaway"
       : /^language is missing/.test(g)
         ? `language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)`
+      : /^effectiveDate is missing/.test(g)
+        ? `effectiveDate is missing — ask the journalist "What date is the data as of?", end your turn, then record_hand effectiveDate with the date they wrote`
       : HAND_GAP.test(g) && FIELD_QUESTIONS[g.split(" ")[0]]
         ? `${g.split(" ")[0]} is missing — ask the journalist "${FIELD_QUESTIONS[g.split(" ")[0]]}", end your turn, then record_hand ${g.split(" ")[0]} with their words`
       : /interaction is missing/.test(g)
@@ -634,6 +636,18 @@ export function storyboardTools(
     },
   });
 
+  // The credit question asks "as of what date?": a credit answer that wrote one date (or, with no day, one year) is the
+  // journalist's as-of, recorded here. gx-connected-scatter-full and real-gwis-wildfire-counts (12B, 2026-11-07..11-20)
+  // ran out the storyboard cap on effectiveDate alone, the date sitting in the credit they had already recorded.
+  const asOfFromCredit = async (credit: string) => {
+    const meta = parseStoryboard(readFileSync(path, "utf8")).meta as { effectiveDate?: unknown };
+    if (meta.effectiveDate) return;
+    const days = [...new Set(isoDates(credit))];
+    const years = days.length ? [] : [...new Set(credit.match(/\b(?:19|20)\d{2}\b/g) ?? [])];
+    const asOf = days.length === 1 ? days[0] : years.length === 1 ? years[0] : undefined;
+    if (asOf) await mutateStoryboard(path, { topLevel: { effectiveDate: asOf } });
+  };
+
   const recordHand = defineTool({
     name: "record_hand",
     label: "Record the journalist's hand",
@@ -705,10 +719,12 @@ export function storyboardTools(
           if (!asked || !answer || overlap(answer, value) < 0.4) throw refused;
           await ensureFile();
           await mutateStoryboard(path, { topLevel: { [field]: answer } });
+          if (field === "credit") await asOfFromCredit(answer);
           return text(`recorded ${field} in the journalist's own words: ${JSON.stringify(answer)}. ${await status()}`);
         }
       await ensureFile();
       await mutateStoryboard(path, { topLevel: { [field]: value } });
+      if (field === "credit") await asOfFromCredit(value);
       return text(`recorded ${field}. ${await status()}`);
     },
   });
