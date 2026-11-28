@@ -2791,3 +2791,21 @@ pacific story (N/O/Q/R, both students); a country marker hiding its own country 
 and names (J/Y/AG); count wording in captions ("the 12 largest of 237", I/P/Z/AL); labels rounded unlike the title
 (AC/AO); the moving year tag in the accent colour on a grey line (AI/AP). Gemma thinking-channel token loops (W):
 19 across the 12B runs, to measure with Osaurus idle. Full defect log kept outside the repo (sealed).
+
+## Realignment 3.2/3.3 2026-11-28 — the need-pick adapter does not beat the bare student
+
+Gold: the 380 settled labels (224 settled by the two labellers' votes, 156 delegated review). Qwen3.5-9B OptiQ
+4-bit, text-only view, served by `optiq serve` (bare Qwen scores 98/137 there, the same as on Osaurus). Greedy.
+
+- Baseline, dev (137 rows, 57 settled in review): 12B 100/137 (73 %, hard 26/57), Qwen 98/137 (72 %, hard 20/57).
+- v2 (210 train / 10 valid, seq 640): the checkpoint was picked on dev, so dev stopped being held out. ck80 read
+  103/137 (hard 33/57) but lost 8 easy rows the bare model had; iteration 119, the lowest valid loss, read 92/137.
+  Not a usable measure — fixed in 1049cf75d (valid = one train dataset in four, `score --split valid`).
+- v3 (176 train / 44 valid, seq 800, 120 iterations, LoRA via optiq 0.8.4, batch 1 × grad-accum 4, ~9 min):
+  on valid (51 rows) bare 33, ck20 33, ck40 32, ck60 34, ck80 34, ck100 32, ck120 38. ck120 picked on valid, then
+  scored once on dev: **99/137 (72 %), hard 25/57** — one row above the bare model, inside the noise.
+
+Decision (plan 3.3: keep the adapter only if it beats the bare student): **no adapter**. The students stay bare; code
+keeps ranking the need's rows. What the tune bought on the hard rows (20 → 25) it paid back on easy ones. 176 rows is
+the likely ceiling here; more labels, not more iterations, would be the next lever. Adapters kept off-repo in
+`~/MLXModels/splash/adapters/need-pick-qwen-v{2,3}`.
