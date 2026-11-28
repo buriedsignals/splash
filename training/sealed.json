@@ -1,5 +1,5 @@
 {
-  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` holds the sets contaminated by fixes: the first (plan 0.4, 2026-11-20) by the fixes of 2026-11-24, the second (2026-11-24) by the fixes its seeded reruns drove on 2026-11-25/26. The third set (2026-11-27) is scored. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
+  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` holds the sets contaminated by fixes: the first (plan 0.4, 2026-11-20) by the fixes of 2026-11-24, the second (2026-11-24) by the fixes its seeded reruns drove on 2026-11-25/26. the third (2026-11-27) by the fixes its runs drove on 2026-11-27/28. The fourth set (2026-11-28: electricity access and mobile subscriptions) is scored. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
   "stories": [
     "sealed-itu-online-extremes",
     "sealed-itu-world-online",
@@ -24,17 +24,25 @@
     "sealed3-ur-africa-map",
     "sealed3-ur-china-india",
     "sealed3-ur-world-half",
-    "sealed3-ur-world-map"
+    "sealed3-ur-world-map",
+    "sealed4-el-africa-map",
+    "sealed4-el-bangladesh-nigeria",
+    "sealed4-el-india-rise",
+    "sealed4-el-world-map",
+    "sealed4-mo-china-us",
+    "sealed4-mo-europe-map",
+    "sealed4-mo-fewest",
+    "sealed4-mo-world-rise"
   ],
   "scored": [
-    "sealed3-ob-europe-map",
-    "sealed3-ob-france-etats-unis",
-    "sealed3-ob-pacific-top",
-    "sealed3-ob-us-rise",
-    "sealed3-ur-africa-map",
-    "sealed3-ur-china-india",
-    "sealed3-ur-world-half",
-    "sealed3-ur-world-map"
+    "sealed4-el-africa-map",
+    "sealed4-el-bangladesh-nigeria",
+    "sealed4-el-india-rise",
+    "sealed4-el-world-map",
+    "sealed4-mo-china-us",
+    "sealed4-mo-europe-map",
+    "sealed4-mo-fewest",
+    "sealed4-mo-world-rise"
   ],
   "retired": [
     "sealed-itu-online-extremes",
@@ -52,7 +60,15 @@
     "sealed2-wp-rwanda-top",
     "sealed2-wp-europe-map",
     "sealed2-wp-world-rise",
-    "sealed2-wp-half-seats"
+    "sealed2-wp-half-seats",
+    "sealed3-ob-europe-map",
+    "sealed3-ob-france-etats-unis",
+    "sealed3-ob-pacific-top",
+    "sealed3-ob-us-rise",
+    "sealed3-ur-africa-map",
+    "sealed3-ur-china-india",
+    "sealed3-ur-world-half",
+    "sealed3-ur-world-map"
   ],
   "sha256": {
     "stories/sealed-itu-online-extremes/source/article.md": "0f622b61390142c52e5bc783a2b7eab2495b15bd588d252c04171492e5e98807",
@@ -126,6 +142,30 @@
     "harness-pi/eval/sheets/sealed3-ur-world-half.json": "5bae6759daae2f2eae9446d72c22cd4105002c8dddc8daeef1c4f26030f2a3b2",
     "stories/sealed3-ur-world-map/source/article.md": "0b4f54247cdd28a2c4560ddbdd958e53f18a4c45ef94b10d1366c682f4b325e8",
     "stories/sealed3-ur-world-map/source/data.csv": "1377df195b7e642119b3f65edfc26d4e633f0bc5c66b35ddb4625d51f0bd7df2",
-    "harness-pi/eval/sheets/sealed3-ur-world-map.json": "fe2b307cbe22b699caa99efc3cbe1ba9e98cfe97ba6cc764c134c6b9a695c506"
+    "harness-pi/eval/sheets/sealed3-ur-world-map.json": "fe2b307cbe22b699caa99efc3cbe1ba9e98cfe97ba6cc764c134c6b9a695c506",
+    "stories/sealed4-el-africa-map/source/article.md": "6edafb41defb75cf2d097dce27438dadb925fa535ae0f18d0421acb4b3a39943",
+    "stories/sealed4-el-africa-map/source/data.csv": "b76d7e9772c0f46600be13f4b88b367c0773452d5c0cb98a83be05313aac07bb",
+    "harness-pi/eval/sheets/sealed4-el-africa-map.json": "7ae021d0fa4a1a78e0ab168158004ce0fd8f967a0e88e1644b84bce5a731e88d",
+    "stories/sealed4-el-bangladesh-nigeria/source/article.md": "e49a8579175967cea41cc71ba4764b0a8689b62c351fc016b839d55b669fc51d",
+    "stories/sealed4-el-bangladesh-nigeria/source/data.csv": "b76d7e9772c0f46600be13f4b88b367c0773452d5c0cb98a83be05313aac07bb",
+    "harness-pi/eval/sheets/sealed4-el-bangladesh-nigeria.json": "5dbc34a90319388df1105478fe03e765830265ab5ee29335b28ba4798fc67909",
+    "stories/sealed4-el-india-rise/source/article.md": "0be1d9ee770421ef9052e52c9ff3faf93f0e96c7e58e90642230759779272972",
+    "stories/sealed4-el-india-rise/source/data.csv": "b76d7e9772c0f46600be13f4b88b367c0773452d5c0cb98a83be05313aac07bb",
+    "harness-pi/eval/sheets/sealed4-el-india-rise.json": "318892d310e422c769ce5e142c342e0bb826c76fe8e717082f97caf79fd81d08",
+    "stories/sealed4-el-world-map/source/article.md": "f29579931a42ae627ffc626ed460b08206395b89bcbc1cec035b1a184c6631fe",
+    "stories/sealed4-el-world-map/source/data.csv": "b76d7e9772c0f46600be13f4b88b367c0773452d5c0cb98a83be05313aac07bb",
+    "harness-pi/eval/sheets/sealed4-el-world-map.json": "511d5071812f284641c3619c88d79814ae659db18d71aaca94bef2d599773c11",
+    "stories/sealed4-mo-china-us/source/article.md": "a2f74469a3eb345291a8d3e1d8c14963e5869195bc582b754eaa605afdc60c00",
+    "stories/sealed4-mo-china-us/source/data.csv": "afbb15c4a9420e974874b2430f61a02f26502e2e705e54383736b95a80726fa7",
+    "harness-pi/eval/sheets/sealed4-mo-china-us.json": "71b1a8fbc94e48e140a48be1a58585465fdc0a06831ad3ae46b2397ddd7b7f62",
+    "stories/sealed4-mo-europe-map/source/article.md": "5cc9a74d33f76c9b6c8f5b146c52d3c0b7004ab8fdb7664bfa53136e6d9d9aa5",
+    "stories/sealed4-mo-europe-map/source/data.csv": "afbb15c4a9420e974874b2430f61a02f26502e2e705e54383736b95a80726fa7",
+    "harness-pi/eval/sheets/sealed4-mo-europe-map.json": "d7250e94089e49a3cfc9b06f99c3c4e5b6e98c47fa54cc3735012b5d9238acbb",
+    "stories/sealed4-mo-fewest/source/article.md": "42cd24a75f9cc56eb4ce212221c36b8a30aa78df9d50e1569b38231bcc017bda",
+    "stories/sealed4-mo-fewest/source/data.csv": "afbb15c4a9420e974874b2430f61a02f26502e2e705e54383736b95a80726fa7",
+    "harness-pi/eval/sheets/sealed4-mo-fewest.json": "38e86e010600963e0e39fd80e68b2c007228162eb5e0099922b7b3c54740a4d1",
+    "stories/sealed4-mo-world-rise/source/article.md": "cdae46e48a09cee344545b7eecc282e194d32d9c82a85fd9e380a2beb1166720",
+    "stories/sealed4-mo-world-rise/source/data.csv": "afbb15c4a9420e974874b2430f61a02f26502e2e705e54383736b95a80726fa7",
+    "harness-pi/eval/sheets/sealed4-mo-world-rise.json": "846c072d3cb7ed5276f58628ff88953a9eb05117b1d27eb600417184b6c10691"
   }
 }

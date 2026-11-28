@@ -1,0 +1,23 @@
+{
+  "placement": "The chart closes the piece.",
+  "credit": "International Telecommunication Union, via the World Bank (2026), processed by Our World in Data; last updated 27 July 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A chart.",
+  "publication": "Interactive web.",
+  "intent": "Comparison between categories.",
+  "restitution": "Yes, that is the piece: the countries with the fewest mobile subscriptions, in 2023.",
+  "takeaway": "In 2023 Papua New Guinea had the fewest mobile subscriptions, 34.1 per 100 people, ahead of South Sudan, 46.6, and Mozambique, 47.5.",
+  "claim": "It is a minimum, about the column it_cel_sets_p2 in 2023: Papua New Guinea.",
+  "subject": "Papua New Guinea.",
+  "comparison": "The other countries under 60 subscriptions per 100 people.",
+  "limits": "Subscriptions, not people: one person can hold several SIM cards."
+}

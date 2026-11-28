@@ -1,0 +1,23 @@
+{
+  "placement": "The scrolly carries the middle of the piece.",
+  "credit": "World Bank, compiled from multiple sources (2026), with minor processing by Our World in Data; last updated 27 July 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Scrollytelling.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: how many people have electricity in each African country, in 2024.",
+  "takeaway": "In 2024 South Sudan, Chad and Malawi had the lowest share of people with access to electricity in Africa, 5.4, 13.4 and 15.6 per cent, while six African countries reached 100 per cent.",
+  "claim": "It is a minimum, about the column eg_elc_accs_zs in 2024: South Sudan.",
+  "subject": "South Sudan, Chad and Malawi.",
+  "comparison": "Every other African country on the same class scale.",
+  "limits": "Where no household survey exists, the World Bank models the figure."
+}

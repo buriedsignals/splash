@@ -1,0 +1,23 @@
+{
+  "placement": "The map sits beside the telecoms section.",
+  "credit": "International Telecommunication Union, via the World Bank (2026), processed by Our World in Data; last updated 27 July 2026.",
+  "language": "English.",
+  "size": "Landscape.",
+  "reference": "No reference, thank you.",
+  "palette": "The newsroom's house colours.",
+  "producer": "Custom.",
+  "approval": "Yes, approved.",
+  "delivery": "owned-file",
+  "closing": "No, thank you.",
+  "confirm": "Yes.",
+  "other": "I don't know.",
+  "medium": "A map.",
+  "publication": "Static.",
+  "intent": "Comparison between places.",
+  "restitution": "Yes, that is the piece: how many mobile subscriptions each European country counts per person, in 2023.",
+  "takeaway": "In 2023 Montenegro counted 207.2 mobile subscriptions per 100 people, the most in Europe, and Albania 93.0, the fewest.",
+  "claim": "It is a maximum, about the column it_cel_sets_p2 in 2023: Montenegro.",
+  "subject": "Montenegro, and Albania.",
+  "comparison": "Every other European country on the same class scale.",
+  "limits": "Subscriptions, not people: one person can hold several SIM cards. San Marino and Kosovo report no figure for 2023."
+}
