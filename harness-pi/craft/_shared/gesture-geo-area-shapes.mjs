@@ -9,6 +9,10 @@
 //     land   [{ d }] — land outside the study (choropleth, dot map), drawn as ground furniture, never a mark
 //     dots   [{ x, y, key }] — a dot map's points, key = the group the dot belongs to
 //
+// The shapes are the world's (Natural Earth admin-0), framed on the study: a study of places the Europe file held keeps
+// the Europe window it was measured in; any other is framed on its own region, or on the world in Equal Earth when it
+// spans most of it (sealed3 ur-africa-map, 2026-11-27: an Africa map was refused for want of shapes).
+//
 // Everything is pure: the caller (render-beat, Node) reads shapes.geojson and passes it in. Browser-safe.
 
 import { codeFor } from "./country-names.mjs";
@@ -51,6 +55,91 @@ export function laea(lon, lat) {
   return [k * Math.cos(p) * Math.sin(l - LON0), -k * (Math.cos(LAT0) * Math.sin(p) - Math.sin(LAT0) * Math.cos(p) * Math.cos(l - LON0))];
 }
 
+/** The places the Europe file held (the map's first 64 shapes): a study among them keeps the Europe window. */
+export const EUROPE_CODES = new Set(
+  "ALA ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK DZA ESP EST FIN FRA FRO GBR GEO GGY GRC GRL HRV HUN IMN IRL IRN IRQ ISL ITA JEY LBN LIE LTU LUX LVA MAR MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE SYR TUN TUR UKR VAT".split(" "),
+);
+
+/** Lambert azimuthal equal-area centred anywhere, x east, y SOUTH; `seen` drops the far side of the globe. */
+function laeaAt(lonDeg, latDeg) {
+  const l0 = lonDeg * RAD;
+  const p0 = latDeg * RAD;
+  const cosc = (lon, lat) => Math.sin(p0) * Math.sin(lat * RAD) + Math.cos(p0) * Math.cos(lat * RAD) * Math.cos(lon * RAD - l0);
+  return {
+    project(lon, lat) {
+      const l = lon * RAD;
+      const p = lat * RAD;
+      const k = Math.sqrt(2 / (1 + cosc(lon, lat)));
+      return [k * Math.cos(p) * Math.sin(l - l0), -k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0))];
+    },
+    seen: (lon, lat) => cosc(lon, lat) > -0.1,
+  };
+}
+
+/** Equal Earth (Šavrič, Patterson & Jenny 2018): the world in equal area, x east, y SOUTH. */
+export function equalEarth(lon, lat) {
+  const [A1, A2, A3, A4, M] = [1.340264, -0.081106, 0.000893, 0.003796, Math.sqrt(3) / 2];
+  const t = Math.asin(M * Math.sin(lat * RAD));
+  const t2 = t * t;
+  const t6 = t2 * t2 * t2;
+  return [(lon * RAD * Math.cos(t)) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))), -t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2))];
+}
+
+const edgesOf = ({ west, south, east, north }, project) => {
+  const out = [];
+  for (let i = 0; i <= 20; i++) {
+    const lon = west + ((east - west) * i) / 20;
+    const lat = south + ((north - south) * i) / 20;
+    out.push(project(lon, south), project(lon, north), project(west, lat), project(east, lat));
+  }
+  return out;
+};
+
+const EUROPE_FRAME = { name: "europe", project: laea, seen: laeaAt(10, 52).seen, edges: null };
+const WORLD_WINDOW = { west: -180, south: -56, east: 180, north: 84 };
+const WORLD_FRAME = { name: "world", project: equalEarth, seen: () => true, edges: edgesOf(WORLD_WINDOW, equalEarth) };
+
+const outerRings = (geometry) => polygonsOf(geometry).map((p) => p[0]);
+/** A place's main rings: its largest and any at least a fifth its size (France without Guiana, Norway without Svalbard). */
+function mainRings(ft) {
+  const rings = outerRings(ft.geometry);
+  const big = Math.max(...rings.map((r) => Math.abs(ringArea(r))));
+  return rings.filter((r) => Math.abs(ringArea(r)) >= big / 5);
+}
+const overlapsWindow = (ft) =>
+  outerRings(ft.geometry).some((r) => r.some(([lon, lat]) => lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north));
+
+/** The frame around lon/lat points: a regional equal-area window, or the world when they span most of it. */
+function frameAround(points) {
+  if (!points.length) return EUROPE_FRAME;
+  // Longitudes unwrapped around their circular mean, so a study across the date line stays one region.
+  const sx = points.reduce((t, [lon]) => t + Math.sin(lon * RAD), 0);
+  const cx = points.reduce((t, [lon]) => t + Math.cos(lon * RAD), 0);
+  const ref = Math.atan2(sx, cx) / RAD;
+  const lons = points.map(([lon]) => ref + ((((lon - ref) % 360) + 540) % 360) - 180);
+  const lats = points.map(([, lat]) => lat);
+  const [w, e, s, n] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  if (e - w > 160 || n - s > 110) return WORLD_FRAME;
+  const padLon = Math.max((e - w) * 0.12, 3);
+  const padLat = Math.max((n - s) * 0.12, 3);
+  const win = { west: w - padLon, east: e + padLon, south: Math.max(-85, s - padLat), north: Math.min(85, n + padLat) };
+  const proj = laeaAt((w + e) / 2, (s + n) / 2);
+  return { name: "region", project: proj.project, seen: proj.seen, edges: edgesOf(win, proj.project) };
+}
+
+/**
+ * The frame a study is drawn in: the Europe window when every place is one the Europe file held and reaches into that
+ * window (the maps measured on Europe stay as they were), otherwise the places' own region, or the world.
+ */
+export function frameFor(features, points = []) {
+  if (points.length)
+    return points.every((p) => p.lon >= WINDOW.west && p.lon <= WINDOW.east && p.lat >= WINDOW.south && p.lat <= WINDOW.north)
+      ? EUROPE_FRAME
+      : frameAround(points.map((p) => [p.lon, p.lat]));
+  if (features.every((ft) => EUROPE_CODES.has(ft.properties.iso) && overlapsWindow(ft))) return EUROPE_FRAME;
+  return frameAround(features.flatMap((ft) => mainRings(ft).flat()));
+}
+
 const cellsOfGrid = (grid, sep) => {
   const out = [];
   grid.forEach((line, row) =>
@@ -61,9 +150,12 @@ const cellsOfGrid = (grid, sep) => {
   return out;
 };
 
-/** The grid codes a variant can place (a story outside them cannot use the grid). */
-export const gridCodes = (variant, grid) =>
-  cellsOfGrid(grid ?? (variant === "hex-grid-spatial-binning-and-hex-cartogram" ? HEX_GRID : TILE_GRID), variant === "hex-grid-spatial-binning-and-hex-cartogram" ? "." : "..").map((c) => c.code);
+/** The grid codes a variant can place: the beat's own grid, the designed Europe grid when it holds every row, else a grid
+ *  generated from the rows' own places (a story outside Europe gets a grid of its own, never a refusal). */
+export const gridCodes = (variant, grid, rows, shapes) => {
+  const hex = variant === "hex-grid-spatial-binning-and-hex-cartogram";
+  return cellsOfGrid(resolveGrid(variant, { rows, grid, shapes }), hex ? "." : "..").map((c) => c.code);
+};
 
 function fit(points, box, pad = 0) {
   const xs = points.map((p) => p[0]);
@@ -73,6 +165,88 @@ function fit(points, box, pad = 0) {
   const ox = box.x + (box.width - (x1 - x0) * k) / 2 - x0 * k;
   const oy = box.y + (box.height - (y1 - y0) * k) / 2 - y0 * k;
   return { k, at: ([x, y]) => [ox + x * k, oy + y * k], width: (x1 - x0) * k, height: (y1 - y0) * k };
+}
+
+/** A study's features in the map file, with the rows the file holds no shape for. */
+function featuresOf(rows, shapes) {
+  const byIso = new Map((shapes?.features ?? []).filter((ft) => ft.properties?.iso && ft.properties.iso !== "-99").map((ft) => [ft.properties.iso, ft]));
+  return { found: rows.map((r) => byIso.get(r.key)).filter(Boolean), byIso };
+}
+
+/** Where a place sits in a frame: the seat of its largest visible ring, projected. */
+function projectedSeat(ft, frame) {
+  const rings = outerRings(ft.geometry).filter((r) => r.every(([lon, lat]) => frame.seen(lon, lat)));
+  if (!rings.length) return null;
+  const big = rings.reduce((a, b) => (Math.abs(ringArea(b)) > Math.abs(ringArea(a)) ? b : a), rings[0]);
+  return seatOf(big.map(([lon, lat]) => frame.project(lon, lat)));
+}
+
+/**
+ * A tile or hex grid generated from the places themselves: each seat scaled onto a lattice a third larger than the
+ * places need, then, central places first, each takes the free cell nearest its own position. Returned in the designed
+ * grids' text form, so the rest of the layout reads it the same way.
+ */
+export function generatedGrid(variant, rows, shapes, aspect) {
+  const hex = variant === "hex-grid-spatial-binning-and-hex-cartogram";
+  const sep = hex ? "." : "..";
+  const { found } = featuresOf(rows, shapes);
+  const frame = frameFor(found);
+  const placed = found.map((ft) => ({ code: ft.properties.iso, at: projectedSeat(ft, frame) })).filter((p) => p.at);
+  if (!placed.length) return [];
+  const xs = placed.map((p) => p.at[0]);
+  const ys = placed.map((p) => p.at[1]);
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const w = Math.max(...xs) - x0 || 1;
+  const h = Math.max(...ys) - y0 || 1;
+  const n = placed.length;
+  // The lattice leans toward the frame's own shape (a tall Africa in a wide frame would get cells too small to hold
+  // their codes), halfway in log terms, so the geography is squeezed but still read as itself.
+  const lean = aspect > 0 ? Math.sqrt((w / h) * aspect) : w / h;
+  const cols = Math.max(1, Math.round(Math.sqrt(n * 1.35 * lean)));
+  const nrows = Math.max(1, Math.ceil((n * 1.35) / cols));
+  const target = (p) => [((p.at[0] - x0) / w) * (cols - 1), ((p.at[1] - y0) / h) * (nrows - 1)];
+  const centre = [(cols - 1) / 2, (nrows - 1) / 2];
+  const order = placed
+    .map((p) => ({ ...p, t: target(p) }))
+    .sort((a, b) => Math.hypot(a.t[0] - centre[0], a.t[1] - centre[1]) - Math.hypot(b.t[0] - centre[0], b.t[1] - centre[1]) || a.code.localeCompare(b.code));
+  const taken = new Map();
+  const cx = (col, row) => col + (hex && row % 2 !== 0 ? 0.5 : 0);
+  for (const p of order) {
+    let best = null;
+    for (let row = -2; row < nrows + 2; row++)
+      for (let col = -2; col < cols + 2; col++) {
+        if (taken.has(`${col},${row}`)) continue;
+        const d = Math.hypot(cx(col, row) - p.t[0], (hex ? 0.866 : 1) * (row - p.t[1]));
+        if (!best || d < best.d - 1e-9) best = { col, row, d };
+      }
+    taken.set(`${best.col},${best.row}`, p.code);
+  }
+  const cells = [...taken].map(([k, code]) => {
+    const [col, row] = k.split(",").map(Number);
+    return { col, row, code };
+  });
+  // Rows shift by an even count, so a hex grid's odd rows stay the ones set half right.
+  const minRow = Math.min(...cells.map((c) => c.row));
+  const shiftRow = minRow - (((minRow % 2) + 2) % 2);
+  const minCol = Math.min(...cells.map((c) => c.col));
+  const lines = [];
+  for (const c of cells) {
+    const r = c.row - shiftRow;
+    while (lines.length <= r) lines.push([]);
+    lines[r][c.col - minCol] = c.code;
+  }
+  const width = Math.max(...lines.map((l) => l.length));
+  return lines.map((l) => Array.from({ length: width }, (_, i) => l[i] ?? sep).join(" "));
+}
+
+/** The grid a tile or hex layout uses (see gridCodes). */
+function resolveGrid(variant, { rows, grid, shapes, aspect }) {
+  if (grid) return grid;
+  const designed = variant === "hex-grid-spatial-binning-and-hex-cartogram" ? HEX_GRID : TILE_GRID;
+  if (!rows?.length || !shapes) return designed;
+  const sep = variant === "hex-grid-spatial-binning-and-hex-cartogram" ? "." : "..";
+  const codes = new Set(cellsOfGrid(designed, sep).map((c) => c.code));
+  return rows.every((r) => codes.has(r.key)) ? designed : generatedGrid(variant, rows, shapes, aspect);
 }
 
 const polygonsOf = (geometry) => (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.type === "MultiPolygon" ? geometry.coordinates : []);
@@ -128,9 +302,9 @@ export function seatOf(ring) {
 }
 
 /** A grid of squares or hexes: the designed cartograms. Every row must have a cell (the runner joins loud). */
-function layoutGrid(variant, { rows, grid, box }) {
+function layoutGrid(variant, { rows, grid, shapes, box }) {
   const hex = variant === "hex-grid-spatial-binning-and-hex-cartogram";
-  const all = cellsOfGrid(grid ?? (hex ? HEX_GRID : TILE_GRID), hex ? "." : "..");
+  const all = cellsOfGrid(resolveGrid(variant, { rows, grid, shapes, aspect: box ? box.width / box.height : undefined }), hex ? "." : "..");
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const off = rows.filter((r) => !all.some((c) => c.code === r.key)).map((r) => r.key);
   if (off.length) throw new Error(`the grid has no cell for ${off.join(", ")}; it places ${all.map((c) => c.code).join(" ")}: leave those rows out (and say so in limits), or pass your own grid`);
@@ -183,20 +357,50 @@ function layoutGrid(variant, { rows, grid, box }) {
 
 /** Country shapes in LAEA, fitted to the window: study rows are cells, the rest of the window is land. */
 function layoutShapes({ rows, shapes, box, points = [], groups = [] }) {
-  const corners = [];
-  for (let i = 0; i <= 10; i++) {
-    const lon = WINDOW.west + ((WINDOW.east - WINDOW.west) * i) / 10;
-    const lat = WINDOW.south + ((WINDOW.north - WINDOW.south) * i) / 10;
-    corners.push(laea(lon, WINDOW.south), laea(lon, WINDOW.north), laea(WINDOW.west, lat), laea(WINDOW.east, lat));
-  }
-  const f = fit(corners, box);
-  const pathOf = (geometry) =>
-    polygonsOf(geometry)
-      .map((poly) => poly.map((ring) => `M ${ring.map(([lon, lat]) => f.at(laea(lon, lat)).map((v) => v.toFixed(1)).join(" ")).join(" L ")} Z`).join(" "))
-      .join(" ");
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const features = (shapes?.features ?? []).filter((ft) => ft.properties?.iso && ft.properties.iso !== "-99");
   const known = new Set(features.map((ft) => ft.properties.iso));
+  const frame = frameFor(
+    features.filter((ft) => byKey.has(ft.properties.iso)),
+    points,
+  );
+  const corners = [];
+  if (frame.edges) corners.push(...frame.edges);
+  else
+    for (let i = 0; i <= 10; i++) {
+      const lon = WINDOW.west + ((WINDOW.east - WINDOW.west) * i) / 10;
+      const lat = WINDOW.south + ((WINDOW.north - WINDOW.south) * i) / 10;
+      corners.push(laea(lon, WINDOW.south), laea(lon, WINDOW.north), laea(WINDOW.west, lat), laea(WINDOW.east, lat));
+    }
+  const f = fit(corners, box);
+  const at = (lon, lat) => f.at(frame.project(lon, lat));
+  // Land far outside the frame is left out (a world file drawn whole would weigh megabytes); a camera that pulls back
+  // still finds land a whole frame beyond each edge.
+  const reach = { x0: box.x - box.width, x1: box.x + 2 * box.width, y0: box.y - box.height, y1: box.y + 2 * box.height };
+  const ringPath = (ring, cull) => {
+    if (!ring.every(([lon, lat]) => frame.seen(lon, lat))) return "";
+    const pts = [];
+    let [bx0, bx1, by0, by1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const [lon, lat] of ring) {
+      const [x, y] = at(lon, lat);
+      const s = `${x.toFixed(1)} ${y.toFixed(1)}`;
+      if (s !== pts[pts.length - 1]) pts.push(s);
+      bx0 = Math.min(bx0, x);
+      bx1 = Math.max(bx1, x);
+      by0 = Math.min(by0, y);
+      by1 = Math.max(by1, y);
+    }
+    if (cull && (bx1 < reach.x0 || bx0 > reach.x1 || by1 < reach.y0 || by0 > reach.y1)) return "";
+    return `M ${pts.join(" L ")} Z`;
+  };
+  const pathOf = (geometry, cull = false) =>
+    polygonsOf(geometry)
+      .map((poly) => {
+        const outer = ringPath(poly[0], cull);
+        return outer ? [outer, ...poly.slice(1).map((r) => ringPath(r, false))].filter(Boolean).join(" ") : "";
+      })
+      .filter(Boolean)
+      .join(" ");
   const off = rows.filter((r) => !known.has(r.key)).map((r) => r.key);
   // stress-t web map (Osaurus, 2026-11-11): told only to "fix the code", the 12B passed country names as keys three
   // times in a row; the refusal now gives the code each one takes.
@@ -212,23 +416,25 @@ function layoutShapes({ rows, shapes, box, points = [], groups = [] }) {
   const cells = [];
   const land = [];
   for (const ft of features) {
-    const d = pathOf(ft.geometry);
     const r = byKey.get(ft.properties.iso);
+    const d = pathOf(ft.geometry, !r);
     if (!r) {
-      land.push({ d, key: ft.properties.iso });
+      if (d) land.push({ d, key: ft.properties.iso });
       continue;
     }
     // The seat: the point of the largest ring farthest from its edges, on the projected outline.
-    const rings = polygonsOf(ft.geometry).map((p) => p[0]);
+    const rings = polygonsOf(ft.geometry)
+      .map((p) => p[0])
+      .filter((ring) => ring.every(([lon, lat]) => frame.seen(lon, lat)));
     const big = rings.reduce((a, b) => (Math.abs(ringArea(b)) > Math.abs(ringArea(a)) ? b : a), rings[0]);
-    const xy = big.map(([lon, lat]) => f.at(laea(lon, lat)));
+    const xy = big.map(([lon, lat]) => at(lon, lat));
     const [sx, sy] = seatOf(xy);
     const seat = { x: sx, y: sy };
     const xs = xy.map((p) => p[0]);
     cells.push({ key: r.key, name: r.name, value: r.value, d, seat, size: Math.max(...xs) - Math.min(...xs) });
   }
   const dots = points.map((p) => {
-    const [x, y] = f.at(laea(p.lon, p.lat));
+    const [x, y] = at(p.lon, p.lat);
     return { x, y, key: p.key };
   });
   // A dot map's groups seat at the mean of their own dots (its marks are groups, not places).
@@ -249,7 +455,7 @@ function layoutShapes({ rows, shapes, box, points = [], groups = [] }) {
 
 export function layoutCells(variant, { rows, shapes, grid, points, box }) {
   if (variant === "cartogram-area-distortion-and-tile-cartogram" || variant === "hex-grid-spatial-binning-and-hex-cartogram")
-    return layoutGrid(variant, { rows, grid, box });
+    return layoutGrid(variant, { rows, grid, shapes, box });
   if (variant === "choropleth") return layoutShapes({ rows, shapes, box });
   if (variant === "dot-density") return layoutShapes({ rows: [], shapes, box, points, groups: rows });
   throw new Error(`no area layout for ${variant}`);

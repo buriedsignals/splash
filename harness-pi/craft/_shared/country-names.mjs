@@ -1,7 +1,9 @@
 // Country names to ISO alpha-3, with no file access: the usual aliases, a name's normal form and an edit distance,
 // shared by countries.mjs (Node, reads shapes.geojson) and the browser-safe shape layout.
+import { WORLD_ALIASES } from "./world-names.mjs";
 
 export const ALIASES = {
+  ...WORLD_ALIASES,
   holland: "NLD", netherlands: "NLD", "the netherlands": "NLD", macedonia: "MKD", "north macedonia": "MKD",
   "czech republic": "CZE", czechia: "CZE", uk: "GBR", "united kingdom": "GBR", britain: "GBR", "great britain": "GBR",
   "bosnia and herzegovina": "BIH", bosnia: "BIH", moldova: "MDA", "republic of moldova": "MDA", russia: "RUS",
@@ -31,13 +33,32 @@ export function distance(a, b) {
  * The code a name most likely stands for, among `features` (the map's own shapes) and the aliases: exact when a name or
  * alias matches, else the closest name, marked so the beat says it corrected a misspelling.
  */
+// The world's names made a sort that measured each pair twice per comparison too slow for a table of thousands of
+// rows (a bubble map's guard never returned, 2026-11-28): one name table per shape file, each distance taken once.
+const tables = new WeakMap();
 export function codeFor(name, features) {
-  const names = new Map(Object.entries(ALIASES));
-  for (const f of features) if (f.properties?.iso && f.properties?.name) names.set(norm(f.properties.name), f.properties.iso);
+  let table = tables.get(features);
+  if (!table) {
+    const names = new Map(Object.entries(ALIASES));
+    for (const f of features) if (f.properties?.iso && f.properties?.name) names.set(norm(f.properties.name), f.properties.iso);
+    table = { names, found: new Map() };
+    if (features && typeof features === "object") tables.set(features, table);
+  }
   const n = norm(name);
-  if (names.has(n)) return { code: names.get(n), exact: true };
-  const closest = [...names.keys()].sort((a, b) => distance(n, a) - distance(n, b))[0];
-  return closest === undefined ? undefined : { code: names.get(closest), exact: false, closest };
+  if (table.found.has(n)) return table.found.get(n);
+  let hit;
+  if (table.names.has(n)) hit = { code: table.names.get(n), exact: true };
+  else {
+    let closest;
+    let best = Infinity;
+    for (const k of table.names.keys()) {
+      const d = distance(n, k);
+      if (d < best) [best, closest] = [d, k];
+    }
+    hit = closest === undefined ? undefined : { code: table.names.get(closest), exact: false, closest };
+  }
+  table.found.set(n, hit);
+  return hit;
 }
 
 // English country name (normalised) → its names in the languages a page is written in, by Intl's region names: a French

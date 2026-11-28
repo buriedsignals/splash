@@ -63,7 +63,13 @@ export function iso3Of(names, dir, rename = {}) {
     if (/^[A-Z]{3}$/.test(upper) && codes.has(upper)) return upper;
     const hit = index.get(norm(given)) ?? index.get(ENGLISH().get(norm(given)) ?? "");
     if (hit) return hit;
-    const closest = [...index.keys()].sort((a, b) => distance(norm(given), a) - distance(norm(given), b))[0];
+    const n = norm(given);
+    let closest;
+    let best = Infinity;
+    for (const k of index.keys()) {
+      const d = distance(n, k);
+      if (d < best) [best, closest] = [d, k];
+    }
     if (!(String(raw) in fix)) {
       fix[String(raw)] = spelled.get(index.get(closest)) ?? closest;
       unresolved.push(`${JSON.stringify(raw)} (closest: ${closest})`);

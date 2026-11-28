@@ -174,7 +174,10 @@ export async function readGeoBeat(here, variant) {
     held = new Set(rows.filter((r) => r.value !== null).map((r) => r.key)).size;
     // sealed2-fr-europe-lowest (12B, 2026-11-24): a beat that passes every country of data.json is told nothing wrong
     // about the ones the map holds; the others are drawn nowhere and named in the render's output.
-    const drawable = new Set(variant === "choropleth" ? (readShapes(here)?.features ?? []).map((f) => f.properties?.iso) : gridCodes(variant, beat.grid));
+    // A grid the beat does not give is generated over the world shapes for its own rows (an African tile map has no
+    // designed grid), so the cells the map can hold are the generated grid's.
+    const shapes = readShapes(here);
+    const drawable = new Set(variant === "choropleth" ? (shapes?.features ?? []).map((f) => f.properties?.iso) : gridCodes(variant, beat.grid, rows, shapes));
     const { kept, outside } = rowsOnMap(rows, drawable);
     if (outside.length && kept.length) {
       rows = kept;
@@ -197,7 +200,7 @@ export async function readGeoBeat(here, variant) {
       if (note) console.log(note);
     }
     if (variant !== "choropleth") {
-      const codes = new Set(gridCodes(variant, beat.grid));
+      const codes = new Set(gridCodes(variant, beat.grid, rows, shapes));
       const off = rows.filter((r) => !codes.has(r.key)).map((r) => r.key);
       if (off.length) throw new Error(`the grid has no cell for ${off.join(", ")}; it places ${[...codes].join(" ")}: leave those rows out (and say so in limits), or give grid`);
     }

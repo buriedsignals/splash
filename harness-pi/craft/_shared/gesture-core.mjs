@@ -49,7 +49,14 @@ function distance(a, b) {
 }
 
 function closest(name, rows) {
-  return rows.map((r) => r.name).sort((a, b) => distance(fold(name), fold(a)) - distance(fold(name), fold(b)))[0];
+  const n = fold(name);
+  let near;
+  let best = Infinity;
+  for (const r of rows) {
+    const d = distance(n, fold(r.name));
+    if (d < best) [best, near] = [d, r.name];
+  }
+  return near;
 }
 
 /** Rows named in a text, by whole word, case- and accent-insensitive. */
