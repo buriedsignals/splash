@@ -1037,6 +1037,33 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         const lead = read.slice(Math.max(0, n.index - 30), n.index);
         const markValues = marks.map((m) => valueOf.get(m)).filter(Number.isFinite).map((v) => v * 10 ** scale);
         if (!n.percent && markValues.length && ((BOUND_BELOW.test(lead) && markValues.every((v) => v < n.value)) || (BOUND_ABOVE.test(lead) && markValues.every((v) => v > n.value)))) continue;
+        // One end of a range "a–b" is fixed with the other: the range is the rows it covers, low end first. Swapping the
+        // wrong end alone offered "75.8% vs 53.1%–49.5%", a range upside down (sealed3-ob-pacific-top, 12B, 2026-11-27).
+        const pairEnd = stated.find((o) => o !== n && /^\s*%?\s*[\u2013\u2014-]\s*$/.test(o.index > n.index ? read.slice(n.index + n.raw.length, o.index) : read.slice(o.index + o.raw.length, n.index)));
+        if (pairEnd && marks.length > 1) {
+          const [first, last] = pairEnd.index > n.index ? [n, pairEnd] : [pairEnd, n];
+          const elsewhere = stated.filter((o) => o !== first && o !== last);
+          const covered = marks.map((m) => valueOf.get(m)).filter(Number.isFinite).map((v) => v * 10 ** scale).filter((v) => !elsewhere.some((o) => matches(o, v)));
+          // One row left (a compare of shares cut to a pair): the range is that row's one figure.
+          if (covered.length) {
+            const lo = Math.min(...covered), hi = Math.max(...covered);
+            if (!(matches(first, lo) && matches(last, hi))) {
+              const note = String(g.note);
+              const span = lo === hi ? formatLike(first, lo) + (first.percent && !last.percent ? "%" : "") : null;
+              const fixed = span !== null
+                ? note.slice(0, first.index) + formatLike(last, lo) + note.slice(last.index + last.raw.length)
+                : note.slice(0, first.index) + formatLike(first, lo) + note.slice(first.index + first.raw.length, last.index) + formatLike(last, hi) + note.slice(last.index + last.raw.length);
+              throw new GestureRefusal(
+                `gestures[${i}].note`,
+                span !== null
+                  ? `states the range ${first.raw}\u2013${last.raw}, but this ${g.do} draws one row beside ${elsewhere.length ? "the other figure" : "it"}, at ${formatLike(last, lo)}: write "${fixed}"`
+                  : `states the range ${first.raw}\u2013${last.raw}, but the rows this ${g.do} draws beside ${elsewhere.length ? "the other figure" : "it"} run from ${formatLike(first, lo)} to ${formatLike(last, hi)}: write "${fixed}"`,
+                { set: { index: i, field: "note", value: fixed } },
+                { safe: true },
+              );
+            }
+          }
+        }
         // A fix offers only what this gesture itself draws: a rank or a count may be stated, never substituted for a
         // figure ("4,3 beds fewer" was offered Mazowieckie's rank, "3,0").
         const drawn = n.percent && percents.length ? percents : [...own, ...(ofWhole ? [whole] : [])].map((x) => x * 10 ** scale).filter((x) => n.percent || !gapPercents.some((p) => Math.abs(p * 10 ** scale - x) < 1e-9));
