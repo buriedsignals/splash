@@ -16,7 +16,8 @@ function beat() {
   const here = join(root, "beats", "1");
   mkdirSync(here, { recursive: true });
   writeFileSync(join(root, "STORYBOARD.md"), '---\nsubject: "Les centrales"\nlanguage: fr\n---\n');
-  copyFileSync(join(KIT, "shapes.geojson"), join(here, "shapes.geojson"));
+  // The run copies craft/_shared over the kit: the world file is the one a beat reads.
+  copyFileSync(join(KIT, "..", "..", "_shared", "shapes.geojson"), join(here, "shapes.geojson"));
   const rows = countries.flatMap((c) => [1, 2, 3].map((n) => [c, `${c} plant ${n}`, 100 * n]));
   writeFileSync(
     join(here, "data.json"),

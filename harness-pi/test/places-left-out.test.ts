@@ -33,7 +33,8 @@ function beat() {
     join(root, "STORYBOARD.md"),
     '---\nsubject: "Les centrales"\n---\n',
   );
-  copyFileSync(join(KIT, "shapes.geojson"), join(here, "shapes.geojson"));
+  // The run copies craft/_shared over the kit: the world file is the one a beat reads.
+  copyFileSync(join(KIT, "..", "..", "_shared", "shapes.geojson"), join(here, "shapes.geojson"));
   writeFileSync(
     join(here, "data.json"),
     JSON.stringify({
@@ -108,8 +109,10 @@ describe("assertPlacesLeftOutStated's refusal", () => {
     return "";
   };
 
+  // On the world shapes file the frame is the drawn countries' (France, Germany, Spain): Algeria and Morocco touch it,
+  // Syria lies outside it and is not asked for.
   it("should give the sentence to add to limits, in the story's language", () => {
-    expect(refusal()).toMatch(/a value that works: add to limits "Hors carte : Algérie, Syrie, Maroc\."/);
+    expect(refusal()).toMatch(/a value that works: add to limits "Hors carte : Algérie, Maroc\."/);
   });
 
   it("should pass once that sentence is on the plate", () => {

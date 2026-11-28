@@ -123,7 +123,8 @@ const study = csv(
 )
   .map((r) => r.code)
   .filter((c) => c !== "RUS");
-const FIELD = measureSeaDistance(KIT, { study });
+// The run copies craft/_shared over the kit: the field is measured on the world file a beat reads.
+const FIELD = measureSeaDistance(join(KIT, "..", "..", "_shared"), { study });
 const km = (v: number) => `${Math.round(v)} km`;
 const CONTOUR = pointMarks("contour", {
   levels: FIELD.levels.map((l: number) => ({ name: km(l), value: l })),

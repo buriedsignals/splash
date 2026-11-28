@@ -5,6 +5,7 @@ import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { codeFor, norm, placeNameIn } from "./country-names.mjs";
+import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 
@@ -2270,6 +2271,15 @@ const LEFT_OUT = /\b(hors|sauf|exclu|ecart|laisse|omis|sans|ohne|ausgenommen|exc
  * @param {string} here the beat folder
  * @param {string} said the plate's own words
  */
+/** The drawn countries' box, padded as a camera on them pads it (geo-frame.mjs). */
+function frameOf(parts) {
+  if (!parts.length) return undefined;
+  const west = Math.min(...parts.map((b) => b.west)), east = Math.max(...parts.map((b) => b.east));
+  const south = Math.min(...parts.map((b) => b.south)), north = Math.max(...parts.map((b) => b.north));
+  const pad = Math.max(2, 0.12 * Math.max(east - west, north - south));
+  return { west: west - pad, east: east + pad, south: south - pad, north: north + pad };
+}
+
 export function assertPlacesLeftOutStated(symbols, here, said = "") {
   const dataPath = join(here, "data.json");
   if (!existsSync(dataPath) || symbols.length < 3) return;
@@ -2300,11 +2310,15 @@ export function assertPlacesLeftOutStated(symbols, here, said = "") {
   const namesOf = (k, name) => new Set([words(name), ...(known.get(k) ?? []), ...features.filter((f) => f.properties?.iso === k).map((f) => words(f.properties.name))]);
   const named = (text, k, name) => [...namesOf(k, name)].some((n) => n.trim() && text.includes(n));
   const text = words(said);
-  // Symbols that are the map's countries: a place with no outline on it (a world table on the Europe map, an aggregate
-  // such as "Africa (UN)") is outside the frame, not left out by a filter (sealed2-fr-europe-lowest, 2026-11-25).
+  // Symbols that are the map's countries: a place with no outline (an aggregate such as "Africa (UN)") or whose outline
+  // lies outside the drawn countries' frame (a world table on a Europe map) is outside the frame, not left out by a
+  // filter (sealed2-fr-europe-lowest, 2026-11-25). The shapes file is the world's, so the frame is the drawn countries'.
   const onMap = new Set(features.map((f) => f.properties?.iso).filter(Boolean));
   const countries = onMap.size > 0 && [...drawn].filter((k) => onMap.has(k)).length >= drawn.size / 2;
-  const out = [...held].filter(([k]) => !drawn.has(k) && (!countries || onMap.has(k)));
+  const partsOf = (k) => features.filter((f) => f.properties?.iso === k).flatMap(mainParts);
+  const frame = countries ? frameOf([...drawn].filter((k) => onMap.has(k)).flatMap(partsOf)) : undefined;
+  const inFrame = (k) => !frame || partsOf(k).some((b) => b.east >= frame.west && b.west <= frame.east && b.north >= frame.south && b.south <= frame.north);
+  const out = [...held].filter(([k]) => !drawn.has(k) && (!countries || (onMap.has(k) && inFrame(k))));
   // A sentence that leaves places out names no drawn place.
   for (const sentence of String(said).split(/[.;:!?\n]+/)) {
     const s = words(sentence);

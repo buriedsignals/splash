@@ -1,28 +1,22 @@
 // Whether the places a takeaway names are on the local map kits at all. The kits share one world file
-// (craft/_shared/shapes.geojson, Natural Earth admin-0); a kit may still carry its own. A place on none of them (an
+// (craft/_shared/shapes.geojson, Natural Earth admin-0), copied over every kit at the run. A place not on it (an
 // unrecognised territory, a sub-national region) is caught here rather than at the craft stage, an hour later.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ALIASES, norm } from "../craft/_shared/country-names.mjs";
 
 const CRAFT = join(import.meta.dirname, "..", "craft");
 
 let carried: { codes: Set<string>; names: Map<string, string> } | undefined;
-/** Every ISO-3 code and country name in the shared or any kit's shapes.geojson, plus the usual aliases. */
+/** Every ISO-3 code and country name in the shared shapes.geojson, plus the usual aliases. */
 export function mapCountries(): { codes: Set<string>; names: Map<string, string> } {
   if (carried) return carried;
   const codes = new Set<string>();
   const names = new Map<string, string>();
-  const files = [join(CRAFT, "_shared", "shapes.geojson")];
-  for (const format of readdirSync(CRAFT).filter((f) => !f.startsWith("_") && statSync(join(CRAFT, f)).isDirectory()))
-    for (const kit of readdirSync(join(CRAFT, format))) files.push(join(CRAFT, format, kit, "shapes.geojson"));
-  for (const path of files) {
-    if (!existsSync(path)) continue;
-    for (const f of JSON.parse(readFileSync(path, "utf8")).features ?? []) {
-      const { iso, name } = f.properties ?? {};
-      if (iso) codes.add(iso);
-      if (iso && name) names.set(norm(name), iso);
-    }
+  for (const f of JSON.parse(readFileSync(join(CRAFT, "_shared", "shapes.geojson"), "utf8")).features ?? []) {
+    const { iso, name } = f.properties ?? {};
+    if (iso) codes.add(iso);
+    if (iso && name) names.set(norm(name), iso);
   }
   for (const [alias, iso] of Object.entries(ALIASES as Record<string, string>)) if (codes.has(iso)) names.set(alias, iso);
   carried = { codes, names };

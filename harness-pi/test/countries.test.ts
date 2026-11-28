@@ -3,13 +3,8 @@ import { join } from "node:path";
 // @ts-expect-error untyped kit module
 import { iso3Of } from "../craft/_shared/countries.mjs";
 
-const kit = join(
-  import.meta.dirname,
-  "..",
-  "craft",
-  "web",
-  "proportional-symbol-symbol-bubble-map",
-);
+// The run copies craft/_shared over the kit: a beat reads the world shapes file from there.
+const kit = join(import.meta.dirname, "..", "craft", "_shared");
 
 // gx-proportional-symbol web (Qwen3.5-9B, q5, 2026-11-13): beat.mjs called iso3Of(country, HERE) once per row inside a
 // try/catch; names.map threw on the string, every row was skipped, and the render refused an empty symbols list

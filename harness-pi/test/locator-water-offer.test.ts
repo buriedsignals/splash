@@ -22,7 +22,8 @@ const render = () => {
 describe.skipIf(!existsSync(join(BENCH, "package.json")) || !existsSync(join(RUN, "beats", "1", "plate")))("the static locator kit", () => {
   mkdirSync(at, { recursive: true });
   for (const f of ["PALETTE.md", "DIRECTION.md", "STORYBOARD.md", "SUBJECTS.md"]) cpSync(join(RUN, f), join(story, f));
-  for (const src of [join(HARNESS, "craft", "_shared"), join(HARNESS, "craft", "static", "locator.gestures")])
+  // The run's order: the kit, then craft/_shared over it (so the world shapes file wins).
+  for (const src of [join(HARNESS, "craft", "static", "locator.gestures"), join(HARNESS, "craft", "_shared")])
     for (const f of readdirSync(src)) cpSync(join(src, f), join(at, f), { recursive: true });
   for (const f of ["data.json", "beat.mjs", "plate"]) cpSync(join(RUN, "beats", "1", f), join(at, f), { recursive: true });
   // This test is about waters: its places (some left in English on a French page) are refused by another guard.

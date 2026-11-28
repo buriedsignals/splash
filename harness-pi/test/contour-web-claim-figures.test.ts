@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 // gx-contour-isoline web (Qwen3.5-9B, mvq63): the per-type web kit measured the claim on its own 7 km raster
@@ -31,15 +32,25 @@ const study = table.rows
   .map((r: string[]) => r[CODE])
   .filter((c: string) => c !== "RUS");
 
+// A beat folder as the run lays it out: the kit, then craft/_shared over it.
+const beatOf = (kit: string) => {
+  const at = mkdtempSync(join(tmpdir(), "contour-claim-"));
+  for (const src of [kit, join(HARNESS, "craft", "_shared")])
+    for (const f of readdirSync(src)) cpSync(join(src, f), join(at, f), { recursive: true });
+  return at;
+};
+
 describe("the web contour kit's claim figures", () => {
   let web: { median: number; deepest: number };
   let fixed: { median: number; deepest: number };
   beforeAll(async () => {
-    web = (await import(join(WEB, "field.mjs"))).measureSeaDistance(WEB, {
+    const webAt = beatOf(WEB);
+    const staticAt = beatOf(STATIC);
+    web = (await import(join(webAt, "field.mjs"))).measureSeaDistance(webAt, {
       study,
     });
-    fixed = (await import(join(STATIC, "field.mjs"))).measureSeaDistance(
-      STATIC,
+    fixed = (await import(join(staticAt, "field.mjs"))).measureSeaDistance(
+      staticAt,
       { study },
     );
   }, 60000);
