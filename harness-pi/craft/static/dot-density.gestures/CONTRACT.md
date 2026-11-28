@@ -2,13 +2,13 @@
 
 > **Staging and check.** Declare `gestures` with the `record_gestures` tool, not in beat.mjs: name marks only from the names it offers (a set of rows is one gesture: `mark: [its rows]`); recording renders the beat and returns the result. Do not write `check()`: the kit computes it from the recorded claim and data.json.
 
-The map is already done: one dot per row of data.json at its own coordinates, over the land of Europe, the class scale and its colours, the layout and the type come from the kit,
+The map is already done: one dot per row of data.json at its own coordinates, over the land around the story's own places (a story within Europe keeps the worked example's window), the class scale and its colours, the layout and the type come from the kit,
 `PALETTE.md` and `DIRECTION.md`. You write ONE file, `beat.mjs`, in the beat folder. It reads `data.json` beside it
 and exports what THIS story's map says, and the STAGING: an ordered list of `gestures`. `render-beat.mjs` (already in
 the folder) checks every gesture against the data and the confirmed takeaway, and draws it.
 
 `beat.example.mjs` is a worked example. Read it first, then write this story's from scratch with `write_file`.
-Europe only: a place outside the shapes or the grid cannot be drawn — say so rather than guess.
+Anywhere in the world: the map frames the story's own places. A place the shapes do not hold (a code with no outline, an aggregate row) cannot be drawn — say so rather than guess.
 
 No MapTiler basemap: the map is drawn from the frozen country shapes (or the designed grid) on the plain ground, so
 a render spends no tile and needs no key (orchestrator choice for this phase, pending Rémy's decision).

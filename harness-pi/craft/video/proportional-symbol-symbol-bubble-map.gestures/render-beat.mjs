@@ -237,7 +237,7 @@ for (let { label: id, direction: picked } of chosen) {
       return [(px / FRAME.width) * VIEW, (py / FRAME.width) * VIEW];
     };
 
-    // The country outlines over the plate — the worked example's own file (Europe and its neighbours).
+    // The country outlines over the plate — the world's file, which every kit carries.
     // Only the rings that reach this camera are drawn.
     const MIN_STEP = VIEW / 1400;
     const thin = (ring) => {

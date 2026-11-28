@@ -225,7 +225,7 @@ const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
 const held = new Set(geo.features.map((f) => f.properties.iso));
 const unknownAreas = areaCodes.filter((c) => !held.has(c));
 if (unknownAreas.length)
-  throw new Error(`areas names ${unknownAreas.join(", ")}, which the kit's country file does not hold. It holds ISO 3166 alpha-3 codes for Europe and its neighbours only: ${[...held].filter((c) => c !== "-99").sort().join(" ")}`);
+  throw new Error(`areas names ${unknownAreas.join(", ")}, which the kit's country file does not hold. It holds the world's ISO 3166 alpha-3 codes: ${[...held].filter((c) => c !== "-99").sort().join(" ")}`);
 
 const refused = [];
 for (let { label: id, direction: picked } of chosen) {

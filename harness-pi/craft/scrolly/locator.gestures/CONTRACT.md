@@ -20,8 +20,8 @@ the subject is words in `subjectLines`, computed from data.json.
 The subject's row, with a longitude and a latitude column (decimal degrees). Optionally, rows for the
 settlements to name, in the same table, each with a name column and the same coordinate columns
 (and anything the takeaway is checked against). Country names come from the kit's own country file,
-which covers **Europe and its neighbours only** (ISO alpha-3 codes, from Iceland and Morocco to Iran
-and Russia); waters are declared by you at their own centres.
+which covers **the world's countries** (ISO alpha-3 codes, Natural Earth admin-0), and the camera
+follows the subject; waters are declared by you at their own centres.
 
 ## The fields of the default export
 

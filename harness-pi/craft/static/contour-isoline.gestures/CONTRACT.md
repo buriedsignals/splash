@@ -13,7 +13,9 @@ this story's from scratch with `write_file`.
 
 ## What this kit can draw — and what it cannot
 
-It draws ONE field: **distance to the sea, over European countries** (frame 25°W–45°E, 34°N–72°N).
+It draws ONE field: **distance to the sea, over the study countries, anywhere in the world**: the frame follows
+them, wide enough that no coast beyond its edge could be nearer (a study the worked example's Europe frame,
+25°W–45°E, 34°N–72°N, already measures keeps it).
 The field is computed from the coastline in `shapes.geojson`, which is complete by construction; the
 story chooses the STUDY AREA — which countries the field is measured over — by ISO-3 code from
 `data.json`.

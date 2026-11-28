@@ -21,10 +21,10 @@ One row per destination country: a column with its ISO 3166 alpha-3 code (`DEU`,
 and a column with the quantity (a positive number). The origin is not a row. Several rows per
 destination (months, categories) must be narrowed to one with `where`.
 
-**Geographic scope:** the countries come from the worked example's geometry — Europe and its
-neighbours (the EU and EFTA, the UK, the Balkans, Ukraine, Belarus, Moldova, Russia, Turkey, the
-Caucasus, the Maghreb, Syria, Lebanon, Iraq, Iran, Greenland). Kosovo and Northern Cyprus carry no
-code there and cannot be joined. The default camera is Europe (25°W–48°E, 34°N–68°N). A code the
+**Geographic scope:** the countries come from the world's geometry (Natural Earth admin-0, ISO
+alpha-3). Kosovo and Northern Cyprus carry no code there and cannot be joined. The camera follows the
+origin and its destinations; when they all fit in the worked example's Europe camera (25°W–48°E,
+34°N–68°N), it is that one. A code the
 geometry does not hold is refused by name; a destination outside the camera is counted under the
 key, not drawn.
 
@@ -37,7 +37,7 @@ key, not drawn.
 | `key` | The NAME of the data.json column holding each destination's ISO3 code. |
 | `value` | The NAME of the column holding the quantity a band's WIDTH draws. |
 | `where` | Optional: `{ column: value }` — keep only the rows matching every pair. `{}` keeps all. |
-| `bounds` | Optional: `[[west, south], [east, north]]` in degrees. Leave it out for Europe. |
+| `bounds` | Optional: `[[west, south], [east, north]]` in degrees. Leave it out to frame the origin and its destinations. |
 | `origin` | The ISO3 code every band leaves from (not a row of data.json). |
 | `originLabel` | The origin's name, printed inside the node. |
 | `subject` | Optional: the ISO3 code of the destination the takeaway is about, when no gesture puts a band in the accent. |
