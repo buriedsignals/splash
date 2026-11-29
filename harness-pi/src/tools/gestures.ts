@@ -87,7 +87,7 @@ const prose = new Set(${JSON.stringify(PROSE_KEYS)});
 const out = new Set();
 const visit = (v, d) => {
   if (d > 4 || !v || typeof v !== "object") return;
-  if (Array.isArray(v)) { for (const x of v.slice(0, 3000)) { if (typeof x === "string" || typeof x === "number") out.add(String(x)); else visit(x, d + 1); } return; }
+  if (Array.isArray(v)) { for (const x of v.slice(0, 100000)) { if (typeof x === "string" || typeof x === "number") out.add(String(x)); else visit(x, d + 1); } return; }
   for (const k of ["name", "series", "key", "label", "entity", "group"]) if (typeof v[k] === "string" || typeof v[k] === "number") out.add(String(v[k]));
   if (v.series != null && (v.key ?? v.t) != null) out.add(String(v.key ?? v.t) + ${JSON.stringify(SEP)} + String(v.series));
   for (const [k, x] of Object.entries(v)) if (k !== "gestures" && !prose.has(k) && typeof x === "object") visit(x, d + 1);

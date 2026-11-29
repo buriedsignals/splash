@@ -719,6 +719,15 @@ describe("a beat whose rows are empty", () => {
     expect(beatNames(beatDir)).not.toContain(TITLE);
   });
 
+  it("should list a name past the 3000th row of a beat that keeps every year", () => {
+    const { beatDir } = story("claimShape: none");
+    writeFileSync(
+      join(beatDir, "beat.mjs"),
+      `export default { rows: [...Array.from({ length: 5000 }, (_, i) => ({ key: "C" + i, value: i })), { key: "PRK", value: 22 }] };`,
+    );
+    expect(beatNames(beatDir)).toContain("PRK");
+  });
+
   it("should say the rows are empty when a name is refused", async () => {
     const { root, storyDir } = empty();
     const { recordGestures, refresh } = gestureTools(
