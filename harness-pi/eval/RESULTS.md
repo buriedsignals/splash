@@ -3047,3 +3047,14 @@ false about a country the takeaway never names. Two kit defects to reproduce on 
 window's first row takes the accent, and `rank` and `count` come from different row sets.
 
 Qwen tally so far: delivered 4/6, faithful 2/6.
+
+## Sealed4 2026-11-29 — Qwen story 7 (mo-world-rise)
+
+Delivered and faithful, 1566 s, 59 turns, 1 refusal. Video line kit with gestures: the World line alone, 76.6 (2010),
+"one per person" at 2017 (101.4) and 109.8 (2023), all matching data.json; the handover's alt text is the confirmed
+takeaway. Qwen's beat divided every value by 100 (`value: Number(r[VALUE]) / 100`), and its own `alt` would have read
+"1.1 in 2023"; the kit drew per-100 values and the delivery carries the storyboard's alt, so no wrong figure reached the
+reader. A beat that rescales a per-100 measure is still worth a check after the batch, since another kit path might
+print its own `alt`.
+
+Qwen tally so far: delivered 5/7, faithful 3/7.
