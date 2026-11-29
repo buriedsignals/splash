@@ -1619,6 +1619,25 @@ slots:
     expect(meta().slots[0].candidates[0]).toBe("Locator");
   });
 
+  // sealed5-br-states-map (12B, 2026-11-29): the student gave need as a sentence, "The geographic distribution of
+  // illiteracy rates across Brazilian states.", its word "geographic" read as need 4, and the menu offered Flow map and
+  // Locator for a table of states and rates; the beat then had no coordinates to draw and failed three times.
+  it("should refuse a geographic journey when the data holds no route, naming the need that compares regions", async () => {
+    await expect(call(mapStory(rate).showCandidates, { slot: "1", need: "4" })).rejects.toThrow(
+      /no route[^]*need: 2 \(compare named regions\)/,
+    );
+  });
+
+  it("should refuse a sentence that reads as a journey when the data holds no route", async () => {
+    const sentence = "The geographic distribution of fertility rates across European countries.";
+    await expect(call(mapStory(rate).showCandidates, { slot: "1", need: sentence })).rejects.toThrow(/no route/);
+  });
+
+  it("should still offer a journey when the data carries origin and destination", async () => {
+    await call(mapStory("The 2025 voyage left Lisbon and reached Recife after 21 days.", "origin").showCandidates, { slot: "1", need: "4" });
+    expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
+  });
+
   it("should leave out of the menu a type the need table removes for a rate", async () => {
     await call(mapStory(rate).showCandidates, { slot: "1", need: "2" });
     expect(meta().slots[0].candidates).not.toContain("Proportional symbol (symbol / bubble map)");

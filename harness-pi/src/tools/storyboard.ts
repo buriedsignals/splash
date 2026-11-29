@@ -32,7 +32,16 @@ import {
 } from "../../../skills/splash/scripts/gate-contract.mjs";
 import { adapterFor } from "../adapters.ts";
 import { offMapPlaces } from "../map-coverage.ts";
-import { FAMILY_MENU, FAMILY_QUESTION, familyByNumber, familyFor, needMenu, needsFor, readNeeds, resolveNeed } from "../chart-choice.ts";
+import {
+  FAMILY_MENU,
+  FAMILY_QUESTION,
+  familyByNumber,
+  familyFor,
+  needMenu,
+  needsFor,
+  readNeeds,
+  resolveNeed,
+} from "../chart-choice.ts";
 import type { Bases } from "./fs.ts";
 
 /** What the journalist and the model last said, kept by the driver. */
@@ -67,17 +76,29 @@ const AFFIRMATIVE =
 /** Each claim shape as a journalist may name it, in the languages a sheet or newsroom has used. */
 const SHAPE_WORDS: Record<string, RegExp> = {
   none: /\b(none|neither|no shape|aucune|aucun|ni l['’]une|keine|keiner|ninguna|ninguno|nenhuma|nenhum|nessuna|nessuno|geen|żadna)\b/i,
-  comparison: /\b(comparison|compar[ae]ison|vergleich|comparaci[oó]n|compara[cç][aã]o|confronto)\b/i,
-  maximum: /\b(maximum|max|massimo|m[aá]ximo|le plus haut|la plus haute|highest|largest)\b/i,
-  minimum: /\b(minimum|min|minimo|m[ií]nimo|le plus bas|la plus basse|lowest|smallest)\b/i,
+  comparison:
+    /\b(comparison|compar[ae]ison|vergleich|comparaci[oó]n|compara[cç][aã]o|confronto)\b/i,
+  maximum:
+    /\b(maximum|max|massimo|m[aá]ximo|le plus haut|la plus haute|highest|largest)\b/i,
+  minimum:
+    /\b(minimum|min|minimo|m[ií]nimo|le plus bas|la plus basse|lowest|smallest)\b/i,
   total: /\b(total|sum|somme|summe|totale|suma|soma)\b/i,
 };
 
 /** "A divided by B", "A / B" or "A per B", with A and B columns of the data: the first such pair an answer names. */
-export function ratioNamed(answers: (string | undefined)[], columns: string[]): string | undefined {
-  const names = columns.filter(Boolean).map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+export function ratioNamed(
+  answers: (string | undefined)[],
+  columns: string[],
+): string | undefined {
+  const names = columns
+    .filter(Boolean)
+    .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
   if (!names) return undefined;
-  const pair = new RegExp(`(?<![\\p{L}\\p{N}_])(${names})\\s*(?:divided by|/|per)\\s*(${names})(?![\\p{L}\\p{N}_])`, "u");
+  const pair = new RegExp(
+    `(?<![\\p{L}\\p{N}_])(${names})\\s*(?:divided by|/|per)\\s*(${names})(?![\\p{L}\\p{N}_])`,
+    "u",
+  );
   for (const a of answers) {
     const m = (a ?? "").match(pair);
     if (m && m[1] !== m[2]) return `${m[1]} / ${m[2]}`;
@@ -102,12 +123,15 @@ function overlap(value: string, source: string): number {
 
 /** The exchange's own question for each field of the journalist's hand (references/exchange.md). */
 const FIELD_QUESTIONS: Record<string, string> = {
-  takeaway: "In one sentence, in your own words, what should the reader keep from this graphic?",
+  takeaway:
+    "In one sentence, in your own words, what should the reader keep from this graphic?",
   subject: "In this data, who is the subject of your piece?",
-  comparison: "What does the reader compare it to — last year, the average, the announced target, the next town?",
+  comparison:
+    "What does the reader compare it to — last year, the average, the announced target, the next town?",
   limits: "What does this data NOT let you conclude?",
   placement: "Where should we position this graphic?",
-  credit: "Who does this data come from, how do you credit them, and as of what date?",
+  credit:
+    "Who does this data come from, how do you credit them, and as of what date?",
 };
 
 /**
@@ -115,14 +139,22 @@ const FIELD_QUESTIONS: Record<string, string> = {
  * asks an open field goes through. sealed2-fr-korea-lowest rerun l (12B, 2026-11-25): resumed with "Already recorded,
  * do not ask again: subject, comparison", the 12B asked both again.
  */
-export function askedAgain(said: string, meta: Record<string, unknown>): string[] {
-  const questions = { ...FIELD_QUESTIONS, language: "In which language is this piece published?" };
+export function askedAgain(
+  said: string,
+  meta: Record<string, unknown>,
+): string[] {
+  const questions = {
+    ...FIELD_QUESTIONS,
+    language: "In which language is this piece published?",
+  };
   const asked = said.split(/(?<=\?)/).filter((q) => q.trim().endsWith("?"));
   if (asked.length === 0) return [];
   const fields: string[] = [];
   for (const q of asked) {
     const field = Object.keys(questions).find(
-      (f) => overlap(q, questions[f as keyof typeof questions]) >= 0.7 && overlap(questions[f as keyof typeof questions], q) >= 0.5,
+      (f) =>
+        overlap(q, questions[f as keyof typeof questions]) >= 0.7 &&
+        overlap(questions[f as keyof typeof questions], q) >= 0.5,
     );
     if (!field || meta[field] === undefined || meta[field] === "") return [];
     if (!fields.includes(field)) fields.push(field);
@@ -131,8 +163,16 @@ export function askedAgain(said: string, meta: Record<string, unknown>): string[
 }
 
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */
-export function assertJournalistOwns(field: string, value: string, d: Dialogue, { acceptProposal = true } = {}) {
-  const exchanges = [{ proposal: d.lastProposal, answer: d.lastJournalist }, ...(d.history ?? [])];
+export function assertJournalistOwns(
+  field: string,
+  value: string,
+  d: Dialogue,
+  { acceptProposal = true } = {},
+) {
+  const exchanges = [
+    { proposal: d.lastProposal, answer: d.lastJournalist },
+    ...(d.history ?? []),
+  ];
   // An intent is a few words and one of them carries it: two words of three let "Comparison between places" be
   // recorded as "Comparison between categories", another family (sealed2-fr-europe-lowest, the 12B, 2026-11-24).
   // A takeaway is recorded word for word: at 0.6, a desk-rewritten sentence with a clause the journalist never wrote
@@ -140,13 +180,21 @@ export function assertJournalistOwns(field: string, value: string, d: Dialogue, 
   const enough = field === "intent" ? 1 : field === "takeaway" ? 0.9 : 0.6;
   for (const { proposal, answer } of exchanges) {
     if (overlap(value, answer) >= enough) return;
-    if (acceptProposal && AFFIRMATIVE.test(answer.trim()) && overlap(value, proposal) >= enough) return;
+    if (
+      acceptProposal &&
+      AFFIRMATIVE.test(answer.trim()) &&
+      overlap(value, proposal) >= enough
+    )
+      return;
   }
   // The journalist's answer is inside the value, with the model's own additions around it.
   const contained =
     field === "chosen"
       ? undefined
-      : exchanges.find(({ answer }) => words(answer).length >= 2 && overlap(answer, value) >= 0.8);
+      : exchanges.find(
+          ({ answer }) =>
+            words(answer).length >= 2 && overlap(answer, value) >= 0.8,
+        );
   if (contained)
     throw new Error(
       `record ${field} in the journalist's words exactly, without additions: ${JSON.stringify(contained.answer.trim())}`,
@@ -165,33 +213,52 @@ export function assertJournalistOwns(field: string, value: string, d: Dialogue, 
   );
 }
 
-const shownIncludes = (shown: unknown, value: string) => Array.isArray(shown) && shown.includes(value);
+const shownIncludes = (shown: unknown, value: string) =>
+  Array.isArray(shown) && shown.includes(value);
 
 /** The shown candidates a text names, by their name before any parenthesis ("Dumbbell" for "Dumbbell (range plot)"). */
 export function candidatesNamed(text: string, shown: string[]): string[] {
-  const head = (c: string) => c.replace(/\s*\(.*$/, "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return shown.filter((c) => head(c) && new RegExp(`\\b${head(c)}`, "i").test(text));
+  const head = (c: string) =>
+    c
+      .replace(/\s*\(.*$/, "")
+      .trim()
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return shown.filter(
+    (c) => head(c) && new RegExp(`\\b${head(c)}`, "i").test(text),
+  );
 }
 
 /** "A, B" or a JSON array the model wrote as a string → the candidate names. */
 export function candidateList(value: string): string[] {
   try {
     const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.map((c) => String(c).trim()).filter(Boolean);
+    if (Array.isArray(parsed))
+      return parsed.map((c) => String(c).trim()).filter(Boolean);
   } catch {}
   return value
     .split(",")
-    .map((c) => c.trim().replace(/^[\["']+|[\]"']+$/g, "").trim())
+    .map((c) =>
+      c
+        .trim()
+        .replace(/^[\["']+|[\]"']+$/g, "")
+        .trim(),
+    )
     .filter(Boolean);
 }
 
 /** "Bar Chart" → "Bar and column": the type-survey row a spelling names, for the slot's medium. */
 export function canonicalTreatment(spelling: string, medium = "chart"): string {
-  const rows = typeSurvey().filter((r: { medium: string }) => r.medium === medium);
+  const rows = typeSurvey().filter(
+    (r: { medium: string }) => r.medium === medium,
+  );
   const asked = new Set(treatmentNames(spelling));
-  const hits = rows.filter((r: { type: string }) => treatmentNames(r.type).some((n: string) => asked.has(n)));
+  const hits = rows.filter((r: { type: string }) =>
+    treatmentNames(r.type).some((n: string) => asked.has(n)),
+  );
   if (!hits.length)
-    throw new Error(`${JSON.stringify(spelling)} is not a ${medium} type of the catalogue. Use one of: ${rows.map((r: { type: string }) => r.type).join(", ")}`);
+    throw new Error(
+      `${JSON.stringify(spelling)} is not a ${medium} type of the catalogue. Use one of: ${rows.map((r: { type: string }) => r.type).join(", ")}`,
+    );
   return hits[0].type;
 }
 
@@ -207,17 +274,32 @@ function sameTreatment(a: string, b: string, medium: string): boolean {
 export function statedValues(sentence: string): string[] {
   return [...sentence.matchAll(/(?<![\d.,])\d+(?:[.,]\d+)?(?![\d])/g)]
     .map((m) => m[0])
-    .filter((n) => !(/^\d{4}$/.test(n) && Number(n) >= 1800 && Number(n) <= 2100));
+    .filter(
+      (n) => !(/^\d{4}$/.test(n) && Number(n) >= 1800 && Number(n) <= 2100),
+    );
 }
 
 /** A value read per something — a rate, a share, a ratio — by the takeaway's words or a measure column's name. */
-export function isRate(takeaway: string, profile: { columns?: { name: string; type: string }[] }): boolean {
-  if (/\brates?\b|\bper\b|%|\bpercent|\bshares?\b|\bratios?\b|\btaux\b|\bpar (?:habitant|femme|personne|enfant)/i.test(takeaway)) return true;
-  return (profile.columns ?? []).some((c) => c.type === "number" && /rate|ratio|share|pct|percent|per_|_per\b|taux/i.test(c.name));
+export function isRate(
+  takeaway: string,
+  profile: { columns?: { name: string; type: string }[] },
+): boolean {
+  if (
+    /\brates?\b|\bper\b|%|\bpercent|\bshares?\b|\bratios?\b|\btaux\b|\bpar (?:habitant|femme|personne|enfant)/i.test(
+      takeaway,
+    )
+  )
+    return true;
+  return (profile.columns ?? []).some(
+    (c) =>
+      c.type === "number" &&
+      /rate|ratio|share|pct|percent|per_|_per\b|taux/i.test(c.name),
+  );
 }
 
 /** The need is the student's one decision (chart-choice redesign, item 19); the journalist answered the family already. */
-const NEED_IS_YOURS = "the need is yours to give, read from the confirmed takeaway: do not ask the journalist";
+const NEED_IS_YOURS =
+  "the need is yours to give, read from the confirmed takeaway: do not ask the journalist";
 
 const HAND_GAP = /^(subject|comparison|limits|placement|credit) is missing$/;
 
@@ -230,16 +312,23 @@ function answeredGaps(gaps: string[], dialogue: Dialogue): string[] {
   const answer = (dialogue.lastJournalist ?? "").trim();
   // Only the question the turn asked best: run 12 put the subject answer forward as limits, the two questions sharing
   // "what", "this", "data", "you".
-  const score = (f: string) => overlap(FIELD_QUESTIONS[f], dialogue.lastProposal ?? "");
-  const asked = Object.keys(FIELD_QUESTIONS).reduce((a, b) => (score(b) > score(a) ? b : a));
+  const score = (f: string) =>
+    overlap(FIELD_QUESTIONS[f], dialogue.lastProposal ?? "");
+  const asked = Object.keys(FIELD_QUESTIONS).reduce((a, b) =>
+    score(b) > score(a) ? b : a,
+  );
   const answered = (g: string) => {
     const field = g.match(HAND_GAP)?.[1];
-    return field && answer && field === asked && score(field) >= 0.5 ? field : null;
+    return field && answer && field === asked && score(field) >= 0.5
+      ? field
+      : null;
   };
-  const now = gaps.filter((g) => answered(g)).map((g) => {
-    const field = answered(g)!;
-    return `${field} is missing — the journalist just answered it (${JSON.stringify(answer)}): record_hand ${field} with their words now, before anything else`;
-  });
+  const now = gaps
+    .filter((g) => answered(g))
+    .map((g) => {
+      const field = answered(g)!;
+      return `${field} is missing — the journalist just answered it (${JSON.stringify(answer)}): record_hand ${field} with their words now, before anything else`;
+    });
   return [...now, ...gaps.filter((g) => !answered(g))];
 }
 
@@ -250,39 +339,47 @@ export function gapsForModel(gaps: string[]): string[] {
   const derived = (g: string) => {
     const slot = g.split(":")[0];
     return (
-      (/interaction is missing/.test(g) && gaps.some((o) => o.startsWith(`${slot}:`) && /nothing chosen/.test(o))) ||
-      (/never confirmed reachable/.test(g) && gaps.some((o) => o.startsWith(`${slot}:`) && /format is missing/.test(o)))
+      (/interaction is missing/.test(g) &&
+        gaps.some(
+          (o) => o.startsWith(`${slot}:`) && /nothing chosen/.test(o),
+        )) ||
+      (/never confirmed reachable/.test(g) &&
+        gaps.some(
+          (o) => o.startsWith(`${slot}:`) && /format is missing/.test(o),
+        ))
     );
   };
-  return gaps.filter((g) => !derived(g)).map((g) =>
-    /^grounding is missing/.test(g)
-      ? "grounding is missing — record_takeaway computes it when you record the journalist's takeaway"
-      : /^language is missing/.test(g)
-        ? `language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)`
-      : /^effectiveDate is missing/.test(g)
-        ? `effectiveDate is missing — ask the journalist "What date is the data as of?", end your turn, then record_hand effectiveDate with the date they wrote`
-      : HAND_GAP.test(g) && FIELD_QUESTIONS[g.split(" ")[0]]
-        ? `${g.split(" ")[0]} is missing — ask the journalist "${FIELD_QUESTIONS[g.split(" ")[0]]}", end your turn, then record_hand ${g.split(" ")[0]} with their words`
-      : /interaction is missing/.test(g)
-        ? `${g.split(":")[0]}: interaction is missing — record_slot chosen records it from the journalist's choice`
-        : /proves is missing/.test(g)
-          ? `${g.split(":")[0]}: proves is missing — it is filled from the takeaway once that is recorded`
-          : /format is missing/.test(g)
-            ? `${g.split(":")[0]}: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?", then record_slot ${g.split(":")[0].replace("slot ", "")} format with their answer. Offer all four and never tell the journalist a format is unavailable: there is no propose_formats tool, and record_slot answers whether their format can be drawn`
-          : /never confirmed reachable/.test(g)
-            ? `${g.split(":")[0]}: reachable is filled by record_slot format`
-          : /size is missing/.test(g)
-            ? `${g.split(":")[0]}: size is missing — ask the journalist "Landscape, square or portrait?", then record_slot ${g.split(":")[0].replace("slot ", "")} size`
-          : /no narrow intent was named/.test(g)
-            ? `${g.split(":")[0]}: intent is missing — ask the journalist "${FAMILY_QUESTION}", then record_slot ${g.split(":")[0].replace("slot ", "")} intent`
-          : /nothing chosen/.test(g)
-            ? `${g.split(":")[0]}: no treatment chosen — call show_candidates, show its menu as it returns, then record_slot ${g.split(":")[0].replace("slot ", "")} chosen with the journalist's pick`
-          : /^no slot/.test(g)
-            ? `no slot yet — survey what this data could show, then ask the journalist "Should this be a chart, a map or an image?" and record their answer with record_slot 1 medium`
-          : /custom or Datawrapper was never chosen/.test(g)
-            ? `${g.split(":")[0]}: producer is missing — its Datawrapper eligibility is already checked, read nothing: ask the journalist "Custom or Datawrapper?", then record their answer with record_slot ${g.split(":")[0].replace("slot ", "")} producer (custom or datawrapper)`
-            : g,
-  );
+  return gaps
+    .filter((g) => !derived(g))
+    .map((g) =>
+      /^grounding is missing/.test(g)
+        ? "grounding is missing — record_takeaway computes it when you record the journalist's takeaway"
+        : /^language is missing/.test(g)
+          ? `language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)`
+          : /^effectiveDate is missing/.test(g)
+            ? `effectiveDate is missing — ask the journalist "What date is the data as of?", end your turn, then record_hand effectiveDate with the date they wrote`
+            : HAND_GAP.test(g) && FIELD_QUESTIONS[g.split(" ")[0]]
+              ? `${g.split(" ")[0]} is missing — ask the journalist "${FIELD_QUESTIONS[g.split(" ")[0]]}", end your turn, then record_hand ${g.split(" ")[0]} with their words`
+              : /interaction is missing/.test(g)
+                ? `${g.split(":")[0]}: interaction is missing — record_slot chosen records it from the journalist's choice`
+                : /proves is missing/.test(g)
+                  ? `${g.split(":")[0]}: proves is missing — it is filled from the takeaway once that is recorded`
+                  : /format is missing/.test(g)
+                    ? `${g.split(":")[0]}: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?", then record_slot ${g.split(":")[0].replace("slot ", "")} format with their answer. Offer all four and never tell the journalist a format is unavailable: there is no propose_formats tool, and record_slot answers whether their format can be drawn`
+                    : /never confirmed reachable/.test(g)
+                      ? `${g.split(":")[0]}: reachable is filled by record_slot format`
+                      : /size is missing/.test(g)
+                        ? `${g.split(":")[0]}: size is missing — ask the journalist "Landscape, square or portrait?", then record_slot ${g.split(":")[0].replace("slot ", "")} size`
+                        : /no narrow intent was named/.test(g)
+                          ? `${g.split(":")[0]}: intent is missing — ask the journalist "${FAMILY_QUESTION}", then record_slot ${g.split(":")[0].replace("slot ", "")} intent`
+                          : /nothing chosen/.test(g)
+                            ? `${g.split(":")[0]}: no treatment chosen — call show_candidates, show its menu as it returns, then record_slot ${g.split(":")[0].replace("slot ", "")} chosen with the journalist's pick`
+                            : /^no slot/.test(g)
+                              ? `no slot yet — survey what this data could show, then ask the journalist "Should this be a chart, a map or an image?" and record their answer with record_slot 1 medium`
+                              : /custom or Datawrapper was never chosen/.test(g)
+                                ? `${g.split(":")[0]}: producer is missing — its Datawrapper eligibility is already checked, read nothing: ask the journalist "Custom or Datawrapper?", then record their answer with record_slot ${g.split(":")[0].replace("slot ", "")} producer (custom or datawrapper)`
+                                : g,
+    );
 }
 
 /** The "no treatment chosen" gap of a slot whose intent names a family, with that family's needs numbered. */
@@ -293,7 +390,10 @@ export function withNeedMenu(
 ): string {
   const m = gap.match(/^slot (\S+): no treatment chosen/);
   const slot = m && slots.find((s) => String(s.id) === m[1]);
-  const family = slot?.intent ? (familyFor(String(slot.intent), String(slot.medium ?? "chart")) ?? read.get(m![1])) : undefined;
+  const family = slot?.intent
+    ? (familyFor(String(slot.intent), String(slot.medium ?? "chart")) ??
+      read.get(m![1]))
+    : undefined;
   if (slot?.intent && !family)
     return `slot ${m![1]}: no treatment chosen — the journalist answered ${JSON.stringify(slot.intent)}: call show_candidates with family = the number of the family that answer names (${FAMILY_MENU}; 0 if it names none), then with need`;
   return family
@@ -304,20 +404,31 @@ export function withNeedMenu(
 /** The drawable types with what each is for, in the catalogue's words: what the model can offer. */
 const LOCAL_MENU = (format = "static", medium = "chart") =>
   typeSurvey()
-    .filter((r: { medium: string; type: string }) => r.medium === medium && adapterFor(r.type, format))
+    .filter(
+      (r: { medium: string; type: string }) =>
+        r.medium === medium && adapterFor(r.type, format),
+    )
     .map((r: { type: string; purpose: string }) => `${r.type} (${r.purpose})`)
     .join("; ");
 
 /** Every month name, long and short, in the stories' languages, to its number: "juillet", "févr", "März", "julio". */
 const MONTHS = new Map<string, number>(
-  ["en", "fr", "de", "es", "it", "pt", "nl"].flatMap((lang) =>
-    Array.from({ length: 12 }, (_, i) =>
-      (["long", "short"] as const).map((month) => [
-        new Date(Date.UTC(2026, i, 15)).toLocaleString(lang, { month, timeZone: "UTC" }).toLowerCase().replace(/\.$/, ""),
-        i + 1,
-      ] as [string, number]),
-    ).flat(),
-  ).concat([["sept", 9]]),
+  ["en", "fr", "de", "es", "it", "pt", "nl"]
+    .flatMap((lang) =>
+      Array.from({ length: 12 }, (_, i) =>
+        (["long", "short"] as const).map(
+          (month) =>
+            [
+              new Date(Date.UTC(2026, i, 15))
+                .toLocaleString(lang, { month, timeZone: "UTC" })
+                .toLowerCase()
+                .replace(/\.$/, ""),
+              i + 1,
+            ] as [string, number],
+        ),
+      ).flat(),
+    )
+    .concat([["sept", 9]]),
 );
 
 /** Every date written in `text` as ISO: 2026-08-21, 7 July 2026, July 7, 2026, 1er août 2025, 4. März 2026, 27 de julio de
@@ -326,21 +437,38 @@ const MONTHS = new Map<string, number>(
 export function isoDates(text: string): string[] {
   const out: string[] = [];
   const pad = (n: number) => String(n).padStart(2, "0");
-  for (const m of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) out.push(`${m[1]}-${m[2]}-${m[3]}`);
+  for (const m of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g))
+    out.push(`${m[1]}-${m[2]}-${m[3]}`);
   const month = (name: string) => MONTHS.get(name.toLowerCase()) ?? 0;
-  for (const m of text.matchAll(/(?<![\p{L}\d])(\d{1,2})(?:er|\.)?\s+(?:de\s+)?(\p{L}{3,})\.?\s+(?:de\s+)?(\d{4})(?!\d)/gu))
-    if (month(m[2]) > 0) out.push(`${m[3]}-${pad(month(m[2]))}-${pad(Number(m[1]))}`);
-  for (const m of text.matchAll(/(?<![\p{L}\d])(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)/gu))
-    if (month(m[1]) > 0) out.push(`${m[3]}-${pad(month(m[1]))}-${pad(Number(m[2]))}`);
+  for (const m of text.matchAll(
+    /(?<![\p{L}\d])(\d{1,2})(?:er|\.)?\s+(?:de\s+)?(\p{L}{3,})\.?\s+(?:de\s+)?(\d{4})(?!\d)/gu,
+  ))
+    if (month(m[2]) > 0)
+      out.push(`${m[3]}-${pad(month(m[2]))}-${pad(Number(m[1]))}`);
+  for (const m of text.matchAll(
+    /(?<![\p{L}\d])(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)/gu,
+  ))
+    if (month(m[1]) > 0)
+      out.push(`${m[3]}-${pad(month(m[1]))}-${pad(Number(m[2]))}`);
   return out;
 }
 
 /** The first alternative whose catalogue "Not for" the data does not hit: a dot strip shows several readings per
  *  lane, so with one row per category it is the wrong type (stress-x, Qwen3.5-9B, 2026-11-13: the menu offered it,
  *  the model read its "Not for" as a refusal and resubmitted twelve times). */
-export function distinctAlternative(type: string, profile: { rowCount?: number; columns?: { type?: string; distinct?: number }[] }): string | undefined {
-  const onePerCategory = (profile.columns ?? []).filter((c) => c.type === "text").every((c) => c.distinct === profile.rowCount);
-  return (DISTINCT_FROM[type] ?? []).find((t) => !(t === "Dot strip" && onePerCategory));
+export function distinctAlternative(
+  type: string,
+  profile: {
+    rowCount?: number;
+    columns?: { type?: string; distinct?: number }[];
+  },
+): string | undefined {
+  const onePerCategory = (profile.columns ?? [])
+    .filter((c) => c.type === "text")
+    .every((c) => c.distinct === profile.rowCount);
+  return (DISTINCT_FROM[type] ?? []).find(
+    (t) => !(t === "Dot strip" && onePerCategory),
+  );
 }
 
 /** For a type the 12B reached for, catalogue types that see the same data as a DIFFERENT idea. */
@@ -348,20 +476,44 @@ const DISTINCT_FROM: Record<string, string[]> = {
   "Bar and column": ["Dot strip", "Treemap", "Pie and donut"],
   Line: ["Slope (slopegraph)", "Small multiples", "Bump (ranking-over-time)"],
   "Slope (slopegraph)": ["Line", "Dumbbell (range plot)", "Bar and column"],
-  "Area (and stacked area)": ["Bar and column", "Small multiples", "Slope (slopegraph)"],
+  "Area (and stacked area)": [
+    "Bar and column",
+    "Small multiples",
+    "Slope (slopegraph)",
+  ],
   "Diverging bar": ["Dot strip", "Bar and column", "Slope (slopegraph)"],
-  Choropleth: ["Proportional symbol (symbol / bubble map)", "Cartogram (area distortion — and tile cartogram)", "Hex grid (spatial binning — and hex cartogram)"],
+  Choropleth: [
+    "Proportional symbol (symbol / bubble map)",
+    "Cartogram (area distortion — and tile cartogram)",
+    "Hex grid (spatial binning — and hex cartogram)",
+  ],
   "Proportional symbol (symbol / bubble map)": ["Choropleth", "Dot density"],
-  "Cartogram (area distortion — and tile cartogram)": ["Choropleth", "Proportional symbol (symbol / bubble map)"],
-  "Hex grid (spatial binning — and hex cartogram)": ["Choropleth", "Proportional symbol (symbol / bubble map)"],
+  "Cartogram (area distortion — and tile cartogram)": [
+    "Choropleth",
+    "Proportional symbol (symbol / bubble map)",
+  ],
+  "Hex grid (spatial binning — and hex cartogram)": [
+    "Choropleth",
+    "Proportional symbol (symbol / bubble map)",
+  ],
   "Dot density": ["Proportional symbol (symbol / bubble map)", "Choropleth"],
-  "Flow map (route — and origin-destination)": ["Proportional symbol (symbol / bubble map)", "Choropleth"],
+  "Flow map (route — and origin-destination)": [
+    "Proportional symbol (symbol / bubble map)",
+    "Choropleth",
+  ],
   Locator: ["Proportional symbol (symbol / bubble map)", "Choropleth"],
-  "Contour / isoline": ["Choropleth", "Hex grid (spatial binning — and hex cartogram)"],
+  "Contour / isoline": [
+    "Choropleth",
+    "Hex grid (spatial binning — and hex cartogram)",
+  ],
 };
 const distinctHint = (types: string[]) => {
-  const alt = [...new Set(types.flatMap((t) => DISTINCT_FROM[t] ?? []))].filter((t) => !types.includes(t));
-  return alt.length ? ` Different ideas to pair with ${types.join(" / ")}: ${alt.join(", ")}.` : "";
+  const alt = [...new Set(types.flatMap((t) => DISTINCT_FROM[t] ?? []))].filter(
+    (t) => !types.includes(t),
+  );
+  return alt.length
+    ? ` Different ideas to pair with ${types.join(" / ")}: ${alt.join(", ")}.`
+    : "";
 };
 
 const text = (t: string) => ({
@@ -381,7 +533,10 @@ function sourceColumns(storyDir: string): string[] {
   const csv = readdirSync(dir).find((f) => f.endsWith(".csv"));
   if (!csv) return [];
   const head = readFileSync(join(dir, csv), "utf8").split("\n")[0] ?? "";
-  return head.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  return head
+    .split(/[,;\t]/)
+    .map((c) => c.trim().replace(/^"|"$/g, ""))
+    .filter(Boolean);
 }
 
 export async function dropUnsizedSizes(path: string): Promise<string[]> {
@@ -389,9 +544,18 @@ export async function dropUnsizedSizes(path: string): Promise<string[]> {
   const { meta } = parseStoryboard(readFileSync(path, "utf8"));
   const dropped: string[] = [];
   for (const slot of meta.slots ?? []) {
-    if (slot.size === undefined || slot.size === null || !slot.format || slot.medium === "image") continue;
-    if ((SIZED_FORMATS as readonly string[]).includes(String(slot.format))) continue;
-    await mutateStoryboard(path, { slot: { id: String(slot.id), fields: { size: null } } });
+    if (
+      slot.size === undefined ||
+      slot.size === null ||
+      !slot.format ||
+      slot.medium === "image"
+    )
+      continue;
+    if ((SIZED_FORMATS as readonly string[]).includes(String(slot.format)))
+      continue;
+    await mutateStoryboard(path, {
+      slot: { id: String(slot.id), fields: { size: null } },
+    });
     dropped.push(String(slot.id));
   }
   return dropped;
@@ -424,11 +588,11 @@ function csvCells(line: string): string[] {
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (quoted) {
-      if (c === '"' && line[i + 1] === '"') (cell += '"'), i++;
+      if (c === '"' && line[i + 1] === '"') ((cell += '"'), i++);
       else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") out.push(cell.trim()), (cell = "");
+    else if (c === ",") (out.push(cell.trim()), (cell = ""));
     else cell += c;
   }
   out.push(cell.trim());
@@ -439,20 +603,54 @@ function csvCells(line: string): string[] {
  * The row holding the maximum or minimum of `column`, at the latest time `entity` has (the same rule as the craft's
  * claimCheck): undefined when the data cannot say.
  */
-export function extremeRow(csv: string, column: string, entity: string, shape: "maximum" | "minimum") {
+export function extremeRow(
+  csv: string,
+  column: string,
+  entity: string,
+  shape: "maximum" | "minimum",
+) {
   const [head, ...lines] = csv.split(/\r?\n/).filter((l) => l.trim());
   const header = csvCells(head ?? "");
   const rows = lines.map(csvCells);
   const col = header.indexOf(column);
-  const named = header.findIndex((_, i) => i !== col && rows.some((r) => r[i] === entity));
+  const named = header.findIndex(
+    (_, i) => i !== col && rows.some((r) => r[i] === entity),
+  );
   if (col < 0 || named < 0) return undefined;
-  const time = header.findIndex((c, i) => i !== col && /^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period)$/i.test(c));
-  const times = time < 0 ? [] : rows.filter((r) => r[named] === entity).map((r) => Number(r[time])).filter(Number.isFinite);
+  const time = header.findIndex(
+    (c, i) =>
+      i !== col &&
+      /^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period)$/i.test(c),
+  );
+  const times =
+    time < 0
+      ? []
+      : rows
+          .filter((r) => r[named] === entity)
+          .map((r) => Number(r[time]))
+          .filter(Number.isFinite);
   const now = times.length ? Math.max(...times) : undefined;
-  const live = rows.filter((r) => (now === undefined || Number(r[time]) === now) && r[col] !== "" && Number.isFinite(Number(r[col])));
+  const live = rows.filter(
+    (r) =>
+      (now === undefined || Number(r[time]) === now) &&
+      r[col] !== "" &&
+      Number.isFinite(Number(r[col])),
+  );
   if (!live.length) return undefined;
-  const best = live.reduce((b, r) => ((shape === "maximum" ? Number(r[col]) > Number(b[col]) : Number(r[col]) < Number(b[col])) ? r : b));
-  return { name: best[named], value: Number(best[col]), when: now === undefined ? "" : ` in ${now}` };
+  const best = live.reduce((b, r) =>
+    (
+      shape === "maximum"
+        ? Number(r[col]) > Number(b[col])
+        : Number(r[col]) < Number(b[col])
+    )
+      ? r
+      : b,
+  );
+  return {
+    name: best[named],
+    value: Number(best[col]),
+    when: now === undefined ? "" : ` in ${now}`,
+  };
 }
 
 export function storyboardTools(
@@ -489,12 +687,17 @@ export function storyboardTools(
     await writeStoryboardAtomic(path, withSlot);
     // A single-slot run's slot proves the confirmed takeaway (SKILL.md: "the confirmed claim in proves").
     const takeaway = (meta as unknown as Record<string, unknown>).takeaway;
-    if (takeaway && allowedSlots.length === 1) await mutateStoryboard(path, { slot: { id, fields: { proves: String(takeaway) } } });
+    if (takeaway && allowedSlots.length === 1)
+      await mutateStoryboard(path, {
+        slot: { id, fields: { proves: String(takeaway) } },
+      });
   }
 
   const currentSlot = (id: string): Record<string, any> | undefined =>
     existsSync(path)
-      ? (parseStoryboard(readFileSync(path, "utf8")).meta.slots ?? []).find((s: { id: unknown }) => String(s.id) === id)
+      ? (parseStoryboard(readFileSync(path, "utf8")).meta.slots ?? []).find(
+          (s: { id: unknown }) => String(s.id) === id,
+        )
       : undefined;
 
   const slotFormat = (id = "1") => String(currentSlot(id)?.format ?? "static");
@@ -515,18 +718,55 @@ export function storyboardTools(
     } catch {
       return false;
     }
-    const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].filter(Boolean).join(" ").toLowerCase();
-    const words = (s: string) => s.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter((w) => w.length > 2 && !["and", "chart", "map", "the"].includes(w));
+    const said = [
+      dialogue.lastJournalist,
+      ...(dialogue.history ?? []).map((h) => h.answer),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const words = (s: string) =>
+      s
+        .toLowerCase()
+        .split(/[^a-z0-9\u00c0-\u024f]+/)
+        .filter(
+          (w) => w.length > 2 && !["and", "chart", "map", "the"].includes(w),
+        );
     return [type, canon].some((name) => {
       const w = words(name.replace(/\(.*?\)/g, ""));
       return w.length > 0 && w.every((x) => said.includes(x));
     });
   }
 
+  /** Whether the profiled data carries a route: coordinates, or an origin and a destination. */
+  function hasRoute(): boolean {
+    const profile = JSON.parse(
+      readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),
+    );
+    const names: string[] = (profile.columns ?? []).map((c: { name: string }) =>
+      String(c.name).toLowerCase(),
+    );
+    return names.some((n) =>
+      /(^|_)(lat|latitude|lon|lng|longitude|origin|destination|from|to|route|stop)(_|$)/.test(
+        n,
+      ),
+    );
+  }
+
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */
-  function rankedForNeed(need: ReturnType<typeof readNeeds>[number], family: string, medium: string, id: string) {
+  function rankedForNeed(
+    need: ReturnType<typeof readNeeds>[number],
+    family: string,
+    medium: string,
+    id: string,
+  ) {
     // A row the table removes when "the data is a rate" stays off a rate's menu: run 12 drew circles sized by a fertility rate.
-    const rate = isRate(storyTakeaway(), JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8")));
+    const rate = isRate(
+      storyTakeaway(),
+      JSON.parse(
+        readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),
+      ),
+    );
     const typed = (rows: typeof need.rows) =>
       rows.flatMap((r) => {
         if (rate && /\brate\b/i.test(r.not)) return [];
@@ -539,35 +779,66 @@ export function storyboardTools(
       });
     // The need's own table first; a need this harness draws nothing for borrows its family's other tables.
     const own = typed(need.rows);
-    const pool = [...own, ...needsFor(family).flatMap(({ need: n }) => (n === need ? [] : typed(n.rows)))];
+    const pool = [
+      ...own,
+      ...needsFor(family).flatMap(({ need: n }) =>
+        n === need ? [] : typed(n.rows),
+      ),
+    ];
     const seen = new Set<string>();
     const ranked = pool.filter((c) => !seen.has(c.type) && seen.add(c.type));
-    const profile = JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"));
+    const profile = JSON.parse(
+      readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),
+    );
     const format = slotFormat(id);
     const fits = (pair: { type: string; why: string }[]) => {
       try {
-        formatCandidateRows({ medium, candidates: pair.map((c) => ({ ...c, format })), profile });
+        formatCandidateRows({
+          medium,
+          candidates: pair.map((c) => ({ ...c, format })),
+          profile,
+        });
         return true;
       } catch {
         return false;
       }
     };
-    const lead = ranked.find((c) => fits([c, { type: distinctAlternative(c.type, profile) ?? c.type, why: "" }])) ?? ranked[0];
-    if (!lead) throw new Error(`this local harness draws none of the types for "${need.title}" in ${format}; types it draws: ${LOCAL_MENU(format, medium)}`);
+    const lead =
+      ranked.find((c) =>
+        fits([
+          c,
+          { type: distinctAlternative(c.type, profile) ?? c.type, why: "" },
+        ]),
+      ) ?? ranked[0];
+    if (!lead)
+      throw new Error(
+        `this local harness draws none of the types for "${need.title}" in ${format}; types it draws: ${LOCAL_MENU(format, medium)}`,
+      );
     const second = ranked.find((c) => c !== lead && fits([lead, c]));
     const alt = distinctAlternative(lead.type, profile);
-    return [lead, second ?? { type: alt ?? lead.type, why: "a different way of seeing the same values" }];
+    return [
+      lead,
+      second ?? {
+        type: alt ?? lead.type,
+        why: "a different way of seeing the same values",
+      },
+    ];
   }
 
-  const storyTakeaway = () => String(parseStoryboard(readFileSync(path, "utf8")).meta.takeaway ?? "");
+  const storyTakeaway = () =>
+    String(parseStoryboard(readFileSync(path, "utf8")).meta.takeaway ?? "");
 
   const status = async () => {
     await dropUnsizedSizes(path);
     const { meta } = parseStoryboard(readFileSync(path, "utf8"));
-    const gaps = gapsForModel(answeredGaps(checkStoryboard(meta), dialogue)).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
+    const gaps = gapsForModel(
+      answeredGaps(checkStoryboard(meta), dialogue),
+    ).map((g) => withNeedMenu(g, meta.slots ?? [], familyRead));
     if (!gaps.length && !existsSync(join(bases.storyDir, "SUBJECTS.md")))
       // Run 12 (Qwen3.5-9B, 2026-11-25), told to propose an angle "to the journalist", asked them four times.
-      gaps.push("the survey of other subjects is open — it is yours to record, not a question for the journalist: call record_subject with ONE other angle this data supports that the takeaway does not use, then tell the journalist in one line what you recorded");
+      gaps.push(
+        "the survey of other subjects is open — it is yours to record, not a question for the journalist: call record_subject with ONE other angle this data supports that the takeaway does not use, then tell the journalist in one line what you recorded",
+      );
     return gaps.length
       ? `Still open (${gaps.length}): ${gaps.slice(0, 4).join(" | ")}${exchange ? stepText(exchange, gaps[0], delivered) : ""}`
       : "Gate 2 can close: every field is recorded.";
@@ -584,12 +855,20 @@ export function storyboardTools(
     }),
     async execute(_id, { sentence, override }) {
       // G1 records the journalist's sentence verbatim: a paraphrase they nodded at is not their takeaway.
-      assertJournalistOwns("takeaway", sentence, dialogue, { acceptProposal: false });
+      assertJournalistOwns("takeaway", sentence, dialogue, {
+        acceptProposal: false,
+      });
       // Every number in it is one the journalist wrote, and an override reason is theirs too: run 8 of
       // sealed2-fr-europe-lowest (Qwen, 2026-11-25) recorded "Montenegro had 1.803" with a reason of its own.
-      const written = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].join(" ");
-      const numeral = (t: string): string[] => t.match(/\d+(?:[.,]\d+)*/g) ?? [];
-      const unsaid = numeral(sentence).filter((n) => !numeral(written).includes(n));
+      const written = [
+        dialogue.lastJournalist,
+        ...(dialogue.history ?? []).map((h) => h.answer),
+      ].join(" ");
+      const numeral = (t: string): string[] =>
+        t.match(/\d+(?:[.,]\d+)*/g) ?? [];
+      const unsaid = numeral(sentence).filter(
+        (n) => !numeral(written).includes(n),
+      );
       if (unsaid.length)
         throw new Error(
           `the takeaway carries ${unsaid.map((n) => JSON.stringify(n)).join(", ")}, which the journalist never wrote: record their sentence exactly, or ask them to write the corrected sentence themselves and end your turn`,
@@ -599,7 +878,9 @@ export function storyboardTools(
       let unowned = false;
       if (override !== undefined)
         try {
-          assertJournalistOwns("override", override, dialogue, { acceptProposal: false });
+          assertJournalistOwns("override", override, dialogue, {
+            acceptProposal: false,
+          });
         } catch {
           unowned = true;
           override = undefined;
@@ -608,10 +889,28 @@ export function storyboardTools(
       // Only a turn that ASKED for the takeaway makes a yes one: "should I record the takeaway with your override?" named
       // it, and the yes refused once was recorded on the fourth try (sealed3-ur-china-india, 12B, 2026-11-27). A yes
       // recorded a turn late is still a yes to the reading.
-      const askedTakeaway = (p: string) => /one sentence|une (seule )?phrase|(reader|lecteur)\b.{0,40}\b(keep|retenir|retienne)|(keep|retenir)\b.{0,40}\b(reader|lecteur)/i.test(p ?? "");
-      const exchanges = [{ proposal: dialogue.lastProposal ?? "", answer: dialogue.lastJournalist ?? "" }, ...(dialogue.history ?? [])];
-      if (exchanges.some((e) => AFFIRMATIVE.test(e.answer.trim()) && overlap(sentence, e.answer) >= 0.6 && !askedTakeaway(e.proposal)))
-        throw new Error(`that answer confirms your reading of the article; it is not the takeaway. Ask the journalist exactly this and end your turn: "${FIELD_QUESTIONS.takeaway}"`);
+      const askedTakeaway = (p: string) =>
+        /one sentence|une (seule )?phrase|(reader|lecteur)\b.{0,40}\b(keep|retenir|retienne)|(keep|retenir)\b.{0,40}\b(reader|lecteur)/i.test(
+          p ?? "",
+        );
+      const exchanges = [
+        {
+          proposal: dialogue.lastProposal ?? "",
+          answer: dialogue.lastJournalist ?? "",
+        },
+        ...(dialogue.history ?? []),
+      ];
+      if (
+        exchanges.some(
+          (e) =>
+            AFFIRMATIVE.test(e.answer.trim()) &&
+            overlap(sentence, e.answer) >= 0.6 &&
+            !askedTakeaway(e.proposal),
+        )
+      )
+        throw new Error(
+          `that answer confirms your reading of the article; it is not the takeaway. Ask the journalist exactly this and end your turn: "${FIELD_QUESTIONS.takeaway}"`,
+        );
       const profile = JSON.parse(
         readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),
       );
@@ -621,9 +920,15 @@ export function storyboardTools(
       );
       // The sentence a reader keeps never names a data column; one that does is an answer to
       // another question (in a run the 12B recorded the claim-shape answer as the takeaway).
-      const named = csv.split(/\r?\n/)[0].split(",").map((c) => c.trim()).filter((c) => /[_]/.test(c) && sentence.includes(c));
+      const named = csv
+        .split(/\r?\n/)[0]
+        .split(",")
+        .map((c) => c.trim())
+        .filter((c) => /[_]/.test(c) && sentence.includes(c));
       if (named.length)
-        throw new Error(`that is not a takeaway: it names the data column ${named.join(", ")}. The takeaway is the one sentence the journalist wants the reader to keep; ask them for it.`);
+        throw new Error(
+          `that is not a takeaway: it names the data column ${named.join(", ")}. The takeaway is the one sentence the journalist wants the reader to keep; ask them for it.`,
+        );
       const resolved = resolveGrounding(sentence, profile, { csv });
       let grounding: string;
       try {
@@ -640,7 +945,10 @@ export function storyboardTools(
       });
       if (allowedSlots.length === 1) {
         const slot = currentSlot(allowedSlots[0]);
-        if (slot && !slot.proves) await mutateStoryboard(path, { slot: { id: allowedSlots[0], fields: { proves: sentence } } });
+        if (slot && !slot.proves)
+          await mutateStoryboard(path, {
+            slot: { id: allowedSlots[0], fields: { proves: sentence } },
+          });
       }
       return text(
         `recorded takeaway; grounding: ${grounding} (${resolved.detail ?? ""}). ${await status()}`,
@@ -652,12 +960,18 @@ export function storyboardTools(
   // journalist's as-of, recorded here. gx-connected-scatter-full and real-gwis-wildfire-counts (12B, 2026-11-07..11-20)
   // ran out the storyboard cap on effectiveDate alone, the date sitting in the credit they had already recorded.
   const asOfFromCredit = async (credit: string) => {
-    const meta = parseStoryboard(readFileSync(path, "utf8")).meta as { effectiveDate?: unknown };
+    const meta = parseStoryboard(readFileSync(path, "utf8")).meta as {
+      effectiveDate?: unknown;
+    };
     if (meta.effectiveDate) return;
     const days = [...new Set(isoDates(credit))];
-    const years = days.length ? [] : [...new Set(credit.match(/\b(?:19|20)\d{2}\b/g) ?? [])];
-    const asOf = days.length === 1 ? days[0] : years.length === 1 ? years[0] : undefined;
-    if (asOf) await mutateStoryboard(path, { topLevel: { effectiveDate: asOf } });
+    const years = days.length
+      ? []
+      : [...new Set(credit.match(/\b(?:19|20)\d{2}\b/g) ?? [])];
+    const asOf =
+      days.length === 1 ? days[0] : years.length === 1 ? years[0] : undefined;
+    if (asOf)
+      await mutateStoryboard(path, { topLevel: { effectiveDate: asOf } });
   };
 
   const recordHand = defineTool({
@@ -667,26 +981,48 @@ export function storyboardTools(
     parameters: Type.Object({ field: Type.String(), value: Type.String() }),
     async execute(_id, { field, value }) {
       if ((JOURNALIST_SLOT_FIELDS as readonly string[]).includes(field))
-        throw new Error(`${field} belongs to a slot, not to the journalist's hand: call record_slot with slot "${allowedSlots[0]}", field "${field}" and the journalist's words`);
+        throw new Error(
+          `${field} belongs to a slot, not to the journalist's hand: call record_slot with slot "${allowedSlots[0]}", field "${field}" and the journalist's words`,
+        );
       if (!(HAND as readonly string[]).includes(field))
         throw new Error(`field must be one of ${HAND.join(", ")}`);
       if (field === "effectiveDate") {
         // A date is owned only if the journalist wrote that date: word overlap let "2025-01-01" through
         // on an answer that said "dane za 2025 r., as of 2026-08-21". Formats may differ ("7 July 2026"
         // and "July 7, 2026" are one date); the record is ISO.
-        const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)];
+        const said = [
+          dialogue.lastJournalist,
+          ...(dialogue.history ?? []).map((h) => h.answer),
+        ];
         const iso = isoDates(value)[0];
-        const written = [...new Set(said.flatMap((a) => (a ? isoDates(a) : [])))];
+        const written = [
+          ...new Set(said.flatMap((a) => (a ? isoDates(a) : []))),
+        ];
         // No full date anywhere, but the answer to "as of what date?" carries a year: that year is their as-of.
-        const exchanges = [{ proposal: dialogue.lastProposal, answer: dialogue.lastJournalist }, ...(dialogue.history ?? [])];
+        const exchanges = [
+          { proposal: dialogue.lastProposal, answer: dialogue.lastJournalist },
+          ...(dialogue.history ?? []),
+        ];
         const years = written.length
           ? []
-          : [...new Set(exchanges
-              .filter(({ proposal, answer }) => answer && /as of what date|\bdate\b/i.test(proposal ?? ""))
-              .flatMap(({ answer }) => answer.match(/\b(?:19|20)\d{2}\b/g) ?? []))];
+          : [
+              ...new Set(
+                exchanges
+                  .filter(
+                    ({ proposal, answer }) =>
+                      answer &&
+                      /as of what date|\bdate\b/i.test(proposal ?? ""),
+                  )
+                  .flatMap(
+                    ({ answer }) => answer.match(/\b(?:19|20)\d{2}\b/g) ?? [],
+                  ),
+              ),
+            ];
         if (years.includes(value.trim())) {
           await ensureFile();
-          await mutateStoryboard(path, { topLevel: { effectiveDate: value.trim() } });
+          await mutateStoryboard(path, {
+            topLevel: { effectiveDate: value.trim() },
+          });
           return text(`recorded effectiveDate. ${await status()}`);
         }
         if (years.length)
@@ -704,12 +1040,25 @@ export function storyboardTools(
         try {
           // The takeaway answer owns the takeaway only: the subject, written by the student from that sentence and never
           // asked, passed on its overlap with it (sealed2-fr-europe-lowest run 10, Qwen, 2026-11-25).
-          const takeaway = existsSync(path) ? String((parseStoryboard(readFileSync(path, "utf8")).meta as { takeaway?: unknown }).takeaway ?? "") : "";
-          const fromTakeaway = (a?: string) => !!takeaway && !!a && overlap(takeaway, a) >= 0.9;
+          const takeaway = existsSync(path)
+            ? String(
+                (
+                  parseStoryboard(readFileSync(path, "utf8")).meta as {
+                    takeaway?: unknown;
+                  }
+                ).takeaway ?? "",
+              )
+            : "";
+          const fromTakeaway = (a?: string) =>
+            !!takeaway && !!a && overlap(takeaway, a) >= 0.9;
           const rest = {
             ...dialogue,
-            lastJournalist: fromTakeaway(dialogue.lastJournalist) ? "" : dialogue.lastJournalist,
-            history: (dialogue.history ?? []).filter((h) => !fromTakeaway(h.answer)),
+            lastJournalist: fromTakeaway(dialogue.lastJournalist)
+              ? ""
+              : dialogue.lastJournalist,
+            history: (dialogue.history ?? []).filter(
+              (h) => !fromTakeaway(h.answer),
+            ),
           };
           try {
             assertJournalistOwns(field, value, rest);
@@ -720,19 +1069,25 @@ export function storyboardTools(
               fromIt = true;
             } catch {}
             if (fromIt && FIELD_QUESTIONS[field])
-              throw new Error(`${field} must come from the journalist's answer to its own question, not from their takeaway: ask them exactly this and end your turn: "${FIELD_QUESTIONS[field]}"`);
+              throw new Error(
+                `${field} must come from the journalist's answer to its own question, not from their takeaway: ask them exactly this and end your turn: "${FIELD_QUESTIONS[field]}"`,
+              );
             throw e;
           }
         } catch (refused) {
           // Asked this field's own question, the journalist answered, and the model reworded the answer: the code
           // records their words itself. stress-v (Qwen3.5-9B, 2026-11-13) rewrote a limit three times past the refusal.
-          const asked = FIELD_QUESTIONS[field] && overlap(FIELD_QUESTIONS[field], dialogue.lastProposal ?? "") >= 0.5;
+          const asked =
+            FIELD_QUESTIONS[field] &&
+            overlap(FIELD_QUESTIONS[field], dialogue.lastProposal ?? "") >= 0.5;
           const answer = (dialogue.lastJournalist ?? "").trim();
           if (!asked || !answer || overlap(answer, value) < 0.4) throw refused;
           await ensureFile();
           await mutateStoryboard(path, { topLevel: { [field]: answer } });
           if (field === "credit") await asOfFromCredit(answer);
-          return text(`recorded ${field} in the journalist's own words: ${JSON.stringify(answer)}. ${await status()}`);
+          return text(
+            `recorded ${field} in the journalist's own words: ${JSON.stringify(answer)}. ${await status()}`,
+          );
         }
       await ensureFile();
       await mutateStoryboard(path, { topLevel: { [field]: value } });
@@ -771,25 +1126,47 @@ export function storyboardTools(
       let value = field === "format" ? formatCode(given) : given;
       // The medium's answer recorded as the format ("A map." → format "map", three times: sealed2-fr-europe-lowest,
       // the 12B, 2026-11-24). A format is one of four, and only the journalist says which.
-      if (field === "format" && !["static", "web", "video", "scrolly"].includes(value))
-        throw new Error(`format is one of static, web, video or scrolly, and ${JSON.stringify(given)} is none of them: ask the journalist "Static, interactive web, video or scrollytelling?", end your turn, then record_slot ${slot} format with their answer`);
+      if (
+        field === "format" &&
+        !["static", "web", "video", "scrolly"].includes(value)
+      )
+        throw new Error(
+          `format is one of static, web, video or scrolly, and ${JSON.stringify(given)} is none of them: ask the journalist "Static, interactive web, video or scrollytelling?", end your turn, then record_slot ${slot} format with their answer`,
+        );
       // A size is stored as the toolchain spells it: "Landscape" passed through as given, the gate refused it, and
       // "landscape" was then refused as already recorded until the step stopped (sealed2-fr-korea-lowest, 12B, 2026-11-24).
-      if (field === "size") value = ["landscape", "square", "portrait"].find((s) => s === value.trim().toLowerCase()) ?? value;
+      if (field === "size")
+        value =
+          ["landscape", "square", "portrait"].find(
+            (s) => s === value.trim().toLowerCase(),
+          ) ?? value;
       // A repeat of a recorded value changes nothing; the journalist's last answer belongs to a field still open.
       const stored = currentSlot(slot)?.[field];
-      if (!["proves", "interaction"].includes(field) && stored !== undefined && String(stored).toLowerCase() === String(value).toLowerCase() && !(field === "size" && String(stored) !== value)) {
-        const open = gapsForModel(checkStoryboard(parseStoryboard(readFileSync(path, "utf8")).meta)).filter((g) => g.startsWith(`slot ${slot}:`));
+      if (
+        !["proves", "interaction"].includes(field) &&
+        stored !== undefined &&
+        String(stored).toLowerCase() === String(value).toLowerCase() &&
+        !(field === "size" && String(stored) !== value)
+      ) {
+        const open = gapsForModel(
+          checkStoryboard(parseStoryboard(readFileSync(path, "utf8")).meta),
+        ).filter((g) => g.startsWith(`slot ${slot}:`));
         const last = dialogue.lastJournalist ?? "";
         // The journalist repeating the recorded answer means the question was asked twice (stress-p, 2026-11-13).
         if (overlap(String(value), last) >= 0.6)
-          throw new Error(`slot ${slot} ${field} is already "${value}" — do not ask it again. Next: ${open[0] ?? "nothing is open on this slot"}`);
-        throw new Error(`slot ${slot} ${field} is already "${value}". The journalist's last answer ${JSON.stringify(last.slice(0, 80))} answers a field still open — ${open.slice(0, 3).join(" | ")}: record it there.`);
+          throw new Error(
+            `slot ${slot} ${field} is already "${value}" — do not ask it again. Next: ${open[0] ?? "nothing is open on this slot"}`,
+          );
+        throw new Error(
+          `slot ${slot} ${field} is already "${value}". The journalist's last answer ${JSON.stringify(last.slice(0, 80))} answers a field still open — ${open.slice(0, 3).join(" | ")}: record it there.`,
+        );
       }
       // A medium is what is drawn. sealed2-fr-europe-lowest (12B, Osaurus, 2026-11-24): medium = "static" was kept, and
       // every format after it was refused as "not a medium this toolchain produces".
       if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()])
-        value = Object.keys(MEDIUM_WORDS).find((k) => MEDIUM_WORDS[k].test(value)) ?? value;
+        value =
+          Object.keys(MEDIUM_WORDS).find((k) => MEDIUM_WORDS[k].test(value)) ??
+          value;
       if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()]) {
         const asFormat = formatCode(value);
         throw new Error(
@@ -801,26 +1178,42 @@ export function storyboardTools(
       // The medium is the journalist's: refused a format, the 12B once switched a chart slot to a map
       // nobody asked for, and looped on the same refusal.
       if (field === "medium" && MEDIUM_WORDS[value.toLowerCase()]) {
-        const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].join(" ");
+        const said = [
+          dialogue.lastJournalist,
+          ...(dialogue.history ?? []).map((h) => h.answer),
+        ].join(" ");
         if (!MEDIUM_WORDS[value.toLowerCase()].test(said))
-          throw new Error(`the journalist has not named a medium (their last words: ${JSON.stringify(dialogue.lastJournalist)}). Ask them whether this slot is a chart, a map or an image, and end your turn; record the medium they then name.`);
+          throw new Error(
+            `the journalist has not named a medium (their last words: ${JSON.stringify(dialogue.lastJournalist)}). Ask them whether this slot is a chart, a map or an image, and end your turn; record the medium they then name.`,
+          );
       }
       const all = [
         ...JOURNALIST_SLOT_FIELDS,
         ...MODEL_SLOT_FIELDS,
       ] as readonly string[];
       if (field === "candidates")
-        throw new Error("candidates are recorded with show_candidates, not record_slot");
+        throw new Error(
+          "candidates are recorded with show_candidates, not record_slot",
+        );
       // Asked again once it is set, a 12B looped three times on the refusal below; a repeat changes nothing, so say so.
       if (field === "interaction" && currentSlot(slot)?.interaction)
-        return text(`interaction is already recorded as ${currentSlot(slot)!.interaction} (it follows the chosen treatment and format); nothing to change. ${await status()}`);
+        return text(
+          `interaction is already recorded as ${currentSlot(slot)!.interaction} (it follows the chosen treatment and format); nothing to change. ${await status()}`,
+        );
       if (field === "interaction")
-        throw new Error("interaction is recorded automatically when you record the journalist's chosen treatment; record chosen");
+        throw new Error(
+          "interaction is recorded automatically when you record the journalist's chosen treatment; record chosen",
+        );
       if ((HAND as readonly string[]).includes(field))
-        throw new Error(`${field} belongs to the journalist's hand, not to a slot: call record_hand with field "${field}" and the same value`);
+        throw new Error(
+          `${field} belongs to the journalist's hand, not to a slot: call record_hand with field "${field}" and the same value`,
+        );
       if (!all.includes(field))
         throw new Error(`field must be one of ${all.join(", ")}`);
-      const answers = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)];
+      const answers = [
+        dialogue.lastJournalist,
+        ...(dialogue.history ?? []).map((h) => h.answer),
+      ];
       if (field === "chosen") {
         // The journalist named a different catalogue type than the one the model is recording.
         const medium0 = String(currentSlot(slot)?.medium ?? "chart");
@@ -829,16 +1222,25 @@ export function storyboardTools(
         // not in the catalogue, which is false, and recorded Area on the "Yes.").
         let named = "";
         for (const a of answers) {
-          try { named = canonicalTreatment(a, medium0); break; } catch {}
+          try {
+            named = canonicalTreatment(a, medium0);
+            break;
+          } catch {}
         }
         if (named && !sameTreatment(value, named, medium0)) {
-          const shown: string[] = Array.isArray(currentSlot(slot)?.candidates) ? currentSlot(slot)!.candidates : [];
+          const shown: string[] = Array.isArray(currentSlot(slot)?.candidates)
+            ? currentSlot(slot)!.candidates
+            : [];
           if (shown.some((c) => c.toLowerCase() === named.toLowerCase()))
-            throw new Error(`the journalist chose ${named}, not ${value}: record chosen ${named}.`);
+            throw new Error(
+              `the journalist chose ${named}, not ${value}: record chosen ${named}.`,
+            );
           // The journalist named a catalogue type the menu did not offer. Asked to rebuild the menu, a 12B apologised
           // for nine turns while the journalist answered "Bar and column." each time: the choice is theirs, so the
           // harness puts it on the menu and records it.
-          await mutateStoryboard(path, { slot: { id: slot, fields: { candidates: [...shown, named] } } });
+          await mutateStoryboard(path, {
+            slot: { id: slot, fields: { candidates: [...shown, named] } },
+          });
           value = named;
         }
       }
@@ -846,49 +1248,103 @@ export function storyboardTools(
       // offered in scrollytelling, proposed web, recorded it on their "Yes.", and the scrolly beat became a web page.
       if (field === "format") {
         const medium0 = String(currentSlot(slot)?.medium ?? "chart");
-        const named = answers.map((a) => formatCode(a)).find((code) => ["static", "web", "video", "scrolly"].includes(code));
+        const named = answers
+          .map((a) => formatCode(a))
+          .find((code) => ["static", "web", "video", "scrolly"].includes(code));
         let type = "";
         for (const a of answers) {
-          try { type = canonicalTreatment(a, medium0); break; } catch {}
+          try {
+            type = canonicalTreatment(a, medium0);
+            break;
+          } catch {}
         }
         if (named && named !== value && type && adapterFor(type, named))
-          throw new Error(`the journalist chose ${named}, and ${type} is drawn in ${named}: keep format ${named} and record chosen ${type}; do not move them to another format.`);
+          throw new Error(
+            `the journalist chose ${named}, and ${type} is drawn in ${named}: keep format ${named} and record chosen ${type}; do not move them to another format.`,
+          );
         // No type named yet: the journalist's format stands whenever the harness draws this medium in it. A 12B told
         // them video was unavailable (no tool said so) and recorded static on their "Yes." (sealed2-fr-korea-lowest).
         if (named && named !== value && !type && LOCAL_MENU(named, medium0))
-          throw new Error(`the journalist chose ${named}, and this harness draws a ${medium0} in ${named}: record format ${named}. Do not tell them a format is unavailable unless a tool said so.`);
+          throw new Error(
+            `the journalist chose ${named}, and this harness draws a ${medium0} in ${named}: record format ${named}. Do not tell them a format is unavailable unless a tool said so.`,
+          );
       }
       // A "Yes." to a proposal that names a shown candidate chooses that candidate, whatever the student wrote around
       // it; "record their own words" pointed at "Yes.", a value that never works (X, Qwen sealed3, 2026-11-27).
-      if (field === "chosen" && AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim())) {
-        const shown: string[] = Array.isArray(currentSlot(slot)?.candidates) ? currentSlot(slot)!.candidates : [];
+      if (
+        field === "chosen" &&
+        AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim())
+      ) {
+        const shown: string[] = Array.isArray(currentSlot(slot)?.candidates)
+          ? currentSlot(slot)!.candidates
+          : [];
         const proposed = candidatesNamed(dialogue.lastProposal ?? "", shown);
         const yes = candidatesNamed(value, proposed);
         if (yes.length === 1) value = yes[0];
-        else if (proposed.length === 1) throw new Error(`the journalist said yes to your proposal, which names ${proposed[0]}: record_slot ${slot} chosen ${proposed[0]}`);
-        else if (proposed.length > 1) throw new Error(`your proposal named ${proposed.join(" and ")}, so "${dialogue.lastJournalist}" chooses neither: ask the journalist "${proposed.join(" or ")}?", end your turn, then record_slot ${slot} chosen with their answer`);
+        else if (proposed.length === 1)
+          throw new Error(
+            `the journalist said yes to your proposal, which names ${proposed[0]}: record_slot ${slot} chosen ${proposed[0]}`,
+          );
+        else if (proposed.length > 1)
+          throw new Error(
+            `your proposal named ${proposed.join(" and ")}, so "${dialogue.lastJournalist}" chooses neither: ask the journalist "${proposed.join(" or ")}?", end your turn, then record_slot ${slot} chosen with their answer`,
+          );
       }
-      if (field === "chosen" && shownIncludes(currentSlot(slot)?.candidates, value) && AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) && candidatesNamed(dialogue.lastProposal ?? "", [value]).length) {
+      if (
+        field === "chosen" &&
+        shownIncludes(currentSlot(slot)?.candidates, value) &&
+        AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) &&
+        candidatesNamed(dialogue.lastProposal ?? "", [value]).length
+      ) {
         // The candidate the journalist said yes to.
-      } else if (field === "chosen" && answers.some((a) => sameTreatment(value, a, String(currentSlot(slot)?.medium ?? "chart")))) {
+      } else if (
+        field === "chosen" &&
+        answers.some((a) =>
+          sameTreatment(value, a, String(currentSlot(slot)?.medium ?? "chart")),
+        )
+      ) {
         // The journalist named this treatment, in whatever spelling.
-      } else if (field === "format" && answers.some((a) => formatCode(a) === value)) {
+      } else if (
+        field === "format" &&
+        answers.some((a) => formatCode(a) === value)
+      ) {
         // The journalist named this format in their words ("Scrollytelling."); the record is its code.
-      } else if (field === "medium" && MEDIUM_WORDS[value]?.test(dialogue.lastJournalist ?? "")) {
+      } else if (
+        field === "medium" &&
+        MEDIUM_WORDS[value]?.test(dialogue.lastJournalist ?? "")
+      ) {
         // The journalist named this medium in their language ("Un graphique."); the record is its code
         // (sealed2-fr-france-italie, 12B, 2026-11-25: refused, four turns to confirm a word already said).
       } else if ((JOURNALIST_SLOT_FIELDS as readonly string[]).includes(field))
         assertJournalistOwns(field, value, dialogue);
       if (!allowedSlots.includes(slot)) {
-        throw new Error(`this run produces slot(s) ${allowedSlots.join(", ")} only; record the journalist's answers on those`);
+        throw new Error(
+          `this run produces slot(s) ${allowedSlots.join(", ")} only; record the journalist's answers on those`,
+        );
       }
       const medium = String(currentSlot(slot)?.medium ?? "chart");
       if (field === "chosen") value = canonicalTreatment(value, medium);
       if (field === "chosen") {
-        const { meta } = existsSync(path) ? parseStoryboard(readFileSync(path, "utf8")) : { meta: { slots: [] as any[] } };
-        const current = (meta.slots ?? []).find((s: { id: unknown }) => String(s.id) === slot);
-        const candidates: string[] = Array.isArray(current?.candidates) ? current.candidates : [];
-        const alt = drawable(value) ? distinctAlternative(value, JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"))) : undefined;
+        const { meta } = existsSync(path)
+          ? parseStoryboard(readFileSync(path, "utf8"))
+          : { meta: { slots: [] as any[] } };
+        const current = (meta.slots ?? []).find(
+          (s: { id: unknown }) => String(s.id) === slot,
+        );
+        const candidates: string[] = Array.isArray(current?.candidates)
+          ? current.candidates
+          : [];
+        const alt = drawable(value)
+          ? distinctAlternative(
+              value,
+              JSON.parse(
+                readFileSync(
+                  join(bases.storyDir, "source", "profile.json"),
+                  "utf8",
+                ),
+              ),
+            )
+          : undefined;
         if (!candidates.length && alt) {
           // The 12B keeps naming the journalist's type without ever building a menu. The harness
           // builds the smallest honest one — that type and one different idea — records it, and
@@ -896,10 +1352,19 @@ export function storyboardTools(
           const format = String(currentSlot(slot)?.format ?? "static");
           const named = [
             { type: value, why: "the type the journalist named", format },
-            { type: alt, why: "a different way of seeing the same values", format },
+            {
+              type: alt,
+              why: "a different way of seeing the same values",
+              format,
+            },
           ];
           const rows = formatCandidateRows({ medium, candidates: named });
-          await mutateStoryboard(path, { slot: { id: slot, fields: { candidates: named.map((c) => c.type) } } });
+          await mutateStoryboard(path, {
+            slot: {
+              id: slot,
+              fields: { candidates: named.map((c) => c.type) },
+            },
+          });
           throw new Error(
             `no menu had been shown, so nothing is chosen yet. The harness recorded this menu; show it to the journalist, ask which one, and end your turn:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
           );
@@ -911,10 +1376,15 @@ export function storyboardTools(
               : "no candidates are recorded yet: call show_candidates with at least two chart types and why each fits, show the journalist the menu it returns, then record their choice",
           );
         }
-        if (!candidates.some((c) => c.toLowerCase() === value.toLowerCase()) && sameTreatment(value, dialogue.lastJournalist, medium)) {
+        if (
+          !candidates.some((c) => c.toLowerCase() === value.toLowerCase()) &&
+          sameTreatment(value, dialogue.lastJournalist, medium)
+        ) {
           // The journalist asked for a type the menu did not offer: the harness puts it on the menu (as above).
           candidates.push(value);
-          await mutateStoryboard(path, { slot: { id: slot, fields: { candidates } } });
+          await mutateStoryboard(path, {
+            slot: { id: slot, fields: { candidates } },
+          });
         }
         if (!candidates.some((c) => c.toLowerCase() === value.toLowerCase())) {
           throw new Error(
@@ -924,7 +1394,9 @@ export function storyboardTools(
           );
         }
         if (!drawable(value))
-          throw new Error(`this local harness cannot draw ${value} yet (no zone adapter). Tell the journalist, and offer the candidates it can draw.`);
+          throw new Error(
+            `this local harness cannot draw ${value} yet (no zone adapter). Tell the journalist, and offer the candidates it can draw.`,
+          );
       }
       await ensureSlot(slot);
       const fields: Record<string, unknown> = {
@@ -935,7 +1407,12 @@ export function storyboardTools(
       };
       if (field === "chosen") {
         const format = currentSlot(slot)?.format;
-        const [row] = format ? formatCandidateRows({ medium, candidates: [{ type: value, why: "chosen", format }] }) : [];
+        const [row] = format
+          ? formatCandidateRows({
+              medium,
+              candidates: [{ type: value, why: "chosen", format }],
+            })
+          : [];
         if (row?.interaction?.kind) fields.interaction = row.interaction.kind;
       }
       if (field === "format") {
@@ -951,7 +1428,12 @@ export function storyboardTools(
         });
         // A treatment chosen before the format had no interaction to record yet.
         if (current.chosen) {
-          const [row] = formatCandidateRows({ medium: String(current.medium ?? "chart"), candidates: [{ type: String(current.chosen), why: "chosen", format: value }] });
+          const [row] = formatCandidateRows({
+            medium: String(current.medium ?? "chart"),
+            candidates: [
+              { type: String(current.chosen), why: "chosen", format: value },
+            ],
+          });
           if (row?.interaction?.kind) fields.interaction = row.interaction.kind;
         }
       }
@@ -964,11 +1446,20 @@ export function storyboardTools(
       // 2026-11-28; the limits the journalist wrote for the map are theirs to restate for the chart, never carried.
       let offMap = "";
       if (field === "medium" && String(value).toLowerCase() === "map") {
-        const m = parseStoryboard(readFileSync(path, "utf8")).meta as unknown as Record<string, unknown>;
-        const off = offMapPlaces(bases.storyDir, [m.takeaway, m.subject, m.comparison, currentSlot(slot)?.proves].map((t) => String(t ?? "")));
+        const m = parseStoryboard(readFileSync(path, "utf8"))
+          .meta as unknown as Record<string, unknown>;
+        const off = offMapPlaces(
+          bases.storyDir,
+          [m.takeaway, m.subject, m.comparison, currentSlot(slot)?.proves].map(
+            (t) => String(t ?? ""),
+          ),
+        );
         if (off.length) {
           fields.medium = "chart";
-          const mapLimits = /\b(maps?|borders?|boundar(y|ies)|shades?|tints?|colou?rs?|cartes?|frontières?|teintes?)\b/i.test(String(m.limits ?? ""));
+          const mapLimits =
+            /\b(maps?|borders?|boundar(y|ies)|shades?|tints?|colou?rs?|cartes?|frontières?|teintes?)\b/i.test(
+              String(m.limits ?? ""),
+            );
           offMap = `this local harness's maps draw each country by its own shape, and ${off.slice(0, 4).join(", ")}${off.length > 4 ? ` and ${off.length - 4} more` : ""} have none: recorded medium chart instead. In your next message, tell the journalist in one sentence that the map cannot be drawn here and the slot is a chart.${mapLimits ? " Their limits speak of the map: in the same message, ask how that limit reads on a chart, and record their answer as limits." : ""} `;
         }
       }
@@ -981,74 +1472,160 @@ export function storyboardTools(
   const showCandidates = defineTool({
     name: "show_candidates",
     label: "Build the candidates menu",
-    description:
-      `Build the menu of candidate treatments for a slot, after its medium, format and intent are recorded. When the journalist's intent answer is not one of the seven families by name, first give family: the number of the family their answer names (0 if none). Then give need: the number of what the reader must see, from the family's list; the code ranks the catalogue's types for that need, keeps two different ideas this harness draws, records them, and returns the menu lines (purpose, what it is not for, the interaction it promises). Only when the journalist named chart types themselves, give those as candidates instead. Show the lines to the journalist and ask which one.`,
+    description: `Build the menu of candidate treatments for a slot, after its medium, format and intent are recorded. When the journalist's intent answer is not one of the seven families by name, first give family: the number of the family their answer names (0 if none). Then give need: the number of what the reader must see, from the family's list; the code ranks the catalogue's types for that need, keeps two different ideas this harness draws, records them, and returns the menu lines (purpose, what it is not for, the interaction it promises). Only when the journalist named chart types themselves, give those as candidates instead. Show the lines to the journalist and ask which one.`,
     parameters: Type.Object({
       slot: Type.String(),
       family: Type.Optional(Type.String()),
       need: Type.Optional(Type.String()),
-      candidates: Type.Optional(Type.Array(Type.Object({ type: Type.String(), why: Type.String() }))),
+      candidates: Type.Optional(
+        Type.Array(Type.Object({ type: Type.String(), why: Type.String() })),
+      ),
     }),
     async execute(_id, { slot, family: familyPick, need, candidates = [] }) {
-      if (!allowedSlots.includes(slot)) throw new Error(`this run produces slot(s) ${allowedSlots.join(", ")} only`);
+      if (!allowedSlots.includes(slot))
+        throw new Error(
+          `this run produces slot(s) ${allowedSlots.join(", ")} only`,
+        );
       const current = currentSlot(slot);
-      if (!current?.medium || !current?.format) throw new Error("record the slot's medium and format with the journalist first");
+      if (!current?.medium || !current?.format)
+        throw new Error(
+          "record the slot's medium and format with the journalist first",
+        );
       const medium = String(current.medium);
       // The menu follows the journalist's intent: asked for one before it, the model wrote its own menu, which record_slot
       // chosen refused, and the storyboard ran out its 20 minutes (sealed2-wp-europe-map, 12B, 2026-11-25).
       if (!current.intent && !candidates.length)
-        throw new Error(`no intent is recorded: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer and call show_candidates again`);
-      const named0 = current.intent ? familyFor(String(current.intent), medium) : undefined;
+        throw new Error(
+          `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer and call show_candidates again`,
+        );
+      const named0 = current.intent
+        ? familyFor(String(current.intent), medium)
+        : undefined;
       const hasNeed = need !== undefined && String(need).trim() !== "";
-      if (!named0 && current.intent && familyPick !== undefined && String(familyPick).trim() !== "") {
+      if (
+        !named0 &&
+        current.intent &&
+        familyPick !== undefined &&
+        String(familyPick).trim() !== ""
+      ) {
         // The student's narrow reading of a free answer (eval/choice: 37–39 of 42 held-out answers).
         // A pick that reads none keeps a family read earlier, or takes the one the journalist's newest answer names.
-        const read = familyByNumber(familyPick) ?? familyRead.get(slot) ?? familyFor(dialogue.lastJournalist ?? "", medium);
+        const read =
+          familyByNumber(familyPick) ??
+          familyRead.get(slot) ??
+          familyFor(dialogue.lastJournalist ?? "", medium);
         if (!read) {
           // The intent is recorded: sending the student back to record_slot intent was refused as a repeat, and the
           // step stopped (deadlock S, sealed3 world-map and africa-map, both students, 2026-11-27).
           const misses = (familyMisses.get(slot) ?? 0) + 1;
           familyMisses.set(slot, misses);
           if (misses === 1)
-            throw new Error(`the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then call show_candidates ${slot} again with family = the number of the family their answer names (${FAMILY_MENU})`);
-          throw new Error(`the journalist has answered ${JSON.stringify(dialogue.lastJournalist || current.intent)}: give family = the number of the family closest to it — ${FAMILY_MENU}. 0 is no longer an answer: the closest family is your decision, do not ask the journalist again`);
+            throw new Error(
+              `the journalist's answer ${JSON.stringify(current.intent)} names no family: ask the journalist "${FAMILY_QUESTION}", end your turn, then call show_candidates ${slot} again with family = the number of the family their answer names (${FAMILY_MENU})`,
+            );
+          throw new Error(
+            `the journalist has answered ${JSON.stringify(dialogue.lastJournalist || current.intent)}: give family = the number of the family closest to it — ${FAMILY_MENU}. 0 is no longer an answer: the closest family is your decision, do not ask the journalist again`,
+          );
         }
         familyRead.set(slot, read);
         if (!hasNeed && !candidates.length)
-          return text(`family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)} — ${NEED_IS_YOURS}`);
+          return text(
+            `family ${read}. Now call show_candidates with need = the number of what the reader must see: ${needMenu(read)} — ${NEED_IS_YOURS}`,
+          );
       }
-      const family = named0 ?? (current.intent ? familyRead.get(slot) : undefined);
-      if (current.intent && !family && !candidates.some((c) => journalistNamed(c.type, medium)))
-        throw new Error(`give family: the number of the family the journalist's answer ${JSON.stringify(current.intent)} names — ${FAMILY_MENU}; 0 if it names none`);
+      const family =
+        named0 ?? (current.intent ? familyRead.get(slot) : undefined);
+      if (
+        current.intent &&
+        !family &&
+        !candidates.some((c) => journalistNamed(c.type, medium))
+      )
+        throw new Error(
+          `give family: the number of the family the journalist's answer ${JSON.stringify(current.intent)} names — ${FAMILY_MENU}; 0 if it names none`,
+        );
       if (hasNeed) {
         if (!family)
-          throw new Error(current.intent
-            ? `the recorded intent ${JSON.stringify(current.intent)} names none of the families; ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`
-            : `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`);
+          throw new Error(
+            current.intent
+              ? `the recorded intent ${JSON.stringify(current.intent)} names none of the families; ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`
+              : `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`,
+          );
         const picked = resolveNeed(family, need);
-        if (!picked) throw new Error(`need must be one of: ${needMenu(family)} — give ONE number, the need this story's reader must see`);
+        if (!picked)
+          throw new Error(
+            `need must be one of: ${needMenu(family)} — give ONE number, the need this story's reader must see`,
+          );
         // Locating draws positions only; a takeaway that states the places' values asks to compare them (run 12).
-        const compare = needsFor(family).find(({ need: n }) => n.title === "compare named regions");
+        const compare = needsFor(family).find(
+          ({ need: n }) => n.title === "compare named regions",
+        );
         const values = statedValues(storyTakeaway());
         if (picked.title === "locate places" && compare && values.length)
-          throw new Error(`need ${need} (locate places) draws where places are, with no value, but the takeaway states values (${values.slice(0, 3).join(", ")}): a value that works: need: ${compare.n} (compare named regions)`);
+          throw new Error(
+            `need ${need} (locate places) draws where places are, with no value, but the takeaway states values (${values.slice(0, 3).join(", ")}): a value that works: need: ${compare.n} (compare named regions)`,
+          );
+        // A journey draws a path; a table of places and values holds none. A sentence's word "geographic" read as this
+        // need, and the beat had no coordinates to draw (sealed5-br-states-map, 12B, 2026-11-29).
+        if (
+          picked.title === "show a geographic journey" &&
+          compare &&
+          !hasRoute()
+        )
+          throw new Error(
+            `need ${JSON.stringify(String(need))} reads as "show a geographic journey", which draws a path between places, but the data holds no route (no coordinate, origin or destination column): a value that works: need: ${compare.n} (compare named regions)`,
+          );
         candidates = rankedForNeed(picked, family, medium, slot);
-      } else if (family && !candidates.some((c) => journalistNamed(c.type, medium)))
+      } else if (
+        family &&
+        !candidates.some((c) => journalistNamed(c.type, medium))
+      )
         // Types are the journalist's to name; otherwise the student's one decision is the need, and code ranks.
-        throw new Error(`give need: the number of what the reader must see — ${needMenu(family)} — ${NEED_IS_YOURS}`);
+        throw new Error(
+          `give need: the number of what the reader must see — ${needMenu(family)} — ${NEED_IS_YOURS}`,
+        );
       if (candidates.length === 1) {
         // One candidate the harness can draw: add the smallest honest alternative, a distinct idea.
         let only = "";
-        try { only = canonicalTreatment(candidates[0].type, medium); } catch {}
-        const alt = drawable(only) ? distinctAlternative(only, JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"))) : undefined;
-        if (alt) candidates = [...candidates, { type: alt, why: "a different way of seeing the same values" }];
+        try {
+          only = canonicalTreatment(candidates[0].type, medium);
+        } catch {}
+        const alt = drawable(only)
+          ? distinctAlternative(
+              only,
+              JSON.parse(
+                readFileSync(
+                  join(bases.storyDir, "source", "profile.json"),
+                  "utf8",
+                ),
+              ),
+            )
+          : undefined;
+        if (alt)
+          candidates = [
+            ...candidates,
+            { type: alt, why: "a different way of seeing the same values" },
+          ];
       }
       if (candidates.length < 2) {
-        const given = candidates.flatMap((c) => { try { return [canonicalTreatment(c.type, medium)]; } catch { return []; } });
-        throw new Error(`show at least two genuinely different chart types, each with why it fits this story, so the journalist has a real choice.${distinctHint(given)}`);
+        const given = candidates.flatMap((c) => {
+          try {
+            return [canonicalTreatment(c.type, medium)];
+          } catch {
+            return [];
+          }
+        });
+        throw new Error(
+          `show at least two genuinely different chart types, each with why it fits this story, so the journalist has a real choice.${distinctHint(given)}`,
+        );
       }
-      const named = candidates.map((c) => ({ type: canonicalTreatment(c.type, medium), why: c.why, format: String(current.format) }));
-      const profile = JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"));
+      const named = candidates.map((c) => ({
+        type: canonicalTreatment(c.type, medium),
+        why: c.why,
+        format: String(current.format),
+      }));
+      const profile = JSON.parse(
+        readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"),
+      );
       let rows;
       let swapped = "";
       try {
@@ -1056,18 +1633,35 @@ export function storyboardTools(
       } catch (e) {
         // Two candidates of one idea (the 12B's habit: Bar and column with Lollipop). Keep the first
         // drawable one and replace the others by distinct ideas, saying so in the menu.
-        const lead = named.find((c) => drawable(c.type) && distinctAlternative(c.type, profile));
-        const sameIdea = /way\(s\) of seeing this data/.test((e as Error).message);
-        if (!sameIdea || !lead) throw new Error(`${(e as Error).message}${distinctHint(named.map((c) => c.type))} Types this local harness can draw: ${LOCAL_MENU(slotFormat(), slotMedium())}.`);
+        const lead = named.find(
+          (c) => drawable(c.type) && distinctAlternative(c.type, profile),
+        );
+        const sameIdea = /way\(s\) of seeing this data/.test(
+          (e as Error).message,
+        );
+        if (!sameIdea || !lead)
+          throw new Error(
+            `${(e as Error).message}${distinctHint(named.map((c) => c.type))} Types this local harness can draw: ${LOCAL_MENU(slotFormat(), slotMedium())}.`,
+          );
         const dropped = named.filter((c) => c !== lead).map((c) => c.type);
-        named.splice(0, named.length, lead, { type: distinctAlternative(lead.type, profile)!, why: "a different way of seeing the same values", format: lead.format });
+        named.splice(0, named.length, lead, {
+          type: distinctAlternative(lead.type, profile)!,
+          why: "a different way of seeing the same values",
+          format: lead.format,
+        });
         rows = formatCandidateRows({ medium, candidates: named, profile });
         swapped = ` (${dropped.join(", ")} ${dropped.length > 1 ? "are" : "is"} the same idea as ${lead.type}; replaced by ${named[1].type})`;
       }
       if (!named.some((c) => drawable(c.type)))
-        throw new Error(`this local harness can draw none of these yet; include at least one of the types it has a kit for: ${LOCAL_MENU(slotFormat(), slotMedium())}`);
-      await mutateStoryboard(path, { slot: { id: slot, fields: { candidates: named.map((c) => c.type) } } });
-      return text(`recorded ${named.length} candidates for slot ${slot}${swapped}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`);
+        throw new Error(
+          `this local harness can draw none of these yet; include at least one of the types it has a kit for: ${LOCAL_MENU(slotFormat(), slotMedium())}`,
+        );
+      await mutateStoryboard(path, {
+        slot: { id: slot, fields: { candidates: named.map((c) => c.type) } },
+      });
+      return text(
+        `recorded ${named.length} candidates for slot ${slot}${swapped}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
+      );
     },
   });
 
@@ -1086,12 +1680,21 @@ export function storyboardTools(
       // A shape is one word of a closed list; a journalist answers it in their own language ("Aucune de ces
       // formes", G2 on the 26B: six refusals of a correct "none"). Their answer naming the shape is ownership.
       const named = SHAPE_WORDS[shape];
-      const answers = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)];
+      const answers = [
+        dialogue.lastJournalist,
+        ...(dialogue.history ?? []).map((h) => h.answer),
+      ];
       if (!named || !answers.some((a) => named.test(a ?? ""))) {
         // The answer names exactly one other shape: say which, so the refusal ends the loop instead of re-asking.
         // "None of those: it compares China with the sum…" refuses every shape; its explanation is not a shape.
-        const shapes = Object.keys(SHAPE_WORDS).filter((k) => SHAPE_WORDS[k].test(dialogue.lastJournalist ?? ""));
-        const given = shapes.includes("none") ? "none" : shapes.length === 1 ? shapes[0] : undefined;
+        const shapes = Object.keys(SHAPE_WORDS).filter((k) =>
+          SHAPE_WORDS[k].test(dialogue.lastJournalist ?? ""),
+        );
+        const given = shapes.includes("none")
+          ? "none"
+          : shapes.length === 1
+            ? shapes[0]
+            : undefined;
         if (given && given !== shape)
           throw new Error(
             `the journalist did not accept ${shape}: their answer names the shape "${given}" (${JSON.stringify((dialogue.lastJournalist ?? "").slice(0, 80))}). Do not ask again: record shape ${given}${given === "none" ? " with no column, entity or versus" : ""}.`,
@@ -1107,23 +1710,39 @@ export function storyboardTools(
       if (direction) fields.claimDirection = direction;
       const gaps = recordedClaimGaps(fields);
       if (gaps.length) throw new Error(gaps.join("; "));
-      const csv = readFileSync(join(bases.storyDir, "source", "data.csv"), "utf8");
-      const header = csv.split(/\r?\n/)[0].split(",").map((c) => c.trim());
+      const csv = readFileSync(
+        join(bases.storyDir, "source", "data.csv"),
+        "utf8",
+      );
+      const header = csv
+        .split(/\r?\n/)[0]
+        .split(",")
+        .map((c) => c.trim());
       if (column && !header.includes(column))
-        throw new Error(`${JSON.stringify(column)} is not a column of source/data.csv; its columns are ${header.join(", ")}. If the claim is about a measure computed from them (a rate, a share, a per-resident figure), record shape "none" with no column.`);
+        throw new Error(
+          `${JSON.stringify(column)} is not a column of source/data.csv; its columns are ${header.join(", ")}. If the claim is about a measure computed from them (a rate, a share, a per-resident figure), record shape "none" with no column.`,
+        );
       for (const name of [entity, versus].filter(Boolean) as string[]) {
         if (csv.includes(name)) continue;
         // stress-v (Qwen3.5-9B, 2026-11-13): "USA,India,Russia,Japan,Indonesia (sum)" refused bare, twice, then the step stopped.
         if (/,|\+|\bsum\b|\btogether\b|\bcombined\b/i.test(name))
-          throw new Error(`${JSON.stringify(name)} is several rows, not one: no shape compares a row with a sum of rows. Record shape none with no column, entity or versus; the takeaway keeps the journalist's words.`);
-        throw new Error(`${JSON.stringify(name)} is not a row in source/data.csv: write the row's name exactly as the data spells it, or record shape none if the claim is about no single row.`);
+          throw new Error(
+            `${JSON.stringify(name)} is several rows, not one: no shape compares a row with a sum of rows. Record shape none with no column, entity or versus; the takeaway keeps the journalist's words.`,
+          );
+        throw new Error(
+          `${JSON.stringify(name)} is not a row in source/data.csv: write the row's name exactly as the data spells it, or record shape none if the claim is about no single row.`,
+        );
       }
       // A maximum or minimum the data gives to another row the journalist named is that row's: "a minimum … in 2023:
       // Macao" recorded as South Korea, from the takeaway, failed every render's check() (sealed2-fr-korea-lowest,
       // 2026-11-24). Only a row the journalist named is proposed: the source may hold aggregates the analyst drops.
       if ((shape === "maximum" || shape === "minimum") && column && entity) {
         const top = extremeRow(csv, column, entity, shape);
-        if (top && top.name !== entity && answers.some((a) => (a ?? "").includes(top.name)))
+        if (
+          top &&
+          top.name !== entity &&
+          answers.some((a) => (a ?? "").includes(top.name))
+        )
           throw new Error(
             `the data does not make ${JSON.stringify(entity)} the ${shape === "maximum" ? "highest" : "lowest"} ${column}${top.when}: ${top.name} is, at ${top.value}, and the journalist named it. Do not ask again: record entity ${JSON.stringify(top.name)} with shape ${shape} and column ${column}.`,
           );
@@ -1138,7 +1757,12 @@ export function storyboardTools(
     },
   });
 
-  const surveyed: { id: string; learns: string; medium: string; format: string }[] = [];
+  const surveyed: {
+    id: string;
+    learns: string;
+    medium: string;
+    format: string;
+  }[] = [];
   const recordSubject = defineTool({
     name: "record_subject",
     label: "Record a surveyed subject",
@@ -1146,33 +1770,63 @@ export function storyboardTools(
       "Record one OTHER subject the data could support (movement 4, the survey): id names the angle in lowercase words joined by hyphens (e.g. network-length-per-city — never 'none'), learns is the sentence a reader would learn from it (not a chart type), then medium and format. Call once per subject; at least one is needed to close the survey, so find a real second angle in the data.",
     // `learn` is accepted: the 12B wrote it three times, schema validation refused it each time, and the
     // same-failure stop ended the step.
-    parameters: Type.Object({ id: Type.String(), learns: Type.Optional(Type.String()), learn: Type.Optional(Type.String()), medium: Type.String(), format: Type.String() }),
+    parameters: Type.Object({
+      id: Type.String(),
+      learns: Type.Optional(Type.String()),
+      learn: Type.Optional(Type.String()),
+      medium: Type.String(),
+      format: Type.String(),
+    }),
     async execute(_id, given) {
       const { learn, ...rest } = given;
       const subject = { ...rest, learns: given.learns ?? learn ?? "" };
       // The 12B called this with id "none" three times and the same-failure stop ended the step: the
       // refusal said what a subject is, not where to find one. It now names the data's columns.
-      const blank = (f: unknown) => /^(none|n\/a|-)?$/i.test(String(f ?? "").trim());
+      const blank = (f: unknown) =>
+        /^(none|n\/a|-)?$/i.test(String(f ?? "").trim());
       // stress-v (2026-11-12): a real id with medium and format "none" was refused as "not a subject", and
       // the 12B renamed the id three times. The refusal names the fields that failed, with a value that works.
-      if (!blank(subject.id) && (blank(subject.medium) || blank(subject.format)))
+      if (
+        !blank(subject.id) &&
+        (blank(subject.medium) || blank(subject.format))
+      )
         throw new Error(
           [
-            blank(subject.medium) ? `medium "${subject.medium}" is not a medium: give "chart" (or "map" for a place-keyed angle)` : "",
-            blank(subject.format) ? `format "${subject.format}" is not a format: give "static"` : "",
-          ].filter(Boolean).join("; ") + `. Keep id "${subject.id}" and call record_subject again.`,
+            blank(subject.medium)
+              ? `medium "${subject.medium}" is not a medium: give "chart" (or "map" for a place-keyed angle)`
+              : "",
+            blank(subject.format)
+              ? `format "${subject.format}" is not a format: give "static"`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("; ") +
+            `. Keep id "${subject.id}" and call record_subject again.`,
         );
       if ([subject.id, subject.medium, subject.format].some(blank))
         throw new Error(
           `"${subject.id}" is not a subject: the survey needs one OTHER angle this data supports. The data's columns: ${sourceColumns(bases.storyDir).join(", ") || "(see source/)"}. Pick one the takeaway does not use, and record what a reader would learn from it (id in hyphenated words, learns as a sentence, medium chart or map, format static).`,
         );
       const next = [...surveyed.filter((s) => s.id !== subject.id), subject];
-      await recordSurveyedSubjects({ storyDir: bases.storyDir, subjects: next });
+      await recordSurveyedSubjects({
+        storyDir: bases.storyDir,
+        subjects: next,
+      });
       surveyed.splice(0, surveyed.length, ...next);
       // Told only what it recorded, run 12 asked the journalist an intent already recorded.
-      return text(`recorded ${surveyed.length} surveyed subject(s) in SUBJECTS.md.${existsSync(path) ? ` ${await status()}` : ""}`);
+      return text(
+        `recorded ${surveyed.length} surveyed subject(s) in SUBJECTS.md.${existsSync(path) ? ` ${await status()}` : ""}`,
+      );
     },
   });
 
-  return { recordTakeaway, recordClaim, recordHand, recordLanguage, recordSlot, showCandidates, recordSubject };
+  return {
+    recordTakeaway,
+    recordClaim,
+    recordHand,
+    recordLanguage,
+    recordSlot,
+    showCandidates,
+    recordSubject,
+  };
 }
