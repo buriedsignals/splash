@@ -2969,3 +2969,19 @@ matches data.json.
 Delivered 7/8, faithful 4/8. Two defect classes remain open and are held until the Qwen batch has run on the same
 code: a figure attributed to the wrong series (stories 2 and 4), and the bar kit's share of total over a measure that
 does not add up (story 6).
+
+## Sealed4 2026-11-29 — Qwen story 1 (el-world-map)
+
+A first launch stopped at framing after 244 s because my launch command left out `SPLASH_LOCAL_MODEL`: on the
+`osaurus-qwen` route the scripted journalist's classifier then asked Osaurus for `gemma-4-12b`, a name it does not
+have. Qwen did no work in it, so it is not counted; the scored run sets `SPLASH_LOCAL_MODEL=gemma-4-12b-it-optiq-4bit`
+as every earlier Qwen run did, keeping the same 12B scripted journalist for both students.
+
+Not delivered (0/1), 3602 s (run cap), 94 turns, 2 refusals. The storyboard and the analyst passed; craft spent 2559 s
+on the web choropleth. The gesture kit first refused a beat that kept every year (AFG drawn 25 times; the refusal
+carried the one-year filter); the per-type kit then failed on a bare `unreported`; the restored gesture beat filtered
+to 2024 but the last render failed the phone check — 1553 of 50685 pixels differed between two idle frames of the
+gesture's rectangle, so no click could be measured. Whether that idle motion is the map or the check is open, to be
+reproduced on non-sealed data after the batch.
+
+Qwen tally so far: delivered 0/1.
