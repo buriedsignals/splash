@@ -1467,6 +1467,12 @@ function nearlySpelled(candidate, rows) {
  * row, or null. Only a contiguous list counts — names joined by a comma or a conjunction and nothing else — so "Germany,
  * not France, has the highest" stays a claim about Germany.
  */
+const COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const COUNTED_SUPERLATIVE_RE = /\b(?:the|top)\s+(two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b[^;]*$/i;
+function countOf(word) {
+  return COUNT_WORDS[word.toLowerCase()] ?? Number(word);
+}
+
 function listedEntitiesIn(clause, rows) {
   const text = String(clause ?? "");
   const resolved = [];
@@ -1478,7 +1484,9 @@ function listedEntitiesIn(clause, rows) {
   let run = [];
   for (const e of resolved) {
     const gap = run.length ? text.slice(run[run.length - 1].end, e.start) : null;
-    run = gap !== null && /^\s*(?:,\s*(?:(?:and|et|y|und|e|en)\s+)?|(?:and|et|y|und|e|en)\s+)$/i.test(gap) ? [...run, e] : [e];
+    // A value written after a name ("Alagoas at 13.1 per cent, Paraíba at 11.6") keeps the list contiguous.
+    const bare = (gap ?? "").replace(/^\s+(?:at|with|on)\s+\d+(?:[.,]\d+)?\s*(?:%|per\s?cent|percent)?/i, "");
+    run = gap !== null && /^\s*(?:,\s*(?:(?:and|et|y|und|e|en)\s+)?|(?:and|et|y|und|e|en)\s+)$/i.test(bare) ? [...run, e] : [e];
     if (run.length >= best.length) best = run;
   }
   return best.length >= 2 && new Set(best.map((e) => e.row)).size === best.length ? best : null;
@@ -3232,7 +3240,16 @@ function resolveSuperlative(item, profile, claim, columns, sentence) {
   // of the fallback. Without this the check refused a sentence whose subject it was looking straight at.
   // A LIST OF PLACES SHARING ONE SUPERLATIVE CLAIMS THE SET ("In 2023 Macao, Hong Kong and South Korea had the
   // lowest rates", 2026-11-25). Read as its last name alone it was refuted, South Korea not being the single lowest.
-  const listed = listedEntitiesIn(item.clause, members ? scope.filter(members) : scope);
+  // A COUNTED SUPERLATIVE CLAIMS THE SET IT LISTS, wherever the list sits in its clause: sealed5-br-northeast-top
+  // (12B, 2026-11-29) wrote "the five Brazilian states with the highest rates were all in the North-East: Alagoas and
+  // Piauí at 13.1 per cent, …, Maranhão at 10.9", and read as Maranhão alone it was refuted. The list must hold exactly
+  // the count written, so "the highest, ahead of France and Italy" is never read as a set.
+  const pool0 = members ? scope.filter(members) : scope;
+  const counted = COUNTED_SUPERLATIVE_RE.exec(item.clause ?? "");
+  const countedList = counted && item.ownClause ? listedEntitiesIn(item.ownClause, pool0) : null;
+  const listed =
+    listedEntitiesIn(item.clause, pool0) ??
+    (countedList && countedList.length === countOf(counted[1]) ? countedList : null);
   if (listed) {
     const pool = (members ? scope.filter(members) : scope).filter((r) => Number.isFinite(Number(r[valueColumn.name])));
     const named = listed.filter((e) => Number.isFinite(Number(e.row[valueColumn.name])));
