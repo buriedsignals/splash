@@ -5,6 +5,7 @@
 // formatPalette, ...) have no CLI. Its code, like every component a render executes, is model-authored
 // and runs unconfined: the tool layer bounds where files are written, not what that code does.
 import { repairSyntax } from "./syntax-repair.ts";
+import { attributionRefusal } from "../figure-attribution.ts";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -691,6 +692,12 @@ export function runTools(bases: Bases) {
         zoned && existsSync(join(beatDir(bases, beat), "gestures.json"))
           ? `beats/${beat}/gestures.json`
           : undefined;
+      // A render that ran is still refused when its words give a place another place's figure (sealed4, 2026-11-29).
+      const misread =
+        zoned && !/REFUSED|Error|error:/.test(result.content[0].text)
+          ? await attributionRefusal(beatDir(bases, beat), beat)
+          : null;
+      if (misread) result.content[0].text += `\n${misread}\n`;
       const failed = /REFUSED|Error|error:/.test(result.content[0].text);
       result.content[0].text =
         trimmed +

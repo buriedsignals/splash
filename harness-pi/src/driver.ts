@@ -28,6 +28,7 @@ import {
 import { craftBriefing, craftReads, exampleStrip, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
+import { attributionRefusal } from "./figure-attribution.ts";
 import { checkEditorProposals, describeProposals, editorBrief } from "./editor-check.ts";
 import type { Journalist } from "./journalist.ts";
 import { openReviewPage } from "./review-page.ts";
@@ -511,6 +512,14 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
       // its last render and shipped the stale, wrong picture.
       if (existsSync(join(beatDir, "beat.mjs")))
         final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, {}, renderMinutes * 60_000);
+      // A render whose words give a place another place's figure goes back to the 12B while another attempt
+      // remains; on the last one it is delivered with the refusal logged, never failed (the never-fail rule).
+      if (final.exitCode === 0) {
+        const misread = await attributionRefusal(beatDir, beat);
+        const another = attempt < 2 && !res.stop.endsWith("min cap") && Date.now() - craftStart < 20 * 60_000;
+        if (misread && another) final = { ...final, exitCode: 1, stdout: `${final.stdout}\n${misread}\n` };
+        else if (misread) say(`CRAFT delivered despite: ${misread.slice(0, 300)}`);
+      }
       const hung = hungRender(final, beat, renderMinutes) ?? outsideBeat(final, beat);
       if (hung) {
         say(`CRAFT final render: ${hung}`);
