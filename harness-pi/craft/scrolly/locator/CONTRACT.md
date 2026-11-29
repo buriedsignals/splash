@@ -1,7 +1,7 @@
 # Locator (scrolly) — what you write
 
 The page is already designed: it comes from the worked example `proof/scrolly-locator-zaporizhzhia`
-and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of Europe that stays
+and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of the story's ground that stays
 fixed while six cards of prose travel up over it; the reader's scroll moves the camera and every
 mark continuously from one card's state to the next. Under the live map lies one frozen picture per
 card, baked from the same map, which is what a reader without a script or a network sees. The
@@ -9,7 +9,7 @@ camera, the marks, the colours and the CHOREOGRAPHY are done:
 
 | card | what the picture does | your words for it |
 |---|---|---|
-| 1 | Europe; the `drawCount` largest sites as dots sized by their value, the others labelled `format(value)` | `cards.tops`, `notes.tops` |
+| 1 | the whole map; the `drawCount` largest sites as dots sized by their value, the others labelled `format(value)` | `cards.tops`, `notes.tops` |
 | 2 | the subject's `country` steps forward: filled and outlined in the accent | `cards.country`, `notes.country` |
 | 3 | the camera closes on the subject; the country's regions appear as it arrives | `cards.zoom`, `notes.zoom` |
 | 4 | the `areas`, `places` and `waters` are named — MapTiler's OWN labels, filtered — each settlement on a dot; the `river` named | `cards.places` |
@@ -28,8 +28,10 @@ checks the page in a real browser and prints `look at: <png>` (card 1), with one
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The whole-map camera holds 25° W to 45° E and 34° N to 72° N; the subject's country
-is one of the 64 European countries of `shapes.geojson`, keyed by ISO 3166 alpha-3.
+**The map follows the subject.** The whole-map camera is the worked example's Europe (25° W to 45° E,
+34° N to 72° N) when the drawn sites and the subject's country fit in it; otherwise it is the box of
+those sites and that country. The subject's country is one of the countries of `shapes.geojson`, keyed
+by ISO 3166 alpha-3.
 
 **The names on card 4 are the map's, not yours.** Countries are named by MapTiler's own country
 labels (you give the codes), settlements and waters by MapTiler's own labels filtered by NAME — so
@@ -79,8 +81,7 @@ labels, only the marks and the words the beat draws (the values, the subject's l
 | `lang` | Optional: the page's language tag. Default: STORYBOARD.md's `language`. |
 | `check(r)` | Throws if the data no longer supports the title (it receives `r`). |
 
-The render refuses, saying what to change, when: a site's coordinates are not numbers; a drawn site
-lies outside the whole-map camera; the subject is not one of the drawn sites, or does not fall in
+The render refuses, saying what to change, when: a site's coordinates are not numbers; the subject is not one of the drawn sites, or does not fall in
 `country`; a place lies outside the close-up; a card or a label does not state what its picture
 shows; or a card, a note, the label or the alt states a number no figure of `r` rounds to.
 

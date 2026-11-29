@@ -4,7 +4,7 @@
 // ONE live, flat (Web Mercator) MapTiler map driven by a plan (plan.mjs, verbatim), the scroll moving
 // its camera and every paint (locator-drive.mjs, verbatim):
 //
-//   1 tops     Europe; the largest sites as dots sized by their value, the others labelled with it;
+//   1 tops     the whole map (Europe in the worked example); the largest sites as dots sized by their value, the others labelled with it;
 //   2 country  the subject's country stepped forward: filled and outlined;
 //   3 zoom     the camera closes on the subject; the country's regions appear as it arrives;
 //   4 places   countries, settlements and water named — MapTiler's OWN label layers, filtered to the
@@ -34,6 +34,7 @@ import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan, zoomShiftFor } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
+import { cameraOverPoints } from "./geo-frame.mjs";
 import { nativeLabelOps } from "./native-labels.mjs";
 import { locatorPlan, seatedCamera } from "./plan.mjs";
 import { proseSpelling } from "./place-labels.mjs";
@@ -57,8 +58,9 @@ const BASE_STATES = [
 ];
 /** The header notes, one per card from card 1 (the component's slots; card 3's is the zoom's). */
 const NOTE_SLOTS = { tops: "topNote", country: "countryNote", zoom: "zoomNote", subject: "subjectNote", limits: "limitNote" };
-/** The whole-map camera: Europe, the worked example's window. */
-const WHOLE_WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+/** The worked example's whole-map camera (Europe), kept when the drawn sites and the subject's country fit in it;
+ *  otherwise the whole map is the box of those sites and that country (cameraOverPoints). */
+const EUROPE_BOUNDS = [[-25, 34], [45, 72]];
 /** The close-up's default half-span around the subject, in degrees (the static plate's window). */
 const SPAN = { lon: 9, lat: 5.2 };
 /** Card 6 eases back this share of the way toward the whole map. */
@@ -103,7 +105,6 @@ await refusing(HERE, async () => {
     return null;
   };
   const shapeIsos = new Set(geo.features.map((f) => f.properties.iso));
-  const inWindow = (p) => p.lon >= WHOLE_WINDOW.west && p.lon <= WHOLE_WINDOW.east && p.lat >= WHOLE_WINDOW.south && p.lat <= WHOLE_WINDOW.north;
   const isPoint = (p) => typeof p?.lon === "number" && typeof p?.lat === "number" && Number.isFinite(p.lon) && Number.isFinite(p.lat) && Math.abs(p.lon) <= 180 && Math.abs(p.lat) <= 85;
 
   // ── the sites: every one, so the ranking is the whole list ──────────────────────────────────────
@@ -116,8 +117,6 @@ await refusing(HERE, async () => {
   const DRAWN = beat.drawCount ?? 4;
   if (!(Number.isInteger(DRAWN) && DRAWN >= 2 && DRAWN <= 6)) throw new Error(`drawCount is ${beat.drawCount}: card 1 draws between 2 and 6 of the largest sites`);
   const tops = ranked.slice(0, DRAWN);
-  const offFrame = tops.filter((s) => !inWindow(s));
-  if (offFrame.length) throw new Error(`the largest sites include ${offFrame.map((s) => `${s.name ?? "a site"} at ${s.lon}, ${s.lat}`).join("; ")}, outside the whole-map camera (${WHOLE_WINDOW.west}° to ${WHOLE_WINDOW.east}° E, ${WHOLE_WINDOW.south}° to ${WHOLE_WINDOW.north}° N): this kit draws Europe only`);
   const same = (a, b) => Math.abs(a.lon - b.lon) < 1e-6 && Math.abs(a.lat - b.lat) < 1e-6;
   if (!isPoint(beat.subject)) throw new Error("subject must be { lon, lat } — the coordinates of the subject's own row in sites");
   const subjectRow = tops.find((s) => same(s, beat.subject));
@@ -129,7 +128,7 @@ await refusing(HERE, async () => {
   // ── the country card 2 steps forward ────────────────────────────────────────────────────────────
   const country = beat.country;
   if (!country || !shapeIsos.has(country.iso) || !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[country.iso] ?? "") || !String(country.name ?? "").trim())
-    throw new Error(`country must be { iso, name } — the ISO alpha-3 code of the country card 2 outlines (a European country of the shapes) and its name in the story's language; got ${JSON.stringify(country)}`);
+    throw new Error(`country must be { iso, name } — the ISO alpha-3 code of the country card 2 outlines (a country of the shapes) and its name in the story's language; got ${JSON.stringify(country)}`);
   const subjectIn = countryOf(subjectRow.lon, subjectRow.lat);
   if (subjectIn !== country.iso)
     throw new Error(`the subject (${subjectRow.lon}, ${subjectRow.lat}) falls in ${subjectIn ?? "no country of the shapes"}, not in ${country.iso}: card 2 outlines the subject's own country`);
@@ -148,8 +147,11 @@ await refusing(HERE, async () => {
   // ── the cameras, from the beat's own facts (the worked example's arithmetic) ────────────────────
   const span = beat.span ?? SPAN;
   if (!(span.lon > 0 && span.lat > 0 && span.lon <= 30 && span.lat <= 20)) throw new Error(`span is ${JSON.stringify(beat.span)}: { lon, lat } degrees either side of the subject, at most 30 by 20`);
-  const [bx0, by1] = mercatorOf([WHOLE_WINDOW.west, WHOLE_WINDOW.south]);
-  const [bx1, by0] = mercatorOf([WHOLE_WINDOW.east, WHOLE_WINDOW.north]);
+  // The whole map follows the subject: the worked example's Europe when the drawn sites, the country and the close-up
+  // fit in it; otherwise their own box (holding the close-up keeps card 3 a move IN, even over a small country).
+  const [[wholeWest, wholeSouth], [wholeEast, wholeNorth]] = cameraOverPoints(geo.features, [...tops, [subjectRow.lon - span.lon, subjectRow.lat - span.lat], [subjectRow.lon + span.lon, subjectRow.lat + span.lat]], [country.iso], EUROPE_BOUNDS);
+  const [bx0, by1] = mercatorOf([wholeWest, wholeSouth]);
+  const [bx1, by0] = mercatorOf([wholeEast, wholeNorth]);
   const REFERENCE = { width: 1280, height: Math.round((1280 * (by1 - by0)) / (bx1 - bx0)) };
   const WHOLE_ZOOM = Math.log2(REFERENCE.width / ((bx1 - bx0) * 512));
   const WHOLE_CENTER = lonLatOf([(bx0 + bx1) / 2, (by0 + by1) / 2]);

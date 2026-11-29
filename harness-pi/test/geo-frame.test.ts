@@ -3,7 +3,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cameraOnCountries } from "../craft/_shared/geo-frame.mjs";
+import { cameraOnCountries, cameraOverPoints } from "../craft/_shared/geo-frame.mjs";
 
 const CRAFT = join(import.meta.dir, "..", "craft");
 const world = JSON.parse(readFileSync(join(CRAFT, "_shared", "shapes.geojson"), "utf8")).features;
@@ -21,6 +21,41 @@ describe("a camera on the story's countries", () => {
   it("should not let the Azores or the Canaries pull the camera off Iberia", () => {
     const iberia: [[number, number], [number, number]] = [[-10, 35], [5, 45]];
     expect(cameraOnCountries(world, ["PRT", "ESP"], iberia)).toBe(iberia);
+  });
+});
+
+describe("a camera over the story's points", () => {
+  const SITES_EU = [[30.1, 47.5], [16.5, 49.1], [2.3, 48.9], [-8.6, 41.1]];
+  const SITES_BR = [[-42.8, -5.2], [-35.9, -9.7], [-51, -29]];
+  it("should keep the worked example's camera when every point and country fits in it", () => {
+    expect(cameraOverPoints(world, SITES_EU, ["UKR"], EUROPE)).toBe(EUROPE);
+  });
+  it("should accept points given as { lon, lat }", () => {
+    expect(cameraOverPoints(world, SITES_EU.map(([lon, lat]) => ({ lon, lat })), [], EUROPE)).toBe(EUROPE);
+  });
+  it("should hold every Brazilian site", () => {
+    const cam = cameraOverPoints(world, SITES_BR, [], EUROPE);
+    expect(SITES_BR.every(([lon, lat]) => holds(cam, lon, lat))).toBe(true);
+  });
+  it("should hold Brazil's main parts when the story names Brazil", () => {
+    const cam = cameraOverPoints(world, SITES_BR, ["BRA"], EUROPE);
+    expect([holds(cam, -73.5, -33.5), holds(cam, -34.8, 5)]).toEqual([true, true]);
+  });
+  it("should pad a lone point instead of collapsing to it", () => {
+    const [[w, s], [e, n]] = cameraOverPoints(world, [[-47.9, -15.8]], [], EUROPE);
+    expect(e - w >= 4 && n - s >= 4).toBe(true);
+  });
+  it("should keep a lone site in Fiji within 180 degrees of longitude", () => {
+    const cam = cameraOverPoints(world, [[178.4, -18.1]], ["FJI"], EUROPE);
+    expect(cam[1][0] - cam[0][0] <= 180 && holds(cam, 178.4, -18.1)).toBe(true);
+  });
+  it("should not span the globe for sites on both sides of the antimeridian", () => {
+    const cam = cameraOverPoints(world, [[179.2, -16.5], [178.4, -18.1], [-178.1, -14.3]], [], EUROPE);
+    expect(cam[1][0] - cam[0][0] <= 180).toBe(true);
+  });
+  it("should stay inside the Mercator latitudes", () => {
+    const cam = cameraOverPoints(world, [[-40, 83.5], [-20, 70]], [], EUROPE);
+    expect(cam[0][1] >= -84 && cam[1][1] <= 84).toBe(true);
   });
 });
 

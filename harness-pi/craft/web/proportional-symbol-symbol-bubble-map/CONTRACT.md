@@ -20,9 +20,10 @@ page, checks it in a real browser and prints `look at: <png>`.
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera holds Europe and its neighbours (about 25°W to 42°E, 34°N to 68°N, wider
-in longitude on a wide screen). Each place names the country it is in by ISO alpha-3 code (`FRA`,
-`DEU`…), from the kit's 64 countries — that is what the Mercator sentence measures.
+**The map follows the places.** The camera holds the worked example's Europe (about 25°W to 42°E,
+34°N to 68°N, wider in longitude on a wide screen) when every place sits in it, and the places' own box
+otherwise. Each place names the country it is in by ISO alpha-3 code (`FRA`, `DEU`…), a country of the
+shapes — that is what the Mercator sentence measures.
 
 ## The fields of the default export
 

@@ -26,11 +26,10 @@ import { countryGround, plateGrounds, plateTints } from "#shared/map-beat/tints.
 import { applyStoryboard, assertDrawsClaimColumn, assertFigureMatchesValue, assertHeadlineNumbersDrawn, assertNumbers, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart } from "./guards.mjs";
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { plateWaterField } from "./plate-water.mjs";
+import { REVIEW_BOX, studyBoundsOf } from "./study-bounds.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-/** The camera the radii are stated at: the box the frozen photograph is taken in (live scale 1). */
-const REVIEW_BOX = { width: 1464, height: 520 };
 /** What the largest place is drawn at, in review pixels. */
 const R_MAX = 40;
 /** The legibility floor, in review pixels: under it a circle reads as no data. */
@@ -80,7 +79,7 @@ await refusing(HERE, async () => {
     if (![s.lon, s.lat].every(Number.isFinite) || Math.abs(s.lon) > 180 || Math.abs(s.lat) > 90) throw new Error(`symbols[${i}] (${s.name}) needs numeric lon and lat read from data.json`);
     if (!String(s.name ?? "").trim()) throw new Error(`symbols[${i}] has no name`);
     if (!/^[A-Z]{3}$/.test(String(s.iso)) || !featuresOf(s.iso).length)
-      throw new Error(`symbols[${i}] (${s.name}) has iso ${JSON.stringify(s.iso)}, which matches no country on the map: give the ISO alpha-3 code of the country the place is in (resolve names with countries.mjs) — this kit draws Europe and its neighbours only`);
+      throw new Error(`symbols[${i}] (${s.name}) has iso ${JSON.stringify(s.iso)}, which matches no country on the map: give the ISO alpha-3 code of the country the place is in (resolve names with countries.mjs) — a country of the shapes`);
   });
   // A symbol is a place or a single row (a station): names may repeat, a circle is keyed by its rank.
   const ranked = [...beat.symbols].sort((a, b) => b.value - a.value).map((s, i) => ({ ...s, key: `m${i}`, name: plain(s.name) }));
@@ -149,7 +148,12 @@ await refusing(HERE, async () => {
   const { label, direction } = pickDirection(HERE, plainRegisters(registersOf(caveatHead, [], "", draftSymbols)), beat.evidenceLevels ?? 3);
   const base = direction;
   const plateTint = plateTints(base, { landDose: LAND_DOSE });
-  const plateFacts = ensurePlate({ here: HERE, label, water: plateTint.water, land: plateTint.land, frame: PLATE_SIZE.split("x").map(Number), args: ["--countries", join(HERE, "shapes.geojson")] });
+  const PLATE_BOUNDS = studyBoundsOf(ranked).flat().map((v) => v.toFixed(4)).join(",");
+  const plateFacts = ensurePlate({
+    here: HERE, label, water: plateTint.water, land: plateTint.land, frame: PLATE_SIZE.split("x").map(Number),
+    args: ["--countries", join(HERE, "shapes.geojson"), "--bounds", PLATE_BOUNDS],
+    current: (facts) => facts.bounds.flat().map((v) => v.toFixed(4)).join(",") === PLATE_BOUNDS,
+  });
   const STUDY = { west: plateFacts.bounds[0][0], south: plateFacts.bounds[0][1], east: plateFacts.bounds[1][0], north: plateFacts.bounds[1][1] };
 
   // ── the review camera, computed the way MapLibre fits it ───────────────────────────────────
@@ -184,7 +188,7 @@ await refusing(HERE, async () => {
   const REVIEW_FRAME = { west: (STUDY.west + STUDY.east) / 2 - REVIEW_LON_SHOWN / 2, east: (STUDY.west + STUDY.east) / 2 + REVIEW_LON_SHOWN / 2, south: STUDY.south, north: STUDY.north };
   // What the review camera really draws: a circle outside it is a circle nobody sees.
   const outside = rows.filter((r) => r.lon < REVIEW_FRAME.west || r.lon > REVIEW_FRAME.east || r.lat < REVIEW_FRAME.south || r.lat > REVIEW_FRAME.north);
-  if (outside.length) throw new Error(`${[...new Set(outside.map((r) => r.name))].join(", ")} sit outside the Europe camera (${REVIEW_FRAME.west.toFixed(1)}..${REVIEW_FRAME.east.toFixed(1)}°E, ${STUDY.south}..${STUDY.north}°N): leave them out of symbols`);
+  if (outside.length) throw new Error(`${[...new Set(outside.map((r) => r.name))].join(", ")} sit outside the camera (${REVIEW_FRAME.west.toFixed(1)}..${REVIEW_FRAME.east.toFixed(1)}°E, ${STUDY.south}..${STUDY.north}°N): leave them out of symbols`);
   const inFrame = ([lon, lat]) => lon >= REVIEW_FRAME.west && lon <= REVIEW_FRAME.east && lat >= REVIEW_FRAME.south && lat <= REVIEW_FRAME.north;
   // A country reaching far outside the frame (Russia) is most of the land the frame can draw and only
   // a slice of it is inside: every share computed with it in would be a share of it. Set aside.

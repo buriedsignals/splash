@@ -6,8 +6,6 @@
 //
 // Runs in Bun only.
 
-/** The window the sites must stand in: the camera fits every site, and the map is Europe's. */
-export const SITE_WINDOW = { west: -32, east: 60, south: 27, north: 82 };
 /** How many groups arrive one after another (each is its own set of map layers). */
 export const MAX_GROUPS = 12;
 
@@ -59,9 +57,8 @@ export function subjectOf({ stations, total, byFuel, SUBJECT, shareSites, shareC
   if (groups.length > MAX_GROUPS) throw new Error(`dots fall in ${groups.length} groups; the video brings in at most ${MAX_GROUPS} one after another — merge the small ones into one group (say so in the source)`);
   const neg = stations.filter((s) => !(s.mw > 0));
   if (neg.length) throw new Error(`a dot grows to an area proportional to its value, so every value must be above 0; ${neg.length} are not (${n(neg[0].mw)}): leave those rows out`);
-  const w = SITE_WINDOW;
-  const out = stations.filter((s) => !(s.lon >= w.west && s.lon <= w.east && s.lat >= w.south && s.lat <= w.north));
-  if (out.length) throw new Error(`${out.length} dot(s) stand outside Europe (${w.west}..${w.east}° E, ${w.south}..${w.north}° N), e.g. ${n(out[0].lon)}, ${n(out[0].lat)}: the camera holds every site — leave them out, or check lon/lat are not swapped`);
+  const off = stations.filter((s) => !(Math.abs(s.lon) <= 180 && Math.abs(s.lat) <= 84));
+  if (off.length) throw new Error(`${off.length} site(s) stand off the map (longitude -180..180, latitude -84..84), e.g. ${n(off[0].lon)}, ${n(off[0].lat)}: check lon/lat are not swapped`);
   /** The order the dots arrive in: group by group, the most sites first, the subject last whatever its count. */
   const arrival = Object.values(byFuel)
     .filter((f) => f.fuel !== SUBJECT)

@@ -20,12 +20,11 @@ import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
-import { camerasOf, mapPlanFor, mapSeatsOf, projectorOf, SEA_SEATS, unprojectorOf, withNames } from "./map-plan.mjs";
+import { camerasOf, mapPlanFor, mapSeatsOf, projectorOf, SEA_GRID, SEA_SEATS, unprojectorOf, withNames } from "./map-plan.mjs";
 import { planDigestOf } from "./measure.mjs";
 import { statesFor } from "./states.mjs";
 import { placePills, stepOf } from "./scene.mjs";
 import { leaderTo } from "./leader.mjs";
-import { EUROPE_WINDOW } from "./subject.mjs";
 import { LOCATOR_VIDEO_TIMING } from "./timing-contract.ts";
 
 // ZONE KIT COPY of proof/video-locator-zaporizhzhia/build.mjs. What changed: the subject and the words come from the
@@ -54,7 +53,7 @@ export const STATION_AIR = 0.5;
 const SEAT_STEP = 10;
 /** The sea probes, in order: each is a seat `measure.mjs` projects on the real map, and the first that lands
  *  inside the frame on the plan's water tint says what the sea IS. */
-const SEA_PROBES = ["sea", ...SEA_SEATS.map((_, i) => `sea-${i + 1}`)];
+const SEA_PROBES = ["sea", ...SEA_SEATS.map((_, i) => `sea-${i + 1}`), ...Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => `sea-grid-${i + 1}`)];
 /** Two measured cells are one colour when no channel differs by more than this — the tolerance of a cell's mean. */
 const SAME_CELL = 3;
 /** The air the ground band keeps between the map's floor and the credit's own block, × the axis lead — the same
@@ -231,10 +230,11 @@ export function buildDirection(id, chosen, { subject, states, copy }, { measured
   const mapFloor = band ? band.y : stage.height;
   const mapStage = { width: stage.width, height: mapFloor };
 
-  // ── the cameras: Europe's window, and the still's window centred on the station, both "meet" in the stage ───────
+  // ── the cameras: the subject's whole window (Europe in the worked example), and the still's window centred on the
+  //    station, both "meet" in the stage ───────
   const { biggest } = subject;
   const station = [biggest.lon, biggest.lat];
-  const cameras = camerasOf(subject, EUROPE_WINDOW, stage, band?.mapBand ?? null);
+  const cameras = camerasOf(subject, subject.wholeWindow, stage, band?.mapBand ?? null);
   const projectWhole = projectorOf(cameras.whole, stage);
   const unprojectWhole = unprojectorOf(cameras.whole, stage);
   const projectClose = projectorOf(cameras.closeUp, stage);

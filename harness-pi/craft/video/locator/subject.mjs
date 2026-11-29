@@ -9,8 +9,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
+import { cameraOverPoints } from "./geo-frame.mjs";
 
+/** The worked example's opening window (Europe): kept when the subject and its country fit in it; otherwise the video
+ *  opens on the box of the subject and its country (cameraOverPoints), so the map follows the subject. */
 export const EUROPE_WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+const EUROPE_BOUNDS = [[EUROPE_WINDOW.west, EUROPE_WINDOW.south], [EUROPE_WINDOW.east, EUROPE_WINDOW.north]];
+
+/** The window the video opens on: Europe when the subject, its country and the close-up's window fit in it, their own
+ *  box otherwise (holding the close-up's window keeps the travel a move IN, even over a small country). */
+export function wholeWindowOf(features, point, iso, close) {
+  const corners = close ? [[close.west, close.south], [close.east, close.north]] : [];
+  const box = cameraOverPoints(features, [point, ...corners], [iso], EUROPE_BOUNDS);
+  if (box === EUROPE_BOUNDS) return EUROPE_WINDOW;
+  const [[west, south], [east, north]] = box;
+  return { west, east, south, north };
+}
 /** How many settlements the close-up names (the proof's six, largest first). */
 export const PLACES = 6;
 /** How far the close-up reaches around the subject, in degrees (the still's window). */
@@ -66,16 +80,14 @@ export function subjectOf(beat, map) {
   const { geo, countryOf } = map;
   const s = beat.subject;
   if (!isPoint(s)) throw new Error("subject must be { lon, lat, name, priority } — the one place the map is about, from its row of data.json");
-  const w0 = EUROPE_WINDOW;
-  if (!(s.lon >= w0.west && s.lon <= w0.east && s.lat >= w0.south && s.lat <= w0.north))
-    throw new Error(`subject is at ${n(s.lon)}°, ${n(s.lat)}°, outside the Europe the video opens on (${w0.west}..${w0.east}° E, ${w0.south}..${w0.north}° N): this kit locates a place in Europe`);
+  if (!(Math.abs(s.lon) <= 180 && Math.abs(s.lat) <= 84)) throw new Error(`subject is at ${n(s.lon)}°, ${n(s.lat)}°, off the map (longitude −180..180, latitude −84..84): give the subject's own lon/lat from data.json`);
   if (!(typeof s.priority === "number" && s.priority > 0)) throw new Error(`subject.priority is ${JSON.stringify(s.priority)}: the number the close-up counts up to (e.g. its capacity), above 0`);
   const focus = beat.country;
   if (!geo.features.some((f) => f.properties.iso === focus) || !ISO3_TO_ISO2[focus])
-    throw new Error(`country is ${JSON.stringify(focus)}: the ISO alpha-3 code of the European country the subject is in (UKR, FRA…) — the map tints it`);
+    throw new Error(`country is ${JSON.stringify(focus)}: the ISO alpha-3 code of the country of the shapes the subject is in (UKR, FRA…) — the map tints it`);
   const inside = countryOf(s.lon, s.lat);
   if (inside !== focus)
-    throw new Error(`the subject's point falls in ${inside ?? "no country on the map (the sea, or outside the shapes)"}, not in ${focus}: the map tints ${focus} and rings the point inside it — set country to ${inside ?? "the country the point is in"}, or check the subject's lon/lat`);
+    throw new Error(`subject is at ${n(s.lon)}°, ${n(s.lat)}°, a point that falls in ${inside ?? "no country on the map (the sea, or outside the shapes)"}, not in ${focus}: the map tints ${focus} and rings the point inside it — set country to ${inside ?? "the country the point is in"}, or check the subject's lon/lat`);
 
   const closeWindow = { west: s.lon - CLOSE_LON, east: s.lon + CLOSE_LON, south: s.lat - CLOSE_LAT, north: s.lat + CLOSE_LAT };
   const inClose = (p) => p.lon >= closeWindow.west && p.lon <= closeWindow.east && p.lat >= closeWindow.south && p.lat <= closeWindow.north;
@@ -110,5 +122,6 @@ export function subjectOf(beat, map) {
   const farWater = waters.filter((w) => !inClose(w));
   if (farWater.length) throw new Error(`waters ${farWater.map((w) => w.name).join(", ")} lie outside the close-up (±${CLOSE_LON}° of longitude, ±${CLOSE_LAT}° of latitude around the subject): drop them`);
 
-  return { biggest: { lon: s.lon, lat: s.lat, mw: s.priority }, places, waters, closeWindow, geo, focus, countStep: countStepOf(s.priority) };
+  const wholeWindow = wholeWindowOf(geo.features, [s.lon, s.lat], focus, closeWindow);
+  return { biggest: { lon: s.lon, lat: s.lat, mw: s.priority }, places, waters, closeWindow, wholeWindow, geo, focus, countStep: countStepOf(s.priority) };
 }

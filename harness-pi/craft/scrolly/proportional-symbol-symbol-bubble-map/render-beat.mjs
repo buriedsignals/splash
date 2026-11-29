@@ -32,6 +32,7 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, stageViewOf, validateScrollyPlan, zoomShiftFor } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
+import { cameraOverPoints } from "./geo-frame.mjs";
 import { arrivalsFor, proportionalPlan } from "./plan.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -45,8 +46,10 @@ const CARDS = ["largest", "ten", "hundred", "subject", "all", "cut"];
 /** Card 2 and card 3 stand the ten and the hundred largest: the drive counts in powers of ten. */
 const TEN = 10;
 const HUNDRED = 100;
-/** THE STUDY WINDOW (the worked example's): Iceland to Cyprus, Portugal to western Russia, north to 71.2° N. */
-const BOUNDS = { west: -24.6, east: 45, south: 34.5, north: 71.2 };
+/** THE WORKED EXAMPLE'S STUDY WINDOW: Iceland to Cyprus, Portugal to western Russia, north to 71.2° N. Kept when the
+ *  sites' box (1st–99th percentile, north to the northernmost) fits in it; otherwise the window is that box
+ *  (cameraOverPoints), so the map follows the subject. */
+const EXAMPLE_BOUNDS = [[-24.6, 34.5], [45, 71.2]];
 /** The window the circle sizes and the close-up were approved on (north edge 68° N). */
 const APPROVED_WINDOW_NORTH = 68;
 /** The stage the SVG beat's circle sizes were measured on (1280 × 800 viewport). */
@@ -77,11 +80,14 @@ await refusing(HERE, async () => {
   // The worked example's own rule: its north edge holds the northernmost site (it refuses one beyond);
   // a site past the other edges sits off the frame on a desktop and is counted — said, not refused
   // (the worked example's own data has 9 of them, in North Africa).
+  const pctile = (values, q) => [...values].sort((a, b) => a - b)[Math.floor(q * (values.length - 1))];
+  const lons = beat.sites.map((s) => s.lon);
+  const lats = beat.sites.map((s) => s.lat);
+  const [[west, south], [east, northEdge]] = cameraOverPoints([], [[pctile(lons, 0.01), pctile(lats, 0.01)], [pctile(lons, 0.99), Math.max(...lats)]], [], EXAMPLE_BOUNDS);
+  const BOUNDS = { west, east, south, north: northEdge };
   const north = beat.sites.filter((s) => s.lat >= BOUNDS.north);
-  if (north.length) throw new Error(`${north.length} site(s) lie north of the map's north edge (${BOUNDS.north}° N), first at ${north[0].lon}, ${north[0].lat}: this kit draws Europe only — leave them out of sites and say so in limits`);
+  if (north.length) throw new Error(`${north.length} site(s) lie north of the map's north edge (${BOUNDS.north}° N), first at ${north[0].lon}, ${north[0].lat}: leave them out of sites and say so in limits`);
   const out = beat.sites.filter((s) => s.lon < BOUNDS.west || s.lon > BOUNDS.east || s.lat < BOUNDS.south);
-  if (out.length > beat.sites.length * 0.01)
-    throw new Error(`${out.length} site(s) lie outside the map (${BOUNDS.west}° to ${BOUNDS.east}° E, ${BOUNDS.south}° to ${BOUNDS.north}° N), first at ${out[0].lon}, ${out[0].lat}: this kit draws Europe only — leave them out of sites and say so in limits`);
   if (out.length) console.log(`NOTE — ${out.length} site(s) lie outside the study window (first at ${out[0].lon}, ${out[0].lat}): counted in every figure, off the frame on a desktop`);
   const stations = beat.sites.map((s) => ({ value: s.value, lon: s.lon, lat: s.lat, group: String(s.group ?? ""), region: String(s.region ?? "") })).sort((a, b) => b.value - a.value);
   const total = stations.length;
@@ -115,7 +121,14 @@ await refusing(HERE, async () => {
   const REFERENCE = { width: 1280, height: Math.round((1280 * (by1 - by0)) / (bx1 - bx0)) };
   const WHOLE_ZOOM = Math.log2(REFERENCE.width / ((bx1 - bx0) * 512));
   const WHOLE_CENTER = lonLatOf([(bx0 + bx1) / 2, (by0 + by1) / 2]);
-  const approvedHeight = (1280 * (by1 - mercatorOf([BOUNDS.east, APPROVED_WINDOW_NORTH])[1])) / (bx1 - bx0);
+  // The worked example's close-up was approved on its window cut at 68° N; a derived window keeps the same share of
+  // its height (the cut sits at the same fraction of the frame).
+  const [, approvedTop] = mercatorOf([EXAMPLE_BOUNDS[1][0], APPROVED_WINDOW_NORTH]);
+  const [, exampleBottom] = mercatorOf(EXAMPLE_BOUNDS[0]);
+  const [, exampleTop] = mercatorOf(EXAMPLE_BOUNDS[1]);
+  const approvedHeight = BOUNDS.north === EXAMPLE_BOUNDS[1][1] && BOUNDS.west === EXAMPLE_BOUNDS[0][0]
+    ? (1280 * (by1 - mercatorOf([BOUNDS.east, APPROVED_WINDOW_NORTH])[1])) / (bx1 - bx0)
+    : REFERENCE.height * ((exampleBottom - approvedTop) / (exampleBottom - exampleTop));
   const fp = focusSites.map((s) => mercatorOf([s.lon, s.lat]));
   const fx0 = Math.min(...fp.map((p) => p[0]));
   const fx1 = Math.max(...fp.map((p) => p[0]));

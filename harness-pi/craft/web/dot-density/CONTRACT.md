@@ -29,8 +29,9 @@ this story's from scratch with `write_file`.
 
 **One row is one place**, at its own longitude and latitude, with a positive quantity (megawatts,
 beds, tonnes…). A map that scatters a country total is not a dot-density map: if `data.json` has no
-coordinate columns, this is the wrong kit. **Europe only**: the camera holds about 24.6°W–46.8°E,
-35.1°N–71.2°N; a row outside it refuses — leave such rows out with `exclude` and say so.
+coordinate columns, this is the wrong kit. **The map follows the places**: the camera holds the worked
+example's Europe (about 24.6°W–46.8°E, 35.1°N–71.2°N) when every place sits in it, and the places' own
+box otherwise — leave rows the story does not cover out with `exclude` and say so.
 
 ## The fields of the default export
 
@@ -43,7 +44,7 @@ coordinate columns, this is the wrong kit. **Europe only**: the camera holds abo
 | `subject` | `{ column: value }` — the category the takeaway is about. Drawn in the accent, on top. |
 | `second` | `{ column: [values] }` — the SAME column; the category (or categories) drawn in the second treatment. Every other category is the quiet treatment. |
 | `where` | Optional `{ column: value or [values] }`: only those rows are kept. |
-| `exclude` | Optional `{ column: [values] }`: those rows are left out (e.g. countries outside Europe). |
+| `exclude` | Optional `{ column: [values] }`: those rows are left out (e.g. countries the story does not cover). |
 | `rename` | Optional `{ "<as written>": "<country or ISO-3>" }` for a misspelt country name — a visible decision. |
 | `categoryNames` | `{ value: word }` for EVERY category kept, in the story's language (the answer's first piece). |
 | `kinds` | The legend's three labels: quiet, second, subject. |

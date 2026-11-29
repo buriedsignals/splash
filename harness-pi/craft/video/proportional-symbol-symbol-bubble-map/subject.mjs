@@ -6,8 +6,6 @@
 //
 // Runs in Bun only.
 
-/** The window the sites must stand in: the camera fits every site, and the map is Europe's. */
-export const SITE_WINDOW = { west: -32, east: 60, south: 27, north: 82 };
 
 const n = (v) => String(+Number(v).toPrecision(4));
 
@@ -42,9 +40,8 @@ export function subjectOf({ stations, ranked, sum, TOP }, beat) {
   if (stations.length < 2 * TOP) throw new Error(`symbols has ${stations.length} sites and drawCount is ${TOP}: the video argues the few largest against the many others, so the others must outnumber the circles — lower drawCount`);
   const neg = stations.filter((s) => !(s.mw > 0));
   if (neg.length) throw new Error(`a circle's area is its value, so every value must be above 0; ${neg.length} are not (${n(neg[0].mw)}): leave those rows out`);
-  const w = SITE_WINDOW;
-  const out = stations.filter((s) => !(s.lon >= w.west && s.lon <= w.east && s.lat >= w.south && s.lat <= w.north));
-  if (out.length) throw new Error(`${out.length} site(s) stand outside Europe (${w.west}..${w.east}° E, ${w.south}..${w.north}° N), e.g. ${n(out[0].lon)}, ${n(out[0].lat)}: the camera holds every site — leave them out, or check lon/lat are not swapped`);
+  const off = stations.filter((s) => !(Math.abs(s.lon) <= 180 && Math.abs(s.lat) <= 84));
+  if (off.length) throw new Error(`${off.length} site(s) stand off the map (longitude -180..180, latitude -84..84), e.g. ${n(off[0].lon)}, ${n(off[0].lat)}: check lon/lat are not swapped`);
   let running = 0;
   const cumulative = ranked.slice(0, TOP).map((s) => ((running += s.mw) / sum) * 100);
   const shareTop = cumulative[TOP - 1];

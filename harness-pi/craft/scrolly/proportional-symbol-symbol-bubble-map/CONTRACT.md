@@ -2,7 +2,7 @@
 
 The page is already designed: it comes from the worked example
 `proof/scrolly-proportional-symbol-europe-capacity` and the story's PALETTE.md and DIRECTION.md. It is
-a LIVE, flat MapTiler map of Europe, one HOLLOW circle per site at its coordinates, its AREA the
+a LIVE, flat MapTiler map of the sites' ground, one HOLLOW circle per site at its coordinates, its AREA the
 site's value. The map stays fixed while six cards of prose travel up over it; the reader's scroll
 adds the circles largest first, so the weight piles up long before the count does. A counter in the
 header says how many sites stand, their share of the sites and their share of the whole. Under the
@@ -30,8 +30,9 @@ checks the page in a real browser and prints `look at: <png>` (card 1), with one
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only, and many sites.** The map holds 24.6° W to 45° E and 34.5° N to 71.2° N (a site
-north of that refuses; a few south or east of it are counted but off the frame). Cards 2 and 3 stand
+**Many sites; the map follows them.** The map holds the worked example's 24.6° W to 45° E and 34.5° N
+to 71.2° N when the sites' box (1st to 99th percentile, north to the northernmost site) fits in it, and
+that box otherwise; the few sites past its west, east or south edge are counted but off the frame. Cards 2 and 3 stand
 the ten and the hundred largest, so give at least 200 sites — every one, not a sample.
 
 **The counter is written for French.** It prints its two shares with a decimal comma and a space

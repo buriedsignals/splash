@@ -20,7 +20,7 @@ import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.m
 import { plateTints } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
-import { camerasOf, mapPlanFor, mapSeatsOf, projectorOf } from "./map-plan.mjs";
+import { camerasOf, mapPlanFor, mapSeatsOf, projectorOf, SEA_GRID } from "./map-plan.mjs";
 import { planDigestOf } from "./measure.mjs";
 import { statesFor } from "./states.mjs";
 import { SYMBOL_VIDEO_TIMING } from "./timing-contract.ts";
@@ -89,7 +89,7 @@ const GAP = 0.35;
 const SEAT_STEP = 10;
 /** The sea probes, in order: each is a seat `measure.mjs` projects on the real map, and the first that lands
  *  inside the frame on the plan's water tint says what the sea IS. */
-const SEA_PROBES = ["atlantic"];
+const SEA_PROBES = ["atlantic", ...Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => `sea-grid-${i + 1}`)];
 
 /** THE BAND THE KEY KEEPS, at a frame that is not 16:9 — a share of the stage's height reserved at the TOP, which
  *  the whole-map camera is fitted BELOW.

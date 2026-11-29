@@ -2,7 +2,7 @@
 
 The video is already designed: it comes from the worked example `proof/video-locator-zaporizhzhia`
 and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map, 17.6 s at 30 fps. It opens on a
-title card (eyebrow + title); then Europe, the subject's country tinted and named and the subject
+title card (eyebrow + title); then the whole map (Europe in the worked example), the subject's country tinted and named and the subject
 ringed on the continent; then the camera TRAVELS there — the country's regions drawn as it closes in —
 and once it has settled the neighbouring countries' names, the largest settlements (a dot and a name)
 and the waters land; the ring closes on the subject, its name lands and its number counts up; then the
@@ -18,8 +18,9 @@ mp4 (about five minutes; a re-render with the same words reuses the map's measur
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The video opens on Europe (25°W–45°E, 34°N–72°N); the subject must be inside it, and
-inside the country `country` names (the render checks the point against the map's shapes).
+**The map follows the subject.** The video opens on the worked example's Europe (25°W–45°E, 34°N–72°N)
+when the subject and its country fit in it, and on the box of the subject and its country otherwise. The
+subject must be inside the country `country` names (the render checks the point against the map's shapes).
 
 ## The fields of the default export
 
@@ -40,7 +41,7 @@ inside the country `country` names (the render checks the point against the map'
 
 The render refuses, saying what to change, when:
 - the subject's point is not inside `country` (it names the country it is in);
-- the subject is outside Europe, or `priority` is not a number above 0;
+- `priority` is not a number above 0;
 - `valueText` does not print its number;
 - a name, the subject's block or the credit has no clear place on the close-up (shorten it, or add a
   shorter source form).

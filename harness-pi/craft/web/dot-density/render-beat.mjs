@@ -30,6 +30,7 @@ import { applyStoryboard, assertHeadlineNumbersDrawn } from "./guards.mjs";
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { plateWaterField } from "./plate-water.mjs";
 import { readPoints, readTable } from "./points.mjs";
+import { studyBoundsOf } from "./study-bounds.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -181,7 +182,13 @@ await refusing(HERE, async () => {
   const label = first.label;
   let direction = first.direction;
   const tints = plateTints(direction, { landDose: LAND_DOSE });
-  const plateFacts = ensurePlate({ here: HERE, label, water: tints.water, land: tints.land, frame: PLATE_FRAME, args: ["--countries", join(HERE, "shapes.geojson")] });
+  // The camera follows the places: the worked example's Europe when they all sit in it, their own box otherwise.
+  const PLATE_BOUNDS = studyBoundsOf(places).flat().map((v) => v.toFixed(4)).join(",");
+  const plateFacts = ensurePlate({
+    here: HERE, label, water: tints.water, land: tints.land, frame: PLATE_FRAME,
+    args: ["--countries", join(HERE, "shapes.geojson"), "--bounds", PLATE_BOUNDS],
+    current: (facts) => facts.bounds.flat().map((v) => v.toFixed(4)).join(",") === PLATE_BOUNDS,
+  });
   const FRAME = plateFacts.frame;
   const CORNERS = plateFacts.frameCorners;
   if (!(plateFacts.zoom > 0) || !(plateFacts.metresPerPixel > 0)) throw new Error("this plate predates the camera facts: delete plate/ and render again");
@@ -191,7 +198,7 @@ await refusing(HERE, async () => {
   const outside = places.filter((p) => p.lon < ASKED.west || p.lon > ASKED.east || p.lat < ASKED.south || p.lat > ASKED.north);
   if (outside.length)
     throw new Error(
-      `${outside.length} of the ${places.length} places fall outside this kit's Europe window (${ASKED.west}..${ASKED.east}°E, ${ASKED.south}..${ASKED.north}°N), e.g. ${[...new Set(outside.map((p) => p.country))].slice(0, 5).join(", ")}: ` +
+      `${outside.length} of the ${places.length} places fall outside the camera (${ASKED.west}..${ASKED.east}°E, ${ASKED.south}..${ASKED.north}°N), e.g. ${[...new Set(outside.map((p) => p.country))].slice(0, 5).join(", ")}: ` +
         "leave those rows out with exclude (and say so in the standfirst) — the count would say one number and the map would draw another",
     );
   const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
@@ -212,7 +219,7 @@ await refusing(HERE, async () => {
     const b = largest(featureOf.get(c));
     return b.west < ASKED.west || b.east > ASKED.east || b.south < ASKED.south || b.north > ASKED.north;
   });
-  if (inPart.length) console.log(`drawn only in part by the Europe camera (set aside from the Mercator measure): ${inPart.map(NAME).join(", ")}`);
+  if (inPart.length) console.log(`drawn only in part by the camera (set aside from the Mercator measure): ${inPart.map(NAME).join(", ")}`);
 
   // ── WHAT A DOT IS ON THE GROUND, derived from the framing the beat publishes ──────────────────
   const mercFraction = (lat) => (180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))) / 360;
@@ -312,7 +319,7 @@ await refusing(HERE, async () => {
   if (!(COVERAGE > 0.02 && COVERAGE < 0.5))
     throw new Error(
       `under the ${DOT_VALUE} value rule the dots cover ${(COVERAGE * 100).toFixed(1)} % of the studied countries' ground in ink: under 2 % the map reads as empty, over 50 % it closes into a blob. ` +
-        "This file's places are too few or too many for this kit's one dot size over Europe — tell the journalist this is not a dot-density map",
+        "This file's places are too few or too many for this kit's one dot size over this ground — tell the journalist this is not a dot-density map",
     );
 
   // ── THE READINGS the word functions receive ──────────────────────────────────────────────────

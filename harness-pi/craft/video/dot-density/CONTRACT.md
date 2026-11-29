@@ -1,7 +1,7 @@
 # Dot density (video) — what you write
 
 The video is already designed: it comes from the worked example `proof/video-dot-density-europe-stations`
-and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map of Europe, 17.4 s at 30 fps. It
+and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map of the sites' ground (Europe in the example), 17.4 s at 30 fps. It
 opens on a title card (eyebrow + title); then the map and the key; then every site arrives as a dot,
 GROUP AFTER GROUP — the most numerous group first, the subject's group last — while the count of sites
 climbs; every group but the subject's steps back, the subject's dots are ringed and counted, and a bar
@@ -19,7 +19,8 @@ the mp4 (about four minutes; a re-render with the same data and words reuses the
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera fits every site; the sites must stand in Europe (32°W–60°E, 27°N–82°N).
+**The map follows the sites.** The camera fits every site: the worked example's Europe frame when every
+site stands in 32°W–60°E, 27°N–82°N, and the sites' own box otherwise (they must span less than half the globe).
 
 ## The fields of the default export
 
@@ -42,7 +43,7 @@ this story's from scratch with `write_file`.
 | `check(map)` | Throws if the data no longer supports the title. `map.total` = how many sites; `map.sum` = their total value; `map.subjectCount` = the subject group's sites; `map.shareSites` / `map.shareCapacity` = the percent of the sites / of the value the subject's group holds; `map.groups` = `[{ group, n, sum, perSite }]`, the most value per site first. |
 
 The render refuses, saying what to change, when the subject is not one of the groups, there is only
-one group or more than 12, a value is not above 0, a site stands outside Europe, a word function does
+one group or more than 12, a value is not above 0, the sites span more than half the globe, a word function does
 not print its number, or the key or the credit finds no place (shorten the words).
 
 ## Reading the data

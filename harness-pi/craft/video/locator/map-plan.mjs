@@ -28,6 +28,11 @@ export const SEA_SEATS = Object.freeze([
   [36.5, 46.0], [26.0, 59.8], [23.5, 57.5], [19.0, 57.0], [3.0, 56.0], [3.0, 65.0], [-5.0, 46.0], [-15.0, 47.0],
   [5.0, 40.0], [12.0, 40.0], [15.0, 43.0], [18.0, 37.0], [25.0, 38.5], [33.0, 34.5], [-9.0, 52.0], [-4.0, 36.0],
 ]);
+/** After the European ladder, a SEA_GRID × SEA_GRID grid of seats over the close-up's own window: a subject outside
+ *  Europe finds its sea there (a seat on land reads the land tint and is skipped). */
+export const SEA_GRID = 5;
+/** Whether the whole window is the worked example's Europe (`subject.mjs`, EUROPE_WINDOW); absent counts as Europe. */
+const opensOnEurope = (w) => !w || (w.west === -25 && w.east === 45 && w.south === 34 && w.north === 72);
 const countries = { type: "vector", url: `https://api.maptiler.com/tiles/countries/tiles.json?key=${KEY}` };
 
 /**
@@ -54,7 +59,7 @@ export function fitCamera({ west, east, south, north }, stage, center = null) {
 const raisedBy = (camera, spare) => (spare <= 0 ? camera : { ...camera, camY: camera.camY + spare / 2 / (512 * 2 ** camera.camZoom) });
 
 /**
- * The two fixed cameras: Europe's window, and the still's window centred on the station.
+ * The two fixed cameras: the whole window (Europe in the worked example), and the still's window centred on the station.
  *
  * @param {{ width: number, height: number } | null} [mapBand]  The ground the two windows are fitted into when the
  *   frame stacks a band of the direction's ground under the map (`build.mjs`, `bandFor`). Absent: the whole frame.
@@ -221,6 +226,13 @@ export function mapSeatsOf(subject) {
   return {
     sea: [...BLACK_SEA],
     ...Object.fromEntries(SEA_SEATS.map((seat, i) => [`sea-${i + 1}`, [...seat]])),
+    // Only when the video opens outside Europe: a European subject keeps the seats it was measured with.
+    ...Object.fromEntries(
+      Array.from({ length: opensOnEurope(subject.wholeWindow) ? 0 : SEA_GRID * SEA_GRID }, (_, i) => [
+        `sea-grid-${i + 1}`,
+        [w.west + (((i % SEA_GRID) + 0.5) / SEA_GRID) * (w.east - w.west), w.north - ((Math.floor(i / SEA_GRID) + 0.5) / SEA_GRID) * (w.north - w.south)],
+      ]),
+    ),
     station: [subject.biggest.lon, subject.biggest.lat],
     northWest: [w.west, w.north],
     southEast: [w.east, w.south],

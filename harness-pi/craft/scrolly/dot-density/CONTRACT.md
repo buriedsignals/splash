@@ -1,7 +1,7 @@
 # Dot density (scrolly) — what you write
 
 The page is already designed: it comes from the worked example `proof/scrolly-dot-density-europe-stations`
-and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of Europe, ONE dot per
+and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of the sites' ground, ONE dot per
 site at its own coordinates. A dot map gives two readings a bar chart cannot — the count of places and
 the weight of each — and the scroll gives them one after the other, on the same dots. The map stays
 fixed while six cards of prose travel up over it. The dots, the colours, the keys, the camera and the
@@ -29,7 +29,8 @@ checks the page in a real browser and prints `look at: <png>` (card 1), with one
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only, many sites.** The camera holds the box the sites fill, inside 25° W–45° E, 34° N–72° N.
+**Many sites; the map follows them.** The camera holds the box the sites fill (1st to 99th percentile),
+clipped to the worked example's Europe (25° W–45° E, 34° N–72° N) when that box fits in it.
 Give every site (at least 50), not a sample; at most 9 groups.
 
 ## The reading `r`

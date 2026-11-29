@@ -8,6 +8,7 @@
 // camera, its projector and its measured seats are reused.
 
 import { cameraFields, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
+import { cameraOverPoints } from "./geo-frame.mjs";
 
 // ── carried from proof/video-dot-density-europe-stations/map-plan.mjs (zone kit: a beat cannot import another proof):
 // its whole-map camera, its projector and its seats. The static plate's window (`plate/creme/geometry.json` bounds)
@@ -25,19 +26,39 @@ const worldX = (lon) => (lon + 180) / 360;
 const worldY = (lat) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
 const latOfWorldY = (y) => (2 * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) * 180) / Math.PI - 90;
 
+/** The worked example's window: when every site stands in it, the camera is the example's (the static window's
+ *  longitudes, widened by every site's, and the sites' latitudes) and nothing the example renders moves. */
+const EXAMPLE_WINDOW = Object.freeze([[-32, 27], [60, 82]]);
+/** After the Atlantic, a SEA_GRID x SEA_GRID grid of seats over the camera's own bounds when the sites stand outside
+ *  the example's window: a story elsewhere finds its sea there (a seat on land reads the land tint and is skipped). */
+export const SEA_GRID = 5;
+
+/**
+ * THE BOUNDS THE CAMERA FITS, following the sites (Rémy, 2026-11-28: the maps follow the subject, not Europe). Sites
+ * inside the worked example's window keep the example's bounds; any other story gets its sites' own padded box
+ * (geo-frame `cameraOverPoints`). Refuses when that box cannot hold every site (they span more than half the globe).
+ */
+export function boundsOf(subject) {
+  const points = subject.stations.map((s) => [s.lon, s.lat]);
+  const box = cameraOverPoints([], points, [], EXAMPLE_WINDOW);
+  const lats = subject.stations.map((s) => s.lat);
+  if (box === EXAMPLE_WINDOW) {
+    const lons = subject.stations.map((s) => s.lon);
+    return { west: Math.min(STATIC_BOUNDS[0][0], ...lons), east: Math.max(STATIC_BOUNDS[1][0], ...lons), south: Math.min(...lats), north: Math.max(...lats), example: true };
+  }
+  const [[west, south], [east, north]] = box;
+  const out = points.filter(([lon, lat]) => !(lon >= west && lon <= east && lat >= south && lat <= north));
+  if (out.length) throw new Error(`${out.length} site(s) fall outside the camera (${west.toFixed(1)}..${east.toFixed(1)}° E, ${south.toFixed(1)}..${north.toFixed(1)}° N), e.g. ${out[0][0]}, ${out[0][1]}: the sites span more than half the globe and the camera holds every site — leave the far ones out (say so in the source), or check lon/lat are not swapped`);
+  return { west, east, south, north, example: false };
+}
+
 /**
  * THE WHOLE-MAP CAMERA. The static plate's frame stops at 68°N and would cut the 43 stations of the far north, so the
- * frame fitted here is the beat's own: the static window's longitudes and every station's latitude, fitted "meet"
- * into the stage's content box. The camera never moves.
+ * frame fitted here is the beat's own (`boundsOf`): in the worked example the static window's longitudes and every
+ * station's latitude, elsewhere the sites' own box, fitted "meet" into the stage's content box. The camera never moves.
  */
 export function camerasOf(subject, content, stage = REFERENCE) {
-  const bounds = STATIC_BOUNDS;
-  const lats = subject.stations.map((s) => s.lat);
-  const lons = subject.stations.map((s) => s.lon);
-  const west = Math.min(bounds[0][0], ...lons);
-  const east = Math.max(bounds[1][0], ...lons);
-  const south = Math.min(...lats);
-  const north = Math.max(...lats);
+  const { west, east, south, north } = boundsOf(subject);
   const worldPx = Math.min(content.w / (worldX(east) - worldX(west)), content.h / (worldY(south) - worldY(north)));
   const zoom = Math.log2(worldPx / 512);
   // THE FRAME IS CENTRED ON THE CONTENT BOX, and the content box is no longer always centred on the stage: a frame
@@ -126,9 +147,19 @@ export function mapPlanFor({ top, rest, colours, strokes, pointR, cameras, stage
 // ── carried from proof/video-dot-density-europe-stations/map-plan.mjs ──
 
 /** The seats `measure.mjs` projects on the real map: the Atlantic (what the sea is), and the westmost, northmost and
- *  eastmost stations — what `projectorOf` is checked against. */
+ *  eastmost stations — what `projectorOf` is checked against; outside the example's window, a grid of sea seats. */
 export function mapSeatsOf(subject) {
   const by = (f) => subject.stations.reduce((a, s) => (f(s) > f(a) ? s : a));
   const seat = (s) => [s.lon, s.lat];
-  return { atlantic: ATLANTIC, west: seat(by((s) => -s.lon)), north: seat(by((s) => s.lat)), east: seat(by((s) => s.lon)) };
+  const b = boundsOf(subject);
+  // Only outside the example's window: a European story keeps the seats it was measured with.
+  const grid = b.example
+    ? {}
+    : Object.fromEntries(
+        Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => [
+          `sea-grid-${i + 1}`,
+          [b.west + (((i % SEA_GRID) + 0.5) / SEA_GRID) * (b.east - b.west), b.north - ((Math.floor(i / SEA_GRID) + 0.5) / SEA_GRID) * (b.north - b.south)],
+        ]),
+      );
+  return { atlantic: ATLANTIC, ...grid, west: seat(by((s) => -s.lon)), north: seat(by((s) => s.lat)), east: seat(by((s) => s.lon)) };
 }

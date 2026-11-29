@@ -31,6 +31,7 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
+import { cameraOverPoints } from "./geo-frame.mjs";
 import { dotDensityPlan } from "./plan.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -41,8 +42,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The cards, in the drive's order: the runner's own ids. */
 const CARDS = ["empty", "dots", "subject", "weight", "focus", "limits"];
-/** The whole-map camera never reaches past Europe: the box the sites fill is clipped to it. */
-const WHOLE_WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+/** The worked example's clip (Europe): the box the sites fill is clipped to it when that box fits in it; otherwise the
+ *  clip is the sites' own box (cameraOverPoints), so the map follows the subject. */
+const EUROPE_BOUNDS = [[-25, 34], [45, 72]];
 /** The worked example's dot sizes were set on a 1920-wide video; the reference here is 1280 wide. */
 const VIDEO_REFERENCE_WIDTH = 1920;
 const STATES_RAW = [
@@ -113,13 +115,16 @@ await refusing(HERE, async () => {
   // ── the cameras (the worked example's arithmetic) ───────────────────────────────────────────────
   const proj = stations.map((s) => mercatorOf([s.lon, s.lat]));
   const pctile = (values, q) => [...values].sort((a, b) => a - b)[Math.floor(q * (values.length - 1))];
-  const [wx0, wy1] = mercatorOf([WHOLE_WINDOW.west, WHOLE_WINDOW.south]);
-  const [wx1, wy0] = mercatorOf([WHOLE_WINDOW.east, WHOLE_WINDOW.north]);
-  const ex0 = Math.max(wx0, pctile(proj.map((p) => p[0]), 0.01));
-  const ex1 = Math.min(wx1, pctile(proj.map((p) => p[0]), 0.99));
-  const ey0 = Math.max(wy0, pctile(proj.map((p) => p[1]), 0.01));
-  const ey1 = Math.min(wy1, pctile(proj.map((p) => p[1]), 0.99));
-  if (!(ex1 > ex0 && ey1 > ey0)) throw new Error("the sites do not fall in Europe (25° W to 45° E, 34° N to 72° N): this kit draws Europe only");
+  const [px0, px1] = [pctile(proj.map((p) => p[0]), 0.01), pctile(proj.map((p) => p[0]), 0.99)];
+  const [py0, py1] = [pctile(proj.map((p) => p[1]), 0.01), pctile(proj.map((p) => p[1]), 0.99)];
+  const [[clipWest, clipSouth], [clipEast, clipNorth]] = cameraOverPoints([], [lonLatOf([px0, py1]), lonLatOf([px1, py0])], [], EUROPE_BOUNDS);
+  const [wx0, wy1] = mercatorOf([clipWest, clipSouth]);
+  const [wx1, wy0] = mercatorOf([clipEast, clipNorth]);
+  const ex0 = Math.max(wx0, px0);
+  const ex1 = Math.min(wx1, px1);
+  const ey0 = Math.max(wy0, py0);
+  const ey1 = Math.min(wy1, py1);
+  if (!(ex1 > ex0 && ey1 > ey0)) throw new Error("the sites fill no area (their 1st and 99th percentile coordinates coincide): give sites spread over the ground the story covers, at least 50, each at its own lon/lat");
   const padX = (ex1 - ex0) * 0.06;
   const padY = (ey1 - ey0) * 0.06;
   const [bx0, bx1, by0, by1] = [ex0 - padX, ex1 + padX, ey0 - padY, ey1 + padY];

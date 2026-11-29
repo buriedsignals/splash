@@ -62,6 +62,15 @@ const [width, height] = flag("--size", "860x760").split("x").map(Number);
 const outDir = flag("--out", join(HERE, "plate"));
 const countriesPath = flag("--countries", join(HERE, "countries.geojson"));
 const settleMs = Number(flag("--settle", "20000"));
+/** The study bounds follow the subject: the runner passes `--bounds west,south,east,north` (render-beat's
+ *  studyBoundsOf); without it, the worked example's. */
+const boundsFlag = flag("--bounds", null);
+function boundsOf() {
+  if (!boundsFlag) return BEAT.bounds;
+  const [w, s2, e, n] = boundsFlag.split(",").map(Number);
+  if (![w, s2, e, n].every(Number.isFinite)) throw new Error(`--bounds ${boundsFlag} is not four numbers`);
+  return [[w, s2], [e, n]];
+}
 const keyPath = flag("--env", splashEnvPath(HERE));
 /** THE PLATE IS BAKED ONCE PER GROUND, not once per beat. A directed beat renders under three filed
  *  directions and two of them sit on a light ground while `nocturne` sits on a deep navy: a light
@@ -291,13 +300,13 @@ const gate = await page.evaluate(
       bottomRight: map.unproject([width, height]),
     };
   },
-  { key, style: styleFlag ?? BEAT.style, bounds: BEAT.bounds, settleMs, width, height, water: waterFlag, land: landFlag },
+  { key, style: styleFlag ?? BEAT.style, bounds: boundsOf(), settleMs, width, height, water: waterFlag, land: landFlag },
 );
 
 const frameCorners = frameCornersOf(gate.topLeft, gate.bottomRight);
 const camera = cameraFacts(gate.zoom, frameCorners);
 assertWorldFillsFrame(camera, width);
-assertCameraReachesBounds(frameCorners, BEAT.bounds, width);
+assertCameraReachesBounds(frameCorners, boundsOf(), width);
 
 await mkdir(outDir, { recursive: true });
 const platePath = join(outDir, "plate.png");
@@ -368,7 +377,7 @@ const empty = shapesOut.filter((s) => s.parts.length === 0).map((s) => s.key);
 
 const geometry = {
   frame,
-  bounds: BEAT.bounds,
+  bounds: boundsOf(),
   style: styleFlag ?? BEAT.style,
   water: waterFlag ?? null,
   land: landFlag ?? null,
