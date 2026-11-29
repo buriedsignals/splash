@@ -300,6 +300,8 @@ export function recountAlt(alt, held, drawn) {
 export function onePlaceRow(rows, table, takeaway) {
   const byKey = new Map();
   for (const r of rows) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r]);
+  const kept = oneYear(byKey, table, takeaway);
+  if (kept) return kept;
   return [...byKey].map(([key, all]) => {
     const read = all.filter((r) => r.value !== null);
     // One reading written on every row of the place (its 2025 value on each year's row) is still one reading.
@@ -311,6 +313,36 @@ export function onePlaceRow(rows, table, takeaway) {
       ? ` — data.json holds a row per place and ${year}, so keep one ${year}${asked ? `, the takeaway's: .filter((row) => row[table.columns.findIndex((c) => c.name === "${year}")] === ${asked})` : ""}`
       : "";
     throw new Error(`${key} is drawn twice (${all[0].name}: ${readings.join(" and ")}): keep one row per place${how}`);
+  });
+}
+
+/**
+ * A beat that gives every year of data.json has not chosen a year; the kit keeps the takeaway's, else the latest, and a
+ * place with no reading that year is unreported rather than shaded with another year's value (sealed4-el-world-map,
+ * Qwen3.5-9B, 2026-11-29: refused for 15 minutes, the model never wrote the filter the refusal gave it).
+ * Null when no place has two readings, or a reading's year cannot be read back from data.json.
+ */
+function oneYear(byKey, table, takeaway) {
+  const readings = (all) => new Set(all.filter((r) => r.value !== null).map((r) => r.value));
+  if (![...byKey.values()].some((all) => readings(all).size > 1)) return null;
+  const cols = table?.columns ?? [];
+  const yearCol = cols.findIndex((c) => /^(year|years|ann[ée]es?|jahr|año|anno|date|period|time)$/i.test(c.name));
+  if (yearCol < 0 || !Array.isArray(table?.rows)) return null;
+  const keyCols = (d, key) => d.some((cell, j) => j !== yearCol && String(cell) === String(key));
+  const near = (a, b) => typeof a === "number" && Math.abs(a - Number(b)) < 1e-9;
+  // data.json's value for a place in a year: the number cell of its row there that one of the beat's readings holds.
+  const valueIn = (key, year, values) =>
+    table.rows.filter((d) => d[yearCol] === year && keyCols(d, key)).flatMap((d) => d.filter((cell, j) => j !== yearCol && values.some((v) => near(cell, v))));
+  const read = [...byKey].map(([key, all]) => [key, all.filter((r) => r.value !== null).map((r) => r.value)]);
+  // Every reading must be one data.json holds for its place, else the beat computed it and the choice stays the beat's.
+  if (read.some(([key, values]) => values.some((v) => !table.rows.some((d) => keyCols(d, key) && d.some((cell, j) => j !== yearCol && near(cell, v)))))) return null;
+  const years = [...new Set(table.rows.filter((d) => [...byKey.keys()].some((key) => keyCols(d, key))).map((d) => d[yearCol]))];
+  const asked = String(takeaway ?? "").match(/\b(1[89]\d\d|20\d\d)\b/)?.[1];
+  const target = years.find((y) => String(y) === asked) ?? [...years].sort((a, b) => (a < b ? 1 : -1))[0];
+  if (target === undefined) return null;
+  return [...byKey].map(([key, all]) => {
+    const value = valueIn(key, target, read.find(([k]) => k === key)[1])[0];
+    return value === undefined ? { ...all[0], value: null } : all.find((r) => r.value !== null && near(value, r.value));
   });
 }
 

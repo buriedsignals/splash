@@ -72,3 +72,28 @@ describe("a map's labels printed together", () => {
     expect([15, 30].map(format)).toEqual(["15 %", "30 %"]);
   });
 });
+
+// sealed4-el-world-map (Qwen3.5-9B on Osaurus, 2026-11-29): the beat gave every year of data.json, the kit refused
+// "AFG is drawn twice … keep one year, the takeaway's", and the model never wrote the filter in 15 minutes.
+// Synthetic table: two places read in two years.
+describe("rows that give a place once per year of data.json", () => {
+  const YEARS = {
+    columns: [{ name: "entity", type: "text" }, { name: "code", type: "text" }, { name: "year", type: "number" }, { name: "share", type: "number" }],
+    rows: [["Vale", "VAL", 2000, 12.5], ["Vale", "VAL", 2024, 31.2], ["Ostland", "OST", 2000, 40.1], ["Ostland", "OST", 2024, 47.3], ["Nordia", "NRD", 2000, 20]],
+  };
+  const yearly = [row("VAL", "Vale", 12.5), row("VAL", "Vale", 31.2), row("OST", "Ostland", 40.1), row("OST", "Ostland", 47.3), row("NRD", "Nordia", 20)];
+
+  it("should keep the takeaway's year", () => {
+    expect(onePlaceRow(yearly, YEARS, "In 2000 Ostland led at 40.1 per cent")).toEqual([row("VAL", "Vale", 12.5), row("OST", "Ostland", 40.1), row("NRD", "Nordia", 20)]);
+  });
+
+  it("should keep the latest year when the takeaway names none", () => {
+    expect(onePlaceRow(yearly, YEARS, "Ostland leads")).toEqual([row("VAL", "Vale", 31.2), row("OST", "Ostland", 47.3), row("NRD", "Nordia", null)]);
+  });
+
+  it("should keep the year even when a place reads the same in two years", () => {
+    // A country at 100 per cent in 2000 and in 2024: its reading names no single year.
+    const full = { columns: YEARS.columns, rows: [...YEARS.rows, ["Coast", "CST", 2000, 100], ["Coast", "CST", 2024, 100]] };
+    expect(onePlaceRow([...yearly, row("CST", "Coast", 100), row("CST", "Coast", 100)], full, "In 2024 Ostland led")).toEqual([row("VAL", "Vale", 31.2), row("OST", "Ostland", 47.3), row("NRD", "Nordia", null), row("CST", "Coast", 100)]);
+  });
+});
