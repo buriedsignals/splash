@@ -25,7 +25,9 @@ const lit = (note: string) =>
     rows: TONNES,
     family: "length",
     format: "web",
-    claim: { takeaway: "In 2024 American Samoa landed the most fish." },
+    // The takeaway names the four rows the highlight lights: before 2026-11-29 "American Samoa" alone also named "Samoa",
+    // and that false match was all that let this highlight serve the takeaway.
+    claim: { takeaway: "In 2024 American Samoa landed the most fish, far above Kiribati, Palau, Samoa and Niue." },
     repair: true,
   }).gestures[1].note;
 

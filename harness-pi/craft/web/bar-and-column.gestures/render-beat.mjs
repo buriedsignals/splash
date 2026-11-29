@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { GestureBarWeb } from "./GestureBarWeb.tsx";
 import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
-import { GestureRefusal } from "./gesture-core.mjs";
+import { GestureRefusal, partsOfWhole } from "./gesture-core.mjs";
 import { HEADROOM, stageWeb } from "./gesture-web.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
 
@@ -90,11 +90,13 @@ await refusing(HERE, async () => {
 
   // ── the words, every one through plain()
   const unit = plain(beat.unit);
-  const total = drawn.reduce((s, r) => s + r.value, 0) + rest.sum;
+  // A share of the total only where the rows are parts of one whole (partsOfWhole): never over a rate.
+  const total = partsOfWhole({ rows, claim }) ? drawn.reduce((s, r) => s + r.value, 0) + rest.sum : 0;
   const count = drawn.length + rest.count;
   const decimalComma = /\d,\d/.test(format(1.5)) && !/\d\.\d/.test(format(1.5));
   const share = (v) => `${((v / total) * 100).toFixed(1).replace(".", decimalComma ? "," : ".")} %`;
-  const byValue = [...drawn].sort((a, b) => b.value - a.value).map((r) => r.name);
+  // Ranked over every row, as `count` is: a window of 12 of 172 rows read "rank 1 on 172" at its top (sealed4-mo-fewest).
+  const byValue = [...rows].sort((a, b) => b.value - a.value).map((r) => r.name);
   const shaped = drawn.map((r) => {
     const reading = { name: r.name, value: r.value, share: total > 0 ? (r.value / total) * 100 : null, rank: byValue.indexOf(r.name) + 1, count };
     const own = beat.detail ? plain(beat.detail(reading)) : [total > 0 ? share(r.value) : null, `${reading.rank} / ${count}`].filter(Boolean).join(" · ");

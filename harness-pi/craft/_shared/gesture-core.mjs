@@ -67,11 +67,24 @@ export function rowsNamedIn(text, rows) {
   // A code (EST, ITA) is read only in capitals: the French verb "est" named Estonia (gx-cartogram video, mvq76).
   const code = (n) => /^[A-Z]{2,3}$/.test(n);
   const caps = ` ${String(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-  return rows
+  const spans = (r) => {
+    if (code(String(r.name))) return at(caps, ` ${r.name} `);
     // A country is also named in the page's language: "la Russie" names data.json's "Russia", and data.json's
     // "Indonesia" names a row a French plate renamed "Indonésie".
-    .filter((r) => (code(String(r.name)) ? caps.includes(` ${r.name} `) : [r.name, ...localNames(r.name), ...placeNamesOf(r.name)].some((n) => hay.includes(` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `))))
-    .map((r) => r.name);
+    return [r.name, ...localNames(r.name), ...placeNamesOf(r.name)].flatMap((n) => at(hay, ` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `));
+  };
+  const found = rows.map((r) => ({ name: r.name, spans: spans(r) })).filter((f) => f.spans.length);
+  // A name read only inside another named row's name is not named: "Papua New Guinea" named "Guinea" too, which was kept
+  // in a window of the twelve lowest and drawn accented at its top (sealed4-mo-fewest, Qwen3.5-9B, web, 2026-11-29).
+  const inside = (s, f) => found.some((o) => o !== f && o.spans.some((t) => t[1] - t[0] > s[1] - s[0] && t[0] <= s[0] && s[1] <= t[1]));
+  return found.filter((f) => f.spans.some((s) => !inside(s, f))).map((f) => f.name);
+}
+
+/** Every [start, end) where `needle` stands in `hay`. */
+function at(hay, needle) {
+  const out = [];
+  for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + 1)) out.push([i, i + needle.length]);
+  return out;
 }
 
 // ── numbers ───────────────────────────────────────────────────────────────────────────────────────
@@ -422,6 +435,16 @@ export function validateGestures(input) {
 export function ownSharesOf(rows, claim = {}) {
   return rows.length > 1 && rows.every((r) => r.value >= 0 && r.value <= 100) && rows.reduce((t, r) => t + r.value, 0) > 100.5
     && SHARE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
+}
+
+/**
+ * True when the rows are parts of one whole, so a row's share of their sum means something: not a family whose values do
+ * not add up, not shares each of its own base, not a rate. The web bar kit's default detail printed "share of total" over
+ * mobile subscriptions per 100 people (sealed4-mo-fewest, 12B, 2026-11-29).
+ */
+export function partsOfWhole({ rows, claim = {}, family = "length" }) {
+  if (FAMILIES[family]?.additive === false || ownSharesOf(rows, claim)) return false;
+  return Boolean(FAMILIES[family]?.counts) || !RATE.test([claim.takeaway, claim.subject, claim.unit].filter(Boolean).join(" "));
 }
 
 function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
