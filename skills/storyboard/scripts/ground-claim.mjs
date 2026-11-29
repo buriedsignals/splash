@@ -1327,6 +1327,23 @@ function clauseStart(text, markerStart) {
   return contrast ? start + contrast.index + contrast[0].length : start;
 }
 
+// The whole CLAUSE a marker sits in, both sides of it, bounded by ";" or a sentence end.
+function clauseAround(text, markerStart, markerEnd) {
+  let from = -1;
+  for (let i = markerStart - 1; i >= 0; i -= 1)
+    if (isClauseEnd(text, i)) {
+      from = i;
+      break;
+    }
+  let to = text.length;
+  for (let i = markerEnd; i < text.length; i += 1)
+    if (isClauseEnd(text, i)) {
+      to = i;
+      break;
+    }
+  return text.slice(from + 1, to);
+}
+
 // The SENTENCE a marker sits in — wider than its clause, because the measure a claim is about is
 // often named on the other side of a semicolon ("Germany reports the highest clinic COUNT;
 // Sweden the highest RATE"). Used only to decide WHICH COLUMN a claim is about (see
@@ -1536,7 +1553,10 @@ function resolveEntityWithoutCase(item, rows) {
   // longest period life expectancy at birth was Monaco" puts the subject AFTER the marker, so the
   // clause the old reading had was "In 2023 the country with ", and the check refused a sentence
   // whose subject it was looking straight at.
-  for (const text of [item.clause, item.sentence]) {
+  // The fallback is the marker's OWN clause, not the sentence: sealed5-cc-latam-map (12B, 2026-11-29) wrote
+  // "…of Haitians cooked…, the lowest share in Latin America; Guatemala came next with 51 per cent", and reading the
+  // whole sentence took "Guatemala" — the subject of the next clause — as the one claimed lowest.
+  for (const text of [item.clause, item.ownClause ?? item.sentence]) {
     const found = entityNamedIn(String(text ?? ""), rows);
     if (found.row || found.ambiguous) return found;
   }
@@ -1931,6 +1951,7 @@ function extractComparisons(text) {
       // Hebrew and CJK do not have, so on those scripts it is always empty and the claim used to
       // stop at "could not identify which entity this claim is about".
       clause: text.slice(clauseStart(text, span.start), span.start),
+      ownClause: clauseAround(text, span.start, span.end),
       raw: text.slice(span.start, span.end),
       ...fields,
       ...span,
