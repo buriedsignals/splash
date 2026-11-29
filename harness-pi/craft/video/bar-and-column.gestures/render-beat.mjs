@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
 import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
-import { applyFix, GestureRefusal, labelPrecision, ownSharesOf, validateGestures } from "./gesture-core.mjs";
+import { applyFix, bothHooks, GestureRefusal, labelPrecision, ownSharesOf, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { valueText } from "./gesture-video.mjs";
 import { assertEventFramesReadable, numberFormat, pickDirection, plain, refusing, renderBeatVideo, storyLanguage } from "./video.mjs";
 
@@ -84,8 +84,9 @@ await refusing(HERE, async () => {
   const { buildGestureVideo, textPerRegisterOf } = await import("./build.mjs");
   const { label, chosen } = pickDirection(HERE, textPerRegisterOf(copy, rows, beat.gestures.filter((g) => g && typeof g === "object")), beat.evidenceLevels ?? 2);
   const stage = (gestures) => {
-    // A note's reading is written at the decimals its bar's value label prints (labelPrecision), in the format as it stands.
-    const { gestures: valid, entities } = validateGestures({ gestures, rows, family: "length", format: "video", claim, hooks: { refuse: labelPrecision(rows, (v) => valueText(v, format)) } });
+    // A note's reading is written at the decimals its bar's value label prints (labelPrecision), in the format as it stands;
+    // a note saying only that reading is dropped (valueLabelEcho, sealed4-el-india-rise, Qwen: "99.9%" beside 99.9).
+    const { gestures: valid, entities } = validateGestures({ gestures, rows, family: "length", format: "video", claim, hooks: { refuse: bothHooks(valueLabelEcho(rows, beat.unit ?? ""), labelPrecision(rows, (v) => valueText(v, format))) } });
     return buildGestureVideo({ id: label, chosen, rows, gestures: valid, entities, copy, size: SIZE, shares: ownSharesOf(rows, claim) });
   };
   let gestures = beat.gestures;

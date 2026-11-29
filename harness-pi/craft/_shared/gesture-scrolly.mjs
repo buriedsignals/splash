@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, breaksOf, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, breaksOf, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 import { countWordsIn } from "./number-words.mjs";
 
@@ -471,7 +471,7 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
   const repairs = [];
   for (let step = 0; ; step++) {
     try {
-      const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim });
+      const { gestures: valid, entities } = validateGestures({ gestures: list, rows, family: "length", format: "scrolly", claim, hooks: { refuse: valueLabelEcho(rows, claim?.unit ?? "") } });
       const { drawn, rest, breaks } = selectRows({ rows, gestures: valid, entities, capacity });
       const shares = ownSharesOf(rows, claim ?? {});
       const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest, shares });
