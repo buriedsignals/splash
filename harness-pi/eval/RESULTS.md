@@ -2938,3 +2938,11 @@ bar chart, whether or not the measure adds up. Any non-sealed rate data reproduc
 batches, alongside the wrong-series guard, so the two students run on the same code.
 
 Tally so far: delivered 5/6, faithful 2/6 (story 6 counted unfaithful for the hover figure).
+
+## Sealed4 2026-11-29 — story 7 (mo-world-rise, 12B)
+
+Delivered and faithful, 1991 s, 64 turns, 3 refusals. Video line kit with gestures. The World rises from 76.6 (2010)
+to 109.8 (2023) mobile subscriptions per 100 people and passes one per person in 2017 (101.4); all three match
+data.json.
+
+Tally so far: delivered 6/7, faithful 3/7.
