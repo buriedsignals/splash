@@ -2895,3 +2895,22 @@ Delivered and faithful, 2319 s, 66 turns, 1 refusal. The video line kit with ges
 model re-rendered a 23 s mp4 that already passed; the final render was clean.
 
 Tally so far: delivered 2/3, faithful 1/3.
+
+## Sealed4 2026-11-29 — story 4 (el-bangladesh-nigeria, 12B)
+
+Delivered, not faithful, 2162 s, 65 turns, 6 refusals. Static line kit with gestures. The title is right (Bangladesh
+32.0 % vs Nigeria 43.2 % in 2000; 99.5 % vs 62.5 % in 2024). The alt is wrong: "le Bangladesh passe de 32,0 % à
+62,5 % tandis que le Nigeria passe de 32,0 % à 99,5 %". The beat took `points.at(-1)` and `points.find(t === 2000)`
+over both series at once, so Nigeria's last value went to Bangladesh and Bangladesh's values went to Nigeria.
+
+This is the same class as story 2: a figure written next to one series that belongs to another. Here it is in a
+static alt; in story 2 it was in a scrolly card. No current guard reads which series a figure in the prose belongs to.
+I scanned the alt and aria-label text of 61 non-sealed pages, clause by clause. The scan finds the sealed case. Its
+only non-sealed hits are cell labels the harness writes (heatmap, parallel coordinates), off by rounding. No
+model-written text was among them, so there is no natural reproduction.
+
+Plan: the code stays as it is through the rest of the 12B and Qwen batches, so both students are measured on the same
+code. After that, the proposal is a guard that refuses a figure attributed to the wrong series, written test-first on
+synthetic fixtures with mutation checks, then re-measured.
+
+Tally so far: delivered 3/4, faithful 1/4.
