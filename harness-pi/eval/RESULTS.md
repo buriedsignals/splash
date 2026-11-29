@@ -2998,3 +2998,13 @@ gate, then closed on the next pass (1543 s in all). Craft on the scrolly choropl
 - the restored gesture beat still carried the French text when the cap fell.
 
 Qwen tally so far: delivered 0/2.
+
+## Sealed4 2026-11-29 — Qwen story 3 (el-india-rise)
+
+Delivered and faithful, 2549 s, 95 turns, 4 refusals. Video bar kit with gestures (the 12B chose a line). India 60.3 %
+(2000) to 99.9 % (2024), the World 78.2 % to 91.9 %: all match data.json. Two craft flaws, neither a wrong figure:
+the annotate note repeats the bar's own value label ("99.9 % 99.9%"), and the accent sits on India 2000 while the
+takeaway is the rise to 2024. The duplicated label is a kit question (an annotate note equal to the drawn value) to
+check on non-sealed data after the batch.
+
+Qwen tally so far: delivered 1/3, faithful 1/3.
