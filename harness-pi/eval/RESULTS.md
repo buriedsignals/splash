@@ -3035,3 +3035,15 @@ set wider than the takeaway's region; the 12B filtered to Europe on the same sto
 matches the storyboard's region is to be reproduced on non-sealed data after the batch.
 
 Qwen tally so far: delivered 3/5, faithful 2/5.
+
+## Sealed4 2026-11-29 — Qwen story 6 (mo-fewest)
+
+Delivered, not faithful, 1864 s, 74 turns, 3 refusals. Web bar kit with gestures. Papua New Guinea 34.1, South Sudan
+46.6 and Mozambique 47.5 (2023) match data.json, and Qwen wrote its own `detail` (value and rank), so the 12B's
+"share of total" over rates does not appear. But the kit drew 12 of 172 rows, opening on Guinea (97.9) rather than on
+the real top (Fiji, 361.0), painted that first row in the accent, and its hover says "Guinea · 97.9 … rank 1 on 172".
+The rank is counted inside the drawn window while the count is the whole table, so the page tells the reader something
+false about a country the takeaway never names. Two kit defects to reproduce on non-sealed data after the batch: the
+window's first row takes the accent, and `rank` and `count` come from different row sets.
+
+Qwen tally so far: delivered 4/6, faithful 2/6.
