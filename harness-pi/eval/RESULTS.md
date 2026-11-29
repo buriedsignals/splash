@@ -3023,3 +3023,15 @@ the other stories record 2026-07-27), not the data year (2000–2024). Both stud
 the kit should print an edition as "données de" is a wording question for after the batch, not a wrong figure.
 
 Qwen tally so far: delivered 2/4, faithful 2/4.
+
+## Sealed4 2026-11-29 — Qwen story 5 (mo-europe-map)
+
+Delivered, not faithful, 2930 s, 84 turns, 0 refusals. Static choropleth with the gesture kit. Montenegro 207.2 and
+Albania 93.0 (2023) match data.json, and the title, notes and alt are scoped to Europe. But the beat kept every
+country (`/^[A-Z]{3}$/` and year 2023, no European filter), so the kit framed and coloured the whole world: the reader
+sees Fiji (361.0) and Hong Kong (319.5) darker than "the most in Europe", and Papua New Guinea (34.1) lighter than
+"the fewest". The two callouts also sit over Scandinavia. Neither the gesture kit nor the designer refused a drawn
+set wider than the takeaway's region; the 12B filtered to Europe on the same story. A check that the drawn set
+matches the storyboard's region is to be reproduced on non-sealed data after the batch.
+
+Qwen tally so far: delivered 3/5, faithful 2/5.
