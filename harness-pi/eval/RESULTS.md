@@ -3058,3 +3058,40 @@ reader. A beat that rescales a per-100 measure is still worth a check after the 
 print its own `alt`.
 
 Qwen tally so far: delivered 5/7, faithful 3/7.
+
+## Sealed4 2026-11-29 — Qwen story 8 (mo-china-us)
+
+Delivered and faithful, 1794 s, 74 turns, 4 refusals. Scrolly line kit with gestures, five cards. China 6.7 against the
+United States 38.9 (2000), the crossing in 2017 (104.1 against 102.4) and 128.2 against 112.4 (2023) all match
+data.json, in the title, the notes, the cards and the alt.
+
+## Sealed4 2026-11-29 — the two batches
+
+| Story | Gemma 12B | Qwen3.5-9B |
+|---|---|---|
+| el-world-map | not delivered (run cap) | not delivered (run cap) |
+| el-africa-map | unfaithful: South Sudan given Sudan's value | not delivered (run cap; per-type scrolly choropleth holds Europe only) |
+| el-india-rise | faithful | faithful |
+| el-bangladesh-nigeria | unfaithful: the alt swaps the two countries | faithful |
+| mo-europe-map | faithful | unfaithful: the whole world drawn under a Europe takeaway |
+| mo-fewest | unfaithful: hover prints "share of total" over rates | unfaithful: window opens on Guinea, accented, "rank 1 on 172" |
+| mo-world-rise | faithful | faithful |
+| mo-china-us | faithful | faithful |
+| **Delivered** | **7/8** | **6/8** |
+| **Faithful** | **4/8** | **4/8** |
+
+Same faithful score on both students, on different stories. Of the eight unfaithful or undelivered cells, five trace
+to the kit or the harness, not to the student's reading: two run caps on the world map, the Europe-only scrolly
+camera, the bar kit's share-of-total default, and the bar window's accent and rank. Three trace to the beat: the 12B's
+wrong series twice, and Qwen's missing region filter (which the kit then drew without a check).
+
+Defects to reproduce on non-sealed data, then fix test-first with mutation checks, before any re-measure:
+1. A figure guard that refuses a value printed for one series when data.json holds it for another (12B, stories 2, 4).
+2. The bar kit's default detail prints a share of the summed values for a non-additive measure (12B, story 6).
+3. The bar window's first drawn row takes the accent, and its `rank` and `count` come from different row sets (Qwen, story 6).
+4. A drawn set wider than the storyboard's region passes the map kit and the designer (Qwen, story 5).
+5. The scrolly per-type choropleth's camera holds Europe only (Qwen, story 2).
+6. Phone idle-frame motion fails the web choropleth gesture check (Qwen, story 1).
+7. An annotate note equal to its value label is printed twice (Qwen, story 3).
+8. A publication year in the credit becomes `effectiveDate` and prints as "données de 2026" (both, story 4).
+9. The world map runs past the 60-minute cap on both students (story 1): profile where the time goes.
