@@ -2914,3 +2914,13 @@ code. After that, the proposal is a guard that refuses a figure attributed to th
 synthetic fixtures with mutation checks, then re-measured.
 
 Tally so far: delivered 3/4, faithful 1/4.
+
+## Sealed4 2026-11-29 — story 5 (mo-europe-map, 12B)
+
+Delivered and faithful, 2104 s, 63 turns, 6 refusals. Static choropleth with the gesture kit. Montenegro 207.2 and
+Albania 93.0 mobile subscriptions per 100 people in 2023 match data.json. The storyboard took 1527 s of the 2104.
+In craft, one filter refusal ("steps back every other place, but the takeaway ranks them") made the model drop the
+gesture. The beat copied the French "Lecture :" label over an English sentence; the existing relabel printed
+"Reading:" on the page.
+
+Tally so far: delivered 4/5, faithful 2/5.
