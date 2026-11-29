@@ -2946,3 +2946,26 @@ to 109.8 (2023) mobile subscriptions per 100 people and passes one per person in
 data.json.
 
 Tally so far: delivered 6/7, faithful 3/7.
+
+## Sealed4 2026-11-29 — story 8 (mo-china-us, 12B)
+
+Delivered and faithful, 2087 s, 59 turns, 3 refusals. Scrolly line kit with gestures. China 6.7 against the United
+States 38.9 (2000), passing it in 2017 (104.1 against 102.4) and reaching 128.2 against 112.4 (2023); every figure
+matches data.json.
+
+## Sealed4 2026-11-29 — 12B batch total
+
+| Story | Delivered | Faithful | Unfaithful figure |
+|---|---|---|---|
+| 1 el-world-map | no | — | run cap; web choropleth refused GIB/OWID_WRL (fixed after) |
+| 2 el-africa-map | yes | no | South Sudan given Sudan's value (wrong series) |
+| 3 el-india-rise | yes | yes | |
+| 4 el-bangladesh-nigeria | yes | no | alt swaps the two countries' figures (wrong series) |
+| 5 mo-europe-map | yes | yes | |
+| 6 mo-fewest | yes | no | hover prints a share of summed rates (kit default) |
+| 7 mo-world-rise | yes | yes | |
+| 8 mo-china-us | yes | yes | |
+
+Delivered 7/8, faithful 4/8. Two defect classes remain open and are held until the Qwen batch has run on the same
+code: a figure attributed to the wrong series (stories 2 and 4), and the bar kit's share of total over a measure that
+does not add up (story 6).
