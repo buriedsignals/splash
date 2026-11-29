@@ -2887,3 +2887,11 @@ another row. The scan finds the sealed case and returned one false hit ("Ukraine
 reproduction, so under the sealed rule this stays a recorded defect, not a fix.
 
 Tally so far: delivered 1/2, faithful 0/2.
+
+## Sealed4 2026-11-29 — story 3 (el-india-rise, 12B)
+
+Delivered and faithful, 2319 s, 66 turns, 1 refusal. The video line kit with gestures: India's figures (60.3 % in 2000,
+99.9 % in 2024) and the World's 2024 figure (91.9 %) match data.json. The craft session hit its 15-minute cap while the
+model re-rendered a 23 s mp4 that already passed; the final render was clean.
+
+Tally so far: delivered 2/3, faithful 1/3.
