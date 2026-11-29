@@ -25,7 +25,8 @@ import {
   QA_RUN_SCHEMA_VERSION,
   writeOutputReview,
 } from "../../skills/deliver/scripts/output-review.mjs";
-import { craftBriefing, craftReads, exampleStrip, unwrittenBeat, claimBlock, contractText, craftKit, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
+import { craftBriefing, craftReads, exampleStrip, unwrittenBeat, claimBlock, contractText, craftKit, fallbackFits, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
+import { perTypeKit } from "./adapters.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
 import { attributionRefusal } from "./figure-attribution.ts";
@@ -549,7 +550,11 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
     if (final.exitCode !== 0) rmSync(join(beatDir, "renders"), { recursive: true, force: true });
     // The gesture kit failed: record the fallback and craft again on the per-type kit, in a new session on its
     // contract. Measurement runs turn this off so they judge the gesture kit alone.
-    if (final.exitCode !== 0 && choice.fallbackAllowed) {
+    // A per-type kit that cannot hold the beat's places (a Europe-only camera under a world map) is no fallback.
+    const perType = choice.fallbackAllowed ? perTypeKit(String(slot.chosen), String(slot.format ?? "static")) : null;
+    if (final.exitCode !== 0 && choice.fallbackAllowed && !fallbackFits(beatDir, perType))
+      say(`CRAFT no fallback: ${perType?.split("/craft/")[1] ?? perType} draws Europe only, and this beat's places are mostly outside it`);
+    if (final.exitCode !== 0 && choice.fallbackAllowed && fallbackFits(beatDir, perType)) {
       const reason = (final.stdout.match(/REFUSED.*/)?.[0] ?? final.stderr).slice(-400);
       const to = recordFallback(beatDir, String(slot.chosen), String(slot.format ?? "static"), { from: adapter, refusal: reason });
       say(`CRAFT fallback: gesture kit refused (${reason.slice(0, 160)}); continuing on ${to?.split("/craft/")[1] ?? to}`);

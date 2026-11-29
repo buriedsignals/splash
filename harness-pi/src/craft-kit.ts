@@ -20,6 +20,7 @@ import {
   gestureKit,
   perTypeKit,
 } from "./adapters.ts";
+import { REGION_MEMBERS } from "../craft/_shared/regions.mjs";
 
 export interface CraftKitOptions extends AdapterOptions {
   fallback?: boolean;
@@ -100,6 +101,29 @@ export function restoreGestureBeat(beatDir: string): string | null {
   }
   writeFileSync(marker(beatDir), `${JSON.stringify({ ...fallback, restored: true }, null, 2)}\n`);
   return fallback.from;
+}
+
+const COUNTRIES = new Set(Object.values(REGION_MEMBERS).flat());
+const EUROPE = new Set(REGION_MEMBERS.Europe);
+
+/**
+ * Whether the per-type kit can draw this beat's places. A kit whose contract says "Europe only" cannot take over a beat
+ * whose countries are mostly outside Europe (sealed4-el-world-map, Qwen3.5-9B, 2026-11-29: the fallback spent 15 minutes
+ * on a camera that could never hold the data). The Europe camera holds its neighbours, so a minority outside is fine.
+ */
+export function fallbackFits(beatDir: string, kit: string | null): boolean {
+  if (!kit || !existsSync(join(kit, "CONTRACT.md"))) return true;
+  if (!/\*\*Europe only\.\*\*/.test(readFileSync(join(kit, "CONTRACT.md"), "utf8"))) return true;
+  if (!existsSync(join(beatDir, "data.json"))) return true;
+  let rows: unknown[] = [];
+  try {
+    rows = JSON.parse(readFileSync(join(beatDir, "data.json"), "utf8")).rows ?? [];
+  } catch {
+    return true;
+  }
+  const codes = new Set(rows.flatMap((r) => (Array.isArray(r) ? r : Object.values(r ?? {}))).map(String).filter((c) => COUNTRIES.has(c)));
+  if (codes.size === 0) return true;
+  return [...codes].filter((c) => !EUROPE.has(c)).length / codes.size <= 0.5;
 }
 
 /** The fallback recorded for this beat, if any. */
