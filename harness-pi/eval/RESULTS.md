@@ -2851,3 +2851,21 @@ Net 297 of 323; every other refusal is one the 2026-11-27 list already holds.
 Need pick with thinking on (`score --think`, dev, temperature 0.6, one draw): 12B 102/137 (hard 31/57) against 100/137
 (hard 26/57) without. One draw, so the +2 is noise and the +5 on hard rows needs a second draw before it counts. The
 Qwen pass stopped on one 5-minute timeout; a timed-out pick is now a counted miss (1646ec992), rerun after sealed4.
+
+## Sealed4 2026-11-29 — story 1 (el-world-map, 12B)
+
+Not delivered (0/1), 3602 s, 65 turns. Three causes, each fixed only after it was reproduced on non-sealed data:
+
+- Storyboard spent 20 minutes on a missing `effectiveDate`: the gap message gave no instruction, and the credit
+  answer that held the date was never read for it (416eee36d).
+- Per-type web choropleth refused `GIB` (Gibraltar) and `OWID_WRL` (World), telling the model the kit drew Europe
+  only. The gesture kits already left such rows out; the four per-type kits now do the same (23f04c52b).
+- Gesture web choropleth: the note guard read "Sudan" inside "South Sudan: 5.4%" and offered Sudan's 66.0 as South
+  Sudan's (6c0c7726f). The kept beat now renders: verify-web 211 passed, 0 failed.
+
+Seen, not fixed (no non-sealed reproduction): the beat looked up `key === "WORLD"` with a `|| 0` fallback and printed
+"global average of 0.0%" in alt and limits (the real figure is 91.9). The alt guard refuses only when most figures are
+undrawn, so one false figure passes.
+
+These fixes post-date the story's score. It stays 0/1 in the sealed4 tally; a later rerun would be a measurement of
+the fixes, not of the baseline.
