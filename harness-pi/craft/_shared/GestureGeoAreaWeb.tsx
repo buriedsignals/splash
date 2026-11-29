@@ -37,6 +37,22 @@ const { controlChromeCss } = await import(
 );
 
 const SCOPE = ".chart-figure";
+
+/**
+ * The cells' borders, one path per stroke colour, drawn over every fill. Each cell stroked on its own made Chrome
+ * rasterise a world map's few hundred borders two ways from one frame to the next — measured on the phone, 1100 to
+ * 1800 pixels of idle noise against a compare toggle that repaints 600, so verify-web could not see the control
+ * (sealed4 Qwen story 1). One stroked path per colour rasterises the same every time (0 failures in 8 runs).
+ */
+export function cellBorders(cells: { d: string }[], strokeOf: (c: any) => string) {
+  const by = new Map<string, string[]>();
+  for (const c of cells) {
+    const s = strokeOf(c);
+    if (!by.has(s)) by.set(s, []);
+    by.get(s)!.push(c.d);
+  }
+  return [...by].map(([stroke, ds]) => ({ stroke, d: ds.join(" ") }));
+}
 const MARK_ACTIVE_STEP = 0.3;
 const pct = (v: number, extent: number) => (v / extent) * 100;
 
@@ -336,9 +352,6 @@ export function GestureGeoAreaWeb({
                 data-mark={mark(c.key)}
                 d={c.d}
                 fill={fill}
-                stroke={c.value === null && grids ? palette.mutedInk : ground}
-                strokeWidth={isShapes ? 0.7 : rule}
-                vectorEffect="non-scaling-stroke"
                 style={{
                   ["--mark-active" as string]: activeOf(
                     fill === ground ? missingFill : fill,
@@ -347,6 +360,19 @@ export function GestureGeoAreaWeb({
               />
             );
           })}
+        {!isDots &&
+          cellBorders(layout.cells, (c: any) => (c.value === null && grids ? palette.mutedInk : ground)).map((b) => (
+            <path
+              key={`b-${b.stroke}`}
+              data-geo-borders=""
+              d={b.d}
+              fill="none"
+              stroke={b.stroke}
+              strokeWidth={isShapes ? 0.7 : rule}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          ))}
         {isDots &&
           mergeDots(layout.dots, (d: any) => {
             const subject = d.key === state.accent;

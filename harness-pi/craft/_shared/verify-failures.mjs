@@ -8,9 +8,21 @@ export function failuresBlock(lines) {
   return listed;
 }
 
-/** Every failure is about motion: two idle frames differ, or choosing "rest" does not restore the landing picture. */
+const MOTION = /pixels differ between two idle frames|again restores the landing picture/;
+const IDLE = /pixels differ between two idle frames/;
+// The checks verify-web judges against the plot's noise floor, which an idle-frame failure has already inflated.
+const FLOOR = /against this rectangle's own \d+-pixel noise floor|every value of this parameter paints its own picture/;
+/** "phone: chart-gesture-1" — the viewport and control a failure line is about. */
+const subject = (l) => l.replace(/^\s+- /, "").split(": ").slice(0, 2).join(": ");
+
+/**
+ * Every failure is about motion: two idle frames differ, choosing "rest" does not restore the landing picture, or a
+ * check judged against a floor that the same control's idle noise inflated (sealed4 Qwen story 1: 4316 pixels of
+ * floor against a 626-pixel repaint, refused as "fix the words").
+ */
 export function motionOnly(failures) {
-  return failures.length > 0 && failures.every((l) => /pixels differ between two idle frames|again restores the landing picture/.test(l));
+  const noisy = new Set(failures.filter((l) => IDLE.test(l)).map(subject));
+  return failures.length > 0 && failures.every((l) => MOTION.test(l) || (FLOOR.test(l) && noisy.has(subject(l))));
 }
 
 /**
