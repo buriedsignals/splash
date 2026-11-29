@@ -1402,7 +1402,16 @@ function entitySubjectFor(text, markerStart) {
 function entityKeys(entityName) {
   const base = entityName.trim().replace(/[.,;:]+$/, "");
   const bare = base.replace(/['’]s$/i, "");
-  return [...new Set([base, bare, bare.replace(/^(the|le|la|les|l['’])\s+/i, "")])]
+  // A DEMONYM NAMES ITS PLACE: "Indonesians" → Indonesia, "Haitians" → Haiti, "Brazilians" → Brazil, "Mexicans" →
+  // Mexico (sealed5-cc-indonesia-rise, 2026-11-29: the subject was read as the "World" row named later instead). Only
+  // stems that a table key spells exactly ever match, so a word that is no demonym resolves to nothing.
+  const demonym = /^[A-ZÀ-Ý][\p{L}]+ns?$/u.test(bare)
+    ? ["ians", "ian", "ans", "an", "ns", "n"]
+        .filter((suffix) => bare.toLowerCase().endsWith(suffix))
+        .map((suffix) => bare.slice(0, bare.length - suffix.length))
+        .flatMap((stem) => [stem, `${stem}a`, `${stem}o`])
+    : [];
+  return [...new Set([base, bare, bare.replace(/^(the|le|la|les|l['’])\s+/i, ""), ...demonym])]
     .map((k) => k.trim().toLowerCase())
     .filter((k) => k.length > 0);
 }
