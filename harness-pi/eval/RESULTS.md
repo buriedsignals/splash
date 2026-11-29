@@ -2869,3 +2869,21 @@ undrawn, so one false figure passes.
 
 These fixes post-date the story's score. It stays 0/1 in the sealed4 tally; a later rerun would be a measurement of
 the fixes, not of the baseline.
+
+## Sealed4 2026-11-29 — story 2 (el-africa-map, 12B)
+
+Delivered (1/1 on the run's own test), 3478 s, 71 turns, 3 refusals. The storyboard fix from story 1 held: the date
+was read from the credit answer, so `effectiveDate` was never asked. Four storyboard turns took about 130 s each for
+28–183 output tokens: that is Osaurus prefill time, not a loop.
+
+The delivered page is not faithful. The beat looked up `key === "SDN"` (Sudan) for South Sudan (`SSD`) and the page
+prints "South Sudan (66.0 %) and Chad (13.4 %) is -53 percentage points". South Sudan's real figure is 5.4. No
+scrolly guard reads a figure written after a country name in a card. Before the repair loop passed, the gesture kit
+refused three times. The cause was a filter on the nine rows at 100 %, which included Denmark, Moldova and
+Montenegro: the rows were not limited to Africa. The kit then hit its 15-minute cap.
+
+Seen, not fixed: I scanned 93 non-sealed rendered pages for a country name followed by a figure that belongs to
+another row. The scan finds the sealed case and returned one false hit ("Ukraine : 6 000 MW"). There is no
+reproduction, so under the sealed rule this stays a recorded defect, not a fix.
+
+Tally so far: delivered 1/2, faithful 0/2.
