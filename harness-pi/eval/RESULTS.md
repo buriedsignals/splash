@@ -2924,3 +2924,17 @@ gesture. The beat copied the French "Lecture :" label over an English sentence; 
 "Reading:" on the page.
 
 Tally so far: delivered 4/5, faithful 2/5.
+
+## Sealed4 2026-11-29 — story 6 (mo-fewest, 12B)
+
+Delivered, 2177 s, 71 turns, 9 refusals. Web bar chart with the gesture kit. The title and the notes are right (Papua
+New Guinea 34.1, South Sudan 46.6, Mozambique 47.5, Ethiopia 59.9 mobile subscriptions per 100 people in 2023). The
+craft hit its 15-minute cap after a render that passed.
+
+The hover detail is not faithful: every bar answers "0.5% of total", a share of the sum of 172 per-100 rates, which
+means nothing. The beat copied the example's `detail` (`r.share`). This one is not a model-only defect: the kit's
+own default detail (`craft/web/bar-and-column.gestures/render-beat.mjs:100`) prints the share of the sum for every
+bar chart, whether or not the measure adds up. Any non-sealed rate data reproduces it. It will be fixed after both
+batches, alongside the wrong-series guard, so the two students run on the same code.
+
+Tally so far: delivered 5/6, faithful 2/6 (story 6 counted unfaithful for the hover figure).
