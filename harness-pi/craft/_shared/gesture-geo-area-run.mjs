@@ -139,13 +139,21 @@ export const EUROPE_STATES = new Set([
 export function assertEuropeDrawn(rows, drawable, table, takeaway) {
   const all = placesLeftOut(rows, drawable, table);
   if (!all.length) return "";
-  // Only Europe's own states are owed to a claim about Europe: the window also draws Algeria, Armenia, Greenland…
-  const states = all.filter((p) => EUROPE_STATES.has(p.key));
-  const left = wholeEuropeClaim(takeaway) && states.length ? states : all;
+  // Only the region's own members are owed to a claim about it: a Europe window also draws Algeria, Armenia, Greenland…
+  // Any region regions.mjs defines is held the same way (sealed5-cc-latam-map, 12B, 2026-11-29: a typed region list
+  // left Chile, Bolivia and Uruguay grey under "the lowest share in Latin America and the Caribbean").
+  const scope = regionScopeIn(takeaway);
+  const region = wholeEuropeClaim(takeaway)
+    ? { name: "Europe", owes: (k) => EUROPE_STATES.has(k) }
+    : scope?.members && scope.name !== "European Union" && scope.name !== "Europe"
+      ? { name: scope.name, owes: (k) => scope.members.has(k) }
+      : null;
+  const owed = region ? all.filter((p) => region.owes(p.key)) : [];
+  const left = owed.length ? owed : all;
   const names = `${left.slice(0, 8).map((p) => p.name).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}`;
   const year = left[0].year ?? null;
-  if (wholeEuropeClaim(takeaway) && states.length)
-    throw new Error(`rows leave out ${names}, European states data.json reports${year === null ? "" : ` for ${year}`}: the takeaway is about Europe, so add every one of them to rows — their codes: ${left.map((p) => JSON.stringify(p.key)).join(", ")}`);
+  if (owed.length)
+    throw new Error(`rows leave out ${names}, ${region.name === "Europe" ? "European states" : `places in ${region.name}`} data.json reports${year === null ? "" : ` for ${year}`}: the takeaway is about ${region.name}, so add every one of them to rows — their codes: ${left.map((p) => JSON.stringify(p.key)).join(", ")}`);
   return `NOTE — rows leave out ${names}, which data.json reports and the map draws: they are drawn as land outside the story`;
 }
 
