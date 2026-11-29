@@ -3008,3 +3008,18 @@ takeaway is the rise to 2024. The duplicated label is a kit question (an annotat
 check on non-sealed data after the batch.
 
 Qwen tally so far: delivered 1/3, faithful 1/3.
+
+## Sealed4 2026-11-29 — Qwen story 4 (el-bangladesh-nigeria)
+
+Delivered and faithful, 3369 s, 127 turns, 5 refusals. The storyboard took 2302 s: two stops for "no new record in 12
+model turns" and one 20-minute cap before gate 2 closed. Craft on the static line gesture kit first stopped on the
+same failure three times — every render found no beat.mjs, because Qwen never wrote one — then a second session
+wrote it and rendered. Bangladesh 32.0 % to 99.5 % and Nigeria 43.2 % to 62.5 % (2000–2024), in French as the
+storyboard asks: every figure matches data.json, and the alt names each country with its own figures (the 12B
+swapped them on this story). No gestures were given.
+
+The source line ends "données de 2026". That is the source's edition (effectiveDate 2026, from the credit "(2026)";
+the other stories record 2026-07-27), not the data year (2000–2024). Both students carry the same date here; whether
+the kit should print an edition as "données de" is a wording question for after the batch, not a wrong figure.
+
+Qwen tally so far: delivered 2/4, faithful 2/4.
