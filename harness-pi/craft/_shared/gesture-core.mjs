@@ -375,6 +375,25 @@ export function strictly(fn) {
 
 // A render validates its gestures once per format step: each applied repair is printed once per process.
 const noted = new Set();
+/**
+ * Where a mark's name stands in a text: the first time it is written whole, and not as part of a longer mark's name.
+ * "Sudan" is not written in "South Sudan: 5.4%" (a world electricity map, 12B, 2026-11-29: South Sudan's 5.4 was
+ * read as Sudan's, and the model was told to print Sudan's 66.0 after South Sudan).
+ */
+function nameAt(text, name, names) {
+  const longer = names.filter((o) => o !== name && o.includes(name));
+  const letter = /[\p{L}\p{N}]/u;
+  for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
+    if (letter.test(text[i - 1] ?? "") || letter.test(text[i + name.length] ?? "")) continue;
+    const inside = longer.some((o) => {
+      for (let at = o.indexOf(name); at >= 0; at = o.indexOf(name, at + 1)) if (text.startsWith(o, i - at)) return true;
+      return false;
+    });
+    if (!inside) return i;
+  }
+  return -1;
+}
+
 export function validateGestures(input) {
   let gestures = input.gestures;
   // A refusal after a safe fix names indices of the fixed list: its fix carries the applied ones first, so a kit's
@@ -1171,7 +1190,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         const labelOf = (m) => String(m).split(" · ")[0];
         const labels = marks.map(labelOf);
         const at = marks
-          .map((m, k) => ({ m, k, i: labels.filter((l) => l === labels[k]).length === 1 ? read.indexOf(labels[k]) : -1 }))
+          .map((m, k) => ({ m, k, i: labels.filter((l) => l === labels[k]).length === 1 ? nameAt(read, labels[k], labels) : -1 }))
           .filter((x) => x.i >= 0)
           .sort((a, b) => a.i - b.i);
         const figuresOf = (m) => [valueOf.get(m), ...(claim.facts?.[m] ?? [])].filter(Number.isFinite);
