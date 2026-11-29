@@ -114,7 +114,8 @@ export function choroplethPlan({ tints, classFills, missingFill, border, shares,
     degreesPerPixel: 1,
     layers: [
       ...classLayers,
-      {
+      // Only when some country has no reading: a match over no codes is a layer MapLibre rejects.
+      ...(missing.length ? [{
         id: "missing",
         type: "fill",
         beneath: "water",
@@ -125,7 +126,7 @@ export function choroplethPlan({ tints, classFills, missingFill, border, shares,
         // (owner, 2026-09-15: « on l'affiche qu'après, sinon ça fait bizarre »), and the filter leaves it.
         paint: { "fill-color": missingFill, "fill-opacity": 0 },
         bindings: { "fill-opacity": clamp(["*", { $state: "classes" }, classFills.length]) },
-      },
+      }] : []),
       {
         id: "borders",
         type: "line",

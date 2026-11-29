@@ -1,7 +1,7 @@
 # Choropleth (scrolly) — what you write
 
 The page is already designed: it comes from the worked example `proof/scrolly-choropleth-europe-lowcarbon`
-and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of Europe — every country
+and the story's PALETTE.md and DIRECTION.md. It is a LIVE, flat MapTiler map of the study set's countries — every country
 a fill over MapTiler's own country tiles — that stays fixed while six cards of prose travel up over
 it; the reader's scroll moves the camera and every colour continuously from one card's state to the
 next. Under the live map lies one frozen picture per card, baked from the same map, which is what a
@@ -30,10 +30,10 @@ in a real browser and prints `look at: <png>` (card 1), with one PNG per card in
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera holds Europe from 25° W to 42° E and 34° N to 68° N, and the shapes are
-64 countries keyed by ISO 3166 alpha-3 (`FRA`, `DEU`, `GBR`…). A country outside them cannot be
-drawn; Kosovo and Northern Cyprus have no code. Russia and Turkey are drawn only in part. If the story
-is not about European countries, this kit cannot draw it — say so.
+**The camera follows the rows.** It holds Europe from 25° W to 42° E and 34° N to 68° N when every
+country of `rows` fits in it, and otherwise a box on the rows' own countries (Africa, Asia, the world).
+Countries are keyed by ISO 3166 alpha-3 (`FRA`, `NGA`, `BRA`…); a row the map has no shape for (the
+World aggregate, a territory) is left out and named. Kosovo and Northern Cyprus have no code.
 
 ## The reading `r`
 
@@ -70,7 +70,7 @@ Every word function receives `r`, computed by the render from your `rows` and `b
 | `missingLabel` | The key's word for a country with no value ("no data"). |
 | `format(v)` | How a value or a class limit is printed ("94 %"), in the story's language. The names on card 5 print `name · format(value)`. |
 | `counter(r)` | The header count shown from card 3: a short phrase holding `{n}` once, which the page counts up to `r.topCount` ("{n} countries above 94 %"). |
-| `seas` | Optional sea names in the story's language: `{ northSea, mediterranean, baltic }`. Leave out what you do not want named. |
+| `seas` | Optional sea names in the story's language: `{ northSea, mediterranean, baltic }` — Europe's camera only; under another camera they are left out. Leave out what you do not want named. |
 | `cards` | `{ countries(r), classes(r), floor(r), named(r), subject(r) }` — the prose of cards 1 to 5, each a sentence (or an array of paragraphs). Card 1 must state `r.count`; card 2 `format(r.lowestBreak)` and `format(r.floor)`; card 3 `format(r.floor)`; card 4 every name of `r.named`; card 5 `r.subject.name` and `r.neighbourCount`. |
 | `title` | The headline: the journalist's takeaway from STORYBOARD.md, copied word for word as a literal string (the render checks it). It may be an array — the takeaway first, then shorter forms for a phone. |
 | `limits` | Card 6, a string: what the map counts and leaves out — the limits the journalist named, the countries with no value, the countries drawn only in part. |

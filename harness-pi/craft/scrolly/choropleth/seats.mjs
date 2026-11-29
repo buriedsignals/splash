@@ -17,8 +17,18 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { cameraOnCountries } from "./geo-frame.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BOUNDS = [[-25, 34], [42, 68]];
+/** The worked example's camera: Europe. A study set outside it gets a camera on its own countries. */
+export const EUROPE_BOUNDS = [[-25, 34], [42, 68]];
+
+/**
+ * The whole-map camera for a study set: the worked example's when every country's main parts fit in it, else a box on
+ * the countries themselves (cameraOnCountries, the flow kits' rule). sealed4 Qwen story 2 (2026-11-29) refused Angola
+ * because this camera held Europe only.
+ */
+export const cameraBounds = (geo, isos) => cameraOnCountries(geo.features, isos, EUROPE_BOUNDS);
 const FRAME = { width: 1000, height: 760 };
 
 const RAD = Math.PI / 180;
@@ -38,9 +48,9 @@ function frameCorners([[west, south], [east, north]], { width, height }) {
   return { west: lonOf(cx - halfX), east: lonOf(cx + halfX), north: latOf(cy - halfY), south: latOf(cy + halfY) };
 }
 
-export async function computeSeats({ geo, study }) {
+export async function computeSeats({ geo, study, bounds = EUROPE_BOUNDS }) {
   const { width, height } = FRAME;
-  const corners = frameCorners(BOUNDS, FRAME);
+  const corners = frameCorners(bounds, FRAME);
   const yN = mercY(corners.north);
   const yS = mercY(corners.south);
   const project = ([lon, lat]) => [((lon - corners.west) / (corners.east - corners.west)) * width, ((mercY(lat) - yN) / (yS - yN)) * height];

@@ -36,7 +36,7 @@ import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, validateScrollyPlan, zoomShiftFor } from "#shared/map-beat/scrolly.mjs";
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { choroplethPlan, ISO, LAYER, LEVEL } from "./plan.mjs";
-import { computeSeats } from "./seats.mjs";
+import { cameraBounds, computeSeats, EUROPE_BOUNDS } from "./seats.mjs";
 import { keepDrawnRows } from "./world-codes.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -56,8 +56,7 @@ const BASE_STATES = [
   { classes: 1, filter: 0, top: 0, zoom: 1, odd: 1 },
   { classes: 1, filter: 0, top: 1, zoom: 0, odd: 1 },
 ];
-/** The static plate's own bake bounds and camera aspect: the whole-map camera holds Europe. */
-const BOUNDS = [[-25, 34], [42, 68]];
+/** The camera aspect; the whole-map bounds are the study set's (cameraBounds: Europe's when it fits). */
 const FRAME = { width: 1000, height: 760 };
 /** The close-up comes this many zoom levels in, centred on the subject (the worked example's). */
 const CLOSE_UP = 2.3;
@@ -112,12 +111,9 @@ await refusing(HERE, async () => {
 
   // Every study country needs its seat, where its name sits on the live map; the search is the
   // worked example's, on the kit's frozen shapes. A country whose rings lie outside the camera refuses.
-  let seats;
-  try {
-    seats = await computeSeats({ geo, study: new Set(beat.rows.map((r) => r.iso)) });
-  } catch (error) {
-    throw new Error(`${error.message}: the camera holds Europe from 25° W to 42° E and 34° N to 68° N; this kit cannot place a country outside it`);
-  }
+  const BOUNDS = cameraBounds(geo, beat.rows.map((r) => r.iso));
+  if (BOUNDS !== EUROPE_BOUNDS) console.log(`the whole-map camera holds the study set, ${BOUNDS[0][0]}° to ${BOUNDS[1][0]}° E and ${BOUNDS[0][1]}° to ${BOUNDS[1][1]}° N`);
+  const seats = await computeSeats({ geo, study: new Set(beat.rows.map((r) => r.iso)), bounds: BOUNDS });
   const seatOf = (iso) => {
     if (!seats[iso]) throw new Error(`check(): ${iso} is not a row of the study set, so it has no seat`);
     return seats[iso];
@@ -237,7 +233,10 @@ await refusing(HERE, async () => {
   const source = plain(beat.source);
   const unit = plain(beat.unit);
   const missingLabel = plain(beat.missingLabel);
-  const seas = Object.entries(beat.seas ?? {}).map(([k, text]) => {
+  // The seas' seats are Europe's: under another camera they are left out, named, rather than drawn off the map.
+  const offCamera = BOUNDS !== EUROPE_BOUNDS ? Object.keys(beat.seas ?? {}) : [];
+  if (offCamera.length) console.log(`NOTE — seas left out (${offCamera.join(", ")}): their seats are Europe's, and this camera holds the study set`);
+  const seas = Object.entries(offCamera.length ? {} : (beat.seas ?? {})).map(([k, text]) => {
     if (!SEA_SEATS[k]) throw new Error(`seas.${k}: the seas this map can name are ${Object.keys(SEA_SEATS).join(", ")}`);
     return { text: plain([text].flat()[0]), seat: SEA_SEATS[k] };
   });
