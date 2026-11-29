@@ -3095,3 +3095,40 @@ Defects to reproduce on non-sealed data, then fix test-first with mutation check
 7. An annotate note equal to its value label is printed twice (Qwen, story 3).
 8. A publication year in the credit becomes `effectiveDate` and prints as "données de 2026" (both, story 4).
 9. The world map runs past the 60-minute cap on both students (story 1): profile where the time goes.
+
+## Sealed4 2026-11-29 — the nine defects, fixed
+
+Each fix was reproduced on non-sealed data, written test-first, and mutation-checked: removing the fix fails a test.
+
+| # | Defect | Commit |
+|---|---|---|
+| 1 | Figure printed after a place when data.json holds it for another place | bbdc64534 |
+| 2, 3 | Web bar detail: share of summed rates; accent and rank from different row sets | 7803ec3cb |
+| 4 | Europe takeaway drawn on a world map | 0cc3dbaa6 |
+| 5 | Scrolly per-type choropleth framed on Europe only | baa115148 |
+| 6 | Phone idle-frame motion fails the web choropleth check | c11845916 |
+| 7 | Note equal to its value label printed twice (video, scrolly) | 099f208e0 |
+| 8 | Publication year read as the as-of date, in every story language | 3fab4f147 |
+| 9a | Map beat with one row per place and year refused; the student never wrote the filter | 55df5e142 |
+| 9b | Fallback onto a Europe-only per-type kit for a world map | 78c23b68e |
+
+Defect 9, where the world map's 60 minutes went (Qwen run, profiled from the session logs and Osaurus's activity log):
+
+- About 15 minutes: the gesture choropleth refused the per-year rows ("AFG is drawn twice"), and the student never
+  wrote the year filter. The kit now keeps the takeaway's year, or the latest year. Replaying the run's own beat on
+  the fixed kit gets past that refusal and stops at the next one, a wrong figure in the alt. That refusal names its fix.
+- About 15 minutes: the fallback to web/choropleth, whose camera holds Europe only. It is now skipped, with a log
+  line saying why, when most of the beat's countries lie outside Europe.
+- The rest: slow turns. The harness's requests are append-only, byte for byte (replayed through `convertMessages`
+  and diffed against the logged request bodies). Osaurus, however, keeps no prefix cache for Qwen3.5-9B past about
+  10k tokens. A 9,267-token prefix is stored. At 10,985 tokens the entry is not stored, and the previous entry is
+  evicted. Above that, an exact repeat of a request reuses only the 2,524-token system block. Gemma 12B stores
+  12,955 tokens. A Qwen turn at 15–25k tokens of context takes 50–150 s. Switching from Qwen to Gemma and back loses
+  nothing: 6,090 of 6,090 tokens were restored from disk.
+  This is a server limit, not a harness limit. Cause not verified: likely the hybrid (SSM) model combined with
+  Osaurus's long-prompt settings. The Osaurus config was left unchanged.
+- Kept as is: on Qwen runs, the scripted journalist's classifier stays on the 12B. Each question swaps the loaded
+  model, about 5 s, or about a minute per run. The cache survives the swap, and one classifier keeps both students
+  judged by the same journalist.
+
+Next: re-measure on seeded runs, one at a time.
