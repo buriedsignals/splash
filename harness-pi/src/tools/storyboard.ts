@@ -308,17 +308,29 @@ const LOCAL_MENU = (format = "static", medium = "chart") =>
     .map((r: { type: string; purpose: string }) => `${r.type} (${r.purpose})`)
     .join("; ");
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** Every month name, long and short, in the stories' languages, to its number: "juillet", "févr", "März", "julio". */
+const MONTHS = new Map<string, number>(
+  ["en", "fr", "de", "es", "it", "pt", "nl"].flatMap((lang) =>
+    Array.from({ length: 12 }, (_, i) =>
+      (["long", "short"] as const).map((month) => [
+        new Date(Date.UTC(2026, i, 15)).toLocaleString(lang, { month, timeZone: "UTC" }).toLowerCase().replace(/\.$/, ""),
+        i + 1,
+      ] as [string, number]),
+    ).flat(),
+  ).concat([["sept", 9]]),
+);
 
-/** Every date written in `text` as ISO: 2026-08-21, 7 July 2026, July 7, 2026. */
+/** Every date written in `text` as ISO: 2026-08-21, 7 July 2026, July 7, 2026, 1er août 2025, 4. März 2026, 27 de julio de
+ *  2026. sealed4-el-bangladesh-nigeria (both students, 2026-11-29): English months only, so "mis à jour le 27 juillet
+ *  2026" was no day, and the credit's compilation year "(2026)" became the as-of, printed "données de 2026". */
 export function isoDates(text: string): string[] {
   const out: string[] = [];
   const pad = (n: number) => String(n).padStart(2, "0");
   for (const m of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) out.push(`${m[1]}-${m[2]}-${m[3]}`);
-  const month = (name: string) => MONTHS.findIndex((x) => x.startsWith(name.toLowerCase().slice(0, 3))) + 1;
-  for (const m of text.matchAll(/\b(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})\b/g))
+  const month = (name: string) => MONTHS.get(name.toLowerCase()) ?? 0;
+  for (const m of text.matchAll(/(?<![\p{L}\d])(\d{1,2})(?:er|\.)?\s+(?:de\s+)?(\p{L}{3,})\.?\s+(?:de\s+)?(\d{4})(?!\d)/gu))
     if (month(m[2]) > 0) out.push(`${m[3]}-${pad(month(m[2]))}-${pad(Number(m[1]))}`);
-  for (const m of text.matchAll(/\b([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})\b/g))
+  for (const m of text.matchAll(/(?<![\p{L}\d])(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)/gu))
     if (month(m[1]) > 0) out.push(`${m[3]}-${pad(month(m[1]))}-${pad(Number(m[2]))}`);
   return out;
 }

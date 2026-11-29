@@ -1660,6 +1660,15 @@ describe("the as-of date the credit answer carries", () => {
     expect(String(meta().effectiveDate)).toBe("2025");
   });
 
+  // sealed4-el-bangladesh-nigeria (both students, 2026-11-29): a French credit wrote its compilation year "(2026)" and
+  // "mis à jour le 27 juillet 2026"; only English months were read, so the year became the as-of: "données de 2026".
+  it("should record the day a credit answer wrote in French over the year it cites", async () => {
+    dialogue.lastProposal = CREDIT_Q;
+    dialogue.lastJournalist = "Office fédéral de la statistique, relevé annuel (2025) ; mis à jour le 3 février 2026.";
+    await call(storyboardTools(bases, dialogue).recordHand, { field: "credit", value: dialogue.lastJournalist });
+    expect(String(meta().effectiveDate)).toBe("2026-02-03");
+  });
+
   it("should leave the as-of date open when the credit answer wrote two dates", async () => {
     dialogue.lastProposal = CREDIT_Q;
     dialogue.lastJournalist = "Destatis, published 2 June 2026, revised 7 July 2026.";
