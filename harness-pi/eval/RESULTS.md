@@ -2985,3 +2985,16 @@ gesture's rectangle, so no click could be measured. Whether that idle motion is 
 reproduced on non-sealed data after the batch.
 
 Qwen tally so far: delivered 0/1.
+
+## Sealed4 2026-11-29 — Qwen story 2 (el-africa-map)
+
+Not delivered (0/1), 3603 s (run cap), 93 turns, 3 refusals. The storyboard hit its 20-minute cap once at the subjects
+gate, then closed on the next pass (1543 s in all). Craft on the scrolly choropleth spent the rest:
+- gesture kit: the beat wrote its notes and unit in French ("part de la population avec accès à l'électricité") over
+  an English storyboard; the language guard refused it, the repair loop did not clear it, and the kit fell back;
+- per-type scrolly choropleth: refused Angola because the kit's camera holds Europe only (25° W–42° E, 34°–68° N).
+  This is a kit coverage gap, not a model error: any African data reproduces it. The web per-type kit had the same
+  gap and was widened after 12B story 1; the scrolly one was not. To fix after the batch;
+- the restored gesture beat still carried the French text when the cap fell.
+
+Qwen tally so far: delivered 0/2.
