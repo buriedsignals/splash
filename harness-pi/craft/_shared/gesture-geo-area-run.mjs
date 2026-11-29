@@ -10,7 +10,8 @@ import { createGeo } from "./gesture-family-geo.mjs";
 import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
-import { rowsOnMap } from "./world-codes.mjs";
+import { WORLD_ISO3, rowsOnMap } from "./world-codes.mjs";
+import { regionScopeIn } from "./regions.mjs";
 import { withRegions } from "./admin1.mjs";
 import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
@@ -109,6 +110,20 @@ export function wholeEuropeClaim(text) {
   return /europ/i.test(t);
 }
 
+/**
+ * Rows under a takeaway scoped to one region ("the most in Europe", "en Afrique") are that region's places: the window
+ * is read from the rows, and a beat passing every country of the year drew the whole world under a Europe takeaway
+ * (sealed4-mo-europe-map, Qwen3.5-9B, 2026-11-29). Membership is the claim check's own (regions.mjs, UN M49); a union
+ * inside a region keeps its context, and a row that is no country code (an aggregate) is left to the map's own rule.
+ */
+export function rowsInRegion(rows, takeaway) {
+  const region = regionScopeIn(takeaway);
+  if (!region?.members || region.name === "European Union") return { kept: rows, outside: [], region: null };
+  const outside = rows.filter((r) => WORLD_ISO3.has(String(r.key)) && !region.members.has(String(r.key)));
+  if (!outside.length || !rows.some((r) => region.members.has(String(r.key)))) return { kept: rows, outside: [], region: null };
+  return { kept: rows.filter((r) => !outside.includes(r)), outside, region: region.name };
+}
+
 // The sovereign states of the UN M49 region Europe, plus Kosovo: the places a claim about "Europe" is about.
 export const EUROPE_STATES = new Set([
   "ALB", "AND", "AUT", "BLR", "BEL", "BIH", "BGR", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN",
@@ -174,6 +189,12 @@ export async function readGeoBeat(here, variant) {
     if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { key, name, value } per place (see CONTRACT.md)");
     rows = beat.rows.map((r) => ({ key: String(r.key ?? r.iso ?? r.code ?? ""), name: String(r.name ?? r.key), value: r.value === null || r.value === undefined || r.value === "" ? null : Number(r.value) }));
     held = new Set(rows.filter((r) => r.value !== null).map((r) => r.key)).size;
+    const scoped = rowsInRegion(rows, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
+    if (scoped.region) {
+      rows = scoped.kept;
+      leftOut = scoped.outside;
+      console.log(`left out ${scoped.outside.length} rows outside ${scoped.region}, the region the takeaway is about: ${scoped.outside.slice(0, 12).map((r) => r.name).join(", ")}${scoped.outside.length > 12 ? "…" : ""}`);
+    }
     // sealed2-fr-europe-lowest (12B, 2026-11-24): a beat that passes every country of data.json is told nothing wrong
     // about the ones the map holds; the others are drawn nowhere and named in the render's output.
     // A grid the beat does not give is generated over the world shapes for its own rows (an African tile map has no
@@ -183,7 +204,7 @@ export async function readGeoBeat(here, variant) {
     const { kept, outside } = rowsOnMap(rows, drawable);
     if (outside.length && kept.length) {
       rows = kept;
-      leftOut = outside;
+      leftOut = [...leftOut, ...outside];
       console.log(`left out ${outside.length} rows the map does not hold (it draws ${drawable.size} places in its window): ${outside.slice(0, 12).map((r) => r.name).join(", ")}${outside.length > 12 ? "…" : ""}`);
     }
     const dataPath = join(here, "data.json");
