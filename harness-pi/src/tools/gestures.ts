@@ -116,9 +116,10 @@ console.log(JSON.stringify([...out]));`;
   }
 }
 
-function closest(name: string, names: string[], n = 3): string[] {
+/** 0 when one name holds the other, else the edit distance over the longer length (folded). */
+function nameDistance(name: string, b: string): number {
   const a = fold(name);
-  const score = (b: string) => {
+  {
     const f = fold(b);
     if (f.includes(a) || a.includes(f)) return 0;
     const m: number[] = Array.from({ length: f.length + 1 }, (_, j) => j);
@@ -136,8 +137,11 @@ function closest(name: string, names: string[], n = 3): string[] {
       }
     }
     return m[f.length] / Math.max(a.length, f.length, 1);
-  };
-  return [...names].sort((x, y) => score(x) - score(y)).slice(0, n);
+  }
+}
+
+function closest(name: string, names: string[], n = 3): string[] {
+  return [...names].sort((x, y) => nameDistance(name, x) - nameDistance(name, y)).slice(0, n);
 }
 
 /** The names as a write's result lists them. */
@@ -164,6 +168,11 @@ export interface GestureToolOptions {
 // A mark the model gives as the row it meant ({ name: "Brunei" }, { series, t, value }) is that row's name:
 // read back before Pi validates the arguments, which would otherwise refuse the whole list.
 function markName(m: unknown): unknown {
+  // A set written as one string ('{"KHM","TLS"}', '["KHM"]'): its quoted names (sealed5-cc-asia-map, 12B, 2026-11-29).
+  if (typeof m === "string" && /^\s*[[{]\s*"[^"]*"(\s*,\s*"[^"]*")*\s*[\]}]\s*$/.test(m)) {
+    const parts = [...m.matchAll(/"([^"]*)"/g)].map((x) => x[1]);
+    return parts.length === 1 ? parts[0] : parts;
+  }
   if (m === null || typeof m !== "object" || Array.isArray(m)) return m;
   const r = m as Record<string, unknown>;
   for (const k of ["name", "mark", "key", "label", "id", "entity", "category"])
@@ -178,8 +187,8 @@ export function prepareGestureArguments(args: unknown): unknown {
   if (!Array.isArray(list)) return args;
   let changed = false;
   const names = (v: unknown) => {
-    const out = Array.isArray(v) ? v.map(markName) : markName(v);
-    if (Array.isArray(v) ? (out as unknown[]).some((x, i) => x !== v[i]) : out !== v) changed = true;
+    const out = Array.isArray(v) ? v.flatMap((x) => markName(x)) : markName(v);
+    if (Array.isArray(v) ? (out as unknown[]).length !== v.length || (out as unknown[]).some((x, i) => x !== v[i]) : out !== v) changed = true;
     return out;
   };
   const gestures = list.map((g) => {
@@ -303,6 +312,14 @@ export function gestureTools(
         const knownName = (m: string) => known.has(fold(m)) || (m.includes(SEP.trim()) && m.split(SEP.trim()).every((p) => known.has(fold(p))));
         const unknown = named.find(([, m]) => known.size > 0 && !knownName(String(m)));
         if (!unknown) return true;
+        // No drawn name is near it (a code the data has no row for: "PRK" offered "ARG", "ARM", "BRB"): a refusal has
+        // no value that works to offer, and a 12B re-read data.json until the craft stopped (sealed5-cc-asia-map,
+        // 2026-11-29). It is dropped at once; a near miss ("Polska") is still refused with the drawn name.
+        const near = closest(String(unknown[1]), names, 1)[0];
+        if (near === undefined || nameDistance(String(unknown[1]), near) > 0.5) {
+          dropped.push(`gestures[${i}] (${g.do} on "${unknown[1]}": "${unknown[1]}" is not a name the beat draws, nor close to one)`);
+          return false;
+        }
         const key = `${i}:${g.do}`;
         if (refusedOnce.has(key)) {
           dropped.push(`gestures[${i}] (${g.do} on "${unknown[1]}", refused twice for a name the beat does not draw)`);
@@ -322,7 +339,7 @@ export function gestureTools(
         throw new Error(`a video takes exactly three gestures — reveal, the subject, a conclusion — and this list has ${kept.length}`);
       if (!kept.length)
         throw new Error(
-          `every gesture named marks the beat does not draw; the names it draws: ${listNames(names)}`,
+          `every gesture named marks the beat does not draw${dropped.length ? ` (${dropped.join(", ")})` : ""}; ${empty.length ? `${emptyNote(empty)} ` : ""}the names it draws: ${listNames(names)}`,
         );
       // The same list again changes nothing: a 12B recorded one list twenty times and never rendered.
       const signature = JSON.stringify(kept);
