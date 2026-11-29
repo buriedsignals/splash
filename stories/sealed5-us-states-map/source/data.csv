@@ -1,0 +1,6019 @@
+entity,code,month,unemployment_rate
+Alabama,US-AL,2017-01,5.4
+Alabama,US-AL,2017-02,5.2
+Alabama,US-AL,2017-03,5.0
+Alabama,US-AL,2017-04,4.8
+Alabama,US-AL,2017-05,4.6
+Alabama,US-AL,2017-06,4.5
+Alabama,US-AL,2017-07,4.3
+Alabama,US-AL,2017-08,4.2
+Alabama,US-AL,2017-09,4.1
+Alabama,US-AL,2017-10,4.0
+Alabama,US-AL,2017-11,4.0
+Alabama,US-AL,2017-12,4.0
+Alabama,US-AL,2018-01,4.0
+Alabama,US-AL,2018-02,4.0
+Alabama,US-AL,2018-03,4.0
+Alabama,US-AL,2018-04,4.0
+Alabama,US-AL,2018-05,4.0
+Alabama,US-AL,2018-06,4.0
+Alabama,US-AL,2018-07,3.9
+Alabama,US-AL,2018-08,3.9
+Alabama,US-AL,2018-09,3.9
+Alabama,US-AL,2018-10,3.8
+Alabama,US-AL,2018-11,3.8
+Alabama,US-AL,2018-12,3.8
+Alabama,US-AL,2019-01,3.7
+Alabama,US-AL,2019-02,3.6
+Alabama,US-AL,2019-03,3.4
+Alabama,US-AL,2019-04,3.3
+Alabama,US-AL,2019-05,3.2
+Alabama,US-AL,2019-06,3.0
+Alabama,US-AL,2019-07,3.0
+Alabama,US-AL,2019-08,3.0
+Alabama,US-AL,2019-09,3.0
+Alabama,US-AL,2019-10,3.0
+Alabama,US-AL,2019-11,3.0
+Alabama,US-AL,2019-12,3.1
+Alabama,US-AL,2020-01,3.2
+Alabama,US-AL,2020-02,3.3
+Alabama,US-AL,2020-03,3.4
+Alabama,US-AL,2020-04,13.8
+Alabama,US-AL,2020-05,10.4
+Alabama,US-AL,2020-06,8.6
+Alabama,US-AL,2020-07,7.5
+Alabama,US-AL,2020-08,6.3
+Alabama,US-AL,2020-09,5.9
+Alabama,US-AL,2020-10,5.2
+Alabama,US-AL,2020-11,4.8
+Alabama,US-AL,2020-12,4.5
+Alabama,US-AL,2021-01,4.2
+Alabama,US-AL,2021-02,3.9
+Alabama,US-AL,2021-03,3.8
+Alabama,US-AL,2021-04,3.7
+Alabama,US-AL,2021-05,3.6
+Alabama,US-AL,2021-06,3.5
+Alabama,US-AL,2021-07,3.4
+Alabama,US-AL,2021-08,3.2
+Alabama,US-AL,2021-09,3.0
+Alabama,US-AL,2021-10,2.9
+Alabama,US-AL,2021-11,2.8
+Alabama,US-AL,2021-12,2.7
+Alabama,US-AL,2022-01,2.6
+Alabama,US-AL,2022-02,2.6
+Alabama,US-AL,2022-03,2.6
+Alabama,US-AL,2022-04,2.6
+Alabama,US-AL,2022-05,2.6
+Alabama,US-AL,2022-06,2.6
+Alabama,US-AL,2022-07,2.6
+Alabama,US-AL,2022-08,2.6
+Alabama,US-AL,2022-09,2.5
+Alabama,US-AL,2022-10,2.5
+Alabama,US-AL,2022-11,2.4
+Alabama,US-AL,2022-12,2.3
+Alabama,US-AL,2023-01,2.3
+Alabama,US-AL,2023-02,2.3
+Alabama,US-AL,2023-03,2.3
+Alabama,US-AL,2023-04,2.3
+Alabama,US-AL,2023-05,2.3
+Alabama,US-AL,2023-06,2.4
+Alabama,US-AL,2023-07,2.4
+Alabama,US-AL,2023-08,2.5
+Alabama,US-AL,2023-09,2.6
+Alabama,US-AL,2023-10,2.7
+Alabama,US-AL,2023-11,2.8
+Alabama,US-AL,2023-12,2.8
+Alabama,US-AL,2024-01,2.9
+Alabama,US-AL,2024-02,2.9
+Alabama,US-AL,2024-03,2.9
+Alabama,US-AL,2024-04,2.9
+Alabama,US-AL,2024-05,2.9
+Alabama,US-AL,2024-06,2.9
+Alabama,US-AL,2024-07,3.0
+Alabama,US-AL,2024-08,3.0
+Alabama,US-AL,2024-09,3.1
+Alabama,US-AL,2024-10,3.1
+Alabama,US-AL,2024-11,3.1
+Alabama,US-AL,2024-12,3.1
+Alabama,US-AL,2025-01,3.1
+Alabama,US-AL,2025-02,3.0
+Alabama,US-AL,2025-03,3.0
+Alabama,US-AL,2025-04,2.9
+Alabama,US-AL,2025-05,2.9
+Alabama,US-AL,2025-06,2.9
+Alabama,US-AL,2025-07,2.8
+Alabama,US-AL,2025-08,2.8
+Alabama,US-AL,2025-09,2.8
+Alabama,US-AL,2025-10,
+Alabama,US-AL,2025-11,2.7
+Alabama,US-AL,2025-12,2.7
+Alabama,US-AL,2026-01,2.7
+Alabama,US-AL,2026-02,2.7
+Alabama,US-AL,2026-03,2.7
+Alabama,US-AL,2026-04,2.8
+Alabama,US-AL,2026-05,3.0
+Alabama,US-AL,2026-06,3.2
+Alabama,US-AL,2026-07,3.4
+Alabama,US-AL,2026-08,3.4
+Alabama,US-AL,2026-09,3.5
+Alabama,US-AL,2026-10,3.5
+Alaska,US-AK,2017-01,6.7
+Alaska,US-AK,2017-02,6.6
+Alaska,US-AK,2017-03,6.6
+Alaska,US-AK,2017-04,6.6
+Alaska,US-AK,2017-05,6.6
+Alaska,US-AK,2017-06,6.6
+Alaska,US-AK,2017-07,6.6
+Alaska,US-AK,2017-08,6.6
+Alaska,US-AK,2017-09,6.6
+Alaska,US-AK,2017-10,6.6
+Alaska,US-AK,2017-11,6.6
+Alaska,US-AK,2017-12,6.6
+Alaska,US-AK,2018-01,6.5
+Alaska,US-AK,2018-02,6.4
+Alaska,US-AK,2018-03,6.3
+Alaska,US-AK,2018-04,6.1
+Alaska,US-AK,2018-05,6.0
+Alaska,US-AK,2018-06,6.0
+Alaska,US-AK,2018-07,5.9
+Alaska,US-AK,2018-08,5.9
+Alaska,US-AK,2018-09,5.9
+Alaska,US-AK,2018-10,6.0
+Alaska,US-AK,2018-11,6.0
+Alaska,US-AK,2018-12,6.1
+Alaska,US-AK,2019-01,6.0
+Alaska,US-AK,2019-02,5.9
+Alaska,US-AK,2019-03,5.8
+Alaska,US-AK,2019-04,5.7
+Alaska,US-AK,2019-05,5.6
+Alaska,US-AK,2019-06,5.6
+Alaska,US-AK,2019-07,5.6
+Alaska,US-AK,2019-08,5.6
+Alaska,US-AK,2019-09,5.5
+Alaska,US-AK,2019-10,5.4
+Alaska,US-AK,2019-11,5.3
+Alaska,US-AK,2019-12,5.2
+Alaska,US-AK,2020-01,5.3
+Alaska,US-AK,2020-02,5.4
+Alaska,US-AK,2020-03,5.4
+Alaska,US-AK,2020-04,11.6
+Alaska,US-AK,2020-05,11.7
+Alaska,US-AK,2020-06,11.2
+Alaska,US-AK,2020-07,11.1
+Alaska,US-AK,2020-08,8.6
+Alaska,US-AK,2020-09,7.8
+Alaska,US-AK,2020-10,7.2
+Alaska,US-AK,2020-11,7.0
+Alaska,US-AK,2020-12,7.1
+Alaska,US-AK,2021-01,6.9
+Alaska,US-AK,2021-02,6.9
+Alaska,US-AK,2021-03,7.0
+Alaska,US-AK,2021-04,7.0
+Alaska,US-AK,2021-05,6.8
+Alaska,US-AK,2021-06,6.8
+Alaska,US-AK,2021-07,6.5
+Alaska,US-AK,2021-08,6.3
+Alaska,US-AK,2021-09,6.0
+Alaska,US-AK,2021-10,5.8
+Alaska,US-AK,2021-11,5.5
+Alaska,US-AK,2021-12,5.4
+Alaska,US-AK,2022-01,5.3
+Alaska,US-AK,2022-02,5.0
+Alaska,US-AK,2022-03,4.7
+Alaska,US-AK,2022-04,4.5
+Alaska,US-AK,2022-05,4.4
+Alaska,US-AK,2022-06,4.2
+Alaska,US-AK,2022-07,4.1
+Alaska,US-AK,2022-08,3.9
+Alaska,US-AK,2022-09,4.0
+Alaska,US-AK,2022-10,4.1
+Alaska,US-AK,2022-11,4.1
+Alaska,US-AK,2022-12,4.1
+Alaska,US-AK,2023-01,4.1
+Alaska,US-AK,2023-02,4.1
+Alaska,US-AK,2023-03,4.1
+Alaska,US-AK,2023-04,4.1
+Alaska,US-AK,2023-05,4.1
+Alaska,US-AK,2023-06,4.2
+Alaska,US-AK,2023-07,4.2
+Alaska,US-AK,2023-08,4.3
+Alaska,US-AK,2023-09,4.4
+Alaska,US-AK,2023-10,4.4
+Alaska,US-AK,2023-11,4.5
+Alaska,US-AK,2023-12,4.5
+Alaska,US-AK,2024-01,4.5
+Alaska,US-AK,2024-02,4.5
+Alaska,US-AK,2024-03,4.5
+Alaska,US-AK,2024-04,4.5
+Alaska,US-AK,2024-05,4.5
+Alaska,US-AK,2024-06,4.5
+Alaska,US-AK,2024-07,4.6
+Alaska,US-AK,2024-08,4.6
+Alaska,US-AK,2024-09,4.6
+Alaska,US-AK,2024-10,4.6
+Alaska,US-AK,2024-11,4.6
+Alaska,US-AK,2024-12,4.5
+Alaska,US-AK,2025-01,4.5
+Alaska,US-AK,2025-02,4.6
+Alaska,US-AK,2025-03,4.6
+Alaska,US-AK,2025-04,4.6
+Alaska,US-AK,2025-05,4.6
+Alaska,US-AK,2025-06,4.6
+Alaska,US-AK,2025-07,4.6
+Alaska,US-AK,2025-08,4.6
+Alaska,US-AK,2025-09,4.7
+Alaska,US-AK,2025-10,
+Alaska,US-AK,2025-11,4.8
+Alaska,US-AK,2025-12,4.8
+Alaska,US-AK,2026-01,4.8
+Alaska,US-AK,2026-02,4.7
+Alaska,US-AK,2026-03,4.7
+Alaska,US-AK,2026-04,4.6
+Alaska,US-AK,2026-05,4.6
+Alaska,US-AK,2026-06,4.4
+Alaska,US-AK,2026-07,4.3
+Alaska,US-AK,2026-08,4.3
+Alaska,US-AK,2026-09,4.3
+Alaska,US-AK,2026-10,4.3
+Arizona,US-AZ,2017-01,5.2
+Arizona,US-AZ,2017-02,5.2
+Arizona,US-AZ,2017-03,5.1
+Arizona,US-AZ,2017-04,5.0
+Arizona,US-AZ,2017-05,5.0
+Arizona,US-AZ,2017-06,4.9
+Arizona,US-AZ,2017-07,4.9
+Arizona,US-AZ,2017-08,4.8
+Arizona,US-AZ,2017-09,4.8
+Arizona,US-AZ,2017-10,4.8
+Arizona,US-AZ,2017-11,4.9
+Arizona,US-AZ,2017-12,4.9
+Arizona,US-AZ,2018-01,4.9
+Arizona,US-AZ,2018-02,4.8
+Arizona,US-AZ,2018-03,4.8
+Arizona,US-AZ,2018-04,4.7
+Arizona,US-AZ,2018-05,4.7
+Arizona,US-AZ,2018-06,4.7
+Arizona,US-AZ,2018-07,4.7
+Arizona,US-AZ,2018-08,4.7
+Arizona,US-AZ,2018-09,4.8
+Arizona,US-AZ,2018-10,4.9
+Arizona,US-AZ,2018-11,5.0
+Arizona,US-AZ,2018-12,5.0
+Arizona,US-AZ,2019-01,5.0
+Arizona,US-AZ,2019-02,5.0
+Arizona,US-AZ,2019-03,4.9
+Arizona,US-AZ,2019-04,4.9
+Arizona,US-AZ,2019-05,4.8
+Arizona,US-AZ,2019-06,4.8
+Arizona,US-AZ,2019-07,4.8
+Arizona,US-AZ,2019-08,4.8
+Arizona,US-AZ,2019-09,4.7
+Arizona,US-AZ,2019-10,4.7
+Arizona,US-AZ,2019-11,4.7
+Arizona,US-AZ,2019-12,4.7
+Arizona,US-AZ,2020-01,4.8
+Arizona,US-AZ,2020-02,4.8
+Arizona,US-AZ,2020-03,4.9
+Arizona,US-AZ,2020-04,13.8
+Arizona,US-AZ,2020-05,11.2
+Arizona,US-AZ,2020-06,9.8
+Arizona,US-AZ,2020-07,9.0
+Arizona,US-AZ,2020-08,7.9
+Arizona,US-AZ,2020-09,7.5
+Arizona,US-AZ,2020-10,7.0
+Arizona,US-AZ,2020-11,6.7
+Arizona,US-AZ,2020-12,6.5
+Arizona,US-AZ,2021-01,6.3
+Arizona,US-AZ,2021-02,6.2
+Arizona,US-AZ,2021-03,6.0
+Arizona,US-AZ,2021-04,5.8
+Arizona,US-AZ,2021-05,5.6
+Arizona,US-AZ,2021-06,5.3
+Arizona,US-AZ,2021-07,4.9
+Arizona,US-AZ,2021-08,4.6
+Arizona,US-AZ,2021-09,4.2
+Arizona,US-AZ,2021-10,4.0
+Arizona,US-AZ,2021-11,3.8
+Arizona,US-AZ,2021-12,3.7
+Arizona,US-AZ,2022-01,3.6
+Arizona,US-AZ,2022-02,3.6
+Arizona,US-AZ,2022-03,3.7
+Arizona,US-AZ,2022-04,3.7
+Arizona,US-AZ,2022-05,3.7
+Arizona,US-AZ,2022-06,3.7
+Arizona,US-AZ,2022-07,3.8
+Arizona,US-AZ,2022-08,3.8
+Arizona,US-AZ,2022-09,3.8
+Arizona,US-AZ,2022-10,3.8
+Arizona,US-AZ,2022-11,3.8
+Arizona,US-AZ,2022-12,3.7
+Arizona,US-AZ,2023-01,3.7
+Arizona,US-AZ,2023-02,3.7
+Arizona,US-AZ,2023-03,3.6
+Arizona,US-AZ,2023-04,3.7
+Arizona,US-AZ,2023-05,3.7
+Arizona,US-AZ,2023-06,3.7
+Arizona,US-AZ,2023-07,3.7
+Arizona,US-AZ,2023-08,3.7
+Arizona,US-AZ,2023-09,3.8
+Arizona,US-AZ,2023-10,3.7
+Arizona,US-AZ,2023-11,3.7
+Arizona,US-AZ,2023-12,3.6
+Arizona,US-AZ,2024-01,3.5
+Arizona,US-AZ,2024-02,3.4
+Arizona,US-AZ,2024-03,3.4
+Arizona,US-AZ,2024-04,3.5
+Arizona,US-AZ,2024-05,3.5
+Arizona,US-AZ,2024-06,3.6
+Arizona,US-AZ,2024-07,3.7
+Arizona,US-AZ,2024-08,3.8
+Arizona,US-AZ,2024-09,3.9
+Arizona,US-AZ,2024-10,4.0
+Arizona,US-AZ,2024-11,4.0
+Arizona,US-AZ,2024-12,4.1
+Arizona,US-AZ,2025-01,4.2
+Arizona,US-AZ,2025-02,4.2
+Arizona,US-AZ,2025-03,4.2
+Arizona,US-AZ,2025-04,4.2
+Arizona,US-AZ,2025-05,4.3
+Arizona,US-AZ,2025-06,4.3
+Arizona,US-AZ,2025-07,4.3
+Arizona,US-AZ,2025-08,4.4
+Arizona,US-AZ,2025-09,4.4
+Arizona,US-AZ,2025-10,
+Arizona,US-AZ,2025-11,4.4
+Arizona,US-AZ,2025-12,4.4
+Arizona,US-AZ,2026-01,4.5
+Arizona,US-AZ,2026-02,4.6
+Arizona,US-AZ,2026-03,4.7
+Arizona,US-AZ,2026-04,4.7
+Arizona,US-AZ,2026-05,4.8
+Arizona,US-AZ,2026-06,4.9
+Arizona,US-AZ,2026-07,4.9
+Arizona,US-AZ,2026-08,4.9
+Arizona,US-AZ,2026-09,4.9
+Arizona,US-AZ,2026-10,4.9
+Arkansas,US-AR,2017-01,3.8
+Arkansas,US-AR,2017-02,3.7
+Arkansas,US-AR,2017-03,3.7
+Arkansas,US-AR,2017-04,3.7
+Arkansas,US-AR,2017-05,3.7
+Arkansas,US-AR,2017-06,3.7
+Arkansas,US-AR,2017-07,3.7
+Arkansas,US-AR,2017-08,3.7
+Arkansas,US-AR,2017-09,3.8
+Arkansas,US-AR,2017-10,3.8
+Arkansas,US-AR,2017-11,3.8
+Arkansas,US-AR,2017-12,3.8
+Arkansas,US-AR,2018-01,3.8
+Arkansas,US-AR,2018-02,3.8
+Arkansas,US-AR,2018-03,3.7
+Arkansas,US-AR,2018-04,3.7
+Arkansas,US-AR,2018-05,3.6
+Arkansas,US-AR,2018-06,3.6
+Arkansas,US-AR,2018-07,3.5
+Arkansas,US-AR,2018-08,3.5
+Arkansas,US-AR,2018-09,3.6
+Arkansas,US-AR,2018-10,3.6
+Arkansas,US-AR,2018-11,3.7
+Arkansas,US-AR,2018-12,3.7
+Arkansas,US-AR,2019-01,3.7
+Arkansas,US-AR,2019-02,3.6
+Arkansas,US-AR,2019-03,3.5
+Arkansas,US-AR,2019-04,3.4
+Arkansas,US-AR,2019-05,3.4
+Arkansas,US-AR,2019-06,3.4
+Arkansas,US-AR,2019-07,3.4
+Arkansas,US-AR,2019-08,3.5
+Arkansas,US-AR,2019-09,3.5
+Arkansas,US-AR,2019-10,3.5
+Arkansas,US-AR,2019-11,3.5
+Arkansas,US-AR,2019-12,3.5
+Arkansas,US-AR,2020-01,3.5
+Arkansas,US-AR,2020-02,3.6
+Arkansas,US-AR,2020-03,4.8
+Arkansas,US-AR,2020-04,10.1
+Arkansas,US-AR,2020-05,8.9
+Arkansas,US-AR,2020-06,7.9
+Arkansas,US-AR,2020-07,7.3
+Arkansas,US-AR,2020-08,6.4
+Arkansas,US-AR,2020-09,5.9
+Arkansas,US-AR,2020-10,5.4
+Arkansas,US-AR,2020-11,5.1
+Arkansas,US-AR,2020-12,5.0
+Arkansas,US-AR,2021-01,4.9
+Arkansas,US-AR,2021-02,4.8
+Arkansas,US-AR,2021-03,4.7
+Arkansas,US-AR,2021-04,4.6
+Arkansas,US-AR,2021-05,4.4
+Arkansas,US-AR,2021-06,4.2
+Arkansas,US-AR,2021-07,4.0
+Arkansas,US-AR,2021-08,3.7
+Arkansas,US-AR,2021-09,3.5
+Arkansas,US-AR,2021-10,3.3
+Arkansas,US-AR,2021-11,3.2
+Arkansas,US-AR,2021-12,3.2
+Arkansas,US-AR,2022-01,3.2
+Arkansas,US-AR,2022-02,3.2
+Arkansas,US-AR,2022-03,3.2
+Arkansas,US-AR,2022-04,3.2
+Arkansas,US-AR,2022-05,3.2
+Arkansas,US-AR,2022-06,3.2
+Arkansas,US-AR,2022-07,3.2
+Arkansas,US-AR,2022-08,3.2
+Arkansas,US-AR,2022-09,3.2
+Arkansas,US-AR,2022-10,3.2
+Arkansas,US-AR,2022-11,3.1
+Arkansas,US-AR,2022-12,3.0
+Arkansas,US-AR,2023-01,2.9
+Arkansas,US-AR,2023-02,2.9
+Arkansas,US-AR,2023-03,2.9
+Arkansas,US-AR,2023-04,2.9
+Arkansas,US-AR,2023-05,3.0
+Arkansas,US-AR,2023-06,3.0
+Arkansas,US-AR,2023-07,3.2
+Arkansas,US-AR,2023-08,3.3
+Arkansas,US-AR,2023-09,3.4
+Arkansas,US-AR,2023-10,3.4
+Arkansas,US-AR,2023-11,3.5
+Arkansas,US-AR,2023-12,3.5
+Arkansas,US-AR,2024-01,3.4
+Arkansas,US-AR,2024-02,3.4
+Arkansas,US-AR,2024-03,3.4
+Arkansas,US-AR,2024-04,3.4
+Arkansas,US-AR,2024-05,3.4
+Arkansas,US-AR,2024-06,3.4
+Arkansas,US-AR,2024-07,3.5
+Arkansas,US-AR,2024-08,3.5
+Arkansas,US-AR,2024-09,3.5
+Arkansas,US-AR,2024-10,3.6
+Arkansas,US-AR,2024-11,3.7
+Arkansas,US-AR,2024-12,3.7
+Arkansas,US-AR,2025-01,3.8
+Arkansas,US-AR,2025-02,3.8
+Arkansas,US-AR,2025-03,3.9
+Arkansas,US-AR,2025-04,3.9
+Arkansas,US-AR,2025-05,4.0
+Arkansas,US-AR,2025-06,4.0
+Arkansas,US-AR,2025-07,4.1
+Arkansas,US-AR,2025-08,4.2
+Arkansas,US-AR,2025-09,4.2
+Arkansas,US-AR,2025-10,
+Arkansas,US-AR,2025-11,4.3
+Arkansas,US-AR,2025-12,4.3
+Arkansas,US-AR,2026-01,4.4
+Arkansas,US-AR,2026-02,4.4
+Arkansas,US-AR,2026-03,4.3
+Arkansas,US-AR,2026-04,4.3
+Arkansas,US-AR,2026-05,4.2
+Arkansas,US-AR,2026-06,4.1
+Arkansas,US-AR,2026-07,4.0
+Arkansas,US-AR,2026-08,3.9
+Arkansas,US-AR,2026-09,3.9
+Arkansas,US-AR,2026-10,3.8
+California,US-CA,2017-01,5.3
+California,US-CA,2017-02,5.1
+California,US-CA,2017-03,5.0
+California,US-CA,2017-04,5.0
+California,US-CA,2017-05,4.9
+California,US-CA,2017-06,4.8
+California,US-CA,2017-07,4.8
+California,US-CA,2017-08,4.8
+California,US-CA,2017-09,4.7
+California,US-CA,2017-10,4.6
+California,US-CA,2017-11,4.5
+California,US-CA,2017-12,4.5
+California,US-CA,2018-01,4.4
+California,US-CA,2018-02,4.3
+California,US-CA,2018-03,4.3
+California,US-CA,2018-04,4.2
+California,US-CA,2018-05,4.2
+California,US-CA,2018-06,4.2
+California,US-CA,2018-07,4.2
+California,US-CA,2018-08,4.2
+California,US-CA,2018-09,4.2
+California,US-CA,2018-10,4.3
+California,US-CA,2018-11,4.3
+California,US-CA,2018-12,4.3
+California,US-CA,2019-01,4.3
+California,US-CA,2019-02,4.3
+California,US-CA,2019-03,4.2
+California,US-CA,2019-04,4.1
+California,US-CA,2019-05,4.0
+California,US-CA,2019-06,4.0
+California,US-CA,2019-07,4.0
+California,US-CA,2019-08,4.0
+California,US-CA,2019-09,4.0
+California,US-CA,2019-10,4.0
+California,US-CA,2019-11,4.1
+California,US-CA,2019-12,4.1
+California,US-CA,2020-01,4.3
+California,US-CA,2020-02,4.4
+California,US-CA,2020-03,5.5
+California,US-CA,2020-04,16.1
+California,US-CA,2020-05,15.8
+California,US-CA,2020-06,13.8
+California,US-CA,2020-07,13.1
+California,US-CA,2020-08,11.8
+California,US-CA,2020-09,9.9
+California,US-CA,2020-10,9.3
+California,US-CA,2020-11,9.0
+California,US-CA,2020-12,9.0
+California,US-CA,2021-01,8.7
+California,US-CA,2021-02,8.6
+California,US-CA,2021-03,8.5
+California,US-CA,2021-04,8.4
+California,US-CA,2021-05,8.0
+California,US-CA,2021-06,7.9
+California,US-CA,2021-07,7.4
+California,US-CA,2021-08,7.0
+California,US-CA,2021-09,6.5
+California,US-CA,2021-10,6.1
+California,US-CA,2021-11,5.7
+California,US-CA,2021-12,5.4
+California,US-CA,2022-01,5.2
+California,US-CA,2022-02,4.8
+California,US-CA,2022-03,4.5
+California,US-CA,2022-04,4.3
+California,US-CA,2022-05,4.1
+California,US-CA,2022-06,4.0
+California,US-CA,2022-07,3.9
+California,US-CA,2022-08,3.8
+California,US-CA,2022-09,4.0
+California,US-CA,2022-10,4.1
+California,US-CA,2022-11,4.3
+California,US-CA,2022-12,4.4
+California,US-CA,2023-01,4.4
+California,US-CA,2023-02,4.5
+California,US-CA,2023-03,4.5
+California,US-CA,2023-04,4.5
+California,US-CA,2023-05,4.6
+California,US-CA,2023-06,4.6
+California,US-CA,2023-07,4.7
+California,US-CA,2023-08,4.8
+California,US-CA,2023-09,4.9
+California,US-CA,2023-10,5.0
+California,US-CA,2023-11,5.0
+California,US-CA,2023-12,5.1
+California,US-CA,2024-01,5.1
+California,US-CA,2024-02,5.1
+California,US-CA,2024-03,5.2
+California,US-CA,2024-04,5.2
+California,US-CA,2024-05,5.2
+California,US-CA,2024-06,5.3
+California,US-CA,2024-07,5.4
+California,US-CA,2024-08,5.4
+California,US-CA,2024-09,5.4
+California,US-CA,2024-10,5.4
+California,US-CA,2024-11,5.4
+California,US-CA,2024-12,5.4
+California,US-CA,2025-01,5.4
+California,US-CA,2025-02,5.4
+California,US-CA,2025-03,5.4
+California,US-CA,2025-04,5.4
+California,US-CA,2025-05,5.5
+California,US-CA,2025-06,5.5
+California,US-CA,2025-07,5.5
+California,US-CA,2025-08,5.5
+California,US-CA,2025-09,5.5
+California,US-CA,2025-10,
+California,US-CA,2025-11,5.5
+California,US-CA,2025-12,5.5
+California,US-CA,2026-01,5.4
+California,US-CA,2026-02,5.4
+California,US-CA,2026-03,5.3
+California,US-CA,2026-04,5.3
+California,US-CA,2026-05,5.3
+California,US-CA,2026-06,5.2
+California,US-CA,2026-07,5.1
+California,US-CA,2026-08,5.1
+California,US-CA,2026-09,5.1
+California,US-CA,2026-10,5.0
+Colorado,US-CO,2017-01,2.6
+Colorado,US-CO,2017-02,2.5
+Colorado,US-CO,2017-03,2.4
+Colorado,US-CO,2017-04,2.4
+Colorado,US-CO,2017-05,2.4
+Colorado,US-CO,2017-06,2.5
+Colorado,US-CO,2017-07,2.6
+Colorado,US-CO,2017-08,2.7
+Colorado,US-CO,2017-09,2.8
+Colorado,US-CO,2017-10,2.8
+Colorado,US-CO,2017-11,2.8
+Colorado,US-CO,2017-12,2.9
+Colorado,US-CO,2018-01,2.9
+Colorado,US-CO,2018-02,2.9
+Colorado,US-CO,2018-03,2.9
+Colorado,US-CO,2018-04,3.0
+Colorado,US-CO,2018-05,3.0
+Colorado,US-CO,2018-06,3.1
+Colorado,US-CO,2018-07,3.1
+Colorado,US-CO,2018-08,3.1
+Colorado,US-CO,2018-09,3.1
+Colorado,US-CO,2018-10,3.1
+Colorado,US-CO,2018-11,3.1
+Colorado,US-CO,2018-12,3.0
+Colorado,US-CO,2019-01,3.0
+Colorado,US-CO,2019-02,2.9
+Colorado,US-CO,2019-03,2.8
+Colorado,US-CO,2019-04,2.6
+Colorado,US-CO,2019-05,2.6
+Colorado,US-CO,2019-06,2.5
+Colorado,US-CO,2019-07,2.5
+Colorado,US-CO,2019-08,2.5
+Colorado,US-CO,2019-09,2.5
+Colorado,US-CO,2019-10,2.6
+Colorado,US-CO,2019-11,2.7
+Colorado,US-CO,2019-12,2.8
+Colorado,US-CO,2020-01,3.0
+Colorado,US-CO,2020-02,3.2
+Colorado,US-CO,2020-03,3.4
+Colorado,US-CO,2020-04,11.2
+Colorado,US-CO,2020-05,11.7
+Colorado,US-CO,2020-06,11.2
+Colorado,US-CO,2020-07,6.5
+Colorado,US-CO,2020-08,6.2
+Colorado,US-CO,2020-09,6.3
+Colorado,US-CO,2020-10,6.2
+Colorado,US-CO,2020-11,6.2
+Colorado,US-CO,2020-12,6.4
+Colorado,US-CO,2021-01,6.3
+Colorado,US-CO,2021-02,6.3
+Colorado,US-CO,2021-03,6.2
+Colorado,US-CO,2021-04,6.2
+Colorado,US-CO,2021-05,6.0
+Colorado,US-CO,2021-06,5.9
+Colorado,US-CO,2021-07,5.7
+Colorado,US-CO,2021-08,5.4
+Colorado,US-CO,2021-09,4.9
+Colorado,US-CO,2021-10,4.6
+Colorado,US-CO,2021-11,4.4
+Colorado,US-CO,2021-12,4.2
+Colorado,US-CO,2022-01,4.0
+Colorado,US-CO,2022-02,3.6
+Colorado,US-CO,2022-03,3.3
+Colorado,US-CO,2022-04,3.1
+Colorado,US-CO,2022-05,3.0
+Colorado,US-CO,2022-06,2.9
+Colorado,US-CO,2022-07,2.7
+Colorado,US-CO,2022-08,2.6
+Colorado,US-CO,2022-09,2.8
+Colorado,US-CO,2022-10,2.9
+Colorado,US-CO,2022-11,2.9
+Colorado,US-CO,2022-12,3.0
+Colorado,US-CO,2023-01,3.0
+Colorado,US-CO,2023-02,3.0
+Colorado,US-CO,2023-03,3.1
+Colorado,US-CO,2023-04,3.1
+Colorado,US-CO,2023-05,3.2
+Colorado,US-CO,2023-06,3.2
+Colorado,US-CO,2023-07,3.3
+Colorado,US-CO,2023-08,3.3
+Colorado,US-CO,2023-09,3.4
+Colorado,US-CO,2023-10,3.5
+Colorado,US-CO,2023-11,3.6
+Colorado,US-CO,2023-12,3.7
+Colorado,US-CO,2024-01,3.8
+Colorado,US-CO,2024-02,3.9
+Colorado,US-CO,2024-03,3.9
+Colorado,US-CO,2024-04,4.0
+Colorado,US-CO,2024-05,4.1
+Colorado,US-CO,2024-06,4.1
+Colorado,US-CO,2024-07,4.2
+Colorado,US-CO,2024-08,4.3
+Colorado,US-CO,2024-09,4.3
+Colorado,US-CO,2024-10,4.3
+Colorado,US-CO,2024-11,4.3
+Colorado,US-CO,2024-12,4.3
+Colorado,US-CO,2025-01,4.3
+Colorado,US-CO,2025-02,4.3
+Colorado,US-CO,2025-03,4.2
+Colorado,US-CO,2025-04,4.2
+Colorado,US-CO,2025-05,4.1
+Colorado,US-CO,2025-06,4.0
+Colorado,US-CO,2025-07,3.9
+Colorado,US-CO,2025-08,3.9
+Colorado,US-CO,2025-09,3.8
+Colorado,US-CO,2025-10,
+Colorado,US-CO,2025-11,3.8
+Colorado,US-CO,2025-12,3.8
+Colorado,US-CO,2026-01,3.9
+Colorado,US-CO,2026-02,3.9
+Colorado,US-CO,2026-03,3.9
+Colorado,US-CO,2026-04,3.9
+Colorado,US-CO,2026-05,3.9
+Colorado,US-CO,2026-06,3.9
+Colorado,US-CO,2026-07,3.9
+Colorado,US-CO,2026-08,4.0
+Colorado,US-CO,2026-09,4.1
+Colorado,US-CO,2026-10,4.4
+Connecticut,US-CT,2017-01,4.6
+Connecticut,US-CT,2017-02,4.5
+Connecticut,US-CT,2017-03,4.5
+Connecticut,US-CT,2017-04,4.5
+Connecticut,US-CT,2017-05,4.4
+Connecticut,US-CT,2017-06,4.4
+Connecticut,US-CT,2017-07,4.4
+Connecticut,US-CT,2017-08,4.4
+Connecticut,US-CT,2017-09,4.3
+Connecticut,US-CT,2017-10,4.3
+Connecticut,US-CT,2017-11,4.3
+Connecticut,US-CT,2017-12,4.3
+Connecticut,US-CT,2018-01,4.2
+Connecticut,US-CT,2018-02,4.2
+Connecticut,US-CT,2018-03,4.1
+Connecticut,US-CT,2018-04,4.0
+Connecticut,US-CT,2018-05,3.9
+Connecticut,US-CT,2018-06,3.9
+Connecticut,US-CT,2018-07,3.8
+Connecticut,US-CT,2018-08,3.8
+Connecticut,US-CT,2018-09,3.8
+Connecticut,US-CT,2018-10,3.7
+Connecticut,US-CT,2018-11,3.7
+Connecticut,US-CT,2018-12,3.7
+Connecticut,US-CT,2019-01,3.7
+Connecticut,US-CT,2019-02,3.6
+Connecticut,US-CT,2019-03,3.5
+Connecticut,US-CT,2019-04,3.5
+Connecticut,US-CT,2019-05,3.5
+Connecticut,US-CT,2019-06,3.5
+Connecticut,US-CT,2019-07,3.5
+Connecticut,US-CT,2019-08,3.6
+Connecticut,US-CT,2019-09,3.6
+Connecticut,US-CT,2019-10,3.6
+Connecticut,US-CT,2019-11,3.7
+Connecticut,US-CT,2019-12,3.7
+Connecticut,US-CT,2020-01,3.8
+Connecticut,US-CT,2020-02,3.8
+Connecticut,US-CT,2020-03,3.9
+Connecticut,US-CT,2020-04,8.3
+Connecticut,US-CT,2020-05,11.9
+Connecticut,US-CT,2020-06,11.5
+Connecticut,US-CT,2020-07,11.7
+Connecticut,US-CT,2020-08,9.6
+Connecticut,US-CT,2020-09,8.8
+Connecticut,US-CT,2020-10,7.9
+Connecticut,US-CT,2020-11,7.5
+Connecticut,US-CT,2020-12,7.4
+Connecticut,US-CT,2021-01,7.2
+Connecticut,US-CT,2021-02,7.2
+Connecticut,US-CT,2021-03,7.1
+Connecticut,US-CT,2021-04,7.2
+Connecticut,US-CT,2021-05,7.0
+Connecticut,US-CT,2021-06,6.9
+Connecticut,US-CT,2021-07,6.6
+Connecticut,US-CT,2021-08,6.3
+Connecticut,US-CT,2021-09,5.9
+Connecticut,US-CT,2021-10,5.6
+Connecticut,US-CT,2021-11,5.3
+Connecticut,US-CT,2021-12,5.0
+Connecticut,US-CT,2022-01,4.8
+Connecticut,US-CT,2022-02,4.5
+Connecticut,US-CT,2022-03,4.3
+Connecticut,US-CT,2022-04,4.2
+Connecticut,US-CT,2022-05,4.1
+Connecticut,US-CT,2022-06,4.0
+Connecticut,US-CT,2022-07,3.9
+Connecticut,US-CT,2022-08,3.7
+Connecticut,US-CT,2022-09,3.7
+Connecticut,US-CT,2022-10,3.7
+Connecticut,US-CT,2022-11,3.6
+Connecticut,US-CT,2022-12,3.5
+Connecticut,US-CT,2023-01,3.4
+Connecticut,US-CT,2023-02,3.3
+Connecticut,US-CT,2023-03,3.2
+Connecticut,US-CT,2023-04,3.1
+Connecticut,US-CT,2023-05,3.1
+Connecticut,US-CT,2023-06,3.1
+Connecticut,US-CT,2023-07,3.1
+Connecticut,US-CT,2023-08,3.1
+Connecticut,US-CT,2023-09,3.2
+Connecticut,US-CT,2023-10,3.2
+Connecticut,US-CT,2023-11,3.3
+Connecticut,US-CT,2023-12,3.3
+Connecticut,US-CT,2024-01,3.3
+Connecticut,US-CT,2024-02,3.2
+Connecticut,US-CT,2024-03,3.2
+Connecticut,US-CT,2024-04,3.2
+Connecticut,US-CT,2024-05,3.2
+Connecticut,US-CT,2024-06,3.2
+Connecticut,US-CT,2024-07,3.3
+Connecticut,US-CT,2024-08,3.3
+Connecticut,US-CT,2024-09,3.4
+Connecticut,US-CT,2024-10,3.4
+Connecticut,US-CT,2024-11,3.5
+Connecticut,US-CT,2024-12,3.5
+Connecticut,US-CT,2025-01,3.6
+Connecticut,US-CT,2025-02,3.7
+Connecticut,US-CT,2025-03,3.7
+Connecticut,US-CT,2025-04,3.8
+Connecticut,US-CT,2025-05,3.8
+Connecticut,US-CT,2025-06,3.9
+Connecticut,US-CT,2025-07,3.9
+Connecticut,US-CT,2025-08,4.1
+Connecticut,US-CT,2025-09,4.2
+Connecticut,US-CT,2025-10,
+Connecticut,US-CT,2025-11,4.3
+Connecticut,US-CT,2025-12,4.3
+Connecticut,US-CT,2026-01,4.5
+Connecticut,US-CT,2026-02,4.7
+Connecticut,US-CT,2026-03,4.8
+Connecticut,US-CT,2026-04,5.0
+Connecticut,US-CT,2026-05,5.1
+Connecticut,US-CT,2026-06,5.2
+Connecticut,US-CT,2026-07,5.2
+Connecticut,US-CT,2026-08,5.1
+Connecticut,US-CT,2026-09,5.1
+Connecticut,US-CT,2026-10,5.1
+Delaware,US-DE,2017-01,4.6
+Delaware,US-DE,2017-02,4.6
+Delaware,US-DE,2017-03,4.5
+Delaware,US-DE,2017-04,4.5
+Delaware,US-DE,2017-05,4.5
+Delaware,US-DE,2017-06,4.4
+Delaware,US-DE,2017-07,4.4
+Delaware,US-DE,2017-08,4.3
+Delaware,US-DE,2017-09,4.3
+Delaware,US-DE,2017-10,4.3
+Delaware,US-DE,2017-11,4.2
+Delaware,US-DE,2017-12,4.2
+Delaware,US-DE,2018-01,4.1
+Delaware,US-DE,2018-02,4.0
+Delaware,US-DE,2018-03,3.9
+Delaware,US-DE,2018-04,3.8
+Delaware,US-DE,2018-05,3.7
+Delaware,US-DE,2018-06,3.7
+Delaware,US-DE,2018-07,3.6
+Delaware,US-DE,2018-08,3.5
+Delaware,US-DE,2018-09,3.5
+Delaware,US-DE,2018-10,3.5
+Delaware,US-DE,2018-11,3.5
+Delaware,US-DE,2018-12,3.5
+Delaware,US-DE,2019-01,3.5
+Delaware,US-DE,2019-02,3.5
+Delaware,US-DE,2019-03,3.5
+Delaware,US-DE,2019-04,3.5
+Delaware,US-DE,2019-05,3.5
+Delaware,US-DE,2019-06,3.5
+Delaware,US-DE,2019-07,3.6
+Delaware,US-DE,2019-08,3.6
+Delaware,US-DE,2019-09,3.6
+Delaware,US-DE,2019-10,3.6
+Delaware,US-DE,2019-11,3.6
+Delaware,US-DE,2019-12,3.6
+Delaware,US-DE,2020-01,3.6
+Delaware,US-DE,2020-02,3.6
+Delaware,US-DE,2020-03,5.0
+Delaware,US-DE,2020-04,13.1
+Delaware,US-DE,2020-05,13.4
+Delaware,US-DE,2020-06,12.8
+Delaware,US-DE,2020-07,7.6
+Delaware,US-DE,2020-08,7.4
+Delaware,US-DE,2020-09,7.6
+Delaware,US-DE,2020-10,5.2
+Delaware,US-DE,2020-11,5.4
+Delaware,US-DE,2020-12,5.6
+Delaware,US-DE,2021-01,5.8
+Delaware,US-DE,2021-02,5.9
+Delaware,US-DE,2021-03,6.0
+Delaware,US-DE,2021-04,6.0
+Delaware,US-DE,2021-05,5.9
+Delaware,US-DE,2021-06,5.8
+Delaware,US-DE,2021-07,5.6
+Delaware,US-DE,2021-08,5.4
+Delaware,US-DE,2021-09,5.1
+Delaware,US-DE,2021-10,4.9
+Delaware,US-DE,2021-11,4.8
+Delaware,US-DE,2021-12,4.6
+Delaware,US-DE,2022-01,4.5
+Delaware,US-DE,2022-02,4.4
+Delaware,US-DE,2022-03,4.3
+Delaware,US-DE,2022-04,4.2
+Delaware,US-DE,2022-05,4.2
+Delaware,US-DE,2022-06,4.2
+Delaware,US-DE,2022-07,4.1
+Delaware,US-DE,2022-08,4.1
+Delaware,US-DE,2022-09,4.1
+Delaware,US-DE,2022-10,4.2
+Delaware,US-DE,2022-11,4.1
+Delaware,US-DE,2022-12,4.1
+Delaware,US-DE,2023-01,4.0
+Delaware,US-DE,2023-02,3.9
+Delaware,US-DE,2023-03,3.9
+Delaware,US-DE,2023-04,3.8
+Delaware,US-DE,2023-05,3.8
+Delaware,US-DE,2023-06,3.8
+Delaware,US-DE,2023-07,3.9
+Delaware,US-DE,2023-08,3.9
+Delaware,US-DE,2023-09,3.9
+Delaware,US-DE,2023-10,4.0
+Delaware,US-DE,2023-11,3.9
+Delaware,US-DE,2023-12,3.9
+Delaware,US-DE,2024-01,3.9
+Delaware,US-DE,2024-02,3.8
+Delaware,US-DE,2024-03,3.8
+Delaware,US-DE,2024-04,3.9
+Delaware,US-DE,2024-05,3.9
+Delaware,US-DE,2024-06,4.0
+Delaware,US-DE,2024-07,4.0
+Delaware,US-DE,2024-08,3.9
+Delaware,US-DE,2024-09,3.9
+Delaware,US-DE,2024-10,3.9
+Delaware,US-DE,2024-11,4.0
+Delaware,US-DE,2024-12,4.0
+Delaware,US-DE,2025-01,4.1
+Delaware,US-DE,2025-02,4.3
+Delaware,US-DE,2025-03,4.4
+Delaware,US-DE,2025-04,4.5
+Delaware,US-DE,2025-05,4.5
+Delaware,US-DE,2025-06,4.7
+Delaware,US-DE,2025-07,4.8
+Delaware,US-DE,2025-08,5.0
+Delaware,US-DE,2025-09,5.2
+Delaware,US-DE,2025-10,
+Delaware,US-DE,2025-11,5.3
+Delaware,US-DE,2025-12,5.3
+Delaware,US-DE,2026-01,5.4
+Delaware,US-DE,2026-02,5.4
+Delaware,US-DE,2026-03,5.4
+Delaware,US-DE,2026-04,5.3
+Delaware,US-DE,2026-05,5.1
+Delaware,US-DE,2026-06,4.9
+Delaware,US-DE,2026-07,4.8
+Delaware,US-DE,2026-08,4.7
+Delaware,US-DE,2026-09,4.6
+Delaware,US-DE,2026-10,4.6
+District of Columbia,US-DC,2017-01,6.3
+District of Columbia,US-DC,2017-02,6.2
+District of Columbia,US-DC,2017-03,6.2
+District of Columbia,US-DC,2017-04,6.2
+District of Columbia,US-DC,2017-05,6.2
+District of Columbia,US-DC,2017-06,6.2
+District of Columbia,US-DC,2017-07,6.1
+District of Columbia,US-DC,2017-08,6.1
+District of Columbia,US-DC,2017-09,6.0
+District of Columbia,US-DC,2017-10,6.0
+District of Columbia,US-DC,2017-11,5.9
+District of Columbia,US-DC,2017-12,5.9
+District of Columbia,US-DC,2018-01,5.9
+District of Columbia,US-DC,2018-02,5.9
+District of Columbia,US-DC,2018-03,5.8
+District of Columbia,US-DC,2018-04,5.8
+District of Columbia,US-DC,2018-05,5.7
+District of Columbia,US-DC,2018-06,5.7
+District of Columbia,US-DC,2018-07,5.6
+District of Columbia,US-DC,2018-08,5.5
+District of Columbia,US-DC,2018-09,5.5
+District of Columbia,US-DC,2018-10,5.6
+District of Columbia,US-DC,2018-11,5.7
+District of Columbia,US-DC,2018-12,5.9
+District of Columbia,US-DC,2019-01,5.9
+District of Columbia,US-DC,2019-02,5.9
+District of Columbia,US-DC,2019-03,5.9
+District of Columbia,US-DC,2019-04,5.7
+District of Columbia,US-DC,2019-05,5.6
+District of Columbia,US-DC,2019-06,5.5
+District of Columbia,US-DC,2019-07,5.4
+District of Columbia,US-DC,2019-08,5.3
+District of Columbia,US-DC,2019-09,5.2
+District of Columbia,US-DC,2019-10,5.2
+District of Columbia,US-DC,2019-11,5.2
+District of Columbia,US-DC,2019-12,5.4
+District of Columbia,US-DC,2020-01,5.5
+District of Columbia,US-DC,2020-02,5.7
+District of Columbia,US-DC,2020-03,5.8
+District of Columbia,US-DC,2020-04,11.3
+District of Columbia,US-DC,2020-05,8.8
+District of Columbia,US-DC,2020-06,8.6
+District of Columbia,US-DC,2020-07,8.7
+District of Columbia,US-DC,2020-08,8.5
+District of Columbia,US-DC,2020-09,8.6
+District of Columbia,US-DC,2020-10,8.3
+District of Columbia,US-DC,2020-11,8.0
+District of Columbia,US-DC,2020-12,7.8
+District of Columbia,US-DC,2021-01,7.3
+District of Columbia,US-DC,2021-02,7.0
+District of Columbia,US-DC,2021-03,7.0
+District of Columbia,US-DC,2021-04,7.0
+District of Columbia,US-DC,2021-05,7.1
+District of Columbia,US-DC,2021-06,7.2
+District of Columbia,US-DC,2021-07,7.1
+District of Columbia,US-DC,2021-08,7.0
+District of Columbia,US-DC,2021-09,6.6
+District of Columbia,US-DC,2021-10,6.5
+District of Columbia,US-DC,2021-11,6.3
+District of Columbia,US-DC,2021-12,6.1
+District of Columbia,US-DC,2022-01,5.9
+District of Columbia,US-DC,2022-02,5.5
+District of Columbia,US-DC,2022-03,5.2
+District of Columbia,US-DC,2022-04,4.9
+District of Columbia,US-DC,2022-05,4.6
+District of Columbia,US-DC,2022-06,4.4
+District of Columbia,US-DC,2022-07,4.2
+District of Columbia,US-DC,2022-08,4.0
+District of Columbia,US-DC,2022-09,4.2
+District of Columbia,US-DC,2022-10,4.3
+District of Columbia,US-DC,2022-11,4.5
+District of Columbia,US-DC,2022-12,4.7
+District of Columbia,US-DC,2023-01,4.8
+District of Columbia,US-DC,2023-02,4.8
+District of Columbia,US-DC,2023-03,4.8
+District of Columbia,US-DC,2023-04,4.8
+District of Columbia,US-DC,2023-05,4.8
+District of Columbia,US-DC,2023-06,4.7
+District of Columbia,US-DC,2023-07,4.8
+District of Columbia,US-DC,2023-08,4.8
+District of Columbia,US-DC,2023-09,4.9
+District of Columbia,US-DC,2023-10,5.0
+District of Columbia,US-DC,2023-11,5.0
+District of Columbia,US-DC,2023-12,5.1
+District of Columbia,US-DC,2024-01,5.1
+District of Columbia,US-DC,2024-02,5.1
+District of Columbia,US-DC,2024-03,5.1
+District of Columbia,US-DC,2024-04,5.2
+District of Columbia,US-DC,2024-05,5.2
+District of Columbia,US-DC,2024-06,5.3
+District of Columbia,US-DC,2024-07,5.4
+District of Columbia,US-DC,2024-08,5.4
+District of Columbia,US-DC,2024-09,5.4
+District of Columbia,US-DC,2024-10,5.4
+District of Columbia,US-DC,2024-11,5.5
+District of Columbia,US-DC,2024-12,5.6
+District of Columbia,US-DC,2025-01,5.7
+District of Columbia,US-DC,2025-02,5.9
+District of Columbia,US-DC,2025-03,6.0
+District of Columbia,US-DC,2025-04,6.1
+District of Columbia,US-DC,2025-05,6.1
+District of Columbia,US-DC,2025-06,6.2
+District of Columbia,US-DC,2025-07,6.3
+District of Columbia,US-DC,2025-08,6.5
+District of Columbia,US-DC,2025-09,6.6
+District of Columbia,US-DC,2025-10,
+District of Columbia,US-DC,2025-11,6.7
+District of Columbia,US-DC,2025-12,6.7
+District of Columbia,US-DC,2026-01,6.7
+District of Columbia,US-DC,2026-02,6.5
+District of Columbia,US-DC,2026-03,6.3
+District of Columbia,US-DC,2026-04,6.2
+District of Columbia,US-DC,2026-05,6.1
+District of Columbia,US-DC,2026-06,6.0
+District of Columbia,US-DC,2026-07,5.9
+District of Columbia,US-DC,2026-08,5.7
+District of Columbia,US-DC,2026-09,5.6
+District of Columbia,US-DC,2026-10,5.4
+Florida,US-FL,2017-01,4.7
+Florida,US-FL,2017-02,4.6
+Florida,US-FL,2017-03,4.5
+Florida,US-FL,2017-04,4.4
+Florida,US-FL,2017-05,4.3
+Florida,US-FL,2017-06,4.2
+Florida,US-FL,2017-07,4.2
+Florida,US-FL,2017-08,4.2
+Florida,US-FL,2017-09,4.1
+Florida,US-FL,2017-10,4.1
+Florida,US-FL,2017-11,4.1
+Florida,US-FL,2017-12,4.0
+Florida,US-FL,2018-01,3.9
+Florida,US-FL,2018-02,3.9
+Florida,US-FL,2018-03,3.8
+Florida,US-FL,2018-04,3.7
+Florida,US-FL,2018-05,3.7
+Florida,US-FL,2018-06,3.6
+Florida,US-FL,2018-07,3.6
+Florida,US-FL,2018-08,3.5
+Florida,US-FL,2018-09,3.5
+Florida,US-FL,2018-10,3.5
+Florida,US-FL,2018-11,3.5
+Florida,US-FL,2018-12,3.5
+Florida,US-FL,2019-01,3.5
+Florida,US-FL,2019-02,3.4
+Florida,US-FL,2019-03,3.4
+Florida,US-FL,2019-04,3.3
+Florida,US-FL,2019-05,3.3
+Florida,US-FL,2019-06,3.2
+Florida,US-FL,2019-07,3.2
+Florida,US-FL,2019-08,3.2
+Florida,US-FL,2019-09,3.2
+Florida,US-FL,2019-10,3.1
+Florida,US-FL,2019-11,3.1
+Florida,US-FL,2019-12,3.0
+Florida,US-FL,2020-01,3.0
+Florida,US-FL,2020-02,3.0
+Florida,US-FL,2020-03,4.0
+Florida,US-FL,2020-04,13.3
+Florida,US-FL,2020-05,14.1
+Florida,US-FL,2020-06,11.6
+Florida,US-FL,2020-07,11.6
+Florida,US-FL,2020-08,8.6
+Florida,US-FL,2020-09,8.0
+Florida,US-FL,2020-10,6.9
+Florida,US-FL,2020-11,6.5
+Florida,US-FL,2020-12,6.2
+Florida,US-FL,2021-01,5.8
+Florida,US-FL,2021-02,5.5
+Florida,US-FL,2021-03,5.4
+Florida,US-FL,2021-04,5.2
+Florida,US-FL,2021-05,5.0
+Florida,US-FL,2021-06,5.0
+Florida,US-FL,2021-07,4.7
+Florida,US-FL,2021-08,4.5
+Florida,US-FL,2021-09,4.2
+Florida,US-FL,2021-10,4.0
+Florida,US-FL,2021-11,3.8
+Florida,US-FL,2021-12,3.6
+Florida,US-FL,2022-01,3.5
+Florida,US-FL,2022-02,3.3
+Florida,US-FL,2022-03,3.2
+Florida,US-FL,2022-04,3.1
+Florida,US-FL,2022-05,3.0
+Florida,US-FL,2022-06,2.9
+Florida,US-FL,2022-07,2.9
+Florida,US-FL,2022-08,2.8
+Florida,US-FL,2022-09,2.8
+Florida,US-FL,2022-10,2.9
+Florida,US-FL,2022-11,2.9
+Florida,US-FL,2022-12,2.8
+Florida,US-FL,2023-01,2.8
+Florida,US-FL,2023-02,2.8
+Florida,US-FL,2023-03,2.8
+Florida,US-FL,2023-04,2.8
+Florida,US-FL,2023-05,2.8
+Florida,US-FL,2023-06,2.9
+Florida,US-FL,2023-07,2.9
+Florida,US-FL,2023-08,3.0
+Florida,US-FL,2023-09,3.0
+Florida,US-FL,2023-10,3.1
+Florida,US-FL,2023-11,3.1
+Florida,US-FL,2023-12,3.1
+Florida,US-FL,2024-01,3.1
+Florida,US-FL,2024-02,3.2
+Florida,US-FL,2024-03,3.2
+Florida,US-FL,2024-04,3.3
+Florida,US-FL,2024-05,3.3
+Florida,US-FL,2024-06,3.4
+Florida,US-FL,2024-07,3.4
+Florida,US-FL,2024-08,3.4
+Florida,US-FL,2024-09,3.5
+Florida,US-FL,2024-10,3.5
+Florida,US-FL,2024-11,3.5
+Florida,US-FL,2024-12,3.5
+Florida,US-FL,2025-01,3.5
+Florida,US-FL,2025-02,3.6
+Florida,US-FL,2025-03,3.6
+Florida,US-FL,2025-04,3.7
+Florida,US-FL,2025-05,3.7
+Florida,US-FL,2025-06,3.8
+Florida,US-FL,2025-07,3.9
+Florida,US-FL,2025-08,4.0
+Florida,US-FL,2025-09,4.2
+Florida,US-FL,2025-10,
+Florida,US-FL,2025-11,4.3
+Florida,US-FL,2025-12,4.3
+Florida,US-FL,2026-01,4.5
+Florida,US-FL,2026-02,4.6
+Florida,US-FL,2026-03,4.7
+Florida,US-FL,2026-04,4.8
+Florida,US-FL,2026-05,4.8
+Florida,US-FL,2026-06,4.7
+Florida,US-FL,2026-07,4.6
+Florida,US-FL,2026-08,4.5
+Florida,US-FL,2026-09,4.4
+Florida,US-FL,2026-10,4.3
+Georgia,US-GA,2017-01,5.2
+Georgia,US-GA,2017-02,5.1
+Georgia,US-GA,2017-03,5.0
+Georgia,US-GA,2017-04,4.9
+Georgia,US-GA,2017-05,4.9
+Georgia,US-GA,2017-06,4.8
+Georgia,US-GA,2017-07,4.7
+Georgia,US-GA,2017-08,4.6
+Georgia,US-GA,2017-09,4.6
+Georgia,US-GA,2017-10,4.5
+Georgia,US-GA,2017-11,4.4
+Georgia,US-GA,2017-12,4.4
+Georgia,US-GA,2018-01,4.3
+Georgia,US-GA,2018-02,4.2
+Georgia,US-GA,2018-03,4.2
+Georgia,US-GA,2018-04,4.1
+Georgia,US-GA,2018-05,4.0
+Georgia,US-GA,2018-06,4.0
+Georgia,US-GA,2018-07,3.9
+Georgia,US-GA,2018-08,3.9
+Georgia,US-GA,2018-09,3.9
+Georgia,US-GA,2018-10,3.9
+Georgia,US-GA,2018-11,3.9
+Georgia,US-GA,2018-12,3.9
+Georgia,US-GA,2019-01,3.9
+Georgia,US-GA,2019-02,3.8
+Georgia,US-GA,2019-03,3.7
+Georgia,US-GA,2019-04,3.7
+Georgia,US-GA,2019-05,3.6
+Georgia,US-GA,2019-06,3.6
+Georgia,US-GA,2019-07,3.6
+Georgia,US-GA,2019-08,3.5
+Georgia,US-GA,2019-09,3.5
+Georgia,US-GA,2019-10,3.4
+Georgia,US-GA,2019-11,3.4
+Georgia,US-GA,2019-12,3.5
+Georgia,US-GA,2020-01,3.6
+Georgia,US-GA,2020-02,3.6
+Georgia,US-GA,2020-03,3.7
+Georgia,US-GA,2020-04,12.5
+Georgia,US-GA,2020-05,9.8
+Georgia,US-GA,2020-06,8.4
+Georgia,US-GA,2020-07,7.7
+Georgia,US-GA,2020-08,6.8
+Georgia,US-GA,2020-09,6.5
+Georgia,US-GA,2020-10,5.6
+Georgia,US-GA,2020-11,5.3
+Georgia,US-GA,2020-12,5.1
+Georgia,US-GA,2021-01,4.9
+Georgia,US-GA,2021-02,4.6
+Georgia,US-GA,2021-03,4.5
+Georgia,US-GA,2021-04,4.3
+Georgia,US-GA,2021-05,4.1
+Georgia,US-GA,2021-06,4.0
+Georgia,US-GA,2021-07,3.8
+Georgia,US-GA,2021-08,3.6
+Georgia,US-GA,2021-09,3.5
+Georgia,US-GA,2021-10,3.3
+Georgia,US-GA,2021-11,3.2
+Georgia,US-GA,2021-12,3.2
+Georgia,US-GA,2022-01,3.1
+Georgia,US-GA,2022-02,3.1
+Georgia,US-GA,2022-03,3.0
+Georgia,US-GA,2022-04,3.0
+Georgia,US-GA,2022-05,3.0
+Georgia,US-GA,2022-06,3.1
+Georgia,US-GA,2022-07,3.1
+Georgia,US-GA,2022-08,3.2
+Georgia,US-GA,2022-09,3.2
+Georgia,US-GA,2022-10,3.2
+Georgia,US-GA,2022-11,3.2
+Georgia,US-GA,2022-12,3.2
+Georgia,US-GA,2023-01,3.2
+Georgia,US-GA,2023-02,3.2
+Georgia,US-GA,2023-03,3.2
+Georgia,US-GA,2023-04,3.2
+Georgia,US-GA,2023-05,3.2
+Georgia,US-GA,2023-06,3.2
+Georgia,US-GA,2023-07,3.2
+Georgia,US-GA,2023-08,3.3
+Georgia,US-GA,2023-09,3.3
+Georgia,US-GA,2023-10,3.3
+Georgia,US-GA,2023-11,3.2
+Georgia,US-GA,2023-12,3.2
+Georgia,US-GA,2024-01,3.2
+Georgia,US-GA,2024-02,3.2
+Georgia,US-GA,2024-03,3.3
+Georgia,US-GA,2024-04,3.4
+Georgia,US-GA,2024-05,3.4
+Georgia,US-GA,2024-06,3.5
+Georgia,US-GA,2024-07,3.5
+Georgia,US-GA,2024-08,3.5
+Georgia,US-GA,2024-09,3.5
+Georgia,US-GA,2024-10,3.5
+Georgia,US-GA,2024-11,3.4
+Georgia,US-GA,2024-12,3.4
+Georgia,US-GA,2025-01,3.4
+Georgia,US-GA,2025-02,3.4
+Georgia,US-GA,2025-03,3.4
+Georgia,US-GA,2025-04,3.3
+Georgia,US-GA,2025-05,3.3
+Georgia,US-GA,2025-06,3.3
+Georgia,US-GA,2025-07,3.3
+Georgia,US-GA,2025-08,3.4
+Georgia,US-GA,2025-09,3.4
+Georgia,US-GA,2025-10,
+Georgia,US-GA,2025-11,3.5
+Georgia,US-GA,2025-12,3.5
+Georgia,US-GA,2026-01,3.5
+Georgia,US-GA,2026-02,3.6
+Georgia,US-GA,2026-03,3.5
+Georgia,US-GA,2026-04,3.5
+Georgia,US-GA,2026-05,3.4
+Georgia,US-GA,2026-06,3.4
+Georgia,US-GA,2026-07,3.3
+Georgia,US-GA,2026-08,3.2
+Georgia,US-GA,2026-09,3.2
+Georgia,US-GA,2026-10,3.3
+Hawaii,US-HI,2017-01,2.6
+Hawaii,US-HI,2017-02,2.5
+Hawaii,US-HI,2017-03,2.5
+Hawaii,US-HI,2017-04,2.4
+Hawaii,US-HI,2017-05,2.3
+Hawaii,US-HI,2017-06,2.2
+Hawaii,US-HI,2017-07,2.2
+Hawaii,US-HI,2017-08,2.1
+Hawaii,US-HI,2017-09,2.0
+Hawaii,US-HI,2017-10,2.0
+Hawaii,US-HI,2017-11,2.0
+Hawaii,US-HI,2017-12,2.0
+Hawaii,US-HI,2018-01,2.1
+Hawaii,US-HI,2018-02,2.1
+Hawaii,US-HI,2018-03,2.2
+Hawaii,US-HI,2018-04,2.2
+Hawaii,US-HI,2018-05,2.3
+Hawaii,US-HI,2018-06,2.4
+Hawaii,US-HI,2018-07,2.4
+Hawaii,US-HI,2018-08,2.5
+Hawaii,US-HI,2018-09,2.6
+Hawaii,US-HI,2018-10,2.6
+Hawaii,US-HI,2018-11,2.7
+Hawaii,US-HI,2018-12,2.7
+Hawaii,US-HI,2019-01,2.8
+Hawaii,US-HI,2019-02,2.7
+Hawaii,US-HI,2019-03,2.7
+Hawaii,US-HI,2019-04,2.6
+Hawaii,US-HI,2019-05,2.6
+Hawaii,US-HI,2019-06,2.5
+Hawaii,US-HI,2019-07,2.5
+Hawaii,US-HI,2019-08,2.4
+Hawaii,US-HI,2019-09,2.4
+Hawaii,US-HI,2019-10,2.4
+Hawaii,US-HI,2019-11,2.3
+Hawaii,US-HI,2019-12,2.2
+Hawaii,US-HI,2020-01,2.2
+Hawaii,US-HI,2020-02,2.2
+Hawaii,US-HI,2020-03,2.1
+Hawaii,US-HI,2020-04,22.5
+Hawaii,US-HI,2020-05,20.7
+Hawaii,US-HI,2020-06,17.3
+Hawaii,US-HI,2020-07,15.6
+Hawaii,US-HI,2020-08,13.0
+Hawaii,US-HI,2020-09,13.3
+Hawaii,US-HI,2020-10,11.3
+Hawaii,US-HI,2020-11,10.5
+Hawaii,US-HI,2020-12,10.2
+Hawaii,US-HI,2021-01,9.5
+Hawaii,US-HI,2021-02,9.1
+Hawaii,US-HI,2021-03,8.4
+Hawaii,US-HI,2021-04,7.8
+Hawaii,US-HI,2021-05,6.9
+Hawaii,US-HI,2021-06,6.3
+Hawaii,US-HI,2021-07,5.4
+Hawaii,US-HI,2021-08,4.7
+Hawaii,US-HI,2021-09,3.9
+Hawaii,US-HI,2021-10,3.3
+Hawaii,US-HI,2021-11,3.2
+Hawaii,US-HI,2021-12,3.1
+Hawaii,US-HI,2022-01,3.1
+Hawaii,US-HI,2022-02,3.2
+Hawaii,US-HI,2022-03,3.2
+Hawaii,US-HI,2022-04,3.3
+Hawaii,US-HI,2022-05,3.3
+Hawaii,US-HI,2022-06,3.3
+Hawaii,US-HI,2022-07,3.3
+Hawaii,US-HI,2022-08,3.3
+Hawaii,US-HI,2022-09,3.3
+Hawaii,US-HI,2022-10,3.3
+Hawaii,US-HI,2022-11,3.2
+Hawaii,US-HI,2022-12,3.1
+Hawaii,US-HI,2023-01,3.1
+Hawaii,US-HI,2023-02,3.0
+Hawaii,US-HI,2023-03,2.9
+Hawaii,US-HI,2023-04,2.8
+Hawaii,US-HI,2023-05,2.8
+Hawaii,US-HI,2023-06,2.8
+Hawaii,US-HI,2023-07,2.8
+Hawaii,US-HI,2023-08,2.8
+Hawaii,US-HI,2023-09,2.8
+Hawaii,US-HI,2023-10,2.8
+Hawaii,US-HI,2023-11,2.9
+Hawaii,US-HI,2023-12,2.9
+Hawaii,US-HI,2024-01,2.8
+Hawaii,US-HI,2024-02,2.8
+Hawaii,US-HI,2024-03,2.8
+Hawaii,US-HI,2024-04,2.8
+Hawaii,US-HI,2024-05,2.8
+Hawaii,US-HI,2024-06,2.8
+Hawaii,US-HI,2024-07,2.8
+Hawaii,US-HI,2024-08,2.8
+Hawaii,US-HI,2024-09,2.8
+Hawaii,US-HI,2024-10,2.7
+Hawaii,US-HI,2024-11,2.7
+Hawaii,US-HI,2024-12,2.6
+Hawaii,US-HI,2025-01,2.6
+Hawaii,US-HI,2025-02,2.6
+Hawaii,US-HI,2025-03,2.5
+Hawaii,US-HI,2025-04,2.5
+Hawaii,US-HI,2025-05,2.4
+Hawaii,US-HI,2025-06,2.3
+Hawaii,US-HI,2025-07,2.2
+Hawaii,US-HI,2025-08,2.1
+Hawaii,US-HI,2025-09,2.1
+Hawaii,US-HI,2025-10,
+Hawaii,US-HI,2025-11,2.2
+Hawaii,US-HI,2025-12,2.2
+Hawaii,US-HI,2026-01,2.2
+Hawaii,US-HI,2026-02,2.3
+Hawaii,US-HI,2026-03,2.4
+Hawaii,US-HI,2026-04,2.4
+Hawaii,US-HI,2026-05,2.5
+Hawaii,US-HI,2026-06,2.6
+Hawaii,US-HI,2026-07,2.7
+Hawaii,US-HI,2026-08,2.7
+Hawaii,US-HI,2026-09,2.8
+Hawaii,US-HI,2026-10,2.8
+Idaho,US-ID,2017-01,3.5
+Idaho,US-ID,2017-02,3.4
+Idaho,US-ID,2017-03,3.3
+Idaho,US-ID,2017-04,3.2
+Idaho,US-ID,2017-05,3.1
+Idaho,US-ID,2017-06,3.1
+Idaho,US-ID,2017-07,3.1
+Idaho,US-ID,2017-08,3.1
+Idaho,US-ID,2017-09,3.1
+Idaho,US-ID,2017-10,3.1
+Idaho,US-ID,2017-11,3.1
+Idaho,US-ID,2017-12,3.1
+Idaho,US-ID,2018-01,3.0
+Idaho,US-ID,2018-02,2.9
+Idaho,US-ID,2018-03,2.9
+Idaho,US-ID,2018-04,2.8
+Idaho,US-ID,2018-05,2.8
+Idaho,US-ID,2018-06,2.8
+Idaho,US-ID,2018-07,2.8
+Idaho,US-ID,2018-08,2.8
+Idaho,US-ID,2018-09,2.8
+Idaho,US-ID,2018-10,2.9
+Idaho,US-ID,2018-11,3.0
+Idaho,US-ID,2018-12,3.0
+Idaho,US-ID,2019-01,3.0
+Idaho,US-ID,2019-02,3.0
+Idaho,US-ID,2019-03,2.9
+Idaho,US-ID,2019-04,2.9
+Idaho,US-ID,2019-05,2.8
+Idaho,US-ID,2019-06,2.8
+Idaho,US-ID,2019-07,2.9
+Idaho,US-ID,2019-08,2.9
+Idaho,US-ID,2019-09,2.9
+Idaho,US-ID,2019-10,2.9
+Idaho,US-ID,2019-11,2.8
+Idaho,US-ID,2019-12,2.8
+Idaho,US-ID,2020-01,2.8
+Idaho,US-ID,2020-02,2.8
+Idaho,US-ID,2020-03,2.8
+Idaho,US-ID,2020-04,11.8
+Idaho,US-ID,2020-05,9.1
+Idaho,US-ID,2020-06,7.5
+Idaho,US-ID,2020-07,6.6
+Idaho,US-ID,2020-08,5.4
+Idaho,US-ID,2020-09,5.0
+Idaho,US-ID,2020-10,4.4
+Idaho,US-ID,2020-11,4.2
+Idaho,US-ID,2020-12,4.2
+Idaho,US-ID,2021-01,4.1
+Idaho,US-ID,2021-02,4.1
+Idaho,US-ID,2021-03,4.0
+Idaho,US-ID,2021-04,3.9
+Idaho,US-ID,2021-05,3.7
+Idaho,US-ID,2021-06,3.6
+Idaho,US-ID,2021-07,3.5
+Idaho,US-ID,2021-08,3.4
+Idaho,US-ID,2021-09,3.3
+Idaho,US-ID,2021-10,3.1
+Idaho,US-ID,2021-11,3.0
+Idaho,US-ID,2021-12,2.9
+Idaho,US-ID,2022-01,2.8
+Idaho,US-ID,2022-02,2.7
+Idaho,US-ID,2022-03,2.7
+Idaho,US-ID,2022-04,2.7
+Idaho,US-ID,2022-05,2.8
+Idaho,US-ID,2022-06,2.8
+Idaho,US-ID,2022-07,2.9
+Idaho,US-ID,2022-08,2.9
+Idaho,US-ID,2022-09,3.0
+Idaho,US-ID,2022-10,3.0
+Idaho,US-ID,2022-11,3.0
+Idaho,US-ID,2022-12,3.0
+Idaho,US-ID,2023-01,3.0
+Idaho,US-ID,2023-02,3.0
+Idaho,US-ID,2023-03,3.0
+Idaho,US-ID,2023-04,3.0
+Idaho,US-ID,2023-05,3.1
+Idaho,US-ID,2023-06,3.1
+Idaho,US-ID,2023-07,3.2
+Idaho,US-ID,2023-08,3.3
+Idaho,US-ID,2023-09,3.3
+Idaho,US-ID,2023-10,3.4
+Idaho,US-ID,2023-11,3.4
+Idaho,US-ID,2023-12,3.4
+Idaho,US-ID,2024-01,3.4
+Idaho,US-ID,2024-02,3.5
+Idaho,US-ID,2024-03,3.5
+Idaho,US-ID,2024-04,3.5
+Idaho,US-ID,2024-05,3.6
+Idaho,US-ID,2024-06,3.6
+Idaho,US-ID,2024-07,3.6
+Idaho,US-ID,2024-08,3.6
+Idaho,US-ID,2024-09,3.6
+Idaho,US-ID,2024-10,3.6
+Idaho,US-ID,2024-11,3.6
+Idaho,US-ID,2024-12,3.7
+Idaho,US-ID,2025-01,3.7
+Idaho,US-ID,2025-02,3.7
+Idaho,US-ID,2025-03,3.6
+Idaho,US-ID,2025-04,3.6
+Idaho,US-ID,2025-05,3.6
+Idaho,US-ID,2025-06,3.6
+Idaho,US-ID,2025-07,3.6
+Idaho,US-ID,2025-08,3.6
+Idaho,US-ID,2025-09,3.6
+Idaho,US-ID,2025-10,
+Idaho,US-ID,2025-11,3.6
+Idaho,US-ID,2025-12,3.6
+Idaho,US-ID,2026-01,3.7
+Idaho,US-ID,2026-02,3.7
+Idaho,US-ID,2026-03,3.6
+Idaho,US-ID,2026-04,3.6
+Idaho,US-ID,2026-05,3.7
+Idaho,US-ID,2026-06,3.7
+Idaho,US-ID,2026-07,3.6
+Idaho,US-ID,2026-08,3.6
+Idaho,US-ID,2026-09,3.6
+Idaho,US-ID,2026-10,3.7
+Illinois,US-IL,2017-01,5.3
+Illinois,US-IL,2017-02,5.1
+Illinois,US-IL,2017-03,5.0
+Illinois,US-IL,2017-04,5.0
+Illinois,US-IL,2017-05,4.9
+Illinois,US-IL,2017-06,4.9
+Illinois,US-IL,2017-07,5.0
+Illinois,US-IL,2017-08,5.0
+Illinois,US-IL,2017-09,4.9
+Illinois,US-IL,2017-10,4.9
+Illinois,US-IL,2017-11,4.8
+Illinois,US-IL,2017-12,4.7
+Illinois,US-IL,2018-01,4.5
+Illinois,US-IL,2018-02,4.4
+Illinois,US-IL,2018-03,4.4
+Illinois,US-IL,2018-04,4.3
+Illinois,US-IL,2018-05,4.3
+Illinois,US-IL,2018-06,4.3
+Illinois,US-IL,2018-07,4.3
+Illinois,US-IL,2018-08,4.3
+Illinois,US-IL,2018-09,4.4
+Illinois,US-IL,2018-10,4.4
+Illinois,US-IL,2018-11,4.5
+Illinois,US-IL,2018-12,4.6
+Illinois,US-IL,2019-01,4.6
+Illinois,US-IL,2019-02,4.5
+Illinois,US-IL,2019-03,4.4
+Illinois,US-IL,2019-04,4.2
+Illinois,US-IL,2019-05,4.0
+Illinois,US-IL,2019-06,3.9
+Illinois,US-IL,2019-07,3.8
+Illinois,US-IL,2019-08,3.7
+Illinois,US-IL,2019-09,3.7
+Illinois,US-IL,2019-10,3.7
+Illinois,US-IL,2019-11,3.6
+Illinois,US-IL,2019-12,3.6
+Illinois,US-IL,2020-01,3.7
+Illinois,US-IL,2020-02,3.8
+Illinois,US-IL,2020-03,5.1
+Illinois,US-IL,2020-04,18.3
+Illinois,US-IL,2020-05,14.7
+Illinois,US-IL,2020-06,12.6
+Illinois,US-IL,2020-07,11.4
+Illinois,US-IL,2020-08,9.7
+Illinois,US-IL,2020-09,9.1
+Illinois,US-IL,2020-10,8.2
+Illinois,US-IL,2020-11,7.8
+Illinois,US-IL,2020-12,7.6
+Illinois,US-IL,2021-01,7.2
+Illinois,US-IL,2021-02,7.0
+Illinois,US-IL,2021-03,6.8
+Illinois,US-IL,2021-04,6.7
+Illinois,US-IL,2021-05,6.6
+Illinois,US-IL,2021-06,6.4
+Illinois,US-IL,2021-07,6.2
+Illinois,US-IL,2021-08,5.9
+Illinois,US-IL,2021-09,5.5
+Illinois,US-IL,2021-10,5.2
+Illinois,US-IL,2021-11,4.9
+Illinois,US-IL,2021-12,4.8
+Illinois,US-IL,2022-01,4.7
+Illinois,US-IL,2022-02,4.7
+Illinois,US-IL,2022-03,4.6
+Illinois,US-IL,2022-04,4.6
+Illinois,US-IL,2022-05,4.6
+Illinois,US-IL,2022-06,4.5
+Illinois,US-IL,2022-07,4.5
+Illinois,US-IL,2022-08,4.5
+Illinois,US-IL,2022-09,4.5
+Illinois,US-IL,2022-10,4.6
+Illinois,US-IL,2022-11,4.5
+Illinois,US-IL,2022-12,4.5
+Illinois,US-IL,2023-01,4.4
+Illinois,US-IL,2023-02,4.3
+Illinois,US-IL,2023-03,4.2
+Illinois,US-IL,2023-04,4.2
+Illinois,US-IL,2023-05,4.2
+Illinois,US-IL,2023-06,4.3
+Illinois,US-IL,2023-07,4.4
+Illinois,US-IL,2023-08,4.6
+Illinois,US-IL,2023-09,4.7
+Illinois,US-IL,2023-10,4.8
+Illinois,US-IL,2023-11,4.8
+Illinois,US-IL,2023-12,4.8
+Illinois,US-IL,2024-01,4.9
+Illinois,US-IL,2024-02,4.9
+Illinois,US-IL,2024-03,5.0
+Illinois,US-IL,2024-04,5.1
+Illinois,US-IL,2024-05,5.1
+Illinois,US-IL,2024-06,5.1
+Illinois,US-IL,2024-07,5.1
+Illinois,US-IL,2024-08,5.1
+Illinois,US-IL,2024-09,5.0
+Illinois,US-IL,2024-10,4.9
+Illinois,US-IL,2024-11,4.8
+Illinois,US-IL,2024-12,4.8
+Illinois,US-IL,2025-01,4.7
+Illinois,US-IL,2025-02,4.7
+Illinois,US-IL,2025-03,4.6
+Illinois,US-IL,2025-04,4.5
+Illinois,US-IL,2025-05,4.4
+Illinois,US-IL,2025-06,4.3
+Illinois,US-IL,2025-07,4.3
+Illinois,US-IL,2025-08,4.3
+Illinois,US-IL,2025-09,4.5
+Illinois,US-IL,2025-10,
+Illinois,US-IL,2025-11,4.7
+Illinois,US-IL,2025-12,4.7
+Illinois,US-IL,2026-01,4.9
+Illinois,US-IL,2026-02,5.0
+Illinois,US-IL,2026-03,5.1
+Illinois,US-IL,2026-04,5.1
+Illinois,US-IL,2026-05,5.1
+Illinois,US-IL,2026-06,5.1
+Illinois,US-IL,2026-07,4.9
+Illinois,US-IL,2026-08,4.7
+Illinois,US-IL,2026-09,4.6
+Illinois,US-IL,2026-10,4.5
+Indiana,US-IN,2017-01,3.9
+Indiana,US-IN,2017-02,3.7
+Indiana,US-IN,2017-03,3.6
+Indiana,US-IN,2017-04,3.5
+Indiana,US-IN,2017-05,3.4
+Indiana,US-IN,2017-06,3.5
+Indiana,US-IN,2017-07,3.5
+Indiana,US-IN,2017-08,3.5
+Indiana,US-IN,2017-09,3.5
+Indiana,US-IN,2017-10,3.5
+Indiana,US-IN,2017-11,3.4
+Indiana,US-IN,2017-12,3.3
+Indiana,US-IN,2018-01,3.3
+Indiana,US-IN,2018-02,3.3
+Indiana,US-IN,2018-03,3.3
+Indiana,US-IN,2018-04,3.4
+Indiana,US-IN,2018-05,3.4
+Indiana,US-IN,2018-06,3.4
+Indiana,US-IN,2018-07,3.4
+Indiana,US-IN,2018-08,3.5
+Indiana,US-IN,2018-09,3.5
+Indiana,US-IN,2018-10,3.5
+Indiana,US-IN,2018-11,3.6
+Indiana,US-IN,2018-12,3.6
+Indiana,US-IN,2019-01,3.5
+Indiana,US-IN,2019-02,3.5
+Indiana,US-IN,2019-03,3.4
+Indiana,US-IN,2019-04,3.3
+Indiana,US-IN,2019-05,3.2
+Indiana,US-IN,2019-06,3.2
+Indiana,US-IN,2019-07,3.2
+Indiana,US-IN,2019-08,3.3
+Indiana,US-IN,2019-09,3.3
+Indiana,US-IN,2019-10,3.3
+Indiana,US-IN,2019-11,3.3
+Indiana,US-IN,2019-12,3.3
+Indiana,US-IN,2020-01,3.4
+Indiana,US-IN,2020-02,3.5
+Indiana,US-IN,2020-03,3.6
+Indiana,US-IN,2020-04,16.9
+Indiana,US-IN,2020-05,12.5
+Indiana,US-IN,2020-06,10.3
+Indiana,US-IN,2020-07,8.9
+Indiana,US-IN,2020-08,7.2
+Indiana,US-IN,2020-09,6.5
+Indiana,US-IN,2020-10,5.6
+Indiana,US-IN,2020-11,5.2
+Indiana,US-IN,2020-12,5.0
+Indiana,US-IN,2021-01,4.7
+Indiana,US-IN,2021-02,4.6
+Indiana,US-IN,2021-03,4.5
+Indiana,US-IN,2021-04,4.4
+Indiana,US-IN,2021-05,4.2
+Indiana,US-IN,2021-06,4.1
+Indiana,US-IN,2021-07,3.9
+Indiana,US-IN,2021-08,3.7
+Indiana,US-IN,2021-09,3.5
+Indiana,US-IN,2021-10,3.3
+Indiana,US-IN,2021-11,3.1
+Indiana,US-IN,2021-12,3.0
+Indiana,US-IN,2022-01,3.0
+Indiana,US-IN,2022-02,2.9
+Indiana,US-IN,2022-03,2.9
+Indiana,US-IN,2022-04,3.0
+Indiana,US-IN,2022-05,3.0
+Indiana,US-IN,2022-06,3.0
+Indiana,US-IN,2022-07,3.1
+Indiana,US-IN,2022-08,3.1
+Indiana,US-IN,2022-09,3.1
+Indiana,US-IN,2022-10,3.2
+Indiana,US-IN,2022-11,3.2
+Indiana,US-IN,2022-12,3.3
+Indiana,US-IN,2023-01,3.3
+Indiana,US-IN,2023-02,3.3
+Indiana,US-IN,2023-03,3.3
+Indiana,US-IN,2023-04,3.3
+Indiana,US-IN,2023-05,3.3
+Indiana,US-IN,2023-06,3.4
+Indiana,US-IN,2023-07,3.4
+Indiana,US-IN,2023-08,3.4
+Indiana,US-IN,2023-09,3.5
+Indiana,US-IN,2023-10,3.5
+Indiana,US-IN,2023-11,3.6
+Indiana,US-IN,2023-12,3.7
+Indiana,US-IN,2024-01,3.7
+Indiana,US-IN,2024-02,3.8
+Indiana,US-IN,2024-03,3.9
+Indiana,US-IN,2024-04,4.0
+Indiana,US-IN,2024-05,4.1
+Indiana,US-IN,2024-06,4.1
+Indiana,US-IN,2024-07,4.1
+Indiana,US-IN,2024-08,4.2
+Indiana,US-IN,2024-09,4.2
+Indiana,US-IN,2024-10,4.1
+Indiana,US-IN,2024-11,4.1
+Indiana,US-IN,2024-12,4.0
+Indiana,US-IN,2025-01,3.9
+Indiana,US-IN,2025-02,3.8
+Indiana,US-IN,2025-03,3.7
+Indiana,US-IN,2025-04,3.7
+Indiana,US-IN,2025-05,3.7
+Indiana,US-IN,2025-06,3.7
+Indiana,US-IN,2025-07,3.7
+Indiana,US-IN,2025-08,3.7
+Indiana,US-IN,2025-09,3.7
+Indiana,US-IN,2025-10,
+Indiana,US-IN,2025-11,3.5
+Indiana,US-IN,2025-12,3.5
+Indiana,US-IN,2026-01,3.4
+Indiana,US-IN,2026-02,3.3
+Indiana,US-IN,2026-03,3.3
+Indiana,US-IN,2026-04,3.3
+Indiana,US-IN,2026-05,3.3
+Indiana,US-IN,2026-06,3.3
+Indiana,US-IN,2026-07,3.3
+Indiana,US-IN,2026-08,3.3
+Indiana,US-IN,2026-09,3.4
+Indiana,US-IN,2026-10,3.4
+Iowa,US-IA,2017-01,3.3
+Iowa,US-IA,2017-02,3.3
+Iowa,US-IA,2017-03,3.2
+Iowa,US-IA,2017-04,3.1
+Iowa,US-IA,2017-05,3.1
+Iowa,US-IA,2017-06,3.1
+Iowa,US-IA,2017-07,3.1
+Iowa,US-IA,2017-08,3.1
+Iowa,US-IA,2017-09,3.0
+Iowa,US-IA,2017-10,3.0
+Iowa,US-IA,2017-11,2.9
+Iowa,US-IA,2017-12,2.9
+Iowa,US-IA,2018-01,2.8
+Iowa,US-IA,2018-02,2.7
+Iowa,US-IA,2018-03,2.7
+Iowa,US-IA,2018-04,2.6
+Iowa,US-IA,2018-05,2.5
+Iowa,US-IA,2018-06,2.5
+Iowa,US-IA,2018-07,2.5
+Iowa,US-IA,2018-08,2.5
+Iowa,US-IA,2018-09,2.5
+Iowa,US-IA,2018-10,2.5
+Iowa,US-IA,2018-11,2.6
+Iowa,US-IA,2018-12,2.6
+Iowa,US-IA,2019-01,2.6
+Iowa,US-IA,2019-02,2.6
+Iowa,US-IA,2019-03,2.6
+Iowa,US-IA,2019-04,2.6
+Iowa,US-IA,2019-05,2.6
+Iowa,US-IA,2019-06,2.7
+Iowa,US-IA,2019-07,2.7
+Iowa,US-IA,2019-08,2.7
+Iowa,US-IA,2019-09,2.7
+Iowa,US-IA,2019-10,2.7
+Iowa,US-IA,2019-11,2.7
+Iowa,US-IA,2019-12,2.7
+Iowa,US-IA,2020-01,2.7
+Iowa,US-IA,2020-02,2.7
+Iowa,US-IA,2020-03,2.7
+Iowa,US-IA,2020-04,11.0
+Iowa,US-IA,2020-05,8.5
+Iowa,US-IA,2020-06,6.8
+Iowa,US-IA,2020-07,6.0
+Iowa,US-IA,2020-08,5.0
+Iowa,US-IA,2020-09,4.6
+Iowa,US-IA,2020-10,4.2
+Iowa,US-IA,2020-11,4.2
+Iowa,US-IA,2020-12,4.2
+Iowa,US-IA,2021-01,4.1
+Iowa,US-IA,2021-02,4.2
+Iowa,US-IA,2021-03,4.3
+Iowa,US-IA,2021-04,4.4
+Iowa,US-IA,2021-05,4.4
+Iowa,US-IA,2021-06,4.3
+Iowa,US-IA,2021-07,4.1
+Iowa,US-IA,2021-08,3.9
+Iowa,US-IA,2021-09,3.6
+Iowa,US-IA,2021-10,3.3
+Iowa,US-IA,2021-11,3.1
+Iowa,US-IA,2021-12,2.9
+Iowa,US-IA,2022-01,2.8
+Iowa,US-IA,2022-02,2.7
+Iowa,US-IA,2022-03,2.6
+Iowa,US-IA,2022-04,2.6
+Iowa,US-IA,2022-05,2.6
+Iowa,US-IA,2022-06,2.7
+Iowa,US-IA,2022-07,2.8
+Iowa,US-IA,2022-08,3.0
+Iowa,US-IA,2022-09,3.1
+Iowa,US-IA,2022-10,3.1
+Iowa,US-IA,2022-11,3.1
+Iowa,US-IA,2022-12,3.1
+Iowa,US-IA,2023-01,3.0
+Iowa,US-IA,2023-02,3.0
+Iowa,US-IA,2023-03,2.9
+Iowa,US-IA,2023-04,2.9
+Iowa,US-IA,2023-05,2.9
+Iowa,US-IA,2023-06,3.0
+Iowa,US-IA,2023-07,3.0
+Iowa,US-IA,2023-08,3.0
+Iowa,US-IA,2023-09,3.0
+Iowa,US-IA,2023-10,3.0
+Iowa,US-IA,2023-11,2.9
+Iowa,US-IA,2023-12,2.9
+Iowa,US-IA,2024-01,2.8
+Iowa,US-IA,2024-02,2.8
+Iowa,US-IA,2024-03,2.8
+Iowa,US-IA,2024-04,2.9
+Iowa,US-IA,2024-05,3.0
+Iowa,US-IA,2024-06,3.1
+Iowa,US-IA,2024-07,3.2
+Iowa,US-IA,2024-08,3.3
+Iowa,US-IA,2024-09,3.4
+Iowa,US-IA,2024-10,3.4
+Iowa,US-IA,2024-11,3.5
+Iowa,US-IA,2024-12,3.5
+Iowa,US-IA,2025-01,3.5
+Iowa,US-IA,2025-02,3.5
+Iowa,US-IA,2025-03,3.6
+Iowa,US-IA,2025-04,3.6
+Iowa,US-IA,2025-05,3.6
+Iowa,US-IA,2025-06,3.5
+Iowa,US-IA,2025-07,3.5
+Iowa,US-IA,2025-08,3.5
+Iowa,US-IA,2025-09,3.4
+Iowa,US-IA,2025-10,
+Iowa,US-IA,2025-11,3.4
+Iowa,US-IA,2025-12,3.4
+Iowa,US-IA,2026-01,3.4
+Iowa,US-IA,2026-02,3.4
+Iowa,US-IA,2026-03,3.3
+Iowa,US-IA,2026-04,3.3
+Iowa,US-IA,2026-05,3.2
+Iowa,US-IA,2026-06,3.2
+Iowa,US-IA,2026-07,3.2
+Iowa,US-IA,2026-08,3.2
+Iowa,US-IA,2026-09,3.2
+Iowa,US-IA,2026-10,3.3
+Kansas,US-KS,2017-01,3.9
+Kansas,US-KS,2017-02,3.8
+Kansas,US-KS,2017-03,3.7
+Kansas,US-KS,2017-04,3.7
+Kansas,US-KS,2017-05,3.7
+Kansas,US-KS,2017-06,3.6
+Kansas,US-KS,2017-07,3.6
+Kansas,US-KS,2017-08,3.6
+Kansas,US-KS,2017-09,3.6
+Kansas,US-KS,2017-10,3.5
+Kansas,US-KS,2017-11,3.5
+Kansas,US-KS,2017-12,3.5
+Kansas,US-KS,2018-01,3.4
+Kansas,US-KS,2018-02,3.4
+Kansas,US-KS,2018-03,3.4
+Kansas,US-KS,2018-04,3.4
+Kansas,US-KS,2018-05,3.3
+Kansas,US-KS,2018-06,3.3
+Kansas,US-KS,2018-07,3.2
+Kansas,US-KS,2018-08,3.2
+Kansas,US-KS,2018-09,3.2
+Kansas,US-KS,2018-10,3.3
+Kansas,US-KS,2018-11,3.3
+Kansas,US-KS,2018-12,3.3
+Kansas,US-KS,2019-01,3.3
+Kansas,US-KS,2019-02,3.3
+Kansas,US-KS,2019-03,3.2
+Kansas,US-KS,2019-04,3.2
+Kansas,US-KS,2019-05,3.1
+Kansas,US-KS,2019-06,3.1
+Kansas,US-KS,2019-07,3.1
+Kansas,US-KS,2019-08,3.1
+Kansas,US-KS,2019-09,3.1
+Kansas,US-KS,2019-10,3.1
+Kansas,US-KS,2019-11,3.1
+Kansas,US-KS,2019-12,3.1
+Kansas,US-KS,2020-01,3.1
+Kansas,US-KS,2020-02,3.1
+Kansas,US-KS,2020-03,3.1
+Kansas,US-KS,2020-04,12.1
+Kansas,US-KS,2020-05,9.2
+Kansas,US-KS,2020-06,7.5
+Kansas,US-KS,2020-07,6.7
+Kansas,US-KS,2020-08,5.8
+Kansas,US-KS,2020-09,5.4
+Kansas,US-KS,2020-10,4.9
+Kansas,US-KS,2020-11,4.6
+Kansas,US-KS,2020-12,4.4
+Kansas,US-KS,2021-01,4.1
+Kansas,US-KS,2021-02,3.9
+Kansas,US-KS,2021-03,3.8
+Kansas,US-KS,2021-04,3.7
+Kansas,US-KS,2021-05,3.7
+Kansas,US-KS,2021-06,3.7
+Kansas,US-KS,2021-07,3.5
+Kansas,US-KS,2021-08,3.4
+Kansas,US-KS,2021-09,3.1
+Kansas,US-KS,2021-10,2.9
+Kansas,US-KS,2021-11,2.8
+Kansas,US-KS,2021-12,2.6
+Kansas,US-KS,2022-01,2.6
+Kansas,US-KS,2022-02,2.6
+Kansas,US-KS,2022-03,2.6
+Kansas,US-KS,2022-04,2.6
+Kansas,US-KS,2022-05,2.7
+Kansas,US-KS,2022-06,2.7
+Kansas,US-KS,2022-07,2.8
+Kansas,US-KS,2022-08,2.9
+Kansas,US-KS,2022-09,2.9
+Kansas,US-KS,2022-10,3.0
+Kansas,US-KS,2022-11,3.0
+Kansas,US-KS,2022-12,3.0
+Kansas,US-KS,2023-01,3.0
+Kansas,US-KS,2023-02,3.0
+Kansas,US-KS,2023-03,2.9
+Kansas,US-KS,2023-04,2.9
+Kansas,US-KS,2023-05,2.8
+Kansas,US-KS,2023-06,2.8
+Kansas,US-KS,2023-07,2.8
+Kansas,US-KS,2023-08,2.8
+Kansas,US-KS,2023-09,2.9
+Kansas,US-KS,2023-10,2.9
+Kansas,US-KS,2023-11,2.9
+Kansas,US-KS,2023-12,3.0
+Kansas,US-KS,2024-01,3.1
+Kansas,US-KS,2024-02,3.1
+Kansas,US-KS,2024-03,3.3
+Kansas,US-KS,2024-04,3.4
+Kansas,US-KS,2024-05,3.5
+Kansas,US-KS,2024-06,3.6
+Kansas,US-KS,2024-07,3.6
+Kansas,US-KS,2024-08,3.7
+Kansas,US-KS,2024-09,3.7
+Kansas,US-KS,2024-10,3.7
+Kansas,US-KS,2024-11,3.7
+Kansas,US-KS,2024-12,3.8
+Kansas,US-KS,2025-01,3.8
+Kansas,US-KS,2025-02,3.8
+Kansas,US-KS,2025-03,3.8
+Kansas,US-KS,2025-04,3.8
+Kansas,US-KS,2025-05,3.8
+Kansas,US-KS,2025-06,3.7
+Kansas,US-KS,2025-07,3.7
+Kansas,US-KS,2025-08,3.7
+Kansas,US-KS,2025-09,3.8
+Kansas,US-KS,2025-10,
+Kansas,US-KS,2025-11,3.8
+Kansas,US-KS,2025-12,3.8
+Kansas,US-KS,2026-01,3.9
+Kansas,US-KS,2026-02,3.9
+Kansas,US-KS,2026-03,3.9
+Kansas,US-KS,2026-04,3.9
+Kansas,US-KS,2026-05,3.8
+Kansas,US-KS,2026-06,3.8
+Kansas,US-KS,2026-07,3.8
+Kansas,US-KS,2026-08,3.8
+Kansas,US-KS,2026-09,3.8
+Kansas,US-KS,2026-10,3.9
+Kentucky,US-KY,2017-01,5.1
+Kentucky,US-KY,2017-02,5.0
+Kentucky,US-KY,2017-03,5.0
+Kentucky,US-KY,2017-04,4.9
+Kentucky,US-KY,2017-05,4.9
+Kentucky,US-KY,2017-06,4.8
+Kentucky,US-KY,2017-07,4.8
+Kentucky,US-KY,2017-08,4.7
+Kentucky,US-KY,2017-09,4.6
+Kentucky,US-KY,2017-10,4.5
+Kentucky,US-KY,2017-11,4.4
+Kentucky,US-KY,2017-12,4.3
+Kentucky,US-KY,2018-01,4.2
+Kentucky,US-KY,2018-02,4.2
+Kentucky,US-KY,2018-03,4.2
+Kentucky,US-KY,2018-04,4.2
+Kentucky,US-KY,2018-05,4.2
+Kentucky,US-KY,2018-06,4.2
+Kentucky,US-KY,2018-07,4.2
+Kentucky,US-KY,2018-08,4.2
+Kentucky,US-KY,2018-09,4.2
+Kentucky,US-KY,2018-10,4.2
+Kentucky,US-KY,2018-11,4.2
+Kentucky,US-KY,2018-12,4.2
+Kentucky,US-KY,2019-01,4.2
+Kentucky,US-KY,2019-02,4.2
+Kentucky,US-KY,2019-03,4.1
+Kentucky,US-KY,2019-04,4.1
+Kentucky,US-KY,2019-05,4.1
+Kentucky,US-KY,2019-06,4.1
+Kentucky,US-KY,2019-07,4.1
+Kentucky,US-KY,2019-08,4.1
+Kentucky,US-KY,2019-09,4.0
+Kentucky,US-KY,2019-10,4.0
+Kentucky,US-KY,2019-11,4.0
+Kentucky,US-KY,2019-12,4.0
+Kentucky,US-KY,2020-01,4.1
+Kentucky,US-KY,2020-02,4.1
+Kentucky,US-KY,2020-03,4.1
+Kentucky,US-KY,2020-04,16.7
+Kentucky,US-KY,2020-05,12.8
+Kentucky,US-KY,2020-06,5.3
+Kentucky,US-KY,2020-07,5.8
+Kentucky,US-KY,2020-08,5.2
+Kentucky,US-KY,2020-09,5.0
+Kentucky,US-KY,2020-10,4.8
+Kentucky,US-KY,2020-11,4.8
+Kentucky,US-KY,2020-12,4.7
+Kentucky,US-KY,2021-01,4.6
+Kentucky,US-KY,2021-02,4.6
+Kentucky,US-KY,2021-03,4.6
+Kentucky,US-KY,2021-04,4.6
+Kentucky,US-KY,2021-05,4.5
+Kentucky,US-KY,2021-06,4.6
+Kentucky,US-KY,2021-07,4.5
+Kentucky,US-KY,2021-08,4.5
+Kentucky,US-KY,2021-09,4.4
+Kentucky,US-KY,2021-10,4.3
+Kentucky,US-KY,2021-11,4.2
+Kentucky,US-KY,2021-12,4.1
+Kentucky,US-KY,2022-01,4.0
+Kentucky,US-KY,2022-02,4.0
+Kentucky,US-KY,2022-03,4.0
+Kentucky,US-KY,2022-04,4.0
+Kentucky,US-KY,2022-05,4.0
+Kentucky,US-KY,2022-06,4.0
+Kentucky,US-KY,2022-07,4.0
+Kentucky,US-KY,2022-08,4.1
+Kentucky,US-KY,2022-09,4.1
+Kentucky,US-KY,2022-10,4.1
+Kentucky,US-KY,2022-11,4.1
+Kentucky,US-KY,2022-12,4.1
+Kentucky,US-KY,2023-01,4.1
+Kentucky,US-KY,2023-02,4.1
+Kentucky,US-KY,2023-03,4.1
+Kentucky,US-KY,2023-04,4.1
+Kentucky,US-KY,2023-05,4.1
+Kentucky,US-KY,2023-06,4.2
+Kentucky,US-KY,2023-07,4.2
+Kentucky,US-KY,2023-08,4.3
+Kentucky,US-KY,2023-09,4.4
+Kentucky,US-KY,2023-10,4.4
+Kentucky,US-KY,2023-11,4.5
+Kentucky,US-KY,2023-12,4.5
+Kentucky,US-KY,2024-01,4.6
+Kentucky,US-KY,2024-02,4.6
+Kentucky,US-KY,2024-03,4.7
+Kentucky,US-KY,2024-04,4.8
+Kentucky,US-KY,2024-05,4.8
+Kentucky,US-KY,2024-06,4.9
+Kentucky,US-KY,2024-07,4.9
+Kentucky,US-KY,2024-08,4.9
+Kentucky,US-KY,2024-09,4.9
+Kentucky,US-KY,2024-10,4.9
+Kentucky,US-KY,2024-11,4.9
+Kentucky,US-KY,2024-12,4.9
+Kentucky,US-KY,2025-01,4.8
+Kentucky,US-KY,2025-02,4.8
+Kentucky,US-KY,2025-03,4.7
+Kentucky,US-KY,2025-04,4.7
+Kentucky,US-KY,2025-05,4.7
+Kentucky,US-KY,2025-06,4.6
+Kentucky,US-KY,2025-07,4.6
+Kentucky,US-KY,2025-08,4.5
+Kentucky,US-KY,2025-09,4.5
+Kentucky,US-KY,2025-10,
+Kentucky,US-KY,2025-11,4.4
+Kentucky,US-KY,2025-12,4.4
+Kentucky,US-KY,2026-01,4.3
+Kentucky,US-KY,2026-02,4.2
+Kentucky,US-KY,2026-03,4.2
+Kentucky,US-KY,2026-04,4.3
+Kentucky,US-KY,2026-05,4.5
+Kentucky,US-KY,2026-06,4.7
+Kentucky,US-KY,2026-07,4.7
+Kentucky,US-KY,2026-08,4.7
+Kentucky,US-KY,2026-09,4.7
+Kentucky,US-KY,2026-10,4.6
+Louisiana,US-LA,2017-01,5.8
+Louisiana,US-LA,2017-02,5.7
+Louisiana,US-LA,2017-03,5.5
+Louisiana,US-LA,2017-04,5.4
+Louisiana,US-LA,2017-05,5.2
+Louisiana,US-LA,2017-06,5.1
+Louisiana,US-LA,2017-07,5.0
+Louisiana,US-LA,2017-08,4.9
+Louisiana,US-LA,2017-09,4.8
+Louisiana,US-LA,2017-10,4.7
+Louisiana,US-LA,2017-11,4.7
+Louisiana,US-LA,2017-12,4.7
+Louisiana,US-LA,2018-01,4.7
+Louisiana,US-LA,2018-02,4.7
+Louisiana,US-LA,2018-03,4.8
+Louisiana,US-LA,2018-04,4.9
+Louisiana,US-LA,2018-05,4.9
+Louisiana,US-LA,2018-06,4.9
+Louisiana,US-LA,2018-07,4.9
+Louisiana,US-LA,2018-08,4.9
+Louisiana,US-LA,2018-09,4.8
+Louisiana,US-LA,2018-10,4.8
+Louisiana,US-LA,2018-11,4.8
+Louisiana,US-LA,2018-12,4.8
+Louisiana,US-LA,2019-01,4.7
+Louisiana,US-LA,2019-02,4.6
+Louisiana,US-LA,2019-03,4.5
+Louisiana,US-LA,2019-04,4.4
+Louisiana,US-LA,2019-05,4.4
+Louisiana,US-LA,2019-06,4.5
+Louisiana,US-LA,2019-07,4.6
+Louisiana,US-LA,2019-08,4.7
+Louisiana,US-LA,2019-09,4.8
+Louisiana,US-LA,2019-10,4.8
+Louisiana,US-LA,2019-11,4.8
+Louisiana,US-LA,2019-12,4.8
+Louisiana,US-LA,2020-01,4.7
+Louisiana,US-LA,2020-02,4.7
+Louisiana,US-LA,2020-03,6.7
+Louisiana,US-LA,2020-04,13.5
+Louisiana,US-LA,2020-05,12.3
+Louisiana,US-LA,2020-06,11.0
+Louisiana,US-LA,2020-07,10.4
+Louisiana,US-LA,2020-08,9.2
+Louisiana,US-LA,2020-09,8.7
+Louisiana,US-LA,2020-10,8.0
+Louisiana,US-LA,2020-11,7.6
+Louisiana,US-LA,2020-12,7.4
+Louisiana,US-LA,2021-01,7.0
+Louisiana,US-LA,2021-02,6.8
+Louisiana,US-LA,2021-03,6.6
+Louisiana,US-LA,2021-04,6.4
+Louisiana,US-LA,2021-05,6.2
+Louisiana,US-LA,2021-06,6.0
+Louisiana,US-LA,2021-07,5.6
+Louisiana,US-LA,2021-08,5.2
+Louisiana,US-LA,2021-09,4.8
+Louisiana,US-LA,2021-10,4.5
+Louisiana,US-LA,2021-11,4.2
+Louisiana,US-LA,2021-12,4.0
+Louisiana,US-LA,2022-01,3.9
+Louisiana,US-LA,2022-02,3.8
+Louisiana,US-LA,2022-03,3.7
+Louisiana,US-LA,2022-04,3.7
+Louisiana,US-LA,2022-05,3.7
+Louisiana,US-LA,2022-06,3.6
+Louisiana,US-LA,2022-07,3.6
+Louisiana,US-LA,2022-08,3.6
+Louisiana,US-LA,2022-09,3.5
+Louisiana,US-LA,2022-10,3.5
+Louisiana,US-LA,2022-11,3.5
+Louisiana,US-LA,2022-12,3.5
+Louisiana,US-LA,2023-01,3.6
+Louisiana,US-LA,2023-02,3.6
+Louisiana,US-LA,2023-03,3.6
+Louisiana,US-LA,2023-04,3.5
+Louisiana,US-LA,2023-05,3.5
+Louisiana,US-LA,2023-06,3.5
+Louisiana,US-LA,2023-07,3.6
+Louisiana,US-LA,2023-08,3.7
+Louisiana,US-LA,2023-09,3.8
+Louisiana,US-LA,2023-10,3.9
+Louisiana,US-LA,2023-11,4.1
+Louisiana,US-LA,2023-12,4.2
+Louisiana,US-LA,2024-01,4.2
+Louisiana,US-LA,2024-02,4.1
+Louisiana,US-LA,2024-03,4.1
+Louisiana,US-LA,2024-04,4.1
+Louisiana,US-LA,2024-05,4.1
+Louisiana,US-LA,2024-06,4.2
+Louisiana,US-LA,2024-07,4.3
+Louisiana,US-LA,2024-08,4.4
+Louisiana,US-LA,2024-09,4.5
+Louisiana,US-LA,2024-10,4.5
+Louisiana,US-LA,2024-11,4.4
+Louisiana,US-LA,2024-12,4.4
+Louisiana,US-LA,2025-01,4.3
+Louisiana,US-LA,2025-02,4.3
+Louisiana,US-LA,2025-03,4.3
+Louisiana,US-LA,2025-04,4.3
+Louisiana,US-LA,2025-05,4.3
+Louisiana,US-LA,2025-06,4.3
+Louisiana,US-LA,2025-07,4.3
+Louisiana,US-LA,2025-08,4.2
+Louisiana,US-LA,2025-09,4.2
+Louisiana,US-LA,2025-10,
+Louisiana,US-LA,2025-11,4.2
+Louisiana,US-LA,2025-12,4.2
+Louisiana,US-LA,2026-01,4.3
+Louisiana,US-LA,2026-02,4.3
+Louisiana,US-LA,2026-03,4.4
+Louisiana,US-LA,2026-04,4.4
+Louisiana,US-LA,2026-05,4.5
+Louisiana,US-LA,2026-06,4.4
+Louisiana,US-LA,2026-07,4.4
+Louisiana,US-LA,2026-08,4.2
+Louisiana,US-LA,2026-09,4.0
+Louisiana,US-LA,2026-10,3.9
+Maine,US-ME,2017-01,3.5
+Maine,US-ME,2017-02,3.5
+Maine,US-ME,2017-03,3.5
+Maine,US-ME,2017-04,3.4
+Maine,US-ME,2017-05,3.4
+Maine,US-ME,2017-06,3.4
+Maine,US-ME,2017-07,3.4
+Maine,US-ME,2017-08,3.4
+Maine,US-ME,2017-09,3.4
+Maine,US-ME,2017-10,3.3
+Maine,US-ME,2017-11,3.2
+Maine,US-ME,2017-12,3.1
+Maine,US-ME,2018-01,3.1
+Maine,US-ME,2018-02,3.0
+Maine,US-ME,2018-03,3.0
+Maine,US-ME,2018-04,3.0
+Maine,US-ME,2018-05,3.1
+Maine,US-ME,2018-06,3.2
+Maine,US-ME,2018-07,3.3
+Maine,US-ME,2018-08,3.3
+Maine,US-ME,2018-09,3.3
+Maine,US-ME,2018-10,3.3
+Maine,US-ME,2018-11,3.3
+Maine,US-ME,2018-12,3.2
+Maine,US-ME,2019-01,3.1
+Maine,US-ME,2019-02,3.0
+Maine,US-ME,2019-03,2.9
+Maine,US-ME,2019-04,2.8
+Maine,US-ME,2019-05,2.7
+Maine,US-ME,2019-06,2.7
+Maine,US-ME,2019-07,2.8
+Maine,US-ME,2019-08,2.8
+Maine,US-ME,2019-09,2.9
+Maine,US-ME,2019-10,3.0
+Maine,US-ME,2019-11,3.0
+Maine,US-ME,2019-12,3.1
+Maine,US-ME,2020-01,3.2
+Maine,US-ME,2020-02,3.2
+Maine,US-ME,2020-03,3.2
+Maine,US-ME,2020-04,9.3
+Maine,US-ME,2020-05,9.5
+Maine,US-ME,2020-06,6.6
+Maine,US-ME,2020-07,6.3
+Maine,US-ME,2020-08,4.2
+Maine,US-ME,2020-09,4.0
+Maine,US-ME,2020-10,3.8
+Maine,US-ME,2020-11,3.9
+Maine,US-ME,2020-12,4.2
+Maine,US-ME,2021-01,4.5
+Maine,US-ME,2021-02,4.8
+Maine,US-ME,2021-03,4.9
+Maine,US-ME,2021-04,5.1
+Maine,US-ME,2021-05,5.0
+Maine,US-ME,2021-06,5.0
+Maine,US-ME,2021-07,4.8
+Maine,US-ME,2021-08,4.7
+Maine,US-ME,2021-09,4.5
+Maine,US-ME,2021-10,4.3
+Maine,US-ME,2021-11,4.0
+Maine,US-ME,2021-12,3.8
+Maine,US-ME,2022-01,3.6
+Maine,US-ME,2022-02,3.3
+Maine,US-ME,2022-03,3.0
+Maine,US-ME,2022-04,2.9
+Maine,US-ME,2022-05,2.8
+Maine,US-ME,2022-06,2.7
+Maine,US-ME,2022-07,2.6
+Maine,US-ME,2022-08,2.5
+Maine,US-ME,2022-09,2.6
+Maine,US-ME,2022-10,2.7
+Maine,US-ME,2022-11,2.7
+Maine,US-ME,2022-12,2.6
+Maine,US-ME,2023-01,2.6
+Maine,US-ME,2023-02,2.5
+Maine,US-ME,2023-03,2.5
+Maine,US-ME,2023-04,2.5
+Maine,US-ME,2023-05,2.5
+Maine,US-ME,2023-06,2.6
+Maine,US-ME,2023-07,2.6
+Maine,US-ME,2023-08,2.7
+Maine,US-ME,2023-09,2.7
+Maine,US-ME,2023-10,2.8
+Maine,US-ME,2023-11,2.8
+Maine,US-ME,2023-12,2.8
+Maine,US-ME,2024-01,2.8
+Maine,US-ME,2024-02,2.8
+Maine,US-ME,2024-03,2.8
+Maine,US-ME,2024-04,2.8
+Maine,US-ME,2024-05,2.9
+Maine,US-ME,2024-06,2.9
+Maine,US-ME,2024-07,3.0
+Maine,US-ME,2024-08,3.1
+Maine,US-ME,2024-09,3.1
+Maine,US-ME,2024-10,3.2
+Maine,US-ME,2024-11,3.2
+Maine,US-ME,2024-12,3.3
+Maine,US-ME,2025-01,3.3
+Maine,US-ME,2025-02,3.3
+Maine,US-ME,2025-03,3.3
+Maine,US-ME,2025-04,3.3
+Maine,US-ME,2025-05,3.3
+Maine,US-ME,2025-06,3.3
+Maine,US-ME,2025-07,3.3
+Maine,US-ME,2025-08,3.3
+Maine,US-ME,2025-09,3.3
+Maine,US-ME,2025-10,
+Maine,US-ME,2025-11,3.3
+Maine,US-ME,2025-12,3.3
+Maine,US-ME,2026-01,3.3
+Maine,US-ME,2026-02,3.2
+Maine,US-ME,2026-03,3.2
+Maine,US-ME,2026-04,3.1
+Maine,US-ME,2026-05,3.1
+Maine,US-ME,2026-06,3.1
+Maine,US-ME,2026-07,3.1
+Maine,US-ME,2026-08,3.2
+Maine,US-ME,2026-09,3.3
+Maine,US-ME,2026-10,3.3
+Maryland,US-MD,2017-01,4.2
+Maryland,US-MD,2017-02,4.1
+Maryland,US-MD,2017-03,4.1
+Maryland,US-MD,2017-04,4.0
+Maryland,US-MD,2017-05,4.0
+Maryland,US-MD,2017-06,4.0
+Maryland,US-MD,2017-07,4.0
+Maryland,US-MD,2017-08,4.0
+Maryland,US-MD,2017-09,4.1
+Maryland,US-MD,2017-10,4.1
+Maryland,US-MD,2017-11,4.1
+Maryland,US-MD,2017-12,4.1
+Maryland,US-MD,2018-01,4.1
+Maryland,US-MD,2018-02,4.0
+Maryland,US-MD,2018-03,4.0
+Maryland,US-MD,2018-04,3.9
+Maryland,US-MD,2018-05,3.8
+Maryland,US-MD,2018-06,3.8
+Maryland,US-MD,2018-07,3.7
+Maryland,US-MD,2018-08,3.7
+Maryland,US-MD,2018-09,3.7
+Maryland,US-MD,2018-10,3.7
+Maryland,US-MD,2018-11,3.7
+Maryland,US-MD,2018-12,3.6
+Maryland,US-MD,2019-01,3.6
+Maryland,US-MD,2019-02,3.5
+Maryland,US-MD,2019-03,3.5
+Maryland,US-MD,2019-04,3.4
+Maryland,US-MD,2019-05,3.4
+Maryland,US-MD,2019-06,3.4
+Maryland,US-MD,2019-07,3.4
+Maryland,US-MD,2019-08,3.4
+Maryland,US-MD,2019-09,3.3
+Maryland,US-MD,2019-10,3.3
+Maryland,US-MD,2019-11,3.2
+Maryland,US-MD,2019-12,3.2
+Maryland,US-MD,2020-01,3.3
+Maryland,US-MD,2020-02,3.4
+Maryland,US-MD,2020-03,3.5
+Maryland,US-MD,2020-04,9.0
+Maryland,US-MD,2020-05,8.8
+Maryland,US-MD,2020-06,8.1
+Maryland,US-MD,2020-07,7.9
+Maryland,US-MD,2020-08,7.2
+Maryland,US-MD,2020-09,7.1
+Maryland,US-MD,2020-10,6.7
+Maryland,US-MD,2020-11,6.6
+Maryland,US-MD,2020-12,6.6
+Maryland,US-MD,2021-01,6.4
+Maryland,US-MD,2021-02,6.2
+Maryland,US-MD,2021-03,6.1
+Maryland,US-MD,2021-04,5.9
+Maryland,US-MD,2021-05,5.7
+Maryland,US-MD,2021-06,5.6
+Maryland,US-MD,2021-07,5.3
+Maryland,US-MD,2021-08,5.0
+Maryland,US-MD,2021-09,4.6
+Maryland,US-MD,2021-10,4.2
+Maryland,US-MD,2021-11,3.9
+Maryland,US-MD,2021-12,3.5
+Maryland,US-MD,2022-01,3.5
+Maryland,US-MD,2022-02,3.3
+Maryland,US-MD,2022-03,3.2
+Maryland,US-MD,2022-04,3.1
+Maryland,US-MD,2022-05,3.1
+Maryland,US-MD,2022-06,3.1
+Maryland,US-MD,2022-07,3.0
+Maryland,US-MD,2022-08,3.0
+Maryland,US-MD,2022-09,2.8
+Maryland,US-MD,2022-10,2.8
+Maryland,US-MD,2022-11,2.6
+Maryland,US-MD,2022-12,2.5
+Maryland,US-MD,2023-01,2.3
+Maryland,US-MD,2023-02,2.2
+Maryland,US-MD,2023-03,2.1
+Maryland,US-MD,2023-04,1.9
+Maryland,US-MD,2023-05,1.9
+Maryland,US-MD,2023-06,1.9
+Maryland,US-MD,2023-07,2.0
+Maryland,US-MD,2023-08,2.2
+Maryland,US-MD,2023-09,2.3
+Maryland,US-MD,2023-10,2.5
+Maryland,US-MD,2023-11,2.6
+Maryland,US-MD,2023-12,2.7
+Maryland,US-MD,2024-01,2.8
+Maryland,US-MD,2024-02,2.9
+Maryland,US-MD,2024-03,3.0
+Maryland,US-MD,2024-04,3.0
+Maryland,US-MD,2024-05,3.1
+Maryland,US-MD,2024-06,3.2
+Maryland,US-MD,2024-07,3.3
+Maryland,US-MD,2024-08,3.3
+Maryland,US-MD,2024-09,3.3
+Maryland,US-MD,2024-10,3.3
+Maryland,US-MD,2024-11,3.4
+Maryland,US-MD,2024-12,3.4
+Maryland,US-MD,2025-01,3.5
+Maryland,US-MD,2025-02,3.6
+Maryland,US-MD,2025-03,3.7
+Maryland,US-MD,2025-04,3.8
+Maryland,US-MD,2025-05,4.0
+Maryland,US-MD,2025-06,4.1
+Maryland,US-MD,2025-07,4.2
+Maryland,US-MD,2025-08,4.3
+Maryland,US-MD,2025-09,4.3
+Maryland,US-MD,2025-10,
+Maryland,US-MD,2025-11,4.3
+Maryland,US-MD,2025-12,4.2
+Maryland,US-MD,2026-01,4.3
+Maryland,US-MD,2026-02,4.3
+Maryland,US-MD,2026-03,4.3
+Maryland,US-MD,2026-04,4.4
+Maryland,US-MD,2026-05,4.4
+Maryland,US-MD,2026-06,4.3
+Maryland,US-MD,2026-07,4.2
+Maryland,US-MD,2026-08,4.1
+Maryland,US-MD,2026-09,3.9
+Maryland,US-MD,2026-10,3.8
+Massachusetts,US-MA,2017-01,3.9
+Massachusetts,US-MA,2017-02,3.9
+Massachusetts,US-MA,2017-03,3.9
+Massachusetts,US-MA,2017-04,3.9
+Massachusetts,US-MA,2017-05,3.9
+Massachusetts,US-MA,2017-06,3.8
+Massachusetts,US-MA,2017-07,3.8
+Massachusetts,US-MA,2017-08,3.8
+Massachusetts,US-MA,2017-09,3.8
+Massachusetts,US-MA,2017-10,3.8
+Massachusetts,US-MA,2017-11,3.8
+Massachusetts,US-MA,2017-12,3.7
+Massachusetts,US-MA,2018-01,3.7
+Massachusetts,US-MA,2018-02,3.6
+Massachusetts,US-MA,2018-03,3.6
+Massachusetts,US-MA,2018-04,3.6
+Massachusetts,US-MA,2018-05,3.5
+Massachusetts,US-MA,2018-06,3.5
+Massachusetts,US-MA,2018-07,3.4
+Massachusetts,US-MA,2018-08,3.4
+Massachusetts,US-MA,2018-09,3.3
+Massachusetts,US-MA,2018-10,3.3
+Massachusetts,US-MA,2018-11,3.3
+Massachusetts,US-MA,2018-12,3.3
+Massachusetts,US-MA,2019-01,3.2
+Massachusetts,US-MA,2019-02,3.2
+Massachusetts,US-MA,2019-03,3.1
+Massachusetts,US-MA,2019-04,3.1
+Massachusetts,US-MA,2019-05,3.0
+Massachusetts,US-MA,2019-06,3.0
+Massachusetts,US-MA,2019-07,3.0
+Massachusetts,US-MA,2019-08,3.0
+Massachusetts,US-MA,2019-09,3.0
+Massachusetts,US-MA,2019-10,3.0
+Massachusetts,US-MA,2019-11,3.0
+Massachusetts,US-MA,2019-12,3.0
+Massachusetts,US-MA,2020-01,3.0
+Massachusetts,US-MA,2020-02,3.1
+Massachusetts,US-MA,2020-03,3.1
+Massachusetts,US-MA,2020-04,17.8
+Massachusetts,US-MA,2020-05,14.3
+Massachusetts,US-MA,2020-06,14.7
+Massachusetts,US-MA,2020-07,12.5
+Massachusetts,US-MA,2020-08,10.4
+Massachusetts,US-MA,2020-09,9.6
+Massachusetts,US-MA,2020-10,8.4
+Massachusetts,US-MA,2020-11,7.8
+Massachusetts,US-MA,2020-12,7.4
+Massachusetts,US-MA,2021-01,6.8
+Massachusetts,US-MA,2021-02,6.4
+Massachusetts,US-MA,2021-03,6.1
+Massachusetts,US-MA,2021-04,5.9
+Massachusetts,US-MA,2021-05,5.6
+Massachusetts,US-MA,2021-06,5.5
+Massachusetts,US-MA,2021-07,5.3
+Massachusetts,US-MA,2021-08,5.0
+Massachusetts,US-MA,2021-09,4.7
+Massachusetts,US-MA,2021-10,4.4
+Massachusetts,US-MA,2021-11,4.2
+Massachusetts,US-MA,2021-12,3.9
+Massachusetts,US-MA,2022-01,3.8
+Massachusetts,US-MA,2022-02,3.7
+Massachusetts,US-MA,2022-03,3.6
+Massachusetts,US-MA,2022-04,3.6
+Massachusetts,US-MA,2022-05,3.6
+Massachusetts,US-MA,2022-06,3.6
+Massachusetts,US-MA,2022-07,3.6
+Massachusetts,US-MA,2022-08,3.7
+Massachusetts,US-MA,2022-09,3.6
+Massachusetts,US-MA,2022-10,3.7
+Massachusetts,US-MA,2022-11,3.6
+Massachusetts,US-MA,2022-12,3.6
+Massachusetts,US-MA,2023-01,3.5
+Massachusetts,US-MA,2023-02,3.5
+Massachusetts,US-MA,2023-03,3.4
+Massachusetts,US-MA,2023-04,3.3
+Massachusetts,US-MA,2023-05,3.4
+Massachusetts,US-MA,2023-06,3.3
+Massachusetts,US-MA,2023-07,3.4
+Massachusetts,US-MA,2023-08,3.4
+Massachusetts,US-MA,2023-09,3.5
+Massachusetts,US-MA,2023-10,3.6
+Massachusetts,US-MA,2023-11,3.6
+Massachusetts,US-MA,2023-12,3.7
+Massachusetts,US-MA,2024-01,3.7
+Massachusetts,US-MA,2024-02,3.8
+Massachusetts,US-MA,2024-03,3.8
+Massachusetts,US-MA,2024-04,3.9
+Massachusetts,US-MA,2024-05,4.0
+Massachusetts,US-MA,2024-06,4.0
+Massachusetts,US-MA,2024-07,4.1
+Massachusetts,US-MA,2024-08,4.1
+Massachusetts,US-MA,2024-09,4.1
+Massachusetts,US-MA,2024-10,4.1
+Massachusetts,US-MA,2024-11,4.1
+Massachusetts,US-MA,2024-12,4.1
+Massachusetts,US-MA,2025-01,4.2
+Massachusetts,US-MA,2025-02,4.3
+Massachusetts,US-MA,2025-03,4.3
+Massachusetts,US-MA,2025-04,4.4
+Massachusetts,US-MA,2025-05,4.4
+Massachusetts,US-MA,2025-06,4.4
+Massachusetts,US-MA,2025-07,4.5
+Massachusetts,US-MA,2025-08,4.5
+Massachusetts,US-MA,2025-09,4.6
+Massachusetts,US-MA,2025-10,
+Massachusetts,US-MA,2025-11,4.7
+Massachusetts,US-MA,2025-12,4.7
+Massachusetts,US-MA,2026-01,4.7
+Massachusetts,US-MA,2026-02,4.8
+Massachusetts,US-MA,2026-03,4.7
+Massachusetts,US-MA,2026-04,4.7
+Massachusetts,US-MA,2026-05,4.5
+Massachusetts,US-MA,2026-06,4.4
+Massachusetts,US-MA,2026-07,4.4
+Massachusetts,US-MA,2026-08,4.3
+Massachusetts,US-MA,2026-09,4.3
+Massachusetts,US-MA,2026-10,4.2
+Michigan,US-MI,2017-01,4.9
+Michigan,US-MI,2017-02,4.7
+Michigan,US-MI,2017-03,4.5
+Michigan,US-MI,2017-04,4.4
+Michigan,US-MI,2017-05,4.3
+Michigan,US-MI,2017-06,4.4
+Michigan,US-MI,2017-07,4.5
+Michigan,US-MI,2017-08,4.6
+Michigan,US-MI,2017-09,4.7
+Michigan,US-MI,2017-10,4.7
+Michigan,US-MI,2017-11,4.7
+Michigan,US-MI,2017-12,4.6
+Michigan,US-MI,2018-01,4.5
+Michigan,US-MI,2018-02,4.4
+Michigan,US-MI,2018-03,4.3
+Michigan,US-MI,2018-04,4.2
+Michigan,US-MI,2018-05,4.1
+Michigan,US-MI,2018-06,4.0
+Michigan,US-MI,2018-07,4.0
+Michigan,US-MI,2018-08,4.0
+Michigan,US-MI,2018-09,4.0
+Michigan,US-MI,2018-10,4.1
+Michigan,US-MI,2018-11,4.2
+Michigan,US-MI,2018-12,4.2
+Michigan,US-MI,2019-01,4.2
+Michigan,US-MI,2019-02,4.2
+Michigan,US-MI,2019-03,4.2
+Michigan,US-MI,2019-04,4.2
+Michigan,US-MI,2019-05,4.2
+Michigan,US-MI,2019-06,4.2
+Michigan,US-MI,2019-07,4.1
+Michigan,US-MI,2019-08,4.1
+Michigan,US-MI,2019-09,4.0
+Michigan,US-MI,2019-10,3.9
+Michigan,US-MI,2019-11,3.8
+Michigan,US-MI,2019-12,3.8
+Michigan,US-MI,2020-01,3.8
+Michigan,US-MI,2020-02,3.8
+Michigan,US-MI,2020-03,3.7
+Michigan,US-MI,2020-04,22.7
+Michigan,US-MI,2020-05,19.3
+Michigan,US-MI,2020-06,14.5
+Michigan,US-MI,2020-07,12.5
+Michigan,US-MI,2020-08,10.0
+Michigan,US-MI,2020-09,8.9
+Michigan,US-MI,2020-10,7.7
+Michigan,US-MI,2020-11,7.1
+Michigan,US-MI,2020-12,6.9
+Michigan,US-MI,2021-01,6.5
+Michigan,US-MI,2021-02,6.3
+Michigan,US-MI,2021-03,6.1
+Michigan,US-MI,2021-04,6.1
+Michigan,US-MI,2021-05,6.1
+Michigan,US-MI,2021-06,6.1
+Michigan,US-MI,2021-07,5.9
+Michigan,US-MI,2021-08,5.7
+Michigan,US-MI,2021-09,5.3
+Michigan,US-MI,2021-10,5.0
+Michigan,US-MI,2021-11,4.7
+Michigan,US-MI,2021-12,4.5
+Michigan,US-MI,2022-01,4.4
+Michigan,US-MI,2022-02,4.4
+Michigan,US-MI,2022-03,4.3
+Michigan,US-MI,2022-04,4.2
+Michigan,US-MI,2022-05,4.1
+Michigan,US-MI,2022-06,4.1
+Michigan,US-MI,2022-07,4.0
+Michigan,US-MI,2022-08,4.0
+Michigan,US-MI,2022-09,4.0
+Michigan,US-MI,2022-10,4.1
+Michigan,US-MI,2022-11,4.1
+Michigan,US-MI,2022-12,4.1
+Michigan,US-MI,2023-01,4.0
+Michigan,US-MI,2023-02,3.9
+Michigan,US-MI,2023-03,3.8
+Michigan,US-MI,2023-04,3.7
+Michigan,US-MI,2023-05,3.7
+Michigan,US-MI,2023-06,3.8
+Michigan,US-MI,2023-07,3.9
+Michigan,US-MI,2023-08,4.0
+Michigan,US-MI,2023-09,4.0
+Michigan,US-MI,2023-10,4.0
+Michigan,US-MI,2023-11,4.0
+Michigan,US-MI,2023-12,4.0
+Michigan,US-MI,2024-01,3.9
+Michigan,US-MI,2024-02,4.0
+Michigan,US-MI,2024-03,4.2
+Michigan,US-MI,2024-04,4.4
+Michigan,US-MI,2024-05,4.5
+Michigan,US-MI,2024-06,4.7
+Michigan,US-MI,2024-07,4.8
+Michigan,US-MI,2024-08,5.0
+Michigan,US-MI,2024-09,5.1
+Michigan,US-MI,2024-10,5.1
+Michigan,US-MI,2024-11,5.2
+Michigan,US-MI,2024-12,5.3
+Michigan,US-MI,2025-01,5.3
+Michigan,US-MI,2025-02,5.3
+Michigan,US-MI,2025-03,5.3
+Michigan,US-MI,2025-04,5.2
+Michigan,US-MI,2025-05,5.1
+Michigan,US-MI,2025-06,5.0
+Michigan,US-MI,2025-07,4.9
+Michigan,US-MI,2025-08,4.9
+Michigan,US-MI,2025-09,4.9
+Michigan,US-MI,2025-10,
+Michigan,US-MI,2025-11,5.0
+Michigan,US-MI,2025-12,5.0
+Michigan,US-MI,2026-01,5.0
+Michigan,US-MI,2026-02,5.0
+Michigan,US-MI,2026-03,5.0
+Michigan,US-MI,2026-04,5.0
+Michigan,US-MI,2026-05,5.1
+Michigan,US-MI,2026-06,5.0
+Michigan,US-MI,2026-07,4.9
+Michigan,US-MI,2026-08,5.0
+Michigan,US-MI,2026-09,5.0
+Michigan,US-MI,2026-10,5.0
+Minnesota,US-MN,2017-01,3.8
+Minnesota,US-MN,2017-02,3.7
+Minnesota,US-MN,2017-03,3.6
+Minnesota,US-MN,2017-04,3.5
+Minnesota,US-MN,2017-05,3.5
+Minnesota,US-MN,2017-06,3.4
+Minnesota,US-MN,2017-07,3.4
+Minnesota,US-MN,2017-08,3.4
+Minnesota,US-MN,2017-09,3.3
+Minnesota,US-MN,2017-10,3.3
+Minnesota,US-MN,2017-11,3.2
+Minnesota,US-MN,2017-12,3.2
+Minnesota,US-MN,2018-01,3.1
+Minnesota,US-MN,2018-02,3.1
+Minnesota,US-MN,2018-03,3.0
+Minnesota,US-MN,2018-04,3.0
+Minnesota,US-MN,2018-05,2.9
+Minnesota,US-MN,2018-06,2.9
+Minnesota,US-MN,2018-07,2.9
+Minnesota,US-MN,2018-08,2.9
+Minnesota,US-MN,2018-09,3.0
+Minnesota,US-MN,2018-10,3.1
+Minnesota,US-MN,2018-11,3.2
+Minnesota,US-MN,2018-12,3.2
+Minnesota,US-MN,2019-01,3.3
+Minnesota,US-MN,2019-02,3.3
+Minnesota,US-MN,2019-03,3.3
+Minnesota,US-MN,2019-04,3.2
+Minnesota,US-MN,2019-05,3.2
+Minnesota,US-MN,2019-06,3.2
+Minnesota,US-MN,2019-07,3.2
+Minnesota,US-MN,2019-08,3.3
+Minnesota,US-MN,2019-09,3.3
+Minnesota,US-MN,2019-10,3.3
+Minnesota,US-MN,2019-11,3.3
+Minnesota,US-MN,2019-12,3.4
+Minnesota,US-MN,2020-01,3.4
+Minnesota,US-MN,2020-02,3.5
+Minnesota,US-MN,2020-03,3.6
+Minnesota,US-MN,2020-04,8.9
+Minnesota,US-MN,2020-05,11.1
+Minnesota,US-MN,2020-06,8.9
+Minnesota,US-MN,2020-07,7.8
+Minnesota,US-MN,2020-08,6.7
+Minnesota,US-MN,2020-09,6.2
+Minnesota,US-MN,2020-10,5.5
+Minnesota,US-MN,2020-11,5.1
+Minnesota,US-MN,2020-12,4.8
+Minnesota,US-MN,2021-01,4.6
+Minnesota,US-MN,2021-02,4.4
+Minnesota,US-MN,2021-03,4.2
+Minnesota,US-MN,2021-04,4.1
+Minnesota,US-MN,2021-05,3.9
+Minnesota,US-MN,2021-06,3.8
+Minnesota,US-MN,2021-07,3.6
+Minnesota,US-MN,2021-08,3.5
+Minnesota,US-MN,2021-09,3.3
+Minnesota,US-MN,2021-10,3.1
+Minnesota,US-MN,2021-11,2.9
+Minnesota,US-MN,2021-12,2.8
+Minnesota,US-MN,2022-01,2.6
+Minnesota,US-MN,2022-02,2.4
+Minnesota,US-MN,2022-03,2.3
+Minnesota,US-MN,2022-04,2.2
+Minnesota,US-MN,2022-05,2.2
+Minnesota,US-MN,2022-06,2.2
+Minnesota,US-MN,2022-07,2.3
+Minnesota,US-MN,2022-08,2.4
+Minnesota,US-MN,2022-09,2.5
+Minnesota,US-MN,2022-10,2.6
+Minnesota,US-MN,2022-11,2.6
+Minnesota,US-MN,2022-12,2.7
+Minnesota,US-MN,2023-01,2.7
+Minnesota,US-MN,2023-02,2.8
+Minnesota,US-MN,2023-03,2.8
+Minnesota,US-MN,2023-04,2.8
+Minnesota,US-MN,2023-05,2.8
+Minnesota,US-MN,2023-06,2.8
+Minnesota,US-MN,2023-07,2.8
+Minnesota,US-MN,2023-08,2.8
+Minnesota,US-MN,2023-09,2.8
+Minnesota,US-MN,2023-10,2.8
+Minnesota,US-MN,2023-11,2.8
+Minnesota,US-MN,2023-12,2.8
+Minnesota,US-MN,2024-01,2.8
+Minnesota,US-MN,2024-02,2.9
+Minnesota,US-MN,2024-03,3.0
+Minnesota,US-MN,2024-04,3.0
+Minnesota,US-MN,2024-05,3.1
+Minnesota,US-MN,2024-06,3.2
+Minnesota,US-MN,2024-07,3.2
+Minnesota,US-MN,2024-08,3.3
+Minnesota,US-MN,2024-09,3.3
+Minnesota,US-MN,2024-10,3.2
+Minnesota,US-MN,2024-11,3.3
+Minnesota,US-MN,2024-12,3.3
+Minnesota,US-MN,2025-01,3.4
+Minnesota,US-MN,2025-02,3.5
+Minnesota,US-MN,2025-03,3.6
+Minnesota,US-MN,2025-04,3.6
+Minnesota,US-MN,2025-05,3.7
+Minnesota,US-MN,2025-06,3.8
+Minnesota,US-MN,2025-07,3.8
+Minnesota,US-MN,2025-08,3.9
+Minnesota,US-MN,2025-09,4.1
+Minnesota,US-MN,2025-10,
+Minnesota,US-MN,2025-11,4.2
+Minnesota,US-MN,2025-12,4.2
+Minnesota,US-MN,2026-01,4.4
+Minnesota,US-MN,2026-02,4.5
+Minnesota,US-MN,2026-03,4.5
+Minnesota,US-MN,2026-04,4.5
+Minnesota,US-MN,2026-05,4.4
+Minnesota,US-MN,2026-06,4.4
+Minnesota,US-MN,2026-07,4.3
+Minnesota,US-MN,2026-08,4.4
+Minnesota,US-MN,2026-09,4.5
+Minnesota,US-MN,2026-10,4.6
+Mississippi,US-MS,2017-01,5.6
+Mississippi,US-MS,2017-02,5.5
+Mississippi,US-MS,2017-03,5.4
+Mississippi,US-MS,2017-04,5.4
+Mississippi,US-MS,2017-05,5.3
+Mississippi,US-MS,2017-06,5.2
+Mississippi,US-MS,2017-07,5.2
+Mississippi,US-MS,2017-08,5.1
+Mississippi,US-MS,2017-09,5.0
+Mississippi,US-MS,2017-10,5.0
+Mississippi,US-MS,2017-11,4.9
+Mississippi,US-MS,2017-12,4.9
+Mississippi,US-MS,2018-01,4.9
+Mississippi,US-MS,2018-02,4.9
+Mississippi,US-MS,2018-03,4.9
+Mississippi,US-MS,2018-04,4.9
+Mississippi,US-MS,2018-05,4.9
+Mississippi,US-MS,2018-06,4.8
+Mississippi,US-MS,2018-07,4.8
+Mississippi,US-MS,2018-08,4.8
+Mississippi,US-MS,2018-09,4.9
+Mississippi,US-MS,2018-10,5.0
+Mississippi,US-MS,2018-11,5.2
+Mississippi,US-MS,2018-12,5.3
+Mississippi,US-MS,2019-01,5.4
+Mississippi,US-MS,2019-02,5.4
+Mississippi,US-MS,2019-03,5.4
+Mississippi,US-MS,2019-04,5.4
+Mississippi,US-MS,2019-05,5.4
+Mississippi,US-MS,2019-06,5.5
+Mississippi,US-MS,2019-07,5.6
+Mississippi,US-MS,2019-08,5.6
+Mississippi,US-MS,2019-09,5.6
+Mississippi,US-MS,2019-10,5.6
+Mississippi,US-MS,2019-11,5.5
+Mississippi,US-MS,2019-12,5.5
+Mississippi,US-MS,2020-01,5.6
+Mississippi,US-MS,2020-02,5.7
+Mississippi,US-MS,2020-03,5.9
+Mississippi,US-MS,2020-04,15.6
+Mississippi,US-MS,2020-05,11.2
+Mississippi,US-MS,2020-06,9.4
+Mississippi,US-MS,2020-07,8.3
+Mississippi,US-MS,2020-08,7.4
+Mississippi,US-MS,2020-09,7.1
+Mississippi,US-MS,2020-10,6.7
+Mississippi,US-MS,2020-11,6.6
+Mississippi,US-MS,2020-12,6.5
+Mississippi,US-MS,2021-01,6.4
+Mississippi,US-MS,2021-02,6.3
+Mississippi,US-MS,2021-03,6.2
+Mississippi,US-MS,2021-04,6.1
+Mississippi,US-MS,2021-05,5.9
+Mississippi,US-MS,2021-06,5.7
+Mississippi,US-MS,2021-07,5.5
+Mississippi,US-MS,2021-08,5.1
+Mississippi,US-MS,2021-09,4.8
+Mississippi,US-MS,2021-10,4.5
+Mississippi,US-MS,2021-11,4.3
+Mississippi,US-MS,2021-12,4.1
+Mississippi,US-MS,2022-01,4.0
+Mississippi,US-MS,2022-02,3.9
+Mississippi,US-MS,2022-03,3.8
+Mississippi,US-MS,2022-04,3.8
+Mississippi,US-MS,2022-05,3.7
+Mississippi,US-MS,2022-06,3.7
+Mississippi,US-MS,2022-07,3.7
+Mississippi,US-MS,2022-08,3.7
+Mississippi,US-MS,2022-09,3.7
+Mississippi,US-MS,2022-10,3.7
+Mississippi,US-MS,2022-11,3.6
+Mississippi,US-MS,2022-12,3.5
+Mississippi,US-MS,2023-01,3.4
+Mississippi,US-MS,2023-02,3.3
+Mississippi,US-MS,2023-03,3.2
+Mississippi,US-MS,2023-04,3.1
+Mississippi,US-MS,2023-05,3.1
+Mississippi,US-MS,2023-06,3.1
+Mississippi,US-MS,2023-07,3.1
+Mississippi,US-MS,2023-08,3.1
+Mississippi,US-MS,2023-09,3.1
+Mississippi,US-MS,2023-10,3.0
+Mississippi,US-MS,2023-11,3.0
+Mississippi,US-MS,2023-12,2.9
+Mississippi,US-MS,2024-01,2.8
+Mississippi,US-MS,2024-02,2.8
+Mississippi,US-MS,2024-03,2.8
+Mississippi,US-MS,2024-04,2.8
+Mississippi,US-MS,2024-05,2.9
+Mississippi,US-MS,2024-06,3.0
+Mississippi,US-MS,2024-07,3.2
+Mississippi,US-MS,2024-08,3.3
+Mississippi,US-MS,2024-09,3.4
+Mississippi,US-MS,2024-10,3.6
+Mississippi,US-MS,2024-11,3.7
+Mississippi,US-MS,2024-12,3.8
+Mississippi,US-MS,2025-01,3.9
+Mississippi,US-MS,2025-02,3.9
+Mississippi,US-MS,2025-03,3.9
+Mississippi,US-MS,2025-04,3.9
+Mississippi,US-MS,2025-05,3.9
+Mississippi,US-MS,2025-06,3.8
+Mississippi,US-MS,2025-07,3.8
+Mississippi,US-MS,2025-08,3.7
+Mississippi,US-MS,2025-09,3.7
+Mississippi,US-MS,2025-10,
+Mississippi,US-MS,2025-11,3.7
+Mississippi,US-MS,2025-12,3.7
+Mississippi,US-MS,2026-01,3.6
+Mississippi,US-MS,2026-02,3.7
+Mississippi,US-MS,2026-03,3.8
+Mississippi,US-MS,2026-04,3.8
+Mississippi,US-MS,2026-05,3.8
+Mississippi,US-MS,2026-06,3.8
+Mississippi,US-MS,2026-07,3.6
+Mississippi,US-MS,2026-08,3.4
+Mississippi,US-MS,2026-09,3.3
+Mississippi,US-MS,2026-10,3.4
+Missouri,US-MO,2017-01,4.2
+Missouri,US-MO,2017-02,4.1
+Missouri,US-MO,2017-03,4.0
+Missouri,US-MO,2017-04,3.9
+Missouri,US-MO,2017-05,3.8
+Missouri,US-MO,2017-06,3.7
+Missouri,US-MO,2017-07,3.7
+Missouri,US-MO,2017-08,3.7
+Missouri,US-MO,2017-09,3.6
+Missouri,US-MO,2017-10,3.6
+Missouri,US-MO,2017-11,3.6
+Missouri,US-MO,2017-12,3.6
+Missouri,US-MO,2018-01,3.5
+Missouri,US-MO,2018-02,3.5
+Missouri,US-MO,2018-03,3.4
+Missouri,US-MO,2018-04,3.3
+Missouri,US-MO,2018-05,3.2
+Missouri,US-MO,2018-06,3.1
+Missouri,US-MO,2018-07,3.1
+Missouri,US-MO,2018-08,3.1
+Missouri,US-MO,2018-09,3.1
+Missouri,US-MO,2018-10,3.1
+Missouri,US-MO,2018-11,3.2
+Missouri,US-MO,2018-12,3.2
+Missouri,US-MO,2019-01,3.3
+Missouri,US-MO,2019-02,3.3
+Missouri,US-MO,2019-03,3.2
+Missouri,US-MO,2019-04,3.1
+Missouri,US-MO,2019-05,3.1
+Missouri,US-MO,2019-06,3.1
+Missouri,US-MO,2019-07,3.1
+Missouri,US-MO,2019-08,3.2
+Missouri,US-MO,2019-09,3.3
+Missouri,US-MO,2019-10,3.3
+Missouri,US-MO,2019-11,3.4
+Missouri,US-MO,2019-12,3.4
+Missouri,US-MO,2020-01,3.4
+Missouri,US-MO,2020-02,3.4
+Missouri,US-MO,2020-03,3.6
+Missouri,US-MO,2020-04,11.6
+Missouri,US-MO,2020-05,9.6
+Missouri,US-MO,2020-06,8.0
+Missouri,US-MO,2020-07,7.2
+Missouri,US-MO,2020-08,6.4
+Missouri,US-MO,2020-09,5.9
+Missouri,US-MO,2020-10,5.4
+Missouri,US-MO,2020-11,5.1
+Missouri,US-MO,2020-12,5.0
+Missouri,US-MO,2021-01,4.8
+Missouri,US-MO,2021-02,4.8
+Missouri,US-MO,2021-03,4.7
+Missouri,US-MO,2021-04,4.6
+Missouri,US-MO,2021-05,4.4
+Missouri,US-MO,2021-06,4.3
+Missouri,US-MO,2021-07,4.1
+Missouri,US-MO,2021-08,3.9
+Missouri,US-MO,2021-09,3.7
+Missouri,US-MO,2021-10,3.5
+Missouri,US-MO,2021-11,3.4
+Missouri,US-MO,2021-12,3.2
+Missouri,US-MO,2022-01,3.0
+Missouri,US-MO,2022-02,2.8
+Missouri,US-MO,2022-03,2.6
+Missouri,US-MO,2022-04,2.4
+Missouri,US-MO,2022-05,2.4
+Missouri,US-MO,2022-06,2.4
+Missouri,US-MO,2022-07,2.4
+Missouri,US-MO,2022-08,2.5
+Missouri,US-MO,2022-09,2.7
+Missouri,US-MO,2022-10,2.8
+Missouri,US-MO,2022-11,2.8
+Missouri,US-MO,2022-12,2.8
+Missouri,US-MO,2023-01,2.8
+Missouri,US-MO,2023-02,2.8
+Missouri,US-MO,2023-03,2.9
+Missouri,US-MO,2023-04,2.9
+Missouri,US-MO,2023-05,3.0
+Missouri,US-MO,2023-06,3.1
+Missouri,US-MO,2023-07,3.2
+Missouri,US-MO,2023-08,3.2
+Missouri,US-MO,2023-09,3.3
+Missouri,US-MO,2023-10,3.4
+Missouri,US-MO,2023-11,3.4
+Missouri,US-MO,2023-12,3.4
+Missouri,US-MO,2024-01,3.5
+Missouri,US-MO,2024-02,3.5
+Missouri,US-MO,2024-03,3.6
+Missouri,US-MO,2024-04,3.7
+Missouri,US-MO,2024-05,3.7
+Missouri,US-MO,2024-06,3.8
+Missouri,US-MO,2024-07,3.8
+Missouri,US-MO,2024-08,3.8
+Missouri,US-MO,2024-09,3.7
+Missouri,US-MO,2024-10,3.7
+Missouri,US-MO,2024-11,3.8
+Missouri,US-MO,2024-12,3.8
+Missouri,US-MO,2025-01,3.9
+Missouri,US-MO,2025-02,4.0
+Missouri,US-MO,2025-03,4.0
+Missouri,US-MO,2025-04,4.0
+Missouri,US-MO,2025-05,4.0
+Missouri,US-MO,2025-06,4.0
+Missouri,US-MO,2025-07,4.0
+Missouri,US-MO,2025-08,4.0
+Missouri,US-MO,2025-09,3.9
+Missouri,US-MO,2025-10,
+Missouri,US-MO,2025-11,3.9
+Missouri,US-MO,2025-12,3.9
+Missouri,US-MO,2026-01,3.9
+Missouri,US-MO,2026-02,3.9
+Missouri,US-MO,2026-03,3.9
+Missouri,US-MO,2026-04,3.8
+Missouri,US-MO,2026-05,3.8
+Missouri,US-MO,2026-06,3.7
+Missouri,US-MO,2026-07,3.6
+Missouri,US-MO,2026-08,3.5
+Missouri,US-MO,2026-09,3.6
+Missouri,US-MO,2026-10,3.6
+Montana,US-MT,2017-01,4.2
+Montana,US-MT,2017-02,4.1
+Montana,US-MT,2017-03,4.1
+Montana,US-MT,2017-04,4.1
+Montana,US-MT,2017-05,4.1
+Montana,US-MT,2017-06,4.1
+Montana,US-MT,2017-07,4.1
+Montana,US-MT,2017-08,4.1
+Montana,US-MT,2017-09,4.1
+Montana,US-MT,2017-10,4.1
+Montana,US-MT,2017-11,4.1
+Montana,US-MT,2017-12,4.0
+Montana,US-MT,2018-01,3.9
+Montana,US-MT,2018-02,3.9
+Montana,US-MT,2018-03,3.8
+Montana,US-MT,2018-04,3.8
+Montana,US-MT,2018-05,3.7
+Montana,US-MT,2018-06,3.7
+Montana,US-MT,2018-07,3.7
+Montana,US-MT,2018-08,3.6
+Montana,US-MT,2018-09,3.6
+Montana,US-MT,2018-10,3.7
+Montana,US-MT,2018-11,3.7
+Montana,US-MT,2018-12,3.6
+Montana,US-MT,2019-01,3.6
+Montana,US-MT,2019-02,3.6
+Montana,US-MT,2019-03,3.5
+Montana,US-MT,2019-04,3.5
+Montana,US-MT,2019-05,3.4
+Montana,US-MT,2019-06,3.4
+Montana,US-MT,2019-07,3.5
+Montana,US-MT,2019-08,3.5
+Montana,US-MT,2019-09,3.5
+Montana,US-MT,2019-10,3.5
+Montana,US-MT,2019-11,3.5
+Montana,US-MT,2019-12,3.5
+Montana,US-MT,2020-01,3.5
+Montana,US-MT,2020-02,3.5
+Montana,US-MT,2020-03,3.5
+Montana,US-MT,2020-04,11.9
+Montana,US-MT,2020-05,9.2
+Montana,US-MT,2020-06,7.7
+Montana,US-MT,2020-07,6.7
+Montana,US-MT,2020-08,5.6
+Montana,US-MT,2020-09,5.2
+Montana,US-MT,2020-10,4.6
+Montana,US-MT,2020-11,4.3
+Montana,US-MT,2020-12,4.2
+Montana,US-MT,2021-01,4.0
+Montana,US-MT,2021-02,3.9
+Montana,US-MT,2021-03,3.8
+Montana,US-MT,2021-04,3.7
+Montana,US-MT,2021-05,3.6
+Montana,US-MT,2021-06,3.5
+Montana,US-MT,2021-07,3.4
+Montana,US-MT,2021-08,3.2
+Montana,US-MT,2021-09,3.1
+Montana,US-MT,2021-10,2.9
+Montana,US-MT,2021-11,2.8
+Montana,US-MT,2021-12,2.7
+Montana,US-MT,2022-01,2.7
+Montana,US-MT,2022-02,2.7
+Montana,US-MT,2022-03,2.7
+Montana,US-MT,2022-04,2.7
+Montana,US-MT,2022-05,2.7
+Montana,US-MT,2022-06,2.7
+Montana,US-MT,2022-07,2.7
+Montana,US-MT,2022-08,2.7
+Montana,US-MT,2022-09,2.7
+Montana,US-MT,2022-10,2.6
+Montana,US-MT,2022-11,2.5
+Montana,US-MT,2022-12,2.5
+Montana,US-MT,2023-01,2.5
+Montana,US-MT,2023-02,2.5
+Montana,US-MT,2023-03,2.5
+Montana,US-MT,2023-04,2.5
+Montana,US-MT,2023-05,2.6
+Montana,US-MT,2023-06,2.6
+Montana,US-MT,2023-07,2.7
+Montana,US-MT,2023-08,2.8
+Montana,US-MT,2023-09,2.9
+Montana,US-MT,2023-10,3.0
+Montana,US-MT,2023-11,3.1
+Montana,US-MT,2023-12,3.1
+Montana,US-MT,2024-01,3.1
+Montana,US-MT,2024-02,3.1
+Montana,US-MT,2024-03,3.0
+Montana,US-MT,2024-04,3.0
+Montana,US-MT,2024-05,3.0
+Montana,US-MT,2024-06,3.1
+Montana,US-MT,2024-07,3.0
+Montana,US-MT,2024-08,3.0
+Montana,US-MT,2024-09,3.0
+Montana,US-MT,2024-10,2.9
+Montana,US-MT,2024-11,2.9
+Montana,US-MT,2024-12,2.9
+Montana,US-MT,2025-01,2.9
+Montana,US-MT,2025-02,3.0
+Montana,US-MT,2025-03,3.1
+Montana,US-MT,2025-04,3.1
+Montana,US-MT,2025-05,3.2
+Montana,US-MT,2025-06,3.2
+Montana,US-MT,2025-07,3.3
+Montana,US-MT,2025-08,3.4
+Montana,US-MT,2025-09,3.5
+Montana,US-MT,2025-10,
+Montana,US-MT,2025-11,3.6
+Montana,US-MT,2025-12,3.6
+Montana,US-MT,2026-01,3.6
+Montana,US-MT,2026-02,3.6
+Montana,US-MT,2026-03,3.6
+Montana,US-MT,2026-04,3.5
+Montana,US-MT,2026-05,3.4
+Montana,US-MT,2026-06,3.3
+Montana,US-MT,2026-07,3.2
+Montana,US-MT,2026-08,3.2
+Montana,US-MT,2026-09,3.1
+Montana,US-MT,2026-10,3.1
+Nebraska,US-NE,2017-01,3.1
+Nebraska,US-NE,2017-02,3.0
+Nebraska,US-NE,2017-03,2.9
+Nebraska,US-NE,2017-04,2.9
+Nebraska,US-NE,2017-05,2.9
+Nebraska,US-NE,2017-06,2.9
+Nebraska,US-NE,2017-07,2.9
+Nebraska,US-NE,2017-08,2.9
+Nebraska,US-NE,2017-09,3.0
+Nebraska,US-NE,2017-10,3.0
+Nebraska,US-NE,2017-11,3.0
+Nebraska,US-NE,2017-12,3.0
+Nebraska,US-NE,2018-01,2.9
+Nebraska,US-NE,2018-02,2.9
+Nebraska,US-NE,2018-03,2.9
+Nebraska,US-NE,2018-04,2.8
+Nebraska,US-NE,2018-05,2.8
+Nebraska,US-NE,2018-06,2.8
+Nebraska,US-NE,2018-07,2.9
+Nebraska,US-NE,2018-08,2.9
+Nebraska,US-NE,2018-09,2.9
+Nebraska,US-NE,2018-10,3.0
+Nebraska,US-NE,2018-11,3.0
+Nebraska,US-NE,2018-12,3.1
+Nebraska,US-NE,2019-01,3.1
+Nebraska,US-NE,2019-02,3.1
+Nebraska,US-NE,2019-03,3.1
+Nebraska,US-NE,2019-04,3.1
+Nebraska,US-NE,2019-05,3.1
+Nebraska,US-NE,2019-06,3.1
+Nebraska,US-NE,2019-07,3.1
+Nebraska,US-NE,2019-08,3.2
+Nebraska,US-NE,2019-09,3.2
+Nebraska,US-NE,2019-10,3.1
+Nebraska,US-NE,2019-11,3.1
+Nebraska,US-NE,2019-12,3.1
+Nebraska,US-NE,2020-01,3.0
+Nebraska,US-NE,2020-02,3.0
+Nebraska,US-NE,2020-03,4.4
+Nebraska,US-NE,2020-04,8.2
+Nebraska,US-NE,2020-05,6.4
+Nebraska,US-NE,2020-06,5.3
+Nebraska,US-NE,2020-07,4.6
+Nebraska,US-NE,2020-08,3.8
+Nebraska,US-NE,2020-09,3.4
+Nebraska,US-NE,2020-10,3.1
+Nebraska,US-NE,2020-11,3.0
+Nebraska,US-NE,2020-12,3.0
+Nebraska,US-NE,2021-01,2.9
+Nebraska,US-NE,2021-02,2.9
+Nebraska,US-NE,2021-03,2.9
+Nebraska,US-NE,2021-04,2.9
+Nebraska,US-NE,2021-05,2.8
+Nebraska,US-NE,2021-06,2.8
+Nebraska,US-NE,2021-07,2.7
+Nebraska,US-NE,2021-08,2.6
+Nebraska,US-NE,2021-09,2.5
+Nebraska,US-NE,2021-10,2.4
+Nebraska,US-NE,2021-11,2.3
+Nebraska,US-NE,2021-12,2.2
+Nebraska,US-NE,2022-01,2.1
+Nebraska,US-NE,2022-02,2.0
+Nebraska,US-NE,2022-03,2.0
+Nebraska,US-NE,2022-04,2.0
+Nebraska,US-NE,2022-05,2.1
+Nebraska,US-NE,2022-06,2.1
+Nebraska,US-NE,2022-07,2.2
+Nebraska,US-NE,2022-08,2.3
+Nebraska,US-NE,2022-09,2.3
+Nebraska,US-NE,2022-10,2.3
+Nebraska,US-NE,2022-11,2.3
+Nebraska,US-NE,2022-12,2.2
+Nebraska,US-NE,2023-01,2.2
+Nebraska,US-NE,2023-02,2.2
+Nebraska,US-NE,2023-03,2.1
+Nebraska,US-NE,2023-04,2.1
+Nebraska,US-NE,2023-05,2.2
+Nebraska,US-NE,2023-06,2.2
+Nebraska,US-NE,2023-07,2.3
+Nebraska,US-NE,2023-08,2.4
+Nebraska,US-NE,2023-09,2.4
+Nebraska,US-NE,2023-10,2.5
+Nebraska,US-NE,2023-11,2.5
+Nebraska,US-NE,2023-12,2.5
+Nebraska,US-NE,2024-01,2.5
+Nebraska,US-NE,2024-02,2.6
+Nebraska,US-NE,2024-03,2.6
+Nebraska,US-NE,2024-04,2.6
+Nebraska,US-NE,2024-05,2.7
+Nebraska,US-NE,2024-06,2.7
+Nebraska,US-NE,2024-07,2.8
+Nebraska,US-NE,2024-08,2.8
+Nebraska,US-NE,2024-09,2.8
+Nebraska,US-NE,2024-10,2.8
+Nebraska,US-NE,2024-11,2.8
+Nebraska,US-NE,2024-12,2.9
+Nebraska,US-NE,2025-01,2.9
+Nebraska,US-NE,2025-02,2.9
+Nebraska,US-NE,2025-03,2.9
+Nebraska,US-NE,2025-04,2.9
+Nebraska,US-NE,2025-05,2.9
+Nebraska,US-NE,2025-06,2.9
+Nebraska,US-NE,2025-07,2.9
+Nebraska,US-NE,2025-08,2.9
+Nebraska,US-NE,2025-09,2.9
+Nebraska,US-NE,2025-10,
+Nebraska,US-NE,2025-11,3.0
+Nebraska,US-NE,2025-12,3.0
+Nebraska,US-NE,2026-01,3.0
+Nebraska,US-NE,2026-02,3.1
+Nebraska,US-NE,2026-03,3.1
+Nebraska,US-NE,2026-04,3.0
+Nebraska,US-NE,2026-05,3.0
+Nebraska,US-NE,2026-06,2.9
+Nebraska,US-NE,2026-07,2.9
+Nebraska,US-NE,2026-08,2.9
+Nebraska,US-NE,2026-09,2.9
+Nebraska,US-NE,2026-10,2.8
+Nevada,US-NV,2017-01,5.3
+Nevada,US-NV,2017-02,5.3
+Nevada,US-NV,2017-03,5.2
+Nevada,US-NV,2017-04,5.1
+Nevada,US-NV,2017-05,5.0
+Nevada,US-NV,2017-06,5.0
+Nevada,US-NV,2017-07,4.9
+Nevada,US-NV,2017-08,4.9
+Nevada,US-NV,2017-09,4.9
+Nevada,US-NV,2017-10,4.9
+Nevada,US-NV,2017-11,4.8
+Nevada,US-NV,2017-12,4.8
+Nevada,US-NV,2018-01,4.7
+Nevada,US-NV,2018-02,4.7
+Nevada,US-NV,2018-03,4.6
+Nevada,US-NV,2018-04,4.5
+Nevada,US-NV,2018-05,4.4
+Nevada,US-NV,2018-06,4.3
+Nevada,US-NV,2018-07,4.3
+Nevada,US-NV,2018-08,4.2
+Nevada,US-NV,2018-09,4.3
+Nevada,US-NV,2018-10,4.3
+Nevada,US-NV,2018-11,4.3
+Nevada,US-NV,2018-12,4.3
+Nevada,US-NV,2019-01,4.3
+Nevada,US-NV,2019-02,4.3
+Nevada,US-NV,2019-03,4.2
+Nevada,US-NV,2019-04,4.1
+Nevada,US-NV,2019-05,4.1
+Nevada,US-NV,2019-06,4.0
+Nevada,US-NV,2019-07,4.0
+Nevada,US-NV,2019-08,4.0
+Nevada,US-NV,2019-09,4.0
+Nevada,US-NV,2019-10,4.1
+Nevada,US-NV,2019-11,4.1
+Nevada,US-NV,2019-12,4.1
+Nevada,US-NV,2020-01,4.2
+Nevada,US-NV,2020-02,4.4
+Nevada,US-NV,2020-03,7.2
+Nevada,US-NV,2020-04,30.5
+Nevada,US-NV,2020-05,24.7
+Nevada,US-NV,2020-06,18.9
+Nevada,US-NV,2020-07,16.7
+Nevada,US-NV,2020-08,13.9
+Nevada,US-NV,2020-09,12.7
+Nevada,US-NV,2020-10,11.1
+Nevada,US-NV,2020-11,10.2
+Nevada,US-NV,2020-12,9.6
+Nevada,US-NV,2021-01,8.9
+Nevada,US-NV,2021-02,8.5
+Nevada,US-NV,2021-03,8.0
+Nevada,US-NV,2021-04,7.7
+Nevada,US-NV,2021-05,7.2
+Nevada,US-NV,2021-06,6.9
+Nevada,US-NV,2021-07,6.6
+Nevada,US-NV,2021-08,6.2
+Nevada,US-NV,2021-09,5.8
+Nevada,US-NV,2021-10,5.6
+Nevada,US-NV,2021-11,5.4
+Nevada,US-NV,2021-12,5.3
+Nevada,US-NV,2022-01,5.2
+Nevada,US-NV,2022-02,5.2
+Nevada,US-NV,2022-03,5.2
+Nevada,US-NV,2022-04,5.2
+Nevada,US-NV,2022-05,5.2
+Nevada,US-NV,2022-06,5.2
+Nevada,US-NV,2022-07,5.2
+Nevada,US-NV,2022-08,5.2
+Nevada,US-NV,2022-09,5.2
+Nevada,US-NV,2022-10,5.3
+Nevada,US-NV,2022-11,5.3
+Nevada,US-NV,2022-12,5.3
+Nevada,US-NV,2023-01,5.2
+Nevada,US-NV,2023-02,5.2
+Nevada,US-NV,2023-03,5.1
+Nevada,US-NV,2023-04,5.0
+Nevada,US-NV,2023-05,5.0
+Nevada,US-NV,2023-06,5.0
+Nevada,US-NV,2023-07,5.1
+Nevada,US-NV,2023-08,5.1
+Nevada,US-NV,2023-09,5.1
+Nevada,US-NV,2023-10,5.2
+Nevada,US-NV,2023-11,5.2
+Nevada,US-NV,2023-12,5.2
+Nevada,US-NV,2024-01,5.2
+Nevada,US-NV,2024-02,5.2
+Nevada,US-NV,2024-03,5.3
+Nevada,US-NV,2024-04,5.4
+Nevada,US-NV,2024-05,5.4
+Nevada,US-NV,2024-06,5.4
+Nevada,US-NV,2024-07,5.5
+Nevada,US-NV,2024-08,5.5
+Nevada,US-NV,2024-09,5.5
+Nevada,US-NV,2024-10,5.5
+Nevada,US-NV,2024-11,5.4
+Nevada,US-NV,2024-12,5.4
+Nevada,US-NV,2025-01,5.4
+Nevada,US-NV,2025-02,5.4
+Nevada,US-NV,2025-03,5.3
+Nevada,US-NV,2025-04,5.3
+Nevada,US-NV,2025-05,5.2
+Nevada,US-NV,2025-06,5.2
+Nevada,US-NV,2025-07,5.2
+Nevada,US-NV,2025-08,5.2
+Nevada,US-NV,2025-09,5.2
+Nevada,US-NV,2025-10,
+Nevada,US-NV,2025-11,5.2
+Nevada,US-NV,2025-12,5.2
+Nevada,US-NV,2026-01,5.3
+Nevada,US-NV,2026-02,5.3
+Nevada,US-NV,2026-03,5.3
+Nevada,US-NV,2026-04,5.3
+Nevada,US-NV,2026-05,5.2
+Nevada,US-NV,2026-06,5.1
+Nevada,US-NV,2026-07,5.0
+Nevada,US-NV,2026-08,4.8
+Nevada,US-NV,2026-09,4.7
+Nevada,US-NV,2026-10,4.7
+New Hampshire,US-NH,2017-01,2.9
+New Hampshire,US-NH,2017-02,2.9
+New Hampshire,US-NH,2017-03,2.9
+New Hampshire,US-NH,2017-04,2.8
+New Hampshire,US-NH,2017-05,2.8
+New Hampshire,US-NH,2017-06,2.7
+New Hampshire,US-NH,2017-07,2.7
+New Hampshire,US-NH,2017-08,2.8
+New Hampshire,US-NH,2017-09,2.8
+New Hampshire,US-NH,2017-10,2.8
+New Hampshire,US-NH,2017-11,2.8
+New Hampshire,US-NH,2017-12,2.8
+New Hampshire,US-NH,2018-01,2.8
+New Hampshire,US-NH,2018-02,2.7
+New Hampshire,US-NH,2018-03,2.7
+New Hampshire,US-NH,2018-04,2.7
+New Hampshire,US-NH,2018-05,2.7
+New Hampshire,US-NH,2018-06,2.6
+New Hampshire,US-NH,2018-07,2.6
+New Hampshire,US-NH,2018-08,2.6
+New Hampshire,US-NH,2018-09,2.5
+New Hampshire,US-NH,2018-10,2.5
+New Hampshire,US-NH,2018-11,2.6
+New Hampshire,US-NH,2018-12,2.6
+New Hampshire,US-NH,2019-01,2.6
+New Hampshire,US-NH,2019-02,2.6
+New Hampshire,US-NH,2019-03,2.6
+New Hampshire,US-NH,2019-04,2.6
+New Hampshire,US-NH,2019-05,2.5
+New Hampshire,US-NH,2019-06,2.5
+New Hampshire,US-NH,2019-07,2.5
+New Hampshire,US-NH,2019-08,2.5
+New Hampshire,US-NH,2019-09,2.6
+New Hampshire,US-NH,2019-10,2.6
+New Hampshire,US-NH,2019-11,2.5
+New Hampshire,US-NH,2019-12,2.5
+New Hampshire,US-NH,2020-01,2.5
+New Hampshire,US-NH,2020-02,2.6
+New Hampshire,US-NH,2020-03,2.6
+New Hampshire,US-NH,2020-04,16.0
+New Hampshire,US-NH,2020-05,11.8
+New Hampshire,US-NH,2020-06,9.6
+New Hampshire,US-NH,2020-07,8.3
+New Hampshire,US-NH,2020-08,6.7
+New Hampshire,US-NH,2020-09,6.1
+New Hampshire,US-NH,2020-10,5.3
+New Hampshire,US-NH,2020-11,4.9
+New Hampshire,US-NH,2020-12,4.6
+New Hampshire,US-NH,2021-01,4.3
+New Hampshire,US-NH,2021-02,4.1
+New Hampshire,US-NH,2021-03,4.0
+New Hampshire,US-NH,2021-04,3.9
+New Hampshire,US-NH,2021-05,3.8
+New Hampshire,US-NH,2021-06,3.7
+New Hampshire,US-NH,2021-07,3.5
+New Hampshire,US-NH,2021-08,3.3
+New Hampshire,US-NH,2021-09,3.0
+New Hampshire,US-NH,2021-10,2.8
+New Hampshire,US-NH,2021-11,2.6
+New Hampshire,US-NH,2021-12,2.5
+New Hampshire,US-NH,2022-01,2.4
+New Hampshire,US-NH,2022-02,2.3
+New Hampshire,US-NH,2022-03,2.3
+New Hampshire,US-NH,2022-04,2.3
+New Hampshire,US-NH,2022-05,2.3
+New Hampshire,US-NH,2022-06,2.4
+New Hampshire,US-NH,2022-07,2.4
+New Hampshire,US-NH,2022-08,2.5
+New Hampshire,US-NH,2022-09,2.6
+New Hampshire,US-NH,2022-10,2.6
+New Hampshire,US-NH,2022-11,2.5
+New Hampshire,US-NH,2022-12,2.5
+New Hampshire,US-NH,2023-01,2.4
+New Hampshire,US-NH,2023-02,2.3
+New Hampshire,US-NH,2023-03,2.2
+New Hampshire,US-NH,2023-04,2.2
+New Hampshire,US-NH,2023-05,2.2
+New Hampshire,US-NH,2023-06,2.2
+New Hampshire,US-NH,2023-07,2.2
+New Hampshire,US-NH,2023-08,2.3
+New Hampshire,US-NH,2023-09,2.3
+New Hampshire,US-NH,2023-10,2.3
+New Hampshire,US-NH,2023-11,2.3
+New Hampshire,US-NH,2023-12,2.3
+New Hampshire,US-NH,2024-01,2.3
+New Hampshire,US-NH,2024-02,2.3
+New Hampshire,US-NH,2024-03,2.4
+New Hampshire,US-NH,2024-04,2.4
+New Hampshire,US-NH,2024-05,2.5
+New Hampshire,US-NH,2024-06,2.5
+New Hampshire,US-NH,2024-07,2.6
+New Hampshire,US-NH,2024-08,2.6
+New Hampshire,US-NH,2024-09,2.7
+New Hampshire,US-NH,2024-10,2.8
+New Hampshire,US-NH,2024-11,2.9
+New Hampshire,US-NH,2024-12,3.0
+New Hampshire,US-NH,2025-01,3.0
+New Hampshire,US-NH,2025-02,3.1
+New Hampshire,US-NH,2025-03,3.2
+New Hampshire,US-NH,2025-04,3.2
+New Hampshire,US-NH,2025-05,3.2
+New Hampshire,US-NH,2025-06,3.1
+New Hampshire,US-NH,2025-07,3.1
+New Hampshire,US-NH,2025-08,3.1
+New Hampshire,US-NH,2025-09,3.2
+New Hampshire,US-NH,2025-10,
+New Hampshire,US-NH,2025-11,3.2
+New Hampshire,US-NH,2025-12,3.2
+New Hampshire,US-NH,2026-01,3.2
+New Hampshire,US-NH,2026-02,3.2
+New Hampshire,US-NH,2026-03,3.1
+New Hampshire,US-NH,2026-04,3.1
+New Hampshire,US-NH,2026-05,3.0
+New Hampshire,US-NH,2026-06,2.9
+New Hampshire,US-NH,2026-07,2.8
+New Hampshire,US-NH,2026-08,2.8
+New Hampshire,US-NH,2026-09,2.6
+New Hampshire,US-NH,2026-10,2.5
+New Jersey,US-NJ,2017-01,4.6
+New Jersey,US-NJ,2017-02,4.5
+New Jersey,US-NJ,2017-03,4.4
+New Jersey,US-NJ,2017-04,4.4
+New Jersey,US-NJ,2017-05,4.4
+New Jersey,US-NJ,2017-06,4.5
+New Jersey,US-NJ,2017-07,4.5
+New Jersey,US-NJ,2017-08,4.6
+New Jersey,US-NJ,2017-09,4.6
+New Jersey,US-NJ,2017-10,4.6
+New Jersey,US-NJ,2017-11,4.6
+New Jersey,US-NJ,2017-12,4.5
+New Jersey,US-NJ,2018-01,4.4
+New Jersey,US-NJ,2018-02,4.4
+New Jersey,US-NJ,2018-03,4.3
+New Jersey,US-NJ,2018-04,4.2
+New Jersey,US-NJ,2018-05,4.1
+New Jersey,US-NJ,2018-06,4.1
+New Jersey,US-NJ,2018-07,4.0
+New Jersey,US-NJ,2018-08,3.9
+New Jersey,US-NJ,2018-09,3.8
+New Jersey,US-NJ,2018-10,3.7
+New Jersey,US-NJ,2018-11,3.7
+New Jersey,US-NJ,2018-12,3.6
+New Jersey,US-NJ,2019-01,3.5
+New Jersey,US-NJ,2019-02,3.4
+New Jersey,US-NJ,2019-03,3.3
+New Jersey,US-NJ,2019-04,3.2
+New Jersey,US-NJ,2019-05,3.2
+New Jersey,US-NJ,2019-06,3.2
+New Jersey,US-NJ,2019-07,3.3
+New Jersey,US-NJ,2019-08,3.4
+New Jersey,US-NJ,2019-09,3.6
+New Jersey,US-NJ,2019-10,3.7
+New Jersey,US-NJ,2019-11,3.8
+New Jersey,US-NJ,2019-12,3.9
+New Jersey,US-NJ,2020-01,4.0
+New Jersey,US-NJ,2020-02,4.1
+New Jersey,US-NJ,2020-03,4.1
+New Jersey,US-NJ,2020-04,15.0
+New Jersey,US-NJ,2020-05,15.4
+New Jersey,US-NJ,2020-06,14.5
+New Jersey,US-NJ,2020-07,14.4
+New Jersey,US-NJ,2020-08,13.3
+New Jersey,US-NJ,2020-09,7.4
+New Jersey,US-NJ,2020-10,7.1
+New Jersey,US-NJ,2020-11,7.2
+New Jersey,US-NJ,2020-12,7.3
+New Jersey,US-NJ,2021-01,7.4
+New Jersey,US-NJ,2021-02,7.4
+New Jersey,US-NJ,2021-03,7.3
+New Jersey,US-NJ,2021-04,7.3
+New Jersey,US-NJ,2021-05,7.0
+New Jersey,US-NJ,2021-06,7.2
+New Jersey,US-NJ,2021-07,6.9
+New Jersey,US-NJ,2021-08,6.7
+New Jersey,US-NJ,2021-09,6.2
+New Jersey,US-NJ,2021-10,5.9
+New Jersey,US-NJ,2021-11,5.6
+New Jersey,US-NJ,2021-12,5.5
+New Jersey,US-NJ,2022-01,5.2
+New Jersey,US-NJ,2022-02,4.7
+New Jersey,US-NJ,2022-03,4.3
+New Jersey,US-NJ,2022-04,4.1
+New Jersey,US-NJ,2022-05,3.8
+New Jersey,US-NJ,2022-06,3.6
+New Jersey,US-NJ,2022-07,3.3
+New Jersey,US-NJ,2022-08,3.1
+New Jersey,US-NJ,2022-09,3.3
+New Jersey,US-NJ,2022-10,3.5
+New Jersey,US-NJ,2022-11,3.7
+New Jersey,US-NJ,2022-12,3.8
+New Jersey,US-NJ,2023-01,3.9
+New Jersey,US-NJ,2023-02,4.0
+New Jersey,US-NJ,2023-03,4.1
+New Jersey,US-NJ,2023-04,4.2
+New Jersey,US-NJ,2023-05,4.2
+New Jersey,US-NJ,2023-06,4.3
+New Jersey,US-NJ,2023-07,4.4
+New Jersey,US-NJ,2023-08,4.5
+New Jersey,US-NJ,2023-09,4.5
+New Jersey,US-NJ,2023-10,4.5
+New Jersey,US-NJ,2023-11,4.5
+New Jersey,US-NJ,2023-12,4.5
+New Jersey,US-NJ,2024-01,4.5
+New Jersey,US-NJ,2024-02,4.5
+New Jersey,US-NJ,2024-03,4.5
+New Jersey,US-NJ,2024-04,4.6
+New Jersey,US-NJ,2024-05,4.6
+New Jersey,US-NJ,2024-06,4.6
+New Jersey,US-NJ,2024-07,4.7
+New Jersey,US-NJ,2024-08,4.7
+New Jersey,US-NJ,2024-09,4.7
+New Jersey,US-NJ,2024-10,4.7
+New Jersey,US-NJ,2024-11,4.8
+New Jersey,US-NJ,2024-12,4.8
+New Jersey,US-NJ,2025-01,4.9
+New Jersey,US-NJ,2025-02,5.0
+New Jersey,US-NJ,2025-03,5.1
+New Jersey,US-NJ,2025-04,5.1
+New Jersey,US-NJ,2025-05,5.2
+New Jersey,US-NJ,2025-06,5.4
+New Jersey,US-NJ,2025-07,5.5
+New Jersey,US-NJ,2025-08,5.5
+New Jersey,US-NJ,2025-09,5.5
+New Jersey,US-NJ,2025-10,
+New Jersey,US-NJ,2025-11,5.4
+New Jersey,US-NJ,2025-12,5.4
+New Jersey,US-NJ,2026-01,5.2
+New Jersey,US-NJ,2026-02,5.1
+New Jersey,US-NJ,2026-03,4.9
+New Jersey,US-NJ,2026-04,4.8
+New Jersey,US-NJ,2026-05,4.7
+New Jersey,US-NJ,2026-06,4.5
+New Jersey,US-NJ,2026-07,4.4
+New Jersey,US-NJ,2026-08,4.3
+New Jersey,US-NJ,2026-09,4.2
+New Jersey,US-NJ,2026-10,4.2
+New Mexico,US-NM,2017-01,6.8
+New Mexico,US-NM,2017-02,6.7
+New Mexico,US-NM,2017-03,6.6
+New Mexico,US-NM,2017-04,6.5
+New Mexico,US-NM,2017-05,6.3
+New Mexico,US-NM,2017-06,6.2
+New Mexico,US-NM,2017-07,6.0
+New Mexico,US-NM,2017-08,5.9
+New Mexico,US-NM,2017-09,5.8
+New Mexico,US-NM,2017-10,5.7
+New Mexico,US-NM,2017-11,5.5
+New Mexico,US-NM,2017-12,5.4
+New Mexico,US-NM,2018-01,5.2
+New Mexico,US-NM,2018-02,5.1
+New Mexico,US-NM,2018-03,4.9
+New Mexico,US-NM,2018-04,4.8
+New Mexico,US-NM,2018-05,4.8
+New Mexico,US-NM,2018-06,4.7
+New Mexico,US-NM,2018-07,4.7
+New Mexico,US-NM,2018-08,4.8
+New Mexico,US-NM,2018-09,4.9
+New Mexico,US-NM,2018-10,5.0
+New Mexico,US-NM,2018-11,5.1
+New Mexico,US-NM,2018-12,5.2
+New Mexico,US-NM,2019-01,5.1
+New Mexico,US-NM,2019-02,5.1
+New Mexico,US-NM,2019-03,5.0
+New Mexico,US-NM,2019-04,5.0
+New Mexico,US-NM,2019-05,5.0
+New Mexico,US-NM,2019-06,4.9
+New Mexico,US-NM,2019-07,4.9
+New Mexico,US-NM,2019-08,4.9
+New Mexico,US-NM,2019-09,4.9
+New Mexico,US-NM,2019-10,4.9
+New Mexico,US-NM,2019-11,4.9
+New Mexico,US-NM,2019-12,5.0
+New Mexico,US-NM,2020-01,5.1
+New Mexico,US-NM,2020-02,5.3
+New Mexico,US-NM,2020-03,5.9
+New Mexico,US-NM,2020-04,9.0
+New Mexico,US-NM,2020-05,9.3
+New Mexico,US-NM,2020-06,9.0
+New Mexico,US-NM,2020-07,9.0
+New Mexico,US-NM,2020-08,8.6
+New Mexico,US-NM,2020-09,8.7
+New Mexico,US-NM,2020-10,8.4
+New Mexico,US-NM,2020-11,8.4
+New Mexico,US-NM,2020-12,8.4
+New Mexico,US-NM,2021-01,8.2
+New Mexico,US-NM,2021-02,8.2
+New Mexico,US-NM,2021-03,8.0
+New Mexico,US-NM,2021-04,7.9
+New Mexico,US-NM,2021-05,7.6
+New Mexico,US-NM,2021-06,7.5
+New Mexico,US-NM,2021-07,7.1
+New Mexico,US-NM,2021-08,6.8
+New Mexico,US-NM,2021-09,6.3
+New Mexico,US-NM,2021-10,6.0
+New Mexico,US-NM,2021-11,5.8
+New Mexico,US-NM,2021-12,5.6
+New Mexico,US-NM,2022-01,5.4
+New Mexico,US-NM,2022-02,5.1
+New Mexico,US-NM,2022-03,4.7
+New Mexico,US-NM,2022-04,4.4
+New Mexico,US-NM,2022-05,4.2
+New Mexico,US-NM,2022-06,3.9
+New Mexico,US-NM,2022-07,3.6
+New Mexico,US-NM,2022-08,3.4
+New Mexico,US-NM,2022-09,3.4
+New Mexico,US-NM,2022-10,3.5
+New Mexico,US-NM,2022-11,3.6
+New Mexico,US-NM,2022-12,3.6
+New Mexico,US-NM,2023-01,3.6
+New Mexico,US-NM,2023-02,3.6
+New Mexico,US-NM,2023-03,3.6
+New Mexico,US-NM,2023-04,3.6
+New Mexico,US-NM,2023-05,3.6
+New Mexico,US-NM,2023-06,3.6
+New Mexico,US-NM,2023-07,3.6
+New Mexico,US-NM,2023-08,3.7
+New Mexico,US-NM,2023-09,3.7
+New Mexico,US-NM,2023-10,3.7
+New Mexico,US-NM,2023-11,3.8
+New Mexico,US-NM,2023-12,3.8
+New Mexico,US-NM,2024-01,3.8
+New Mexico,US-NM,2024-02,3.8
+New Mexico,US-NM,2024-03,3.9
+New Mexico,US-NM,2024-04,4.0
+New Mexico,US-NM,2024-05,4.1
+New Mexico,US-NM,2024-06,4.2
+New Mexico,US-NM,2024-07,4.2
+New Mexico,US-NM,2024-08,4.3
+New Mexico,US-NM,2024-09,4.2
+New Mexico,US-NM,2024-10,4.2
+New Mexico,US-NM,2024-11,4.2
+New Mexico,US-NM,2024-12,4.2
+New Mexico,US-NM,2025-01,4.1
+New Mexico,US-NM,2025-02,4.1
+New Mexico,US-NM,2025-03,4.1
+New Mexico,US-NM,2025-04,4.1
+New Mexico,US-NM,2025-05,4.0
+New Mexico,US-NM,2025-06,4.0
+New Mexico,US-NM,2025-07,4.0
+New Mexico,US-NM,2025-08,4.1
+New Mexico,US-NM,2025-09,4.2
+New Mexico,US-NM,2025-10,
+New Mexico,US-NM,2025-11,4.3
+New Mexico,US-NM,2025-12,4.3
+New Mexico,US-NM,2026-01,4.5
+New Mexico,US-NM,2026-02,4.7
+New Mexico,US-NM,2026-03,4.8
+New Mexico,US-NM,2026-04,4.9
+New Mexico,US-NM,2026-05,4.9
+New Mexico,US-NM,2026-06,4.8
+New Mexico,US-NM,2026-07,4.8
+New Mexico,US-NM,2026-08,4.7
+New Mexico,US-NM,2026-09,4.7
+New Mexico,US-NM,2026-10,4.8
+New York,US-NY,2017-01,4.7
+New York,US-NY,2017-02,4.6
+New York,US-NY,2017-03,4.6
+New York,US-NY,2017-04,4.6
+New York,US-NY,2017-05,4.6
+New York,US-NY,2017-06,4.6
+New York,US-NY,2017-07,4.7
+New York,US-NY,2017-08,4.7
+New York,US-NY,2017-09,4.7
+New York,US-NY,2017-10,4.7
+New York,US-NY,2017-11,4.6
+New York,US-NY,2017-12,4.6
+New York,US-NY,2018-01,4.5
+New York,US-NY,2018-02,4.4
+New York,US-NY,2018-03,4.3
+New York,US-NY,2018-04,4.2
+New York,US-NY,2018-05,4.1
+New York,US-NY,2018-06,4.0
+New York,US-NY,2018-07,3.9
+New York,US-NY,2018-08,3.9
+New York,US-NY,2018-09,3.9
+New York,US-NY,2018-10,4.0
+New York,US-NY,2018-11,4.0
+New York,US-NY,2018-12,4.0
+New York,US-NY,2019-01,4.0
+New York,US-NY,2019-02,3.9
+New York,US-NY,2019-03,3.9
+New York,US-NY,2019-04,3.8
+New York,US-NY,2019-05,3.8
+New York,US-NY,2019-06,3.8
+New York,US-NY,2019-07,3.8
+New York,US-NY,2019-08,3.9
+New York,US-NY,2019-09,3.9
+New York,US-NY,2019-10,3.9
+New York,US-NY,2019-11,4.0
+New York,US-NY,2019-12,4.0
+New York,US-NY,2020-01,4.1
+New York,US-NY,2020-02,4.2
+New York,US-NY,2020-03,4.2
+New York,US-NY,2020-04,15.7
+New York,US-NY,2020-05,16.7
+New York,US-NY,2020-06,13.6
+New York,US-NY,2020-07,12.6
+New York,US-NY,2020-08,10.8
+New York,US-NY,2020-09,10.2
+New York,US-NY,2020-10,9.2
+New York,US-NY,2020-11,8.9
+New York,US-NY,2020-12,8.7
+New York,US-NY,2021-01,8.5
+New York,US-NY,2021-02,8.3
+New York,US-NY,2021-03,8.1
+New York,US-NY,2021-04,7.9
+New York,US-NY,2021-05,7.5
+New York,US-NY,2021-06,7.5
+New York,US-NY,2021-07,7.0
+New York,US-NY,2021-08,6.8
+New York,US-NY,2021-09,6.2
+New York,US-NY,2021-10,5.9
+New York,US-NY,2021-11,5.5
+New York,US-NY,2021-12,5.4
+New York,US-NY,2022-01,5.2
+New York,US-NY,2022-02,4.8
+New York,US-NY,2022-03,4.6
+New York,US-NY,2022-04,4.5
+New York,US-NY,2022-05,4.3
+New York,US-NY,2022-06,4.2
+New York,US-NY,2022-07,4.0
+New York,US-NY,2022-08,3.8
+New York,US-NY,2022-09,3.9
+New York,US-NY,2022-10,4.0
+New York,US-NY,2022-11,4.0
+New York,US-NY,2022-12,4.0
+New York,US-NY,2023-01,4.0
+New York,US-NY,2023-02,4.0
+New York,US-NY,2023-03,4.0
+New York,US-NY,2023-04,3.9
+New York,US-NY,2023-05,3.9
+New York,US-NY,2023-06,3.9
+New York,US-NY,2023-07,4.0
+New York,US-NY,2023-08,4.0
+New York,US-NY,2023-09,4.1
+New York,US-NY,2023-10,4.1
+New York,US-NY,2023-11,4.2
+New York,US-NY,2023-12,4.2
+New York,US-NY,2024-01,4.1
+New York,US-NY,2024-02,4.1
+New York,US-NY,2024-03,4.1
+New York,US-NY,2024-04,4.2
+New York,US-NY,2024-05,4.2
+New York,US-NY,2024-06,4.2
+New York,US-NY,2024-07,4.2
+New York,US-NY,2024-08,4.2
+New York,US-NY,2024-09,4.2
+New York,US-NY,2024-10,4.1
+New York,US-NY,2024-11,4.1
+New York,US-NY,2024-12,4.1
+New York,US-NY,2025-01,4.1
+New York,US-NY,2025-02,4.1
+New York,US-NY,2025-03,4.1
+New York,US-NY,2025-04,4.1
+New York,US-NY,2025-05,4.2
+New York,US-NY,2025-06,4.3
+New York,US-NY,2025-07,4.4
+New York,US-NY,2025-08,4.5
+New York,US-NY,2025-09,4.6
+New York,US-NY,2025-10,
+New York,US-NY,2025-11,4.6
+New York,US-NY,2025-12,4.6
+New York,US-NY,2026-01,4.6
+New York,US-NY,2026-02,4.6
+New York,US-NY,2026-03,4.6
+New York,US-NY,2026-04,4.6
+New York,US-NY,2026-05,4.6
+New York,US-NY,2026-06,4.6
+New York,US-NY,2026-07,4.4
+New York,US-NY,2026-08,4.3
+New York,US-NY,2026-09,4.3
+New York,US-NY,2026-10,4.2
+North Carolina,US-NC,2017-01,4.9
+North Carolina,US-NC,2017-02,4.8
+North Carolina,US-NC,2017-03,4.7
+North Carolina,US-NC,2017-04,4.6
+North Carolina,US-NC,2017-05,4.5
+North Carolina,US-NC,2017-06,4.5
+North Carolina,US-NC,2017-07,4.5
+North Carolina,US-NC,2017-08,4.5
+North Carolina,US-NC,2017-09,4.5
+North Carolina,US-NC,2017-10,4.4
+North Carolina,US-NC,2017-11,4.4
+North Carolina,US-NC,2017-12,4.3
+North Carolina,US-NC,2018-01,4.2
+North Carolina,US-NC,2018-02,4.2
+North Carolina,US-NC,2018-03,4.1
+North Carolina,US-NC,2018-04,4.0
+North Carolina,US-NC,2018-05,3.9
+North Carolina,US-NC,2018-06,3.9
+North Carolina,US-NC,2018-07,3.9
+North Carolina,US-NC,2018-08,3.9
+North Carolina,US-NC,2018-09,4.0
+North Carolina,US-NC,2018-10,4.0
+North Carolina,US-NC,2018-11,4.0
+North Carolina,US-NC,2018-12,4.0
+North Carolina,US-NC,2019-01,4.0
+North Carolina,US-NC,2019-02,4.0
+North Carolina,US-NC,2019-03,3.9
+North Carolina,US-NC,2019-04,3.9
+North Carolina,US-NC,2019-05,3.8
+North Carolina,US-NC,2019-06,3.9
+North Carolina,US-NC,2019-07,3.9
+North Carolina,US-NC,2019-08,3.9
+North Carolina,US-NC,2019-09,3.9
+North Carolina,US-NC,2019-10,3.8
+North Carolina,US-NC,2019-11,3.8
+North Carolina,US-NC,2019-12,3.7
+North Carolina,US-NC,2020-01,3.8
+North Carolina,US-NC,2020-02,3.8
+North Carolina,US-NC,2020-03,4.0
+North Carolina,US-NC,2020-04,14.2
+North Carolina,US-NC,2020-05,11.6
+North Carolina,US-NC,2020-06,9.8
+North Carolina,US-NC,2020-07,8.7
+North Carolina,US-NC,2020-08,7.4
+North Carolina,US-NC,2020-09,6.8
+North Carolina,US-NC,2020-10,6.1
+North Carolina,US-NC,2020-11,5.9
+North Carolina,US-NC,2020-12,5.8
+North Carolina,US-NC,2021-01,5.6
+North Carolina,US-NC,2021-02,5.5
+North Carolina,US-NC,2021-03,5.4
+North Carolina,US-NC,2021-04,5.3
+North Carolina,US-NC,2021-05,5.1
+North Carolina,US-NC,2021-06,5.1
+North Carolina,US-NC,2021-07,4.9
+North Carolina,US-NC,2021-08,4.7
+North Carolina,US-NC,2021-09,4.5
+North Carolina,US-NC,2021-10,4.2
+North Carolina,US-NC,2021-11,4.0
+North Carolina,US-NC,2021-12,3.8
+North Carolina,US-NC,2022-01,3.7
+North Carolina,US-NC,2022-02,3.6
+North Carolina,US-NC,2022-03,3.6
+North Carolina,US-NC,2022-04,3.6
+North Carolina,US-NC,2022-05,3.6
+North Carolina,US-NC,2022-06,3.7
+North Carolina,US-NC,2022-07,3.7
+North Carolina,US-NC,2022-08,3.8
+North Carolina,US-NC,2022-09,3.8
+North Carolina,US-NC,2022-10,3.7
+North Carolina,US-NC,2022-11,3.7
+North Carolina,US-NC,2022-12,3.6
+North Carolina,US-NC,2023-01,3.6
+North Carolina,US-NC,2023-02,3.5
+North Carolina,US-NC,2023-03,3.5
+North Carolina,US-NC,2023-04,3.4
+North Carolina,US-NC,2023-05,3.4
+North Carolina,US-NC,2023-06,3.4
+North Carolina,US-NC,2023-07,3.4
+North Carolina,US-NC,2023-08,3.5
+North Carolina,US-NC,2023-09,3.5
+North Carolina,US-NC,2023-10,3.5
+North Carolina,US-NC,2023-11,3.5
+North Carolina,US-NC,2023-12,3.5
+North Carolina,US-NC,2024-01,3.5
+North Carolina,US-NC,2024-02,3.5
+North Carolina,US-NC,2024-03,3.6
+North Carolina,US-NC,2024-04,3.6
+North Carolina,US-NC,2024-05,3.6
+North Carolina,US-NC,2024-06,3.6
+North Carolina,US-NC,2024-07,3.7
+North Carolina,US-NC,2024-08,3.7
+North Carolina,US-NC,2024-09,3.7
+North Carolina,US-NC,2024-10,3.7
+North Carolina,US-NC,2024-11,3.7
+North Carolina,US-NC,2024-12,3.8
+North Carolina,US-NC,2025-01,3.8
+North Carolina,US-NC,2025-02,3.8
+North Carolina,US-NC,2025-03,3.8
+North Carolina,US-NC,2025-04,3.8
+North Carolina,US-NC,2025-05,3.8
+North Carolina,US-NC,2025-06,3.8
+North Carolina,US-NC,2025-07,3.9
+North Carolina,US-NC,2025-08,3.9
+North Carolina,US-NC,2025-09,3.9
+North Carolina,US-NC,2025-10,
+North Carolina,US-NC,2025-11,3.8
+North Carolina,US-NC,2025-12,3.8
+North Carolina,US-NC,2026-01,3.8
+North Carolina,US-NC,2026-02,3.8
+North Carolina,US-NC,2026-03,3.7
+North Carolina,US-NC,2026-04,3.7
+North Carolina,US-NC,2026-05,3.7
+North Carolina,US-NC,2026-06,3.6
+North Carolina,US-NC,2026-07,3.6
+North Carolina,US-NC,2026-08,3.5
+North Carolina,US-NC,2026-09,3.4
+North Carolina,US-NC,2026-10,3.4
+North Dakota,US-ND,2017-01,2.8
+North Dakota,US-ND,2017-02,2.8
+North Dakota,US-ND,2017-03,2.7
+North Dakota,US-ND,2017-04,2.6
+North Dakota,US-ND,2017-05,2.5
+North Dakota,US-ND,2017-06,2.5
+North Dakota,US-ND,2017-07,2.5
+North Dakota,US-ND,2017-08,2.5
+North Dakota,US-ND,2017-09,2.5
+North Dakota,US-ND,2017-10,2.6
+North Dakota,US-ND,2017-11,2.6
+North Dakota,US-ND,2017-12,2.6
+North Dakota,US-ND,2018-01,2.6
+North Dakota,US-ND,2018-02,2.6
+North Dakota,US-ND,2018-03,2.6
+North Dakota,US-ND,2018-04,2.5
+North Dakota,US-ND,2018-05,2.4
+North Dakota,US-ND,2018-06,2.3
+North Dakota,US-ND,2018-07,2.3
+North Dakota,US-ND,2018-08,2.2
+North Dakota,US-ND,2018-09,2.3
+North Dakota,US-ND,2018-10,2.3
+North Dakota,US-ND,2018-11,2.3
+North Dakota,US-ND,2018-12,2.3
+North Dakota,US-ND,2019-01,2.4
+North Dakota,US-ND,2019-02,2.3
+North Dakota,US-ND,2019-03,2.3
+North Dakota,US-ND,2019-04,2.2
+North Dakota,US-ND,2019-05,2.1
+North Dakota,US-ND,2019-06,2.1
+North Dakota,US-ND,2019-07,2.1
+North Dakota,US-ND,2019-08,2.1
+North Dakota,US-ND,2019-09,2.1
+North Dakota,US-ND,2019-10,2.1
+North Dakota,US-ND,2019-11,2.0
+North Dakota,US-ND,2019-12,2.0
+North Dakota,US-ND,2020-01,2.1
+North Dakota,US-ND,2020-02,2.2
+North Dakota,US-ND,2020-03,2.5
+North Dakota,US-ND,2020-04,8.7
+North Dakota,US-ND,2020-05,7.3
+North Dakota,US-ND,2020-06,6.5
+North Dakota,US-ND,2020-07,6.2
+North Dakota,US-ND,2020-08,5.6
+North Dakota,US-ND,2020-09,5.3
+North Dakota,US-ND,2020-10,4.8
+North Dakota,US-ND,2020-11,4.5
+North Dakota,US-ND,2020-12,4.4
+North Dakota,US-ND,2021-01,4.0
+North Dakota,US-ND,2021-02,3.9
+North Dakota,US-ND,2021-03,3.7
+North Dakota,US-ND,2021-04,3.5
+North Dakota,US-ND,2021-05,3.3
+North Dakota,US-ND,2021-06,3.1
+North Dakota,US-ND,2021-07,3.0
+North Dakota,US-ND,2021-08,2.8
+North Dakota,US-ND,2021-09,2.7
+North Dakota,US-ND,2021-10,2.5
+North Dakota,US-ND,2021-11,2.4
+North Dakota,US-ND,2021-12,2.3
+North Dakota,US-ND,2022-01,2.3
+North Dakota,US-ND,2022-02,2.2
+North Dakota,US-ND,2022-03,2.1
+North Dakota,US-ND,2022-04,2.1
+North Dakota,US-ND,2022-05,2.0
+North Dakota,US-ND,2022-06,2.0
+North Dakota,US-ND,2022-07,2.1
+North Dakota,US-ND,2022-08,2.1
+North Dakota,US-ND,2022-09,2.1
+North Dakota,US-ND,2022-10,2.2
+North Dakota,US-ND,2022-11,2.2
+North Dakota,US-ND,2022-12,2.1
+North Dakota,US-ND,2023-01,2.1
+North Dakota,US-ND,2023-02,2.1
+North Dakota,US-ND,2023-03,2.0
+North Dakota,US-ND,2023-04,2.0
+North Dakota,US-ND,2023-05,2.0
+North Dakota,US-ND,2023-06,2.0
+North Dakota,US-ND,2023-07,2.0
+North Dakota,US-ND,2023-08,2.0
+North Dakota,US-ND,2023-09,2.1
+North Dakota,US-ND,2023-10,2.1
+North Dakota,US-ND,2023-11,2.2
+North Dakota,US-ND,2023-12,2.2
+North Dakota,US-ND,2024-01,2.2
+North Dakota,US-ND,2024-02,2.2
+North Dakota,US-ND,2024-03,2.3
+North Dakota,US-ND,2024-04,2.3
+North Dakota,US-ND,2024-05,2.4
+North Dakota,US-ND,2024-06,2.4
+North Dakota,US-ND,2024-07,2.5
+North Dakota,US-ND,2024-08,2.5
+North Dakota,US-ND,2024-09,2.5
+North Dakota,US-ND,2024-10,2.5
+North Dakota,US-ND,2024-11,2.5
+North Dakota,US-ND,2024-12,2.5
+North Dakota,US-ND,2025-01,2.6
+North Dakota,US-ND,2025-02,2.6
+North Dakota,US-ND,2025-03,2.6
+North Dakota,US-ND,2025-04,2.6
+North Dakota,US-ND,2025-05,2.6
+North Dakota,US-ND,2025-06,2.6
+North Dakota,US-ND,2025-07,2.6
+North Dakota,US-ND,2025-08,2.6
+North Dakota,US-ND,2025-09,2.6
+North Dakota,US-ND,2025-10,
+North Dakota,US-ND,2025-11,2.6
+North Dakota,US-ND,2025-12,2.6
+North Dakota,US-ND,2026-01,2.6
+North Dakota,US-ND,2026-02,2.6
+North Dakota,US-ND,2026-03,2.5
+North Dakota,US-ND,2026-04,2.4
+North Dakota,US-ND,2026-05,2.4
+North Dakota,US-ND,2026-06,2.3
+North Dakota,US-ND,2026-07,2.2
+North Dakota,US-ND,2026-08,2.2
+North Dakota,US-ND,2026-09,2.2
+North Dakota,US-ND,2026-10,2.2
+Ohio,US-OH,2017-01,5.2
+Ohio,US-OH,2017-02,5.1
+Ohio,US-OH,2017-03,5.1
+Ohio,US-OH,2017-04,5.0
+Ohio,US-OH,2017-05,5.0
+Ohio,US-OH,2017-06,5.0
+Ohio,US-OH,2017-07,4.9
+Ohio,US-OH,2017-08,4.9
+Ohio,US-OH,2017-09,4.9
+Ohio,US-OH,2017-10,4.8
+Ohio,US-OH,2017-11,4.7
+Ohio,US-OH,2017-12,4.6
+Ohio,US-OH,2018-01,4.6
+Ohio,US-OH,2018-02,4.5
+Ohio,US-OH,2018-03,4.5
+Ohio,US-OH,2018-04,4.5
+Ohio,US-OH,2018-05,4.5
+Ohio,US-OH,2018-06,4.4
+Ohio,US-OH,2018-07,4.4
+Ohio,US-OH,2018-08,4.4
+Ohio,US-OH,2018-09,4.4
+Ohio,US-OH,2018-10,4.5
+Ohio,US-OH,2018-11,4.5
+Ohio,US-OH,2018-12,4.5
+Ohio,US-OH,2019-01,4.4
+Ohio,US-OH,2019-02,4.2
+Ohio,US-OH,2019-03,4.0
+Ohio,US-OH,2019-04,3.9
+Ohio,US-OH,2019-05,3.9
+Ohio,US-OH,2019-06,3.9
+Ohio,US-OH,2019-07,4.0
+Ohio,US-OH,2019-08,4.1
+Ohio,US-OH,2019-09,4.2
+Ohio,US-OH,2019-10,4.3
+Ohio,US-OH,2019-11,4.3
+Ohio,US-OH,2019-12,4.3
+Ohio,US-OH,2020-01,4.4
+Ohio,US-OH,2020-02,4.5
+Ohio,US-OH,2020-03,4.8
+Ohio,US-OH,2020-04,16.5
+Ohio,US-OH,2020-05,12.8
+Ohio,US-OH,2020-06,11.0
+Ohio,US-OH,2020-07,9.8
+Ohio,US-OH,2020-08,8.3
+Ohio,US-OH,2020-09,7.6
+Ohio,US-OH,2020-10,6.7
+Ohio,US-OH,2020-11,6.4
+Ohio,US-OH,2020-12,6.3
+Ohio,US-OH,2021-01,6.1
+Ohio,US-OH,2021-02,6.0
+Ohio,US-OH,2021-03,6.0
+Ohio,US-OH,2021-04,5.9
+Ohio,US-OH,2021-05,5.7
+Ohio,US-OH,2021-06,5.5
+Ohio,US-OH,2021-07,5.3
+Ohio,US-OH,2021-08,5.0
+Ohio,US-OH,2021-09,4.7
+Ohio,US-OH,2021-10,4.5
+Ohio,US-OH,2021-11,4.3
+Ohio,US-OH,2021-12,4.1
+Ohio,US-OH,2022-01,4.0
+Ohio,US-OH,2022-02,3.9
+Ohio,US-OH,2022-03,3.9
+Ohio,US-OH,2022-04,3.8
+Ohio,US-OH,2022-05,3.9
+Ohio,US-OH,2022-06,3.9
+Ohio,US-OH,2022-07,4.0
+Ohio,US-OH,2022-08,4.1
+Ohio,US-OH,2022-09,4.1
+Ohio,US-OH,2022-10,4.1
+Ohio,US-OH,2022-11,4.0
+Ohio,US-OH,2022-12,3.9
+Ohio,US-OH,2023-01,3.8
+Ohio,US-OH,2023-02,3.6
+Ohio,US-OH,2023-03,3.5
+Ohio,US-OH,2023-04,3.5
+Ohio,US-OH,2023-05,3.4
+Ohio,US-OH,2023-06,3.5
+Ohio,US-OH,2023-07,3.6
+Ohio,US-OH,2023-08,3.7
+Ohio,US-OH,2023-09,3.8
+Ohio,US-OH,2023-10,3.8
+Ohio,US-OH,2023-11,3.9
+Ohio,US-OH,2023-12,3.9
+Ohio,US-OH,2024-01,3.9
+Ohio,US-OH,2024-02,4.0
+Ohio,US-OH,2024-03,4.1
+Ohio,US-OH,2024-04,4.2
+Ohio,US-OH,2024-05,4.3
+Ohio,US-OH,2024-06,4.3
+Ohio,US-OH,2024-07,4.4
+Ohio,US-OH,2024-08,4.4
+Ohio,US-OH,2024-09,4.5
+Ohio,US-OH,2024-10,4.6
+Ohio,US-OH,2024-11,4.7
+Ohio,US-OH,2024-12,4.8
+Ohio,US-OH,2025-01,4.8
+Ohio,US-OH,2025-02,4.9
+Ohio,US-OH,2025-03,4.8
+Ohio,US-OH,2025-04,4.8
+Ohio,US-OH,2025-05,4.7
+Ohio,US-OH,2025-06,4.6
+Ohio,US-OH,2025-07,4.5
+Ohio,US-OH,2025-08,4.4
+Ohio,US-OH,2025-09,4.3
+Ohio,US-OH,2025-10,
+Ohio,US-OH,2025-11,4.3
+Ohio,US-OH,2025-12,4.4
+Ohio,US-OH,2026-01,4.3
+Ohio,US-OH,2026-02,4.2
+Ohio,US-OH,2026-03,4.1
+Ohio,US-OH,2026-04,3.9
+Ohio,US-OH,2026-05,3.7
+Ohio,US-OH,2026-06,3.6
+Ohio,US-OH,2026-07,3.4
+Ohio,US-OH,2026-08,3.3
+Ohio,US-OH,2026-09,3.4
+Ohio,US-OH,2026-10,3.4
+Oklahoma,US-OK,2017-01,4.4
+Oklahoma,US-OK,2017-02,4.3
+Oklahoma,US-OK,2017-03,4.2
+Oklahoma,US-OK,2017-04,4.1
+Oklahoma,US-OK,2017-05,4.0
+Oklahoma,US-OK,2017-06,4.0
+Oklahoma,US-OK,2017-07,4.0
+Oklahoma,US-OK,2017-08,4.0
+Oklahoma,US-OK,2017-09,3.9
+Oklahoma,US-OK,2017-10,3.9
+Oklahoma,US-OK,2017-11,3.8
+Oklahoma,US-OK,2017-12,3.8
+Oklahoma,US-OK,2018-01,3.7
+Oklahoma,US-OK,2018-02,3.6
+Oklahoma,US-OK,2018-03,3.5
+Oklahoma,US-OK,2018-04,3.4
+Oklahoma,US-OK,2018-05,3.3
+Oklahoma,US-OK,2018-06,3.2
+Oklahoma,US-OK,2018-07,3.1
+Oklahoma,US-OK,2018-08,3.1
+Oklahoma,US-OK,2018-09,3.1
+Oklahoma,US-OK,2018-10,3.1
+Oklahoma,US-OK,2018-11,3.2
+Oklahoma,US-OK,2018-12,3.2
+Oklahoma,US-OK,2019-01,3.2
+Oklahoma,US-OK,2019-02,3.2
+Oklahoma,US-OK,2019-03,3.1
+Oklahoma,US-OK,2019-04,3.1
+Oklahoma,US-OK,2019-05,3.0
+Oklahoma,US-OK,2019-06,3.0
+Oklahoma,US-OK,2019-07,3.1
+Oklahoma,US-OK,2019-08,3.1
+Oklahoma,US-OK,2019-09,3.2
+Oklahoma,US-OK,2019-10,3.2
+Oklahoma,US-OK,2019-11,3.1
+Oklahoma,US-OK,2019-12,3.1
+Oklahoma,US-OK,2020-01,3.1
+Oklahoma,US-OK,2020-02,3.2
+Oklahoma,US-OK,2020-03,3.2
+Oklahoma,US-OK,2020-04,12.5
+Oklahoma,US-OK,2020-05,9.8
+Oklahoma,US-OK,2020-06,8.2
+Oklahoma,US-OK,2020-07,7.4
+Oklahoma,US-OK,2020-08,6.3
+Oklahoma,US-OK,2020-09,5.9
+Oklahoma,US-OK,2020-10,5.5
+Oklahoma,US-OK,2020-11,5.3
+Oklahoma,US-OK,2020-12,5.2
+Oklahoma,US-OK,2021-01,5.0
+Oklahoma,US-OK,2021-02,4.9
+Oklahoma,US-OK,2021-03,4.8
+Oklahoma,US-OK,2021-04,4.7
+Oklahoma,US-OK,2021-05,4.5
+Oklahoma,US-OK,2021-06,4.3
+Oklahoma,US-OK,2021-07,4.0
+Oklahoma,US-OK,2021-08,3.7
+Oklahoma,US-OK,2021-09,3.4
+Oklahoma,US-OK,2021-10,3.1
+Oklahoma,US-OK,2021-11,2.9
+Oklahoma,US-OK,2021-12,2.9
+Oklahoma,US-OK,2022-01,2.9
+Oklahoma,US-OK,2022-02,2.9
+Oklahoma,US-OK,2022-03,2.9
+Oklahoma,US-OK,2022-04,2.9
+Oklahoma,US-OK,2022-05,3.0
+Oklahoma,US-OK,2022-06,3.0
+Oklahoma,US-OK,2022-07,3.1
+Oklahoma,US-OK,2022-08,3.1
+Oklahoma,US-OK,2022-09,3.1
+Oklahoma,US-OK,2022-10,3.1
+Oklahoma,US-OK,2022-11,3.1
+Oklahoma,US-OK,2022-12,3.0
+Oklahoma,US-OK,2023-01,3.0
+Oklahoma,US-OK,2023-02,3.0
+Oklahoma,US-OK,2023-03,2.9
+Oklahoma,US-OK,2023-04,2.9
+Oklahoma,US-OK,2023-05,3.0
+Oklahoma,US-OK,2023-06,3.0
+Oklahoma,US-OK,2023-07,3.1
+Oklahoma,US-OK,2023-08,3.2
+Oklahoma,US-OK,2023-09,3.3
+Oklahoma,US-OK,2023-10,3.4
+Oklahoma,US-OK,2023-11,3.4
+Oklahoma,US-OK,2023-12,3.4
+Oklahoma,US-OK,2024-01,3.3
+Oklahoma,US-OK,2024-02,3.3
+Oklahoma,US-OK,2024-03,3.3
+Oklahoma,US-OK,2024-04,3.3
+Oklahoma,US-OK,2024-05,3.2
+Oklahoma,US-OK,2024-06,3.2
+Oklahoma,US-OK,2024-07,3.2
+Oklahoma,US-OK,2024-08,3.2
+Oklahoma,US-OK,2024-09,3.1
+Oklahoma,US-OK,2024-10,3.1
+Oklahoma,US-OK,2024-11,3.1
+Oklahoma,US-OK,2024-12,3.1
+Oklahoma,US-OK,2025-01,3.1
+Oklahoma,US-OK,2025-02,3.1
+Oklahoma,US-OK,2025-03,3.1
+Oklahoma,US-OK,2025-04,3.1
+Oklahoma,US-OK,2025-05,3.1
+Oklahoma,US-OK,2025-06,3.2
+Oklahoma,US-OK,2025-07,3.3
+Oklahoma,US-OK,2025-08,3.4
+Oklahoma,US-OK,2025-09,3.6
+Oklahoma,US-OK,2025-10,
+Oklahoma,US-OK,2025-11,3.7
+Oklahoma,US-OK,2025-12,3.7
+Oklahoma,US-OK,2026-01,3.9
+Oklahoma,US-OK,2026-02,3.9
+Oklahoma,US-OK,2026-03,3.9
+Oklahoma,US-OK,2026-04,4.0
+Oklahoma,US-OK,2026-05,4.1
+Oklahoma,US-OK,2026-06,4.2
+Oklahoma,US-OK,2026-07,4.3
+Oklahoma,US-OK,2026-08,4.3
+Oklahoma,US-OK,2026-09,4.2
+Oklahoma,US-OK,2026-10,4.1
+Oregon,US-OR,2017-01,4.1
+Oregon,US-OR,2017-02,4.0
+Oregon,US-OR,2017-03,4.0
+Oregon,US-OR,2017-04,3.9
+Oregon,US-OR,2017-05,4.0
+Oregon,US-OR,2017-06,4.0
+Oregon,US-OR,2017-07,4.1
+Oregon,US-OR,2017-08,4.1
+Oregon,US-OR,2017-09,4.1
+Oregon,US-OR,2017-10,4.2
+Oregon,US-OR,2017-11,4.2
+Oregon,US-OR,2017-12,4.1
+Oregon,US-OR,2018-01,4.1
+Oregon,US-OR,2018-02,4.1
+Oregon,US-OR,2018-03,4.0
+Oregon,US-OR,2018-04,3.9
+Oregon,US-OR,2018-05,3.9
+Oregon,US-OR,2018-06,3.8
+Oregon,US-OR,2018-07,3.9
+Oregon,US-OR,2018-08,3.9
+Oregon,US-OR,2018-09,4.1
+Oregon,US-OR,2018-10,4.2
+Oregon,US-OR,2018-11,4.2
+Oregon,US-OR,2018-12,4.3
+Oregon,US-OR,2019-01,4.2
+Oregon,US-OR,2019-02,4.1
+Oregon,US-OR,2019-03,4.0
+Oregon,US-OR,2019-04,3.9
+Oregon,US-OR,2019-05,3.8
+Oregon,US-OR,2019-06,3.7
+Oregon,US-OR,2019-07,3.7
+Oregon,US-OR,2019-08,3.6
+Oregon,US-OR,2019-09,3.5
+Oregon,US-OR,2019-10,3.4
+Oregon,US-OR,2019-11,3.4
+Oregon,US-OR,2019-12,3.4
+Oregon,US-OR,2020-01,3.4
+Oregon,US-OR,2020-02,3.6
+Oregon,US-OR,2020-03,3.7
+Oregon,US-OR,2020-04,13.7
+Oregon,US-OR,2020-05,11.8
+Oregon,US-OR,2020-06,10.2
+Oregon,US-OR,2020-07,9.2
+Oregon,US-OR,2020-08,7.9
+Oregon,US-OR,2020-09,7.5
+Oregon,US-OR,2020-10,6.8
+Oregon,US-OR,2020-11,6.6
+Oregon,US-OR,2020-12,6.5
+Oregon,US-OR,2021-01,6.3
+Oregon,US-OR,2021-02,6.2
+Oregon,US-OR,2021-03,6.1
+Oregon,US-OR,2021-04,5.9
+Oregon,US-OR,2021-05,5.6
+Oregon,US-OR,2021-06,5.4
+Oregon,US-OR,2021-07,5.0
+Oregon,US-OR,2021-08,4.7
+Oregon,US-OR,2021-09,4.4
+Oregon,US-OR,2021-10,4.2
+Oregon,US-OR,2021-11,4.0
+Oregon,US-OR,2021-12,4.0
+Oregon,US-OR,2022-01,3.9
+Oregon,US-OR,2022-02,3.8
+Oregon,US-OR,2022-03,3.7
+Oregon,US-OR,2022-04,3.8
+Oregon,US-OR,2022-05,3.8
+Oregon,US-OR,2022-06,3.9
+Oregon,US-OR,2022-07,3.9
+Oregon,US-OR,2022-08,4.0
+Oregon,US-OR,2022-09,4.1
+Oregon,US-OR,2022-10,4.2
+Oregon,US-OR,2022-11,4.2
+Oregon,US-OR,2022-12,4.0
+Oregon,US-OR,2023-01,3.9
+Oregon,US-OR,2023-02,3.7
+Oregon,US-OR,2023-03,3.6
+Oregon,US-OR,2023-04,3.6
+Oregon,US-OR,2023-05,3.6
+Oregon,US-OR,2023-06,3.7
+Oregon,US-OR,2023-07,3.7
+Oregon,US-OR,2023-08,3.8
+Oregon,US-OR,2023-09,3.9
+Oregon,US-OR,2023-10,3.9
+Oregon,US-OR,2023-11,4.0
+Oregon,US-OR,2023-12,4.1
+Oregon,US-OR,2024-01,4.1
+Oregon,US-OR,2024-02,4.1
+Oregon,US-OR,2024-03,4.2
+Oregon,US-OR,2024-04,4.2
+Oregon,US-OR,2024-05,4.2
+Oregon,US-OR,2024-06,4.2
+Oregon,US-OR,2024-07,4.2
+Oregon,US-OR,2024-08,4.3
+Oregon,US-OR,2024-09,4.4
+Oregon,US-OR,2024-10,4.4
+Oregon,US-OR,2024-11,4.5
+Oregon,US-OR,2024-12,4.7
+Oregon,US-OR,2025-01,4.8
+Oregon,US-OR,2025-02,4.9
+Oregon,US-OR,2025-03,5.0
+Oregon,US-OR,2025-04,5.1
+Oregon,US-OR,2025-05,5.2
+Oregon,US-OR,2025-06,5.2
+Oregon,US-OR,2025-07,5.3
+Oregon,US-OR,2025-08,5.3
+Oregon,US-OR,2025-09,5.3
+Oregon,US-OR,2025-10,
+Oregon,US-OR,2025-11,5.3
+Oregon,US-OR,2025-12,5.3
+Oregon,US-OR,2026-01,5.2
+Oregon,US-OR,2026-02,5.2
+Oregon,US-OR,2026-03,5.2
+Oregon,US-OR,2026-04,5.2
+Oregon,US-OR,2026-05,5.2
+Oregon,US-OR,2026-06,5.2
+Oregon,US-OR,2026-07,5.2
+Oregon,US-OR,2026-08,5.1
+Oregon,US-OR,2026-09,5.0
+Oregon,US-OR,2026-10,4.9
+Pennsylvania,US-PA,2017-01,5.2
+Pennsylvania,US-PA,2017-02,5.1
+Pennsylvania,US-PA,2017-03,5.1
+Pennsylvania,US-PA,2017-04,5.0
+Pennsylvania,US-PA,2017-05,5.0
+Pennsylvania,US-PA,2017-06,4.9
+Pennsylvania,US-PA,2017-07,4.9
+Pennsylvania,US-PA,2017-08,4.9
+Pennsylvania,US-PA,2017-09,4.9
+Pennsylvania,US-PA,2017-10,4.9
+Pennsylvania,US-PA,2017-11,4.9
+Pennsylvania,US-PA,2017-12,4.9
+Pennsylvania,US-PA,2018-01,4.8
+Pennsylvania,US-PA,2018-02,4.7
+Pennsylvania,US-PA,2018-03,4.6
+Pennsylvania,US-PA,2018-04,4.5
+Pennsylvania,US-PA,2018-05,4.4
+Pennsylvania,US-PA,2018-06,4.3
+Pennsylvania,US-PA,2018-07,4.3
+Pennsylvania,US-PA,2018-08,4.2
+Pennsylvania,US-PA,2018-09,4.2
+Pennsylvania,US-PA,2018-10,4.3
+Pennsylvania,US-PA,2018-11,4.3
+Pennsylvania,US-PA,2018-12,4.3
+Pennsylvania,US-PA,2019-01,4.3
+Pennsylvania,US-PA,2019-02,4.3
+Pennsylvania,US-PA,2019-03,4.3
+Pennsylvania,US-PA,2019-04,4.2
+Pennsylvania,US-PA,2019-05,4.2
+Pennsylvania,US-PA,2019-06,4.2
+Pennsylvania,US-PA,2019-07,4.2
+Pennsylvania,US-PA,2019-08,4.2
+Pennsylvania,US-PA,2019-09,4.3
+Pennsylvania,US-PA,2019-10,4.3
+Pennsylvania,US-PA,2019-11,4.3
+Pennsylvania,US-PA,2019-12,4.4
+Pennsylvania,US-PA,2020-01,4.4
+Pennsylvania,US-PA,2020-02,4.6
+Pennsylvania,US-PA,2020-03,4.8
+Pennsylvania,US-PA,2020-04,16.1
+Pennsylvania,US-PA,2020-05,12.9
+Pennsylvania,US-PA,2020-06,11.3
+Pennsylvania,US-PA,2020-07,10.4
+Pennsylvania,US-PA,2020-08,9.3
+Pennsylvania,US-PA,2020-09,8.7
+Pennsylvania,US-PA,2020-10,8.1
+Pennsylvania,US-PA,2020-11,7.8
+Pennsylvania,US-PA,2020-12,7.6
+Pennsylvania,US-PA,2021-01,7.4
+Pennsylvania,US-PA,2021-02,7.1
+Pennsylvania,US-PA,2021-03,6.8
+Pennsylvania,US-PA,2021-04,6.6
+Pennsylvania,US-PA,2021-05,6.3
+Pennsylvania,US-PA,2021-06,6.2
+Pennsylvania,US-PA,2021-07,5.9
+Pennsylvania,US-PA,2021-08,5.6
+Pennsylvania,US-PA,2021-09,5.3
+Pennsylvania,US-PA,2021-10,5.0
+Pennsylvania,US-PA,2021-11,4.7
+Pennsylvania,US-PA,2021-12,4.5
+Pennsylvania,US-PA,2022-01,4.3
+Pennsylvania,US-PA,2022-02,4.3
+Pennsylvania,US-PA,2022-03,4.2
+Pennsylvania,US-PA,2022-04,4.2
+Pennsylvania,US-PA,2022-05,4.2
+Pennsylvania,US-PA,2022-06,4.2
+Pennsylvania,US-PA,2022-07,4.2
+Pennsylvania,US-PA,2022-08,4.1
+Pennsylvania,US-PA,2022-09,4.1
+Pennsylvania,US-PA,2022-10,4.0
+Pennsylvania,US-PA,2022-11,4.0
+Pennsylvania,US-PA,2022-12,3.9
+Pennsylvania,US-PA,2023-01,3.9
+Pennsylvania,US-PA,2023-02,3.8
+Pennsylvania,US-PA,2023-03,3.7
+Pennsylvania,US-PA,2023-04,3.6
+Pennsylvania,US-PA,2023-05,3.6
+Pennsylvania,US-PA,2023-06,3.5
+Pennsylvania,US-PA,2023-07,3.5
+Pennsylvania,US-PA,2023-08,3.6
+Pennsylvania,US-PA,2023-09,3.6
+Pennsylvania,US-PA,2023-10,3.7
+Pennsylvania,US-PA,2023-11,3.7
+Pennsylvania,US-PA,2023-12,3.7
+Pennsylvania,US-PA,2024-01,3.7
+Pennsylvania,US-PA,2024-02,3.7
+Pennsylvania,US-PA,2024-03,3.7
+Pennsylvania,US-PA,2024-04,3.7
+Pennsylvania,US-PA,2024-05,3.7
+Pennsylvania,US-PA,2024-06,3.8
+Pennsylvania,US-PA,2024-07,3.8
+Pennsylvania,US-PA,2024-08,3.8
+Pennsylvania,US-PA,2024-09,3.9
+Pennsylvania,US-PA,2024-10,3.9
+Pennsylvania,US-PA,2024-11,4.0
+Pennsylvania,US-PA,2024-12,4.0
+Pennsylvania,US-PA,2025-01,4.1
+Pennsylvania,US-PA,2025-02,4.1
+Pennsylvania,US-PA,2025-03,4.2
+Pennsylvania,US-PA,2025-04,4.2
+Pennsylvania,US-PA,2025-05,4.2
+Pennsylvania,US-PA,2025-06,4.3
+Pennsylvania,US-PA,2025-07,4.4
+Pennsylvania,US-PA,2025-08,4.4
+Pennsylvania,US-PA,2025-09,4.4
+Pennsylvania,US-PA,2025-10,
+Pennsylvania,US-PA,2025-11,4.4
+Pennsylvania,US-PA,2025-12,4.4
+Pennsylvania,US-PA,2026-01,4.3
+Pennsylvania,US-PA,2026-02,4.2
+Pennsylvania,US-PA,2026-03,4.2
+Pennsylvania,US-PA,2026-04,4.2
+Pennsylvania,US-PA,2026-05,4.2
+Pennsylvania,US-PA,2026-06,4.1
+Pennsylvania,US-PA,2026-07,3.9
+Pennsylvania,US-PA,2026-08,3.7
+Pennsylvania,US-PA,2026-09,3.6
+Pennsylvania,US-PA,2026-10,3.5
+Rhode Island,US-RI,2017-01,4.6
+Rhode Island,US-RI,2017-02,4.5
+Rhode Island,US-RI,2017-03,4.5
+Rhode Island,US-RI,2017-04,4.4
+Rhode Island,US-RI,2017-05,4.4
+Rhode Island,US-RI,2017-06,4.4
+Rhode Island,US-RI,2017-07,4.4
+Rhode Island,US-RI,2017-08,4.5
+Rhode Island,US-RI,2017-09,4.5
+Rhode Island,US-RI,2017-10,4.5
+Rhode Island,US-RI,2017-11,4.5
+Rhode Island,US-RI,2017-12,4.5
+Rhode Island,US-RI,2018-01,4.5
+Rhode Island,US-RI,2018-02,4.4
+Rhode Island,US-RI,2018-03,4.3
+Rhode Island,US-RI,2018-04,4.1
+Rhode Island,US-RI,2018-05,4.0
+Rhode Island,US-RI,2018-06,4.0
+Rhode Island,US-RI,2018-07,3.9
+Rhode Island,US-RI,2018-08,3.9
+Rhode Island,US-RI,2018-09,3.9
+Rhode Island,US-RI,2018-10,3.9
+Rhode Island,US-RI,2018-11,3.9
+Rhode Island,US-RI,2018-12,3.8
+Rhode Island,US-RI,2019-01,3.8
+Rhode Island,US-RI,2019-02,3.7
+Rhode Island,US-RI,2019-03,3.6
+Rhode Island,US-RI,2019-04,3.5
+Rhode Island,US-RI,2019-05,3.5
+Rhode Island,US-RI,2019-06,3.5
+Rhode Island,US-RI,2019-07,3.5
+Rhode Island,US-RI,2019-08,3.5
+Rhode Island,US-RI,2019-09,3.5
+Rhode Island,US-RI,2019-10,3.4
+Rhode Island,US-RI,2019-11,3.4
+Rhode Island,US-RI,2019-12,3.4
+Rhode Island,US-RI,2020-01,3.5
+Rhode Island,US-RI,2020-02,3.6
+Rhode Island,US-RI,2020-03,3.7
+Rhode Island,US-RI,2020-04,17.9
+Rhode Island,US-RI,2020-05,15.4
+Rhode Island,US-RI,2020-06,13.4
+Rhode Island,US-RI,2020-07,12.2
+Rhode Island,US-RI,2020-08,10.4
+Rhode Island,US-RI,2020-09,10.0
+Rhode Island,US-RI,2020-10,7.0
+Rhode Island,US-RI,2020-11,7.0
+Rhode Island,US-RI,2020-12,7.0
+Rhode Island,US-RI,2021-01,6.6
+Rhode Island,US-RI,2021-02,6.4
+Rhode Island,US-RI,2021-03,6.2
+Rhode Island,US-RI,2021-04,6.2
+Rhode Island,US-RI,2021-05,6.1
+Rhode Island,US-RI,2021-06,6.1
+Rhode Island,US-RI,2021-07,5.9
+Rhode Island,US-RI,2021-08,5.6
+Rhode Island,US-RI,2021-09,5.1
+Rhode Island,US-RI,2021-10,4.6
+Rhode Island,US-RI,2021-11,4.1
+Rhode Island,US-RI,2021-12,3.7
+Rhode Island,US-RI,2022-01,3.5
+Rhode Island,US-RI,2022-02,3.3
+Rhode Island,US-RI,2022-03,3.2
+Rhode Island,US-RI,2022-04,3.1
+Rhode Island,US-RI,2022-05,3.1
+Rhode Island,US-RI,2022-06,3.2
+Rhode Island,US-RI,2022-07,3.3
+Rhode Island,US-RI,2022-08,3.4
+Rhode Island,US-RI,2022-09,3.3
+Rhode Island,US-RI,2022-10,3.2
+Rhode Island,US-RI,2022-11,3.1
+Rhode Island,US-RI,2022-12,3.0
+Rhode Island,US-RI,2023-01,2.9
+Rhode Island,US-RI,2023-02,2.8
+Rhode Island,US-RI,2023-03,2.7
+Rhode Island,US-RI,2023-04,2.7
+Rhode Island,US-RI,2023-05,2.7
+Rhode Island,US-RI,2023-06,2.7
+Rhode Island,US-RI,2023-07,2.7
+Rhode Island,US-RI,2023-08,2.9
+Rhode Island,US-RI,2023-09,3.1
+Rhode Island,US-RI,2023-10,3.3
+Rhode Island,US-RI,2023-11,3.5
+Rhode Island,US-RI,2023-12,3.7
+Rhode Island,US-RI,2024-01,3.8
+Rhode Island,US-RI,2024-02,3.9
+Rhode Island,US-RI,2024-03,4.0
+Rhode Island,US-RI,2024-04,4.1
+Rhode Island,US-RI,2024-05,4.2
+Rhode Island,US-RI,2024-06,4.3
+Rhode Island,US-RI,2024-07,4.4
+Rhode Island,US-RI,2024-08,4.4
+Rhode Island,US-RI,2024-09,4.4
+Rhode Island,US-RI,2024-10,4.5
+Rhode Island,US-RI,2024-11,4.5
+Rhode Island,US-RI,2024-12,4.5
+Rhode Island,US-RI,2025-01,4.5
+Rhode Island,US-RI,2025-02,4.5
+Rhode Island,US-RI,2025-03,4.5
+Rhode Island,US-RI,2025-04,4.4
+Rhode Island,US-RI,2025-05,4.4
+Rhode Island,US-RI,2025-06,4.3
+Rhode Island,US-RI,2025-07,4.2
+Rhode Island,US-RI,2025-08,4.3
+Rhode Island,US-RI,2025-09,4.3
+Rhode Island,US-RI,2025-10,
+Rhode Island,US-RI,2025-11,4.4
+Rhode Island,US-RI,2025-12,4.4
+Rhode Island,US-RI,2026-01,4.5
+Rhode Island,US-RI,2026-02,4.6
+Rhode Island,US-RI,2026-03,4.7
+Rhode Island,US-RI,2026-04,4.5
+Rhode Island,US-RI,2026-05,4.3
+Rhode Island,US-RI,2026-06,4.1
+Rhode Island,US-RI,2026-07,3.9
+Rhode Island,US-RI,2026-08,3.7
+Rhode Island,US-RI,2026-09,3.6
+Rhode Island,US-RI,2026-10,3.5
+South Carolina,US-SC,2017-01,4.4
+South Carolina,US-SC,2017-02,4.3
+South Carolina,US-SC,2017-03,4.2
+South Carolina,US-SC,2017-04,4.2
+South Carolina,US-SC,2017-05,4.1
+South Carolina,US-SC,2017-06,4.1
+South Carolina,US-SC,2017-07,4.2
+South Carolina,US-SC,2017-08,4.2
+South Carolina,US-SC,2017-09,4.2
+South Carolina,US-SC,2017-10,4.2
+South Carolina,US-SC,2017-11,4.2
+South Carolina,US-SC,2017-12,4.0
+South Carolina,US-SC,2018-01,3.9
+South Carolina,US-SC,2018-02,3.7
+South Carolina,US-SC,2018-03,3.5
+South Carolina,US-SC,2018-04,3.3
+South Carolina,US-SC,2018-05,3.2
+South Carolina,US-SC,2018-06,3.2
+South Carolina,US-SC,2018-07,3.3
+South Carolina,US-SC,2018-08,3.3
+South Carolina,US-SC,2018-09,3.3
+South Carolina,US-SC,2018-10,3.3
+South Carolina,US-SC,2018-11,3.2
+South Carolina,US-SC,2018-12,3.2
+South Carolina,US-SC,2019-01,3.2
+South Carolina,US-SC,2019-02,3.2
+South Carolina,US-SC,2019-03,3.1
+South Carolina,US-SC,2019-04,3.1
+South Carolina,US-SC,2019-05,2.9
+South Carolina,US-SC,2019-06,2.7
+South Carolina,US-SC,2019-07,2.6
+South Carolina,US-SC,2019-08,2.5
+South Carolina,US-SC,2019-09,2.4
+South Carolina,US-SC,2019-10,2.4
+South Carolina,US-SC,2019-11,2.5
+South Carolina,US-SC,2019-12,2.6
+South Carolina,US-SC,2020-01,2.8
+South Carolina,US-SC,2020-02,2.9
+South Carolina,US-SC,2020-03,3.1
+South Carolina,US-SC,2020-04,11.7
+South Carolina,US-SC,2020-05,9.3
+South Carolina,US-SC,2020-06,7.8
+South Carolina,US-SC,2020-07,7.1
+South Carolina,US-SC,2020-08,6.2
+South Carolina,US-SC,2020-09,5.8
+South Carolina,US-SC,2020-10,5.3
+South Carolina,US-SC,2020-11,5.1
+South Carolina,US-SC,2020-12,4.9
+South Carolina,US-SC,2021-01,4.6
+South Carolina,US-SC,2021-02,4.5
+South Carolina,US-SC,2021-03,4.3
+South Carolina,US-SC,2021-04,4.2
+South Carolina,US-SC,2021-05,4.1
+South Carolina,US-SC,2021-06,4.0
+South Carolina,US-SC,2021-07,3.9
+South Carolina,US-SC,2021-08,3.8
+South Carolina,US-SC,2021-09,3.6
+South Carolina,US-SC,2021-10,3.5
+South Carolina,US-SC,2021-11,3.4
+South Carolina,US-SC,2021-12,3.3
+South Carolina,US-SC,2022-01,3.3
+South Carolina,US-SC,2022-02,3.2
+South Carolina,US-SC,2022-03,3.2
+South Carolina,US-SC,2022-04,3.2
+South Carolina,US-SC,2022-05,3.2
+South Carolina,US-SC,2022-06,3.2
+South Carolina,US-SC,2022-07,3.2
+South Carolina,US-SC,2022-08,3.2
+South Carolina,US-SC,2022-09,3.2
+South Carolina,US-SC,2022-10,3.2
+South Carolina,US-SC,2022-11,3.2
+South Carolina,US-SC,2022-12,3.1
+South Carolina,US-SC,2023-01,3.1
+South Carolina,US-SC,2023-02,3.0
+South Carolina,US-SC,2023-03,3.0
+South Carolina,US-SC,2023-04,2.9
+South Carolina,US-SC,2023-05,2.8
+South Carolina,US-SC,2023-06,2.8
+South Carolina,US-SC,2023-07,2.8
+South Carolina,US-SC,2023-08,2.8
+South Carolina,US-SC,2023-09,2.9
+South Carolina,US-SC,2023-10,3.0
+South Carolina,US-SC,2023-11,3.2
+South Carolina,US-SC,2023-12,3.3
+South Carolina,US-SC,2024-01,3.4
+South Carolina,US-SC,2024-02,3.6
+South Carolina,US-SC,2024-03,3.7
+South Carolina,US-SC,2024-04,3.9
+South Carolina,US-SC,2024-05,4.1
+South Carolina,US-SC,2024-06,4.3
+South Carolina,US-SC,2024-07,4.4
+South Carolina,US-SC,2024-08,4.5
+South Carolina,US-SC,2024-09,4.5
+South Carolina,US-SC,2024-10,4.4
+South Carolina,US-SC,2024-11,4.3
+South Carolina,US-SC,2024-12,4.2
+South Carolina,US-SC,2025-01,4.1
+South Carolina,US-SC,2025-02,4.1
+South Carolina,US-SC,2025-03,4.2
+South Carolina,US-SC,2025-04,4.2
+South Carolina,US-SC,2025-05,4.3
+South Carolina,US-SC,2025-06,4.4
+South Carolina,US-SC,2025-07,4.4
+South Carolina,US-SC,2025-08,4.6
+South Carolina,US-SC,2025-09,4.7
+South Carolina,US-SC,2025-10,
+South Carolina,US-SC,2025-11,4.8
+South Carolina,US-SC,2025-12,4.8
+South Carolina,US-SC,2026-01,4.9
+South Carolina,US-SC,2026-02,5.0
+South Carolina,US-SC,2026-03,4.9
+South Carolina,US-SC,2026-04,4.8
+South Carolina,US-SC,2026-05,4.6
+South Carolina,US-SC,2026-06,4.4
+South Carolina,US-SC,2026-07,4.2
+South Carolina,US-SC,2026-08,4.1
+South Carolina,US-SC,2026-09,4.0
+South Carolina,US-SC,2026-10,3.9
+South Dakota,US-SD,2017-01,3.1
+South Dakota,US-SD,2017-02,3.1
+South Dakota,US-SD,2017-03,3.0
+South Dakota,US-SD,2017-04,3.0
+South Dakota,US-SD,2017-05,3.0
+South Dakota,US-SD,2017-06,3.0
+South Dakota,US-SD,2017-07,3.0
+South Dakota,US-SD,2017-08,3.0
+South Dakota,US-SD,2017-09,3.0
+South Dakota,US-SD,2017-10,3.0
+South Dakota,US-SD,2017-11,3.0
+South Dakota,US-SD,2017-12,3.0
+South Dakota,US-SD,2018-01,2.9
+South Dakota,US-SD,2018-02,2.9
+South Dakota,US-SD,2018-03,2.9
+South Dakota,US-SD,2018-04,2.8
+South Dakota,US-SD,2018-05,2.8
+South Dakota,US-SD,2018-06,2.7
+South Dakota,US-SD,2018-07,2.7
+South Dakota,US-SD,2018-08,2.7
+South Dakota,US-SD,2018-09,2.7
+South Dakota,US-SD,2018-10,2.7
+South Dakota,US-SD,2018-11,2.7
+South Dakota,US-SD,2018-12,2.7
+South Dakota,US-SD,2019-01,2.8
+South Dakota,US-SD,2019-02,2.8
+South Dakota,US-SD,2019-03,2.8
+South Dakota,US-SD,2019-04,2.8
+South Dakota,US-SD,2019-05,2.8
+South Dakota,US-SD,2019-06,2.8
+South Dakota,US-SD,2019-07,2.8
+South Dakota,US-SD,2019-08,2.7
+South Dakota,US-SD,2019-09,2.7
+South Dakota,US-SD,2019-10,2.7
+South Dakota,US-SD,2019-11,2.6
+South Dakota,US-SD,2019-12,2.6
+South Dakota,US-SD,2020-01,2.5
+South Dakota,US-SD,2020-02,2.5
+South Dakota,US-SD,2020-03,2.4
+South Dakota,US-SD,2020-04,8.8
+South Dakota,US-SD,2020-05,6.6
+South Dakota,US-SD,2020-06,5.3
+South Dakota,US-SD,2020-07,4.7
+South Dakota,US-SD,2020-08,3.9
+South Dakota,US-SD,2020-09,3.6
+South Dakota,US-SD,2020-10,3.3
+South Dakota,US-SD,2020-11,3.1
+South Dakota,US-SD,2020-12,3.0
+South Dakota,US-SD,2021-01,2.8
+South Dakota,US-SD,2021-02,2.8
+South Dakota,US-SD,2021-03,2.8
+South Dakota,US-SD,2021-04,2.8
+South Dakota,US-SD,2021-05,2.8
+South Dakota,US-SD,2021-06,2.7
+South Dakota,US-SD,2021-07,2.6
+South Dakota,US-SD,2021-08,2.5
+South Dakota,US-SD,2021-09,2.4
+South Dakota,US-SD,2021-10,2.3
+South Dakota,US-SD,2021-11,2.1
+South Dakota,US-SD,2021-12,2.0
+South Dakota,US-SD,2022-01,1.9
+South Dakota,US-SD,2022-02,1.9
+South Dakota,US-SD,2022-03,1.9
+South Dakota,US-SD,2022-04,1.9
+South Dakota,US-SD,2022-05,1.9
+South Dakota,US-SD,2022-06,1.9
+South Dakota,US-SD,2022-07,1.9
+South Dakota,US-SD,2022-08,2.0
+South Dakota,US-SD,2022-09,2.0
+South Dakota,US-SD,2022-10,2.0
+South Dakota,US-SD,2022-11,1.9
+South Dakota,US-SD,2022-12,1.9
+South Dakota,US-SD,2023-01,1.8
+South Dakota,US-SD,2023-02,1.8
+South Dakota,US-SD,2023-03,1.8
+South Dakota,US-SD,2023-04,1.8
+South Dakota,US-SD,2023-05,1.8
+South Dakota,US-SD,2023-06,1.8
+South Dakota,US-SD,2023-07,1.8
+South Dakota,US-SD,2023-08,1.8
+South Dakota,US-SD,2023-09,1.8
+South Dakota,US-SD,2023-10,1.8
+South Dakota,US-SD,2023-11,1.8
+South Dakota,US-SD,2023-12,1.8
+South Dakota,US-SD,2024-01,1.8
+South Dakota,US-SD,2024-02,1.7
+South Dakota,US-SD,2024-03,1.7
+South Dakota,US-SD,2024-04,1.8
+South Dakota,US-SD,2024-05,1.8
+South Dakota,US-SD,2024-06,1.8
+South Dakota,US-SD,2024-07,1.8
+South Dakota,US-SD,2024-08,1.9
+South Dakota,US-SD,2024-09,1.9
+South Dakota,US-SD,2024-10,1.9
+South Dakota,US-SD,2024-11,1.9
+South Dakota,US-SD,2024-12,1.9
+South Dakota,US-SD,2025-01,2.0
+South Dakota,US-SD,2025-02,2.0
+South Dakota,US-SD,2025-03,2.0
+South Dakota,US-SD,2025-04,2.0
+South Dakota,US-SD,2025-05,2.0
+South Dakota,US-SD,2025-06,2.0
+South Dakota,US-SD,2025-07,2.0
+South Dakota,US-SD,2025-08,2.1
+South Dakota,US-SD,2025-09,2.1
+South Dakota,US-SD,2025-10,
+South Dakota,US-SD,2025-11,2.2
+South Dakota,US-SD,2025-12,2.2
+South Dakota,US-SD,2026-01,2.2
+South Dakota,US-SD,2026-02,2.3
+South Dakota,US-SD,2026-03,2.3
+South Dakota,US-SD,2026-04,2.2
+South Dakota,US-SD,2026-05,2.1
+South Dakota,US-SD,2026-06,2.0
+South Dakota,US-SD,2026-07,2.0
+South Dakota,US-SD,2026-08,2.0
+South Dakota,US-SD,2026-09,2.0
+South Dakota,US-SD,2026-10,2.0
+Tennessee,US-TN,2017-01,4.5
+Tennessee,US-TN,2017-02,4.3
+Tennessee,US-TN,2017-03,4.1
+Tennessee,US-TN,2017-04,3.9
+Tennessee,US-TN,2017-05,3.7
+Tennessee,US-TN,2017-06,3.6
+Tennessee,US-TN,2017-07,3.5
+Tennessee,US-TN,2017-08,3.4
+Tennessee,US-TN,2017-09,3.4
+Tennessee,US-TN,2017-10,3.4
+Tennessee,US-TN,2017-11,3.5
+Tennessee,US-TN,2017-12,3.5
+Tennessee,US-TN,2018-01,3.5
+Tennessee,US-TN,2018-02,3.5
+Tennessee,US-TN,2018-03,3.5
+Tennessee,US-TN,2018-04,3.5
+Tennessee,US-TN,2018-05,3.5
+Tennessee,US-TN,2018-06,3.5
+Tennessee,US-TN,2018-07,3.5
+Tennessee,US-TN,2018-08,3.5
+Tennessee,US-TN,2018-09,3.5
+Tennessee,US-TN,2018-10,3.5
+Tennessee,US-TN,2018-11,3.5
+Tennessee,US-TN,2018-12,3.5
+Tennessee,US-TN,2019-01,3.5
+Tennessee,US-TN,2019-02,3.4
+Tennessee,US-TN,2019-03,3.4
+Tennessee,US-TN,2019-04,3.4
+Tennessee,US-TN,2019-05,3.3
+Tennessee,US-TN,2019-06,3.2
+Tennessee,US-TN,2019-07,3.2
+Tennessee,US-TN,2019-08,3.2
+Tennessee,US-TN,2019-09,3.3
+Tennessee,US-TN,2019-10,3.3
+Tennessee,US-TN,2019-11,3.4
+Tennessee,US-TN,2019-12,3.4
+Tennessee,US-TN,2020-01,3.4
+Tennessee,US-TN,2020-02,3.5
+Tennessee,US-TN,2020-03,3.5
+Tennessee,US-TN,2020-04,15.7
+Tennessee,US-TN,2020-05,12.1
+Tennessee,US-TN,2020-06,10.2
+Tennessee,US-TN,2020-07,9.0
+Tennessee,US-TN,2020-08,7.6
+Tennessee,US-TN,2020-09,7.1
+Tennessee,US-TN,2020-10,6.3
+Tennessee,US-TN,2020-11,5.9
+Tennessee,US-TN,2020-12,5.6
+Tennessee,US-TN,2021-01,5.3
+Tennessee,US-TN,2021-02,5.2
+Tennessee,US-TN,2021-03,5.1
+Tennessee,US-TN,2021-04,5.0
+Tennessee,US-TN,2021-05,4.9
+Tennessee,US-TN,2021-06,4.7
+Tennessee,US-TN,2021-07,4.4
+Tennessee,US-TN,2021-08,4.2
+Tennessee,US-TN,2021-09,3.9
+Tennessee,US-TN,2021-10,3.7
+Tennessee,US-TN,2021-11,3.5
+Tennessee,US-TN,2021-12,3.4
+Tennessee,US-TN,2022-01,3.4
+Tennessee,US-TN,2022-02,3.4
+Tennessee,US-TN,2022-03,3.3
+Tennessee,US-TN,2022-04,3.3
+Tennessee,US-TN,2022-05,3.3
+Tennessee,US-TN,2022-06,3.3
+Tennessee,US-TN,2022-07,3.3
+Tennessee,US-TN,2022-08,3.3
+Tennessee,US-TN,2022-09,3.4
+Tennessee,US-TN,2022-10,3.4
+Tennessee,US-TN,2022-11,3.4
+Tennessee,US-TN,2022-12,3.4
+Tennessee,US-TN,2023-01,3.4
+Tennessee,US-TN,2023-02,3.3
+Tennessee,US-TN,2023-03,3.3
+Tennessee,US-TN,2023-04,3.2
+Tennessee,US-TN,2023-05,3.2
+Tennessee,US-TN,2023-06,3.2
+Tennessee,US-TN,2023-07,3.2
+Tennessee,US-TN,2023-08,3.2
+Tennessee,US-TN,2023-09,3.2
+Tennessee,US-TN,2023-10,3.3
+Tennessee,US-TN,2023-11,3.3
+Tennessee,US-TN,2023-12,3.2
+Tennessee,US-TN,2024-01,3.2
+Tennessee,US-TN,2024-02,3.2
+Tennessee,US-TN,2024-03,3.2
+Tennessee,US-TN,2024-04,3.2
+Tennessee,US-TN,2024-05,3.3
+Tennessee,US-TN,2024-06,3.3
+Tennessee,US-TN,2024-07,3.4
+Tennessee,US-TN,2024-08,3.5
+Tennessee,US-TN,2024-09,3.5
+Tennessee,US-TN,2024-10,3.6
+Tennessee,US-TN,2024-11,3.6
+Tennessee,US-TN,2024-12,3.5
+Tennessee,US-TN,2025-01,3.5
+Tennessee,US-TN,2025-02,3.5
+Tennessee,US-TN,2025-03,3.5
+Tennessee,US-TN,2025-04,3.5
+Tennessee,US-TN,2025-05,3.5
+Tennessee,US-TN,2025-06,3.5
+Tennessee,US-TN,2025-07,3.5
+Tennessee,US-TN,2025-08,3.5
+Tennessee,US-TN,2025-09,3.5
+Tennessee,US-TN,2025-10,
+Tennessee,US-TN,2025-11,3.6
+Tennessee,US-TN,2025-12,3.6
+Tennessee,US-TN,2026-01,3.5
+Tennessee,US-TN,2026-02,3.6
+Tennessee,US-TN,2026-03,3.6
+Tennessee,US-TN,2026-04,3.6
+Tennessee,US-TN,2026-05,3.6
+Tennessee,US-TN,2026-06,3.5
+Tennessee,US-TN,2026-07,3.4
+Tennessee,US-TN,2026-08,3.4
+Tennessee,US-TN,2026-09,3.4
+Tennessee,US-TN,2026-10,3.4
+Texas,US-TX,2017-01,4.8
+Texas,US-TX,2017-02,4.7
+Texas,US-TX,2017-03,4.7
+Texas,US-TX,2017-04,4.6
+Texas,US-TX,2017-05,4.4
+Texas,US-TX,2017-06,4.3
+Texas,US-TX,2017-07,4.2
+Texas,US-TX,2017-08,4.2
+Texas,US-TX,2017-09,4.1
+Texas,US-TX,2017-10,4.1
+Texas,US-TX,2017-11,4.1
+Texas,US-TX,2017-12,4.1
+Texas,US-TX,2018-01,4.1
+Texas,US-TX,2018-02,4.1
+Texas,US-TX,2018-03,4.0
+Texas,US-TX,2018-04,4.0
+Texas,US-TX,2018-05,4.0
+Texas,US-TX,2018-06,3.9
+Texas,US-TX,2018-07,3.9
+Texas,US-TX,2018-08,3.8
+Texas,US-TX,2018-09,3.8
+Texas,US-TX,2018-10,3.8
+Texas,US-TX,2018-11,3.8
+Texas,US-TX,2018-12,3.8
+Texas,US-TX,2019-01,3.7
+Texas,US-TX,2019-02,3.7
+Texas,US-TX,2019-03,3.6
+Texas,US-TX,2019-04,3.5
+Texas,US-TX,2019-05,3.4
+Texas,US-TX,2019-06,3.4
+Texas,US-TX,2019-07,3.5
+Texas,US-TX,2019-08,3.5
+Texas,US-TX,2019-09,3.5
+Texas,US-TX,2019-10,3.5
+Texas,US-TX,2019-11,3.5
+Texas,US-TX,2019-12,3.5
+Texas,US-TX,2020-01,3.5
+Texas,US-TX,2020-02,3.6
+Texas,US-TX,2020-03,5.0
+Texas,US-TX,2020-04,12.8
+Texas,US-TX,2020-05,11.7
+Texas,US-TX,2020-06,10.1
+Texas,US-TX,2020-07,9.3
+Texas,US-TX,2020-08,8.0
+Texas,US-TX,2020-09,7.7
+Texas,US-TX,2020-10,7.1
+Texas,US-TX,2020-11,7.0
+Texas,US-TX,2020-12,6.9
+Texas,US-TX,2021-01,6.8
+Texas,US-TX,2021-02,6.6
+Texas,US-TX,2021-03,6.4
+Texas,US-TX,2021-04,6.2
+Texas,US-TX,2021-05,6.0
+Texas,US-TX,2021-06,5.8
+Texas,US-TX,2021-07,5.6
+Texas,US-TX,2021-08,5.3
+Texas,US-TX,2021-09,5.0
+Texas,US-TX,2021-10,4.8
+Texas,US-TX,2021-11,4.6
+Texas,US-TX,2021-12,4.5
+Texas,US-TX,2022-01,4.3
+Texas,US-TX,2022-02,4.1
+Texas,US-TX,2022-03,4.0
+Texas,US-TX,2022-04,3.9
+Texas,US-TX,2022-05,3.8
+Texas,US-TX,2022-06,3.8
+Texas,US-TX,2022-07,3.8
+Texas,US-TX,2022-08,3.7
+Texas,US-TX,2022-09,3.8
+Texas,US-TX,2022-10,3.9
+Texas,US-TX,2022-11,4.0
+Texas,US-TX,2022-12,4.1
+Texas,US-TX,2023-01,4.1
+Texas,US-TX,2023-02,4.1
+Texas,US-TX,2023-03,4.1
+Texas,US-TX,2023-04,4.0
+Texas,US-TX,2023-05,4.0
+Texas,US-TX,2023-06,4.0
+Texas,US-TX,2023-07,4.0
+Texas,US-TX,2023-08,4.0
+Texas,US-TX,2023-09,4.0
+Texas,US-TX,2023-10,4.0
+Texas,US-TX,2023-11,4.0
+Texas,US-TX,2023-12,4.0
+Texas,US-TX,2024-01,4.0
+Texas,US-TX,2024-02,4.0
+Texas,US-TX,2024-03,4.0
+Texas,US-TX,2024-04,4.1
+Texas,US-TX,2024-05,4.1
+Texas,US-TX,2024-06,4.1
+Texas,US-TX,2024-07,4.2
+Texas,US-TX,2024-08,4.2
+Texas,US-TX,2024-09,4.2
+Texas,US-TX,2024-10,4.2
+Texas,US-TX,2024-11,4.2
+Texas,US-TX,2024-12,4.1
+Texas,US-TX,2025-01,4.1
+Texas,US-TX,2025-02,4.1
+Texas,US-TX,2025-03,4.1
+Texas,US-TX,2025-04,4.1
+Texas,US-TX,2025-05,4.1
+Texas,US-TX,2025-06,4.1
+Texas,US-TX,2025-07,4.2
+Texas,US-TX,2025-08,4.2
+Texas,US-TX,2025-09,4.3
+Texas,US-TX,2025-10,
+Texas,US-TX,2025-11,4.3
+Texas,US-TX,2025-12,4.3
+Texas,US-TX,2026-01,4.3
+Texas,US-TX,2026-02,4.3
+Texas,US-TX,2026-03,4.3
+Texas,US-TX,2026-04,4.3
+Texas,US-TX,2026-05,4.3
+Texas,US-TX,2026-06,4.4
+Texas,US-TX,2026-07,4.5
+Texas,US-TX,2026-08,4.4
+Texas,US-TX,2026-09,4.4
+Texas,US-TX,2026-10,4.4
+Utah,US-UT,2017-01,3.2
+Utah,US-UT,2017-02,3.2
+Utah,US-UT,2017-03,3.2
+Utah,US-UT,2017-04,3.2
+Utah,US-UT,2017-05,3.2
+Utah,US-UT,2017-06,3.2
+Utah,US-UT,2017-07,3.2
+Utah,US-UT,2017-08,3.1
+Utah,US-UT,2017-09,3.1
+Utah,US-UT,2017-10,3.1
+Utah,US-UT,2017-11,3.1
+Utah,US-UT,2017-12,3.1
+Utah,US-UT,2018-01,3.0
+Utah,US-UT,2018-02,3.0
+Utah,US-UT,2018-03,3.0
+Utah,US-UT,2018-04,2.9
+Utah,US-UT,2018-05,2.9
+Utah,US-UT,2018-06,2.9
+Utah,US-UT,2018-07,2.9
+Utah,US-UT,2018-08,2.9
+Utah,US-UT,2018-09,2.9
+Utah,US-UT,2018-10,2.9
+Utah,US-UT,2018-11,2.9
+Utah,US-UT,2018-12,2.8
+Utah,US-UT,2019-01,2.8
+Utah,US-UT,2019-02,2.7
+Utah,US-UT,2019-03,2.7
+Utah,US-UT,2019-04,2.6
+Utah,US-UT,2019-05,2.6
+Utah,US-UT,2019-06,2.5
+Utah,US-UT,2019-07,2.5
+Utah,US-UT,2019-08,2.5
+Utah,US-UT,2019-09,2.4
+Utah,US-UT,2019-10,2.4
+Utah,US-UT,2019-11,2.4
+Utah,US-UT,2019-12,2.4
+Utah,US-UT,2020-01,2.5
+Utah,US-UT,2020-02,2.5
+Utah,US-UT,2020-03,2.5
+Utah,US-UT,2020-04,10.0
+Utah,US-UT,2020-05,7.7
+Utah,US-UT,2020-06,6.4
+Utah,US-UT,2020-07,5.7
+Utah,US-UT,2020-08,4.8
+Utah,US-UT,2020-09,4.5
+Utah,US-UT,2020-10,4.0
+Utah,US-UT,2020-11,3.8
+Utah,US-UT,2020-12,3.6
+Utah,US-UT,2021-01,3.4
+Utah,US-UT,2021-02,3.3
+Utah,US-UT,2021-03,3.1
+Utah,US-UT,2021-04,3.0
+Utah,US-UT,2021-05,2.9
+Utah,US-UT,2021-06,2.8
+Utah,US-UT,2021-07,2.7
+Utah,US-UT,2021-08,2.6
+Utah,US-UT,2021-09,2.4
+Utah,US-UT,2021-10,2.4
+Utah,US-UT,2021-11,2.3
+Utah,US-UT,2021-12,2.2
+Utah,US-UT,2022-01,2.2
+Utah,US-UT,2022-02,2.3
+Utah,US-UT,2022-03,2.3
+Utah,US-UT,2022-04,2.3
+Utah,US-UT,2022-05,2.3
+Utah,US-UT,2022-06,2.3
+Utah,US-UT,2022-07,2.4
+Utah,US-UT,2022-08,2.4
+Utah,US-UT,2022-09,2.5
+Utah,US-UT,2022-10,2.5
+Utah,US-UT,2022-11,2.5
+Utah,US-UT,2022-12,2.6
+Utah,US-UT,2023-01,2.6
+Utah,US-UT,2023-02,2.6
+Utah,US-UT,2023-03,2.6
+Utah,US-UT,2023-04,2.6
+Utah,US-UT,2023-05,2.6
+Utah,US-UT,2023-06,2.6
+Utah,US-UT,2023-07,2.7
+Utah,US-UT,2023-08,2.8
+Utah,US-UT,2023-09,2.8
+Utah,US-UT,2023-10,2.9
+Utah,US-UT,2023-11,2.9
+Utah,US-UT,2023-12,3.0
+Utah,US-UT,2024-01,3.0
+Utah,US-UT,2024-02,3.1
+Utah,US-UT,2024-03,3.1
+Utah,US-UT,2024-04,3.2
+Utah,US-UT,2024-05,3.3
+Utah,US-UT,2024-06,3.3
+Utah,US-UT,2024-07,3.4
+Utah,US-UT,2024-08,3.4
+Utah,US-UT,2024-09,3.4
+Utah,US-UT,2024-10,3.4
+Utah,US-UT,2024-11,3.3
+Utah,US-UT,2024-12,3.3
+Utah,US-UT,2025-01,3.3
+Utah,US-UT,2025-02,3.4
+Utah,US-UT,2025-03,3.4
+Utah,US-UT,2025-04,3.4
+Utah,US-UT,2025-05,3.5
+Utah,US-UT,2025-06,3.5
+Utah,US-UT,2025-07,3.5
+Utah,US-UT,2025-08,3.6
+Utah,US-UT,2025-09,3.6
+Utah,US-UT,2025-10,
+Utah,US-UT,2025-11,3.7
+Utah,US-UT,2025-12,3.7
+Utah,US-UT,2026-01,3.8
+Utah,US-UT,2026-02,3.8
+Utah,US-UT,2026-03,3.8
+Utah,US-UT,2026-04,3.8
+Utah,US-UT,2026-05,3.7
+Utah,US-UT,2026-06,3.6
+Utah,US-UT,2026-07,3.6
+Utah,US-UT,2026-08,3.5
+Utah,US-UT,2026-09,3.5
+Utah,US-UT,2026-10,3.5
+Vermont,US-VT,2017-01,3.1
+Vermont,US-VT,2017-02,3.1
+Vermont,US-VT,2017-03,3.1
+Vermont,US-VT,2017-04,3.0
+Vermont,US-VT,2017-05,2.9
+Vermont,US-VT,2017-06,2.9
+Vermont,US-VT,2017-07,2.9
+Vermont,US-VT,2017-08,2.9
+Vermont,US-VT,2017-09,2.9
+Vermont,US-VT,2017-10,2.9
+Vermont,US-VT,2017-11,2.9
+Vermont,US-VT,2017-12,2.8
+Vermont,US-VT,2018-01,2.8
+Vermont,US-VT,2018-02,2.8
+Vermont,US-VT,2018-03,2.7
+Vermont,US-VT,2018-04,2.6
+Vermont,US-VT,2018-05,2.5
+Vermont,US-VT,2018-06,2.5
+Vermont,US-VT,2018-07,2.4
+Vermont,US-VT,2018-08,2.4
+Vermont,US-VT,2018-09,2.4
+Vermont,US-VT,2018-10,2.3
+Vermont,US-VT,2018-11,2.3
+Vermont,US-VT,2018-12,2.3
+Vermont,US-VT,2019-01,2.3
+Vermont,US-VT,2019-02,2.2
+Vermont,US-VT,2019-03,2.1
+Vermont,US-VT,2019-04,2.0
+Vermont,US-VT,2019-05,2.0
+Vermont,US-VT,2019-06,2.0
+Vermont,US-VT,2019-07,2.0
+Vermont,US-VT,2019-08,2.1
+Vermont,US-VT,2019-09,2.1
+Vermont,US-VT,2019-10,2.2
+Vermont,US-VT,2019-11,2.1
+Vermont,US-VT,2019-12,2.1
+Vermont,US-VT,2020-01,2.1
+Vermont,US-VT,2020-02,2.2
+Vermont,US-VT,2020-03,2.4
+Vermont,US-VT,2020-04,14.1
+Vermont,US-VT,2020-05,9.6
+Vermont,US-VT,2020-06,7.7
+Vermont,US-VT,2020-07,6.6
+Vermont,US-VT,2020-08,5.4
+Vermont,US-VT,2020-09,4.9
+Vermont,US-VT,2020-10,4.3
+Vermont,US-VT,2020-11,4.2
+Vermont,US-VT,2020-12,4.3
+Vermont,US-VT,2021-01,4.2
+Vermont,US-VT,2021-02,4.2
+Vermont,US-VT,2021-03,4.2
+Vermont,US-VT,2021-04,4.1
+Vermont,US-VT,2021-05,3.9
+Vermont,US-VT,2021-06,3.6
+Vermont,US-VT,2021-07,3.4
+Vermont,US-VT,2021-08,3.2
+Vermont,US-VT,2021-09,3.0
+Vermont,US-VT,2021-10,2.8
+Vermont,US-VT,2021-11,2.7
+Vermont,US-VT,2021-12,2.5
+Vermont,US-VT,2022-01,2.4
+Vermont,US-VT,2022-02,2.3
+Vermont,US-VT,2022-03,2.3
+Vermont,US-VT,2022-04,2.2
+Vermont,US-VT,2022-05,2.3
+Vermont,US-VT,2022-06,2.3
+Vermont,US-VT,2022-07,2.3
+Vermont,US-VT,2022-08,2.4
+Vermont,US-VT,2022-09,2.4
+Vermont,US-VT,2022-10,2.4
+Vermont,US-VT,2022-11,2.3
+Vermont,US-VT,2022-12,2.2
+Vermont,US-VT,2023-01,2.1
+Vermont,US-VT,2023-02,2.0
+Vermont,US-VT,2023-03,1.9
+Vermont,US-VT,2023-04,1.8
+Vermont,US-VT,2023-05,1.8
+Vermont,US-VT,2023-06,1.8
+Vermont,US-VT,2023-07,1.9
+Vermont,US-VT,2023-08,1.9
+Vermont,US-VT,2023-09,2.0
+Vermont,US-VT,2023-10,2.0
+Vermont,US-VT,2023-11,2.0
+Vermont,US-VT,2023-12,2.0
+Vermont,US-VT,2024-01,2.0
+Vermont,US-VT,2024-02,2.1
+Vermont,US-VT,2024-03,2.1
+Vermont,US-VT,2024-04,2.1
+Vermont,US-VT,2024-05,2.2
+Vermont,US-VT,2024-06,2.3
+Vermont,US-VT,2024-07,2.3
+Vermont,US-VT,2024-08,2.4
+Vermont,US-VT,2024-09,2.4
+Vermont,US-VT,2024-10,2.5
+Vermont,US-VT,2024-11,2.5
+Vermont,US-VT,2024-12,2.5
+Vermont,US-VT,2025-01,2.6
+Vermont,US-VT,2025-02,2.6
+Vermont,US-VT,2025-03,2.6
+Vermont,US-VT,2025-04,2.6
+Vermont,US-VT,2025-05,2.6
+Vermont,US-VT,2025-06,2.6
+Vermont,US-VT,2025-07,2.6
+Vermont,US-VT,2025-08,2.6
+Vermont,US-VT,2025-09,2.6
+Vermont,US-VT,2025-10,
+Vermont,US-VT,2025-11,2.7
+Vermont,US-VT,2025-12,2.7
+Vermont,US-VT,2026-01,2.7
+Vermont,US-VT,2026-02,2.6
+Vermont,US-VT,2026-03,2.6
+Vermont,US-VT,2026-04,2.6
+Vermont,US-VT,2026-05,2.6
+Vermont,US-VT,2026-06,2.6
+Vermont,US-VT,2026-07,2.6
+Vermont,US-VT,2026-08,2.6
+Vermont,US-VT,2026-09,2.6
+Vermont,US-VT,2026-10,2.6
+Virginia,US-VA,2017-01,4.0
+Virginia,US-VA,2017-02,3.9
+Virginia,US-VA,2017-03,3.8
+Virginia,US-VA,2017-04,3.7
+Virginia,US-VA,2017-05,3.7
+Virginia,US-VA,2017-06,3.6
+Virginia,US-VA,2017-07,3.5
+Virginia,US-VA,2017-08,3.5
+Virginia,US-VA,2017-09,3.5
+Virginia,US-VA,2017-10,3.5
+Virginia,US-VA,2017-11,3.4
+Virginia,US-VA,2017-12,3.4
+Virginia,US-VA,2018-01,3.4
+Virginia,US-VA,2018-02,3.3
+Virginia,US-VA,2018-03,3.2
+Virginia,US-VA,2018-04,3.1
+Virginia,US-VA,2018-05,2.9
+Virginia,US-VA,2018-06,2.8
+Virginia,US-VA,2018-07,2.8
+Virginia,US-VA,2018-08,2.8
+Virginia,US-VA,2018-09,2.8
+Virginia,US-VA,2018-10,2.9
+Virginia,US-VA,2018-11,3.0
+Virginia,US-VA,2018-12,3.0
+Virginia,US-VA,2019-01,3.1
+Virginia,US-VA,2019-02,3.0
+Virginia,US-VA,2019-03,2.9
+Virginia,US-VA,2019-04,2.8
+Virginia,US-VA,2019-05,2.7
+Virginia,US-VA,2019-06,2.5
+Virginia,US-VA,2019-07,2.5
+Virginia,US-VA,2019-08,2.5
+Virginia,US-VA,2019-09,2.6
+Virginia,US-VA,2019-10,2.7
+Virginia,US-VA,2019-11,2.7
+Virginia,US-VA,2019-12,2.7
+Virginia,US-VA,2020-01,2.8
+Virginia,US-VA,2020-02,2.9
+Virginia,US-VA,2020-03,3.2
+Virginia,US-VA,2020-04,11.9
+Virginia,US-VA,2020-05,10.0
+Virginia,US-VA,2020-06,8.9
+Virginia,US-VA,2020-07,8.3
+Virginia,US-VA,2020-08,7.3
+Virginia,US-VA,2020-09,6.7
+Virginia,US-VA,2020-10,5.9
+Virginia,US-VA,2020-11,5.3
+Virginia,US-VA,2020-12,5.0
+Virginia,US-VA,2021-01,4.8
+Virginia,US-VA,2021-02,4.7
+Virginia,US-VA,2021-03,4.6
+Virginia,US-VA,2021-04,4.4
+Virginia,US-VA,2021-05,4.2
+Virginia,US-VA,2021-06,4.0
+Virginia,US-VA,2021-07,3.8
+Virginia,US-VA,2021-08,3.5
+Virginia,US-VA,2021-09,3.3
+Virginia,US-VA,2021-10,3.1
+Virginia,US-VA,2021-11,2.9
+Virginia,US-VA,2021-12,2.8
+Virginia,US-VA,2022-01,2.7
+Virginia,US-VA,2022-02,2.6
+Virginia,US-VA,2022-03,2.6
+Virginia,US-VA,2022-04,2.6
+Virginia,US-VA,2022-05,2.5
+Virginia,US-VA,2022-06,2.6
+Virginia,US-VA,2022-07,2.6
+Virginia,US-VA,2022-08,2.7
+Virginia,US-VA,2022-09,2.8
+Virginia,US-VA,2022-10,2.9
+Virginia,US-VA,2022-11,2.9
+Virginia,US-VA,2022-12,2.9
+Virginia,US-VA,2023-01,2.9
+Virginia,US-VA,2023-02,2.8
+Virginia,US-VA,2023-03,2.7
+Virginia,US-VA,2023-04,2.6
+Virginia,US-VA,2023-05,2.6
+Virginia,US-VA,2023-06,2.5
+Virginia,US-VA,2023-07,2.6
+Virginia,US-VA,2023-08,2.6
+Virginia,US-VA,2023-09,2.7
+Virginia,US-VA,2023-10,2.8
+Virginia,US-VA,2023-11,2.8
+Virginia,US-VA,2023-12,2.8
+Virginia,US-VA,2024-01,2.8
+Virginia,US-VA,2024-02,2.8
+Virginia,US-VA,2024-03,2.8
+Virginia,US-VA,2024-04,2.8
+Virginia,US-VA,2024-05,2.8
+Virginia,US-VA,2024-06,2.9
+Virginia,US-VA,2024-07,2.9
+Virginia,US-VA,2024-08,3.0
+Virginia,US-VA,2024-09,3.0
+Virginia,US-VA,2024-10,3.1
+Virginia,US-VA,2024-11,3.1
+Virginia,US-VA,2024-12,3.1
+Virginia,US-VA,2025-01,3.2
+Virginia,US-VA,2025-02,3.2
+Virginia,US-VA,2025-03,3.3
+Virginia,US-VA,2025-04,3.3
+Virginia,US-VA,2025-05,3.3
+Virginia,US-VA,2025-06,3.2
+Virginia,US-VA,2025-07,3.3
+Virginia,US-VA,2025-08,3.3
+Virginia,US-VA,2025-09,3.4
+Virginia,US-VA,2025-10,
+Virginia,US-VA,2025-11,3.6
+Virginia,US-VA,2025-12,3.6
+Virginia,US-VA,2026-01,3.7
+Virginia,US-VA,2026-02,3.8
+Virginia,US-VA,2026-03,3.8
+Virginia,US-VA,2026-04,3.8
+Virginia,US-VA,2026-05,3.8
+Virginia,US-VA,2026-06,3.8
+Virginia,US-VA,2026-07,3.7
+Virginia,US-VA,2026-08,3.6
+Virginia,US-VA,2026-09,3.6
+Virginia,US-VA,2026-10,3.6
+Washington,US-WA,2017-01,4.8
+Washington,US-WA,2017-02,4.7
+Washington,US-WA,2017-03,4.7
+Washington,US-WA,2017-04,4.6
+Washington,US-WA,2017-05,4.6
+Washington,US-WA,2017-06,4.6
+Washington,US-WA,2017-07,4.6
+Washington,US-WA,2017-08,4.6
+Washington,US-WA,2017-09,4.7
+Washington,US-WA,2017-10,4.7
+Washington,US-WA,2017-11,4.6
+Washington,US-WA,2017-12,4.6
+Washington,US-WA,2018-01,4.6
+Washington,US-WA,2018-02,4.5
+Washington,US-WA,2018-03,4.5
+Washington,US-WA,2018-04,4.4
+Washington,US-WA,2018-05,4.3
+Washington,US-WA,2018-06,4.3
+Washington,US-WA,2018-07,4.2
+Washington,US-WA,2018-08,4.2
+Washington,US-WA,2018-09,4.3
+Washington,US-WA,2018-10,4.4
+Washington,US-WA,2018-11,4.5
+Washington,US-WA,2018-12,4.6
+Washington,US-WA,2019-01,4.7
+Washington,US-WA,2019-02,4.6
+Washington,US-WA,2019-03,4.6
+Washington,US-WA,2019-04,4.4
+Washington,US-WA,2019-05,4.3
+Washington,US-WA,2019-06,4.2
+Washington,US-WA,2019-07,4.1
+Washington,US-WA,2019-08,4.0
+Washington,US-WA,2019-09,3.9
+Washington,US-WA,2019-10,3.9
+Washington,US-WA,2019-11,3.8
+Washington,US-WA,2019-12,3.7
+Washington,US-WA,2020-01,3.6
+Washington,US-WA,2020-02,3.8
+Washington,US-WA,2020-03,6.0
+Washington,US-WA,2020-04,17.1
+Washington,US-WA,2020-05,13.6
+Washington,US-WA,2020-06,11.7
+Washington,US-WA,2020-07,10.5
+Washington,US-WA,2020-08,9.0
+Washington,US-WA,2020-09,8.2
+Washington,US-WA,2020-10,7.3
+Washington,US-WA,2020-11,6.9
+Washington,US-WA,2020-12,6.7
+Washington,US-WA,2021-01,6.4
+Washington,US-WA,2021-02,6.2
+Washington,US-WA,2021-03,5.9
+Washington,US-WA,2021-04,5.7
+Washington,US-WA,2021-05,5.5
+Washington,US-WA,2021-06,5.3
+Washington,US-WA,2021-07,5.1
+Washington,US-WA,2021-08,4.9
+Washington,US-WA,2021-09,4.7
+Washington,US-WA,2021-10,4.4
+Washington,US-WA,2021-11,4.2
+Washington,US-WA,2021-12,4.0
+Washington,US-WA,2022-01,4.0
+Washington,US-WA,2022-02,3.9
+Washington,US-WA,2022-03,3.9
+Washington,US-WA,2022-04,3.9
+Washington,US-WA,2022-05,3.9
+Washington,US-WA,2022-06,4.0
+Washington,US-WA,2022-07,4.0
+Washington,US-WA,2022-08,4.1
+Washington,US-WA,2022-09,4.2
+Washington,US-WA,2022-10,4.2
+Washington,US-WA,2022-11,4.2
+Washington,US-WA,2022-12,4.2
+Washington,US-WA,2023-01,4.1
+Washington,US-WA,2023-02,4.1
+Washington,US-WA,2023-03,4.0
+Washington,US-WA,2023-04,4.0
+Washington,US-WA,2023-05,4.0
+Washington,US-WA,2023-06,4.0
+Washington,US-WA,2023-07,4.1
+Washington,US-WA,2023-08,4.2
+Washington,US-WA,2023-09,4.4
+Washington,US-WA,2023-10,4.5
+Washington,US-WA,2023-11,4.6
+Washington,US-WA,2023-12,4.6
+Washington,US-WA,2024-01,4.6
+Washington,US-WA,2024-02,4.6
+Washington,US-WA,2024-03,4.6
+Washington,US-WA,2024-04,4.6
+Washington,US-WA,2024-05,4.6
+Washington,US-WA,2024-06,4.6
+Washington,US-WA,2024-07,4.5
+Washington,US-WA,2024-08,4.5
+Washington,US-WA,2024-09,4.4
+Washington,US-WA,2024-10,4.4
+Washington,US-WA,2024-11,4.3
+Washington,US-WA,2024-12,4.3
+Washington,US-WA,2025-01,4.4
+Washington,US-WA,2025-02,4.4
+Washington,US-WA,2025-03,4.5
+Washington,US-WA,2025-04,4.5
+Washington,US-WA,2025-05,4.5
+Washington,US-WA,2025-06,4.5
+Washington,US-WA,2025-07,4.6
+Washington,US-WA,2025-08,4.6
+Washington,US-WA,2025-09,4.7
+Washington,US-WA,2025-10,
+Washington,US-WA,2025-11,4.9
+Washington,US-WA,2025-12,4.9
+Washington,US-WA,2026-01,5.0
+Washington,US-WA,2026-02,5.1
+Washington,US-WA,2026-03,5.1
+Washington,US-WA,2026-04,5.2
+Washington,US-WA,2026-05,5.2
+Washington,US-WA,2026-06,5.2
+Washington,US-WA,2026-07,5.0
+Washington,US-WA,2026-08,4.9
+Washington,US-WA,2026-09,4.8
+Washington,US-WA,2026-10,4.7
+West Virginia,US-WV,2017-01,5.4
+West Virginia,US-WV,2017-02,5.2
+West Virginia,US-WV,2017-03,5.1
+West Virginia,US-WV,2017-04,5.1
+West Virginia,US-WV,2017-05,5.0
+West Virginia,US-WV,2017-06,5.1
+West Virginia,US-WV,2017-07,5.1
+West Virginia,US-WV,2017-08,5.2
+West Virginia,US-WV,2017-09,5.2
+West Virginia,US-WV,2017-10,5.3
+West Virginia,US-WV,2017-11,5.3
+West Virginia,US-WV,2017-12,5.4
+West Virginia,US-WV,2018-01,5.4
+West Virginia,US-WV,2018-02,5.4
+West Virginia,US-WV,2018-03,5.3
+West Virginia,US-WV,2018-04,5.3
+West Virginia,US-WV,2018-05,5.2
+West Virginia,US-WV,2018-06,5.1
+West Virginia,US-WV,2018-07,5.0
+West Virginia,US-WV,2018-08,5.0
+West Virginia,US-WV,2018-09,5.0
+West Virginia,US-WV,2018-10,5.0
+West Virginia,US-WV,2018-11,5.0
+West Virginia,US-WV,2018-12,5.0
+West Virginia,US-WV,2019-01,5.0
+West Virginia,US-WV,2019-02,4.9
+West Virginia,US-WV,2019-03,4.9
+West Virginia,US-WV,2019-04,4.8
+West Virginia,US-WV,2019-05,4.8
+West Virginia,US-WV,2019-06,4.8
+West Virginia,US-WV,2019-07,4.8
+West Virginia,US-WV,2019-08,4.9
+West Virginia,US-WV,2019-09,5.0
+West Virginia,US-WV,2019-10,5.0
+West Virginia,US-WV,2019-11,5.1
+West Virginia,US-WV,2019-12,5.1
+West Virginia,US-WV,2020-01,5.2
+West Virginia,US-WV,2020-02,5.3
+West Virginia,US-WV,2020-03,5.3
+West Virginia,US-WV,2020-04,15.8
+West Virginia,US-WV,2020-05,12.5
+West Virginia,US-WV,2020-06,10.6
+West Virginia,US-WV,2020-07,9.5
+West Virginia,US-WV,2020-08,8.2
+West Virginia,US-WV,2020-09,7.6
+West Virginia,US-WV,2020-10,7.0
+West Virginia,US-WV,2020-11,6.6
+West Virginia,US-WV,2020-12,6.4
+West Virginia,US-WV,2021-01,6.4
+West Virginia,US-WV,2021-02,6.1
+West Virginia,US-WV,2021-03,5.9
+West Virginia,US-WV,2021-04,5.7
+West Virginia,US-WV,2021-05,5.4
+West Virginia,US-WV,2021-06,5.2
+West Virginia,US-WV,2021-07,5.0
+West Virginia,US-WV,2021-08,4.8
+West Virginia,US-WV,2021-09,4.5
+West Virginia,US-WV,2021-10,4.3
+West Virginia,US-WV,2021-11,4.2
+West Virginia,US-WV,2021-12,4.1
+West Virginia,US-WV,2022-01,4.0
+West Virginia,US-WV,2022-02,4.0
+West Virginia,US-WV,2022-03,4.0
+West Virginia,US-WV,2022-04,4.0
+West Virginia,US-WV,2022-05,4.0
+West Virginia,US-WV,2022-06,3.9
+West Virginia,US-WV,2022-07,3.9
+West Virginia,US-WV,2022-08,3.9
+West Virginia,US-WV,2022-09,3.8
+West Virginia,US-WV,2022-10,3.8
+West Virginia,US-WV,2022-11,3.7
+West Virginia,US-WV,2022-12,3.6
+West Virginia,US-WV,2023-01,3.6
+West Virginia,US-WV,2023-02,3.6
+West Virginia,US-WV,2023-03,3.6
+West Virginia,US-WV,2023-04,3.7
+West Virginia,US-WV,2023-05,3.8
+West Virginia,US-WV,2023-06,3.8
+West Virginia,US-WV,2023-07,3.9
+West Virginia,US-WV,2023-08,4.0
+West Virginia,US-WV,2023-09,4.0
+West Virginia,US-WV,2023-10,4.1
+West Virginia,US-WV,2023-11,4.1
+West Virginia,US-WV,2023-12,4.2
+West Virginia,US-WV,2024-01,4.2
+West Virginia,US-WV,2024-02,4.2
+West Virginia,US-WV,2024-03,4.1
+West Virginia,US-WV,2024-04,4.1
+West Virginia,US-WV,2024-05,4.1
+West Virginia,US-WV,2024-06,4.1
+West Virginia,US-WV,2024-07,4.1
+West Virginia,US-WV,2024-08,4.0
+West Virginia,US-WV,2024-09,4.0
+West Virginia,US-WV,2024-10,3.9
+West Virginia,US-WV,2024-11,3.9
+West Virginia,US-WV,2024-12,3.9
+West Virginia,US-WV,2025-01,3.8
+West Virginia,US-WV,2025-02,3.8
+West Virginia,US-WV,2025-03,3.9
+West Virginia,US-WV,2025-04,3.9
+West Virginia,US-WV,2025-05,4.0
+West Virginia,US-WV,2025-06,4.0
+West Virginia,US-WV,2025-07,4.2
+West Virginia,US-WV,2025-08,4.3
+West Virginia,US-WV,2025-09,4.5
+West Virginia,US-WV,2025-10,
+West Virginia,US-WV,2025-11,4.6
+West Virginia,US-WV,2025-12,4.6
+West Virginia,US-WV,2026-01,4.6
+West Virginia,US-WV,2026-02,4.7
+West Virginia,US-WV,2026-03,4.5
+West Virginia,US-WV,2026-04,4.4
+West Virginia,US-WV,2026-05,4.3
+West Virginia,US-WV,2026-06,4.2
+West Virginia,US-WV,2026-07,4.1
+West Virginia,US-WV,2026-08,4.0
+West Virginia,US-WV,2026-09,4.0
+West Virginia,US-WV,2026-10,4.0
+Wisconsin,US-WI,2017-01,3.6
+Wisconsin,US-WI,2017-02,3.5
+Wisconsin,US-WI,2017-03,3.4
+Wisconsin,US-WI,2017-04,3.3
+Wisconsin,US-WI,2017-05,3.3
+Wisconsin,US-WI,2017-06,3.2
+Wisconsin,US-WI,2017-07,3.3
+Wisconsin,US-WI,2017-08,3.3
+Wisconsin,US-WI,2017-09,3.2
+Wisconsin,US-WI,2017-10,3.2
+Wisconsin,US-WI,2017-11,3.1
+Wisconsin,US-WI,2017-12,3.0
+Wisconsin,US-WI,2018-01,3.0
+Wisconsin,US-WI,2018-02,3.0
+Wisconsin,US-WI,2018-03,3.0
+Wisconsin,US-WI,2018-04,3.0
+Wisconsin,US-WI,2018-05,3.0
+Wisconsin,US-WI,2018-06,3.0
+Wisconsin,US-WI,2018-07,3.0
+Wisconsin,US-WI,2018-08,3.0
+Wisconsin,US-WI,2018-09,3.0
+Wisconsin,US-WI,2018-10,3.0
+Wisconsin,US-WI,2018-11,3.0
+Wisconsin,US-WI,2018-12,3.0
+Wisconsin,US-WI,2019-01,3.1
+Wisconsin,US-WI,2019-02,3.1
+Wisconsin,US-WI,2019-03,3.1
+Wisconsin,US-WI,2019-04,3.2
+Wisconsin,US-WI,2019-05,3.2
+Wisconsin,US-WI,2019-06,3.2
+Wisconsin,US-WI,2019-07,3.3
+Wisconsin,US-WI,2019-08,3.3
+Wisconsin,US-WI,2019-09,3.3
+Wisconsin,US-WI,2019-10,3.3
+Wisconsin,US-WI,2019-11,3.2
+Wisconsin,US-WI,2019-12,3.2
+Wisconsin,US-WI,2020-01,3.1
+Wisconsin,US-WI,2020-02,3.1
+Wisconsin,US-WI,2020-03,3.0
+Wisconsin,US-WI,2020-04,14.1
+Wisconsin,US-WI,2020-05,10.5
+Wisconsin,US-WI,2020-06,8.7
+Wisconsin,US-WI,2020-07,7.6
+Wisconsin,US-WI,2020-08,6.3
+Wisconsin,US-WI,2020-09,5.8
+Wisconsin,US-WI,2020-10,5.2
+Wisconsin,US-WI,2020-11,5.0
+Wisconsin,US-WI,2020-12,4.8
+Wisconsin,US-WI,2021-01,4.6
+Wisconsin,US-WI,2021-02,4.5
+Wisconsin,US-WI,2021-03,4.3
+Wisconsin,US-WI,2021-04,4.2
+Wisconsin,US-WI,2021-05,4.1
+Wisconsin,US-WI,2021-06,4.0
+Wisconsin,US-WI,2021-07,3.8
+Wisconsin,US-WI,2021-08,3.6
+Wisconsin,US-WI,2021-09,3.4
+Wisconsin,US-WI,2021-10,3.2
+Wisconsin,US-WI,2021-11,3.1
+Wisconsin,US-WI,2021-12,3.0
+Wisconsin,US-WI,2022-01,2.9
+Wisconsin,US-WI,2022-02,2.9
+Wisconsin,US-WI,2022-03,2.9
+Wisconsin,US-WI,2022-04,2.9
+Wisconsin,US-WI,2022-05,2.8
+Wisconsin,US-WI,2022-06,2.8
+Wisconsin,US-WI,2022-07,2.8
+Wisconsin,US-WI,2022-08,2.8
+Wisconsin,US-WI,2022-09,2.8
+Wisconsin,US-WI,2022-10,2.8
+Wisconsin,US-WI,2022-11,2.7
+Wisconsin,US-WI,2022-12,2.7
+Wisconsin,US-WI,2023-01,2.6
+Wisconsin,US-WI,2023-02,2.6
+Wisconsin,US-WI,2023-03,2.6
+Wisconsin,US-WI,2023-04,2.7
+Wisconsin,US-WI,2023-05,2.7
+Wisconsin,US-WI,2023-06,2.8
+Wisconsin,US-WI,2023-07,2.9
+Wisconsin,US-WI,2023-08,3.0
+Wisconsin,US-WI,2023-09,3.0
+Wisconsin,US-WI,2023-10,3.0
+Wisconsin,US-WI,2023-11,2.9
+Wisconsin,US-WI,2023-12,2.9
+Wisconsin,US-WI,2024-01,2.9
+Wisconsin,US-WI,2024-02,2.9
+Wisconsin,US-WI,2024-03,2.9
+Wisconsin,US-WI,2024-04,3.0
+Wisconsin,US-WI,2024-05,3.0
+Wisconsin,US-WI,2024-06,3.0
+Wisconsin,US-WI,2024-07,3.0
+Wisconsin,US-WI,2024-08,3.0
+Wisconsin,US-WI,2024-09,3.0
+Wisconsin,US-WI,2024-10,3.1
+Wisconsin,US-WI,2024-11,3.1
+Wisconsin,US-WI,2024-12,3.2
+Wisconsin,US-WI,2025-01,3.3
+Wisconsin,US-WI,2025-02,3.3
+Wisconsin,US-WI,2025-03,3.2
+Wisconsin,US-WI,2025-04,3.2
+Wisconsin,US-WI,2025-05,3.1
+Wisconsin,US-WI,2025-06,3.1
+Wisconsin,US-WI,2025-07,3.0
+Wisconsin,US-WI,2025-08,3.1
+Wisconsin,US-WI,2025-09,3.1
+Wisconsin,US-WI,2025-10,
+Wisconsin,US-WI,2025-11,3.2
+Wisconsin,US-WI,2025-12,3.2
+Wisconsin,US-WI,2026-01,3.3
+Wisconsin,US-WI,2026-02,3.4
+Wisconsin,US-WI,2026-03,3.5
+Wisconsin,US-WI,2026-04,3.5
+Wisconsin,US-WI,2026-05,3.4
+Wisconsin,US-WI,2026-06,3.3
+Wisconsin,US-WI,2026-07,3.3
+Wisconsin,US-WI,2026-08,3.2
+Wisconsin,US-WI,2026-09,3.2
+Wisconsin,US-WI,2026-10,3.3
+Wyoming,US-WY,2017-01,4.8
+Wyoming,US-WY,2017-02,4.7
+Wyoming,US-WY,2017-03,4.5
+Wyoming,US-WY,2017-04,4.3
+Wyoming,US-WY,2017-05,4.2
+Wyoming,US-WY,2017-06,4.2
+Wyoming,US-WY,2017-07,4.2
+Wyoming,US-WY,2017-08,4.2
+Wyoming,US-WY,2017-09,4.2
+Wyoming,US-WY,2017-10,4.3
+Wyoming,US-WY,2017-11,4.3
+Wyoming,US-WY,2017-12,4.2
+Wyoming,US-WY,2018-01,4.2
+Wyoming,US-WY,2018-02,4.2
+Wyoming,US-WY,2018-03,4.1
+Wyoming,US-WY,2018-04,4.1
+Wyoming,US-WY,2018-05,4.1
+Wyoming,US-WY,2018-06,4.1
+Wyoming,US-WY,2018-07,4.1
+Wyoming,US-WY,2018-08,4.0
+Wyoming,US-WY,2018-09,4.0
+Wyoming,US-WY,2018-10,4.0
+Wyoming,US-WY,2018-11,4.0
+Wyoming,US-WY,2018-12,3.9
+Wyoming,US-WY,2019-01,3.7
+Wyoming,US-WY,2019-02,3.6
+Wyoming,US-WY,2019-03,3.5
+Wyoming,US-WY,2019-04,3.5
+Wyoming,US-WY,2019-05,3.5
+Wyoming,US-WY,2019-06,3.6
+Wyoming,US-WY,2019-07,3.7
+Wyoming,US-WY,2019-08,3.8
+Wyoming,US-WY,2019-09,3.8
+Wyoming,US-WY,2019-10,3.9
+Wyoming,US-WY,2019-11,4.0
+Wyoming,US-WY,2019-12,4.2
+Wyoming,US-WY,2020-01,4.4
+Wyoming,US-WY,2020-02,4.6
+Wyoming,US-WY,2020-03,4.8
+Wyoming,US-WY,2020-04,5.1
+Wyoming,US-WY,2020-05,8.7
+Wyoming,US-WY,2020-06,7.3
+Wyoming,US-WY,2020-07,6.8
+Wyoming,US-WY,2020-08,6.2
+Wyoming,US-WY,2020-09,5.9
+Wyoming,US-WY,2020-10,5.6
+Wyoming,US-WY,2020-11,5.5
+Wyoming,US-WY,2020-12,5.4
+Wyoming,US-WY,2021-01,5.3
+Wyoming,US-WY,2021-02,5.3
+Wyoming,US-WY,2021-03,5.2
+Wyoming,US-WY,2021-04,5.1
+Wyoming,US-WY,2021-05,4.9
+Wyoming,US-WY,2021-06,4.7
+Wyoming,US-WY,2021-07,4.5
+Wyoming,US-WY,2021-08,4.3
+Wyoming,US-WY,2021-09,4.1
+Wyoming,US-WY,2021-10,3.9
+Wyoming,US-WY,2021-11,3.7
+Wyoming,US-WY,2021-12,3.6
+Wyoming,US-WY,2022-01,3.5
+Wyoming,US-WY,2022-02,3.4
+Wyoming,US-WY,2022-03,3.4
+Wyoming,US-WY,2022-04,3.4
+Wyoming,US-WY,2022-05,3.4
+Wyoming,US-WY,2022-06,3.4
+Wyoming,US-WY,2022-07,3.5
+Wyoming,US-WY,2022-08,3.5
+Wyoming,US-WY,2022-09,3.5
+Wyoming,US-WY,2022-10,3.5
+Wyoming,US-WY,2022-11,3.4
+Wyoming,US-WY,2022-12,3.4
+Wyoming,US-WY,2023-01,3.3
+Wyoming,US-WY,2023-02,3.1
+Wyoming,US-WY,2023-03,3.0
+Wyoming,US-WY,2023-04,2.9
+Wyoming,US-WY,2023-05,2.9
+Wyoming,US-WY,2023-06,2.8
+Wyoming,US-WY,2023-07,2.8
+Wyoming,US-WY,2023-08,2.8
+Wyoming,US-WY,2023-09,2.8
+Wyoming,US-WY,2023-10,2.8
+Wyoming,US-WY,2023-11,2.8
+Wyoming,US-WY,2023-12,2.8
+Wyoming,US-WY,2024-01,2.8
+Wyoming,US-WY,2024-02,2.9
+Wyoming,US-WY,2024-03,2.9
+Wyoming,US-WY,2024-04,3.0
+Wyoming,US-WY,2024-05,3.1
+Wyoming,US-WY,2024-06,3.1
+Wyoming,US-WY,2024-07,3.2
+Wyoming,US-WY,2024-08,3.2
+Wyoming,US-WY,2024-09,3.3
+Wyoming,US-WY,2024-10,3.3
+Wyoming,US-WY,2024-11,3.3
+Wyoming,US-WY,2024-12,3.3
+Wyoming,US-WY,2025-01,3.2
+Wyoming,US-WY,2025-02,3.2
+Wyoming,US-WY,2025-03,3.2
+Wyoming,US-WY,2025-04,3.2
+Wyoming,US-WY,2025-05,3.2
+Wyoming,US-WY,2025-06,3.2
+Wyoming,US-WY,2025-07,3.3
+Wyoming,US-WY,2025-08,3.3
+Wyoming,US-WY,2025-09,3.4
+Wyoming,US-WY,2025-10,
+Wyoming,US-WY,2025-11,3.5
+Wyoming,US-WY,2025-12,3.5
+Wyoming,US-WY,2026-01,3.6
+Wyoming,US-WY,2026-02,3.6
+Wyoming,US-WY,2026-03,3.6
+Wyoming,US-WY,2026-04,3.5
+Wyoming,US-WY,2026-05,3.4
+Wyoming,US-WY,2026-06,3.2
+Wyoming,US-WY,2026-07,3.0
+Wyoming,US-WY,2026-08,3.0
+Wyoming,US-WY,2026-09,3.0
+Wyoming,US-WY,2026-10,3.1

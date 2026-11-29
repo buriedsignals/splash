@@ -1,0 +1,23 @@
+{
+ "reference": "Pas de référence, merci.",
+ "palette": "Les couleurs maison de la rédaction.",
+ "producer": "Sur mesure.",
+ "approval": "Oui, validé.",
+ "delivery": "owned-file",
+ "closing": "Non, merci.",
+ "confirm": "Oui.",
+ "other": "Je ne sais pas.",
+ "language": "Français.",
+ "size": "Paysage.",
+ "placement": "Le scrolly porte la seconde moitié de l'article.",
+ "credit": "Organisation mondiale de la santé, Global Health Observatory (2026), traitement mineur par Our World in Data ; mis à jour le 22 mai 2026.",
+ "medium": "Une carte.",
+ "publication": "Scrollytelling.",
+ "intent": "Comparaison entre lieux.",
+ "restitution": "Oui, c'est bien le sujet : la Mélanésie qui cuisine encore au bois, face à l'Australie, en 2024.",
+ "takeaway": "En 2024, 12 % des habitants de la Papouasie-Nouvelle-Guinée cuisinaient principalement avec des combustibles propres, 14 % aux Îles Salomon et 20 % au Vanuatu, contre 100 % en Australie.",
+ "claim": "C'est un minimum, sur la colonne clean_cooking_pct en 2024 : la Papouasie-Nouvelle-Guinée.",
+ "subject": "La Papouasie-Nouvelle-Guinée, les Îles Salomon et le Vanuatu.",
+ "comparison": "Les autres pays d'Océanie, sur la même échelle de classes.",
+ "limits": "Combustibles propres : gaz, électricité ou solaire ; l'OMS modélise le chiffre faute d'enquête auprès des ménages, et l'arrondit au pour cent."
+}

@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The map opens the piece.",
+ "credit": "World Health Organization, Global Health Observatory (2026), with minor processing by Our World in Data; last updated 22 May 2026.",
+ "medium": "A map.",
+ "publication": "Interactive web.",
+ "intent": "Comparison between places.",
+ "restitution": "Yes, that is the piece: how far Haiti stands apart from the rest of Latin America on clean cooking, in 2024.",
+ "takeaway": "In 2024 only 6 per cent of Haitians cooked mainly with clean fuels, the lowest share in Latin America and the Caribbean; Guatemala came next with 51 per cent.",
+ "claim": "It is a minimum, about the column clean_cooking_pct in 2024: Haiti.",
+ "subject": "Haiti.",
+ "comparison": "Every other country of Latin America and the Caribbean on the same class scale.",
+ "limits": "Primary reliance on clean fuels such as gas, electricity or solar; WHO models the figure where no household survey exists, and rounds it to the whole per cent."
+}

@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The video closes the piece.",
+ "credit": "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics, seasonally adjusted (2026).",
+ "medium": "A chart.",
+ "publication": "Video.",
+ "intent": "Change over time.",
+ "restitution": "Yes, that is the piece: how Nevada's jobs vanished in one month of 2020, and came back.",
+ "takeaway": "Nevada's unemployment rate jumped from 7.2 per cent in March 2020 to 30.5 per cent in April 2020, the highest of any state in any month since 2017, and stood at 4.7 per cent in October 2026.",
+ "claim": "It is a maximum, about the column unemployment_rate in 2020-04: Nevada.",
+ "subject": "Nevada.",
+ "comparison": "California, on the same axis.",
+ "limits": "Seasonally adjusted monthly estimates; October 2025 is missing because of the 2025 lapse in federal appropriations."
+}

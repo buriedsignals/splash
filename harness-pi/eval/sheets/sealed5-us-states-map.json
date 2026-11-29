@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The map opens the piece.",
+ "credit": "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics, seasonally adjusted (2026).",
+ "medium": "A map.",
+ "publication": "Interactive web.",
+ "intent": "Comparison between places.",
+ "restitution": "Yes, that is the piece: where in America people are out of work, state by state, in October 2026.",
+ "takeaway": "In October 2026 the District of Columbia had the highest unemployment rate, 5.4 per cent, and South Dakota the lowest, 2.0 per cent.",
+ "claim": "It is a maximum, about the column unemployment_rate in 2026-10: District of Columbia.",
+ "subject": "The District of Columbia, and South Dakota.",
+ "comparison": "Every other state on the same class scale.",
+ "limits": "Seasonally adjusted monthly estimates; October 2025 is missing because of the 2025 lapse in federal appropriations."
+}

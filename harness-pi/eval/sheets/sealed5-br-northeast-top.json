@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The chart sits beside the education section.",
+ "credit": "IBGE, Pesquisa Nacional por Amostra de Domicílios Contínua, table 7113 (2026).",
+ "medium": "A chart.",
+ "publication": "Static.",
+ "intent": "Comparison between categories.",
+ "restitution": "Yes, that is the piece: the states where most adults cannot read, in 2025, all of them in the North-East.",
+ "takeaway": "In 2025 the five Brazilian states with the highest illiteracy rates were all in the North-East: Alagoas and Piauí at 13.1 per cent, Paraíba at 11.6, Ceará at 11.1 and Maranhão at 10.9.",
+ "claim": "It is a maximum, about the column illiteracy_15_plus_pct in 2025: Alagoas and Piauí, tied.",
+ "subject": "Alagoas, Piauí, Paraíba, Ceará and Maranhão.",
+ "comparison": "The other Brazilian states.",
+ "limits": "A household survey estimate with a margin of error; the survey published no annual figure for 2020 and 2021."
+}

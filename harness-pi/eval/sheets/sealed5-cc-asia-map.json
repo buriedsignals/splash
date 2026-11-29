@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The map sits beside the household energy section.",
+ "credit": "World Health Organization, Global Health Observatory (2026), with minor processing by Our World in Data; last updated 22 May 2026.",
+ "medium": "A map.",
+ "publication": "Static.",
+ "intent": "Comparison between places.",
+ "restitution": "Yes, that is the piece: how many people in each Asian country cook mainly with clean fuels, in 2024.",
+ "takeaway": "In 2024 Laos, East Timor and North Korea had the lowest share of people cooking mainly with clean fuels in Asia, 10, 19 and 22 per cent.",
+ "claim": "It is a minimum, about the column clean_cooking_pct in 2024: Laos.",
+ "subject": "Laos, East Timor and North Korea.",
+ "comparison": "Every other Asian country on the same class scale.",
+ "limits": "Primary reliance on clean fuels such as gas, electricity or solar; WHO models the figure where no household survey exists, and rounds it to the whole per cent."
+}

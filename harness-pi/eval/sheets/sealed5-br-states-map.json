@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The scrolly carries the middle of the piece.",
+ "credit": "IBGE, Pesquisa Nacional por Amostra de Domicílios Contínua, table 7113 (2026).",
+ "medium": "A map.",
+ "publication": "Scrollytelling.",
+ "intent": "Comparison between places.",
+ "restitution": "Yes, that is the piece: how illiteracy splits Brazil between the North-East and the South, state by state, in 2025.",
+ "takeaway": "In 2025 Alagoas and Piauí had the highest illiteracy rate among people aged 15 and over, 13.1 per cent each, against 1.5 per cent in Santa Catarina.",
+ "claim": "It is a maximum, about the column illiteracy_15_plus_pct in 2025: Alagoas and Piauí, tied.",
+ "subject": "Alagoas and Piauí.",
+ "comparison": "Every other Brazilian state on the same class scale.",
+ "limits": "A household survey estimate with a margin of error; the survey published no annual figure for 2020 and 2021."
+}

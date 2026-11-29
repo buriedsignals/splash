@@ -1,5 +1,5 @@
 {
-  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` holds the sets contaminated by fixes: the first (plan 0.4, 2026-11-20) by the fixes of 2026-11-24, the second (2026-11-24) by the fixes its seeded reruns drove on 2026-11-25/26. the third (2026-11-27) by the fixes its runs drove on 2026-11-27/28. The fourth set (2026-11-28: electricity access and mobile subscriptions) is scored. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
+  "note": "Sealed test sets. `stories` is every story that never yields a harvest, a teacher run or a training row. `scored` is the set a decision is scored on, once per decision point and never used for a harness fix; `retired` holds the sets contaminated by fixes: the first (plan 0.4, 2026-11-20) by the fixes of 2026-11-24, the second (2026-11-24) by the fixes its seeded reruns drove on 2026-11-25/26. the third (2026-11-27) by the fixes its runs drove on 2026-11-27/28. the fourth (2026-11-28) by the fixes its runs drove on 2026-11-29. The fifth set (2026-11-29: clean cooking in Asia, Latin America and Oceania, illiteracy by Brazilian state, unemployment by US state; no European map) is scored. A file whose hash no longer matches breaks the seal: write new stories rather than re-hash.",
   "stories": [
     "sealed-itu-online-extremes",
     "sealed-itu-world-online",
@@ -32,17 +32,25 @@
     "sealed4-mo-china-us",
     "sealed4-mo-europe-map",
     "sealed4-mo-fewest",
-    "sealed4-mo-world-rise"
+    "sealed4-mo-world-rise",
+    "sealed5-br-northeast-top",
+    "sealed5-br-states-map",
+    "sealed5-cc-asia-map",
+    "sealed5-cc-indonesia-rise",
+    "sealed5-cc-latam-map",
+    "sealed5-cc-oceanie",
+    "sealed5-us-nevada-spike",
+    "sealed5-us-states-map"
   ],
   "scored": [
-    "sealed4-el-africa-map",
-    "sealed4-el-bangladesh-nigeria",
-    "sealed4-el-india-rise",
-    "sealed4-el-world-map",
-    "sealed4-mo-china-us",
-    "sealed4-mo-europe-map",
-    "sealed4-mo-fewest",
-    "sealed4-mo-world-rise"
+    "sealed5-br-northeast-top",
+    "sealed5-br-states-map",
+    "sealed5-cc-asia-map",
+    "sealed5-cc-indonesia-rise",
+    "sealed5-cc-latam-map",
+    "sealed5-cc-oceanie",
+    "sealed5-us-nevada-spike",
+    "sealed5-us-states-map"
   ],
   "retired": [
     "sealed-itu-online-extremes",
@@ -68,7 +76,15 @@
     "sealed3-ur-africa-map",
     "sealed3-ur-china-india",
     "sealed3-ur-world-half",
-    "sealed3-ur-world-map"
+    "sealed3-ur-world-map",
+    "sealed4-el-africa-map",
+    "sealed4-el-bangladesh-nigeria",
+    "sealed4-el-india-rise",
+    "sealed4-el-world-map",
+    "sealed4-mo-china-us",
+    "sealed4-mo-europe-map",
+    "sealed4-mo-fewest",
+    "sealed4-mo-world-rise"
   ],
   "sha256": {
     "stories/sealed-itu-online-extremes/source/article.md": "0f622b61390142c52e5bc783a2b7eab2495b15bd588d252c04171492e5e98807",
@@ -166,6 +182,30 @@
     "harness-pi/eval/sheets/sealed4-mo-fewest.json": "38e86e010600963e0e39fd80e68b2c007228162eb5e0099922b7b3c54740a4d1",
     "stories/sealed4-mo-world-rise/source/article.md": "cdae46e48a09cee344545b7eecc282e194d32d9c82a85fd9e380a2beb1166720",
     "stories/sealed4-mo-world-rise/source/data.csv": "afbb15c4a9420e974874b2430f61a02f26502e2e705e54383736b95a80726fa7",
-    "harness-pi/eval/sheets/sealed4-mo-world-rise.json": "846c072d3cb7ed5276f58628ff88953a9eb05117b1d27eb600417184b6c10691"
+    "harness-pi/eval/sheets/sealed4-mo-world-rise.json": "846c072d3cb7ed5276f58628ff88953a9eb05117b1d27eb600417184b6c10691",
+    "stories/sealed5-br-northeast-top/source/article.md": "133a5adca065396d9020e766053ae796a9a8e486a3853e9af30301fed69bd35a",
+    "stories/sealed5-br-northeast-top/source/data.csv": "0346687a86bd2211458ce8d7b3332476ca035853ef52ed98af6c3c4a25210adf",
+    "harness-pi/eval/sheets/sealed5-br-northeast-top.json": "8be885cc3a34352a7bed601ec1a51914d08e87feb17c6ff1b7d0e0af41a03fe2",
+    "stories/sealed5-br-states-map/source/article.md": "006cedca4958d93cdc7d5c32f338a103f87b2cf8ec211e0e2942c914a7de8ae0",
+    "stories/sealed5-br-states-map/source/data.csv": "0346687a86bd2211458ce8d7b3332476ca035853ef52ed98af6c3c4a25210adf",
+    "harness-pi/eval/sheets/sealed5-br-states-map.json": "1e276b851d957cb0938f13ea4d8be48ed738fdbfa62511e7a71ebd1858323dbc",
+    "stories/sealed5-cc-asia-map/source/article.md": "909beb345221edeeb249f75b8ea1bdef04c18ea59eb575785dc56911298b90c5",
+    "stories/sealed5-cc-asia-map/source/data.csv": "4bb15d6ea905224916b3238ec85f3e3ee5411bf5c29572eca7458421aa1f3075",
+    "harness-pi/eval/sheets/sealed5-cc-asia-map.json": "822d9122783b220a8713eb9a8fb5fcc809d70902ebf348e8fc28572d0e4ca5bf",
+    "stories/sealed5-cc-indonesia-rise/source/article.md": "811ddb04ad78c20187ce01635bb5584ecfc0895fe3e2adfc7f7b1a3ee8f4e4ea",
+    "stories/sealed5-cc-indonesia-rise/source/data.csv": "4bb15d6ea905224916b3238ec85f3e3ee5411bf5c29572eca7458421aa1f3075",
+    "harness-pi/eval/sheets/sealed5-cc-indonesia-rise.json": "b2cfab18b3836ef5e0d46b27efb2d3e52b1f10f51a33d7aee853eee65ca268f2",
+    "stories/sealed5-cc-latam-map/source/article.md": "fe8bf8f682434f96c03df3f8313f3305bff4a802708e83d85b4e7d721aa98f1e",
+    "stories/sealed5-cc-latam-map/source/data.csv": "4bb15d6ea905224916b3238ec85f3e3ee5411bf5c29572eca7458421aa1f3075",
+    "harness-pi/eval/sheets/sealed5-cc-latam-map.json": "e0df2dc4603428430e228d07ce40b34d79f04687fc1a2dad301702bc0324303d",
+    "stories/sealed5-cc-oceanie/source/article.md": "e0fe3aad950fbfc1cdf9c6a6eb7c78f6f0aafcb1fb931e4c3da7afa6c18b7dbf",
+    "stories/sealed5-cc-oceanie/source/data.csv": "4bb15d6ea905224916b3238ec85f3e3ee5411bf5c29572eca7458421aa1f3075",
+    "harness-pi/eval/sheets/sealed5-cc-oceanie.json": "40350b5328a87281a5a1cc6145be1c1b7f1b1fe0b33bd7f3c2de549fb7fab24d",
+    "stories/sealed5-us-nevada-spike/source/article.md": "7fc159f4d5d10112f30dd2e3513f3773606e42b8059ab77d00a497d32252149c",
+    "stories/sealed5-us-nevada-spike/source/data.csv": "ac43496bf215bc693e5e15c7bea740568e5d3ec4bc28a78b76af4db7c2815e4e",
+    "harness-pi/eval/sheets/sealed5-us-nevada-spike.json": "34da33c7143e8129eca10720275eb1381bb63fa6cfac347f89107368ee708634",
+    "stories/sealed5-us-states-map/source/article.md": "d1b5ce1f6f7cd3a5ef98029f42eba4a1582759b74678ad7b136766179a67723f",
+    "stories/sealed5-us-states-map/source/data.csv": "ac43496bf215bc693e5e15c7bea740568e5d3ec4bc28a78b76af4db7c2815e4e",
+    "harness-pi/eval/sheets/sealed5-us-states-map.json": "2df60499d8e70997ff282cf48efff2d093fd3ce03108e706f7fd6805d4395a88"
   }
 }

@@ -1,0 +1,217 @@
+entity,code,year,illiteracy_15_plus_pct
+Rondônia,BR-RO,2016,6.0
+Rondônia,BR-RO,2017,6.6
+Rondônia,BR-RO,2018,5.9
+Rondônia,BR-RO,2019,5.8
+Rondônia,BR-RO,2022,4.9
+Rondônia,BR-RO,2023,5.1
+Rondônia,BR-RO,2024,5.2
+Rondônia,BR-RO,2025,5.1
+Acre,BR-AC,2016,12.5
+Acre,BR-AC,2017,11.7
+Acre,BR-AC,2018,11.6
+Acre,BR-AC,2019,11.1
+Acre,BR-AC,2022,8.7
+Acre,BR-AC,2023,9.6
+Acre,BR-AC,2024,9.4
+Acre,BR-AC,2025,8.9
+Amazonas,BR-AM,2016,6.6
+Amazonas,BR-AM,2017,5.9
+Amazonas,BR-AM,2018,5.5
+Amazonas,BR-AM,2019,5.1
+Amazonas,BR-AM,2022,4.9
+Amazonas,BR-AM,2023,5.0
+Amazonas,BR-AM,2024,4.8
+Amazonas,BR-AM,2025,4.3
+Roraima,BR-RR,2016,6.0
+Roraima,BR-RR,2017,5.5
+Roraima,BR-RR,2018,5.5
+Roraima,BR-RR,2019,4.5
+Roraima,BR-RR,2022,3.8
+Roraima,BR-RR,2023,4.2
+Roraima,BR-RR,2024,3.8
+Roraima,BR-RR,2025,3.4
+Pará,BR-PA,2016,8.7
+Pará,BR-PA,2017,8.3
+Pará,BR-PA,2018,8.3
+Pará,BR-PA,2019,7.9
+Pará,BR-PA,2022,7.5
+Pará,BR-PA,2023,7.0
+Pará,BR-PA,2024,6.6
+Pará,BR-PA,2025,6.2
+Amapá,BR-AP,2016,4.7
+Amapá,BR-AP,2017,4.9
+Amapá,BR-AP,2018,5.7
+Amapá,BR-AP,2019,5.1
+Amapá,BR-AP,2022,4.9
+Amapá,BR-AP,2023,5.7
+Amapá,BR-AP,2024,5.4
+Amapá,BR-AP,2025,4.5
+Tocantins,BR-TO,2016,9.5
+Tocantins,BR-TO,2017,9.4
+Tocantins,BR-TO,2018,9.1
+Tocantins,BR-TO,2019,8.9
+Tocantins,BR-TO,2022,7.2
+Tocantins,BR-TO,2023,7.7
+Tocantins,BR-TO,2024,6.6
+Tocantins,BR-TO,2025,6.8
+Maranhão,BR-MA,2016,15.7
+Maranhão,BR-MA,2017,15.7
+Maranhão,BR-MA,2018,15.1
+Maranhão,BR-MA,2019,14.5
+Maranhão,BR-MA,2022,12.0
+Maranhão,BR-MA,2023,11.3
+Maranhão,BR-MA,2024,11.2
+Maranhão,BR-MA,2025,10.9
+Piauí,BR-PI,2016,16.2
+Piauí,BR-PI,2017,15.6
+Piauí,BR-PI,2018,15.5
+Piauí,BR-PI,2019,15.0
+Piauí,BR-PI,2022,14.8
+Piauí,BR-PI,2023,13.2
+Piauí,BR-PI,2024,13.8
+Piauí,BR-PI,2025,13.1
+Ceará,BR-CE,2016,14.4
+Ceará,BR-CE,2017,13.5
+Ceará,BR-CE,2018,12.5
+Ceará,BR-CE,2019,12.8
+Ceará,BR-CE,2022,12.1
+Ceará,BR-CE,2023,11.5
+Ceará,BR-CE,2024,11.8
+Ceará,BR-CE,2025,11.1
+Rio Grande do Norte,BR-RN,2016,13.9
+Rio Grande do Norte,BR-RN,2017,12.9
+Rio Grande do Norte,BR-RN,2018,12.2
+Rio Grande do Norte,BR-RN,2019,12.7
+Rio Grande do Norte,BR-RN,2022,10.6
+Rio Grande do Norte,BR-RN,2023,10.9
+Rio Grande do Norte,BR-RN,2024,10.5
+Rio Grande do Norte,BR-RN,2025,9.3
+Paraíba,BR-PB,2016,15.3
+Paraíba,BR-PB,2017,15.7
+Paraíba,BR-PB,2018,15.1
+Paraíba,BR-PB,2019,15.1
+Paraíba,BR-PB,2022,13.6
+Paraíba,BR-PB,2023,13.1
+Paraíba,BR-PB,2024,12.7
+Paraíba,BR-PB,2025,11.6
+Pernambuco,BR-PE,2016,12.1
+Pernambuco,BR-PE,2017,12.7
+Pernambuco,BR-PE,2018,11.1
+Pernambuco,BR-PE,2019,11.1
+Pernambuco,BR-PE,2022,11.1
+Pernambuco,BR-PE,2023,10.2
+Pernambuco,BR-PE,2024,10.1
+Pernambuco,BR-PE,2025,10.1
+Alagoas,BR-AL,2016,18.3
+Alagoas,BR-AL,2017,17.3
+Alagoas,BR-AL,2018,16.2
+Alagoas,BR-AL,2019,15.9
+Alagoas,BR-AL,2022,14.3
+Alagoas,BR-AL,2023,14.1
+Alagoas,BR-AL,2024,14.2
+Alagoas,BR-AL,2025,13.1
+Sergipe,BR-SE,2016,13.9
+Sergipe,BR-SE,2017,13.7
+Sergipe,BR-SE,2018,13.0
+Sergipe,BR-SE,2019,12.7
+Sergipe,BR-SE,2022,11.8
+Sergipe,BR-SE,2023,11.3
+Sergipe,BR-SE,2024,10.8
+Sergipe,BR-SE,2025,10.3
+Bahia,BR-BA,2016,12.3
+Bahia,BR-BA,2017,12.2
+Bahia,BR-BA,2018,12.2
+Bahia,BR-BA,2019,12.2
+Bahia,BR-BA,2022,10.5
+Bahia,BR-BA,2023,10.4
+Bahia,BR-BA,2024,9.9
+Bahia,BR-BA,2025,9.5
+Minas Gerais,BR-MG,2016,5.8
+Minas Gerais,BR-MG,2017,5.6
+Minas Gerais,BR-MG,2018,5.4
+Minas Gerais,BR-MG,2019,5.1
+Minas Gerais,BR-MG,2022,4.7
+Minas Gerais,BR-MG,2023,4.6
+Minas Gerais,BR-MG,2024,4.3
+Minas Gerais,BR-MG,2025,3.8
+Espírito Santo,BR-ES,2016,5.7
+Espírito Santo,BR-ES,2017,5.1
+Espírito Santo,BR-ES,2018,5.0
+Espírito Santo,BR-ES,2019,4.8
+Espírito Santo,BR-ES,2022,4.7
+Espírito Santo,BR-ES,2023,4.4
+Espírito Santo,BR-ES,2024,3.9
+Espírito Santo,BR-ES,2025,3.8
+Rio de Janeiro,BR-RJ,2016,2.5
+Rio de Janeiro,BR-RJ,2017,2.4
+Rio de Janeiro,BR-RJ,2018,2.2
+Rio de Janeiro,BR-RJ,2019,1.9
+Rio de Janeiro,BR-RJ,2022,2.1
+Rio de Janeiro,BR-RJ,2023,2.0
+Rio de Janeiro,BR-RJ,2024,2.0
+Rio de Janeiro,BR-RJ,2025,1.6
+São Paulo,BR-SP,2016,2.6
+São Paulo,BR-SP,2017,2.4
+São Paulo,BR-SP,2018,2.4
+São Paulo,BR-SP,2019,2.4
+São Paulo,BR-SP,2022,2.2
+São Paulo,BR-SP,2023,2.3
+São Paulo,BR-SP,2024,2.2
+São Paulo,BR-SP,2025,1.9
+Paraná,BR-PR,2016,4.1
+Paraná,BR-PR,2017,4.3
+Paraná,BR-PR,2018,4.6
+Paraná,BR-PR,2019,4.2
+Paraná,BR-PR,2022,4.0
+Paraná,BR-PR,2023,3.5
+Paraná,BR-PR,2024,3.6
+Paraná,BR-PR,2025,3.3
+Santa Catarina,BR-SC,2016,2.7
+Santa Catarina,BR-SC,2017,2.4
+Santa Catarina,BR-SC,2018,2.3
+Santa Catarina,BR-SC,2019,2.1
+Santa Catarina,BR-SC,2022,2.1
+Santa Catarina,BR-SC,2023,2.0
+Santa Catarina,BR-SC,2024,1.9
+Santa Catarina,BR-SC,2025,1.5
+Rio Grande do Sul,BR-RS,2016,3.0
+Rio Grande do Sul,BR-RS,2017,2.8
+Rio Grande do Sul,BR-RS,2018,2.8
+Rio Grande do Sul,BR-RS,2019,2.4
+Rio Grande do Sul,BR-RS,2022,2.5
+Rio Grande do Sul,BR-RS,2023,2.7
+Rio Grande do Sul,BR-RS,2024,2.4
+Rio Grande do Sul,BR-RS,2025,2.2
+Mato Grosso do Sul,BR-MS,2016,5.7
+Mato Grosso do Sul,BR-MS,2017,4.6
+Mato Grosso do Sul,BR-MS,2018,4.5
+Mato Grosso do Sul,BR-MS,2019,4.6
+Mato Grosso do Sul,BR-MS,2022,4.0
+Mato Grosso do Sul,BR-MS,2023,3.9
+Mato Grosso do Sul,BR-MS,2024,3.7
+Mato Grosso do Sul,BR-MS,2025,3.9
+Mato Grosso,BR-MT,2016,5.9
+Mato Grosso,BR-MT,2017,6.0
+Mato Grosso,BR-MT,2018,6.4
+Mato Grosso,BR-MT,2019,5.6
+Mato Grosso,BR-MT,2022,4.9
+Mato Grosso,BR-MT,2023,4.5
+Mato Grosso,BR-MT,2024,3.8
+Mato Grosso,BR-MT,2025,3.5
+Goiás,BR-GO,2016,5.9
+Goiás,BR-GO,2017,5.4
+Goiás,BR-GO,2018,5.2
+Goiás,BR-GO,2019,4.6
+Goiás,BR-GO,2022,4.5
+Goiás,BR-GO,2023,4.0
+Goiás,BR-GO,2024,3.6
+Goiás,BR-GO,2025,3.5
+Distrito Federal,BR-DF,2016,2.4
+Distrito Federal,BR-DF,2017,2.3
+Distrito Federal,BR-DF,2018,2.9
+Distrito Federal,BR-DF,2019,2.5
+Distrito Federal,BR-DF,2022,1.9
+Distrito Federal,BR-DF,2023,1.7
+Distrito Federal,BR-DF,2024,1.8
+Distrito Federal,BR-DF,2025,2.0
