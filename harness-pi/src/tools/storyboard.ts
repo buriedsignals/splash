@@ -169,6 +169,7 @@ export function askedAgain(
 const SLOT_QUESTIONS: Record<string, string> = {
   medium: "Should this be a chart, a map or an image?",
   format: "Static, interactive web, video or scrollytelling?",
+  intent: FAMILY_QUESTION,
 };
 
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */

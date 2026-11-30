@@ -51,6 +51,13 @@ describe("journalist ownership", () => {
     ).toThrow(/ask the journalist "Static, interactive web, video or scrollytelling\?"/);
   });
 
+  // The same run, next session: "Comparison between categories" recorded after "Yes." to a bar chart; nobody asked.
+  it("should hand over the intent question when the intent is not the journalist's", () => {
+    expect(() =>
+      assertJournalistOwns("intent", "Comparison between categories", { lastJournalist: "Yes.", lastProposal: "" }),
+    ).toThrow(/ask the journalist "Comparison between categories, change over time/);
+  });
+
   it("should accept an intent recorded in the journalist's own words", () => {
     expect(() =>
       assertJournalistOwns("intent", "Comparison between places", {
