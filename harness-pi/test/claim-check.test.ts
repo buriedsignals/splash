@@ -96,3 +96,27 @@ describe("regions.mjs — carried from the storyboard skill", () => {
     expect(readFileSync(here, "utf8")).toBe(readFileSync(canonical, "utf8"));
   });
 });
+
+// sealed5-us-nevada-spike (Qwen3.5-9B, Osaurus, 2026-11-30): a "month" column of "2020-04" strings was read as no time
+// at all, so the check compared Nevada's first row (5.3, 2017) with every other row of every month (22.7) and refused
+// "the highest of any state" three times. The time the takeaway names is the check's time.
+describe("claimCheck — a monthly table and the time the takeaway names", () => {
+  const monthly = {
+    columns: [{ name: "entity", type: "text" }, { name: "month", type: "date" }, { name: "rate", type: "number" }],
+    rows: [["Nevada", "2017-01", 5.3], ["Michigan", "2017-01", 5.0], ["Nevada", "2020-04", 30.5], ["Michigan", "2020-04", 22.7], ["Nevada", "2026-10", 4.7], ["Michigan", "2026-10", 5.1]],
+  };
+  const beat = (takeaway: string) => {
+    const s = story(`takeaway: "${takeaway}"\nclaimShape: maximum\nclaimColumn: rate\nclaimEntity: Nevada`);
+    writeFileSync(join(s.beatDir, "data.json"), JSON.stringify(monthly));
+    return s.beatDir;
+  };
+  it("should pass a maximum the data holds in the month the takeaway names", () => {
+    expect(() => claimCheck(beat("Nevada's rate reached 30.5 per cent in April 2020, the highest of any state"))()).not.toThrow();
+  });
+  it("should decide a takeaway that names no month at the latest month", () => {
+    expect(() => claimCheck(beat("Nevada has the highest rate of any state"))()).toThrow(/highest rate in 2026-10 \(4\.7 against 5\.1\)/);
+  });
+  it("should refuse a maximum the named month does not hold", () => {
+    expect(() => claimCheck(beat("Nevada had the highest rate of any state in October 2026"))()).toThrow(/no longer makes Nevada the highest rate/);
+  });
+});

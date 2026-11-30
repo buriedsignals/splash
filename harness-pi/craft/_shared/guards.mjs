@@ -1855,7 +1855,9 @@ export function claimCheck(here) {
   const versus = f("claimVersus");
   const named = columns.findIndex((c, i) => i !== col && rows.some((r) => fold(r[i]) === fold(entity)));
   if (col < 0 || named < 0) return Object.assign(() => {}, { byKit: true });
-  const time = columns.findIndex((c, i) => i !== col && /^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period)$/i.test(c.name));
+  const time = columns.findIndex(
+    (c, i) => i !== col && (/^(year|ann[ée]e|jahr|rok|ano|año|anno|date|t|time|period|month|mois|monat|mes|quarter|week|day)$/i.test(c.name) || c.type === "date"),
+  );
   /** THE REGION THE TAKEAWAY NAMES IS THE CHECK'S SCOPE, as it was the storyboard's (`regions.mjs`, carried from the
    *  storyboard skill): "the lowest in Europe" is decided over Europe's rows, read by their ISO3 code. Against the
    *  whole world Macao's 0.662 refused Ukraine's 0.977 three times (sealed2-fr-europe-lowest, 2026-11-25). */
@@ -1864,10 +1866,27 @@ export function claimCheck(here) {
   const iso3At = iso3 ? columns.indexOf(iso3) : -1;
   const within = iso3At < 0 ? () => true : (r) => region.members.has(String(r[iso3At] ?? "").trim());
   const among = iso3At < 0 ? "" : ` among ${region.name}'s rows`;
+  // A time is a year (2024) or an ISO date's prefix ("2020-04"); both sort as text once a year has four digits.
+  const timeOf = (r) => String(r[time] ?? "").trim();
   return Object.assign(() => {
-    const times = time < 0 ? [null] : [...new Set(rows.filter((r) => fold(r[named]) === fold(entity)).map((r) => Number(r[time])))].sort((a, b) => b - a);
-    const now = times[0];
-    const live = rows.filter((r) => within(r) && (time < 0 || Number(r[time]) === now) && Number.isFinite(Number(r[col])) && r[col] !== null && r[col] !== "");
+    const times = time < 0 ? [null] : [...new Set(rows.filter((r) => fold(r[named]) === fold(entity)).map(timeOf))].sort().reverse();
+    // The time the takeaway names is the claim's time ("30.5 per cent in April 2020, the highest of any state"): a
+    // monthly table decided at its latest month refused it (sealed5-us-nevada-spike, Qwen3.5-9B, 2026-11-30). With
+    // several named, the claim holds at one of them; with none, at the latest time.
+    const named_ = times.filter((t) => t !== null && namesTime(f("takeaway"), t));
+    const candidates = named_.length ? named_ : [times[0]];
+    let failure;
+    for (const now of candidates) {
+      try {
+        return decide(now);
+      } catch (e) {
+        failure ??= e;
+      }
+    }
+    throw failure;
+  }, { byKit: true });
+  function decide(now) {
+    const live = rows.filter((r) => within(r) && (time < 0 || timeOf(r) === now) && Number.isFinite(Number(r[col])) && r[col] !== null && r[col] !== "");
     const valueOf = (name) => live.find((r) => fold(r[named]) === fold(name))?.[col];
     const mine = Number(valueOf(entity));
     const when = `${now === null ? "" : ` in ${now}`}${among}`;
@@ -1881,7 +1900,33 @@ export function claimCheck(here) {
       if (Number.isFinite(theirs) && (less ? !(mine < theirs) : !(mine > theirs)))
         throw new Error(`the data no longer puts ${entity} ${less ? "below" : "above"} ${versus} on ${columns[col].name}${when} (${mine} against ${theirs})`);
     }
-  }, { byKit: true });
+  }
+}
+
+const MONTHS = [
+  ["january", "janvier", "enero", "janeiro", "januar", "jan"],
+  ["february", "février", "fevrier", "febrero", "fevereiro", "februar", "feb", "fév", "fev"],
+  ["march", "mars", "marzo", "março", "marco", "märz", "maerz", "mar"],
+  ["april", "avril", "abril", "apr", "avr"],
+  ["may", "mai", "mayo", "maio"],
+  ["june", "juin", "junio", "junho", "juni", "jun"],
+  ["july", "juillet", "julio", "julho", "juli", "jul", "juil"],
+  ["august", "août", "aout", "agosto", "aug"],
+  ["september", "septembre", "septiembre", "setembro", "sept", "sep"],
+  ["october", "octobre", "octubre", "outubro", "oktober", "oct", "okt"],
+  ["november", "novembre", "noviembre", "novembro", "nov"],
+  ["december", "décembre", "decembre", "diciembre", "dezembro", "dezember", "dec", "déc"],
+];
+
+/** Whether a takeaway names a time of the data: a year ("2024"), or a month and its year ("April 2020", "avril 2020"). */
+export function namesTime(takeaway, t) {
+  const text = String(takeaway ?? "").toLowerCase();
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(t));
+  if (!m) return false;
+  if (!m[2]) return new RegExp(`(?<!\\d)${m[1]}(?!\\d)`).test(text);
+  const names = MONTHS[Number(m[2]) - 1];
+  if (!names) return false;
+  return names.some((n) => new RegExp(`(?<![\\p{L}])${n}\\.?(?: de| of)?,? ${m[1]}(?!\\d)`, "u").test(text)) || text.includes(`${m[1]}-${m[2]}`);
 }
 
 /** Where in beat.mjs a load error was thrown, as "line N: <source>", read from the error's stack. */
