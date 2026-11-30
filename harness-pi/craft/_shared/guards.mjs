@@ -1995,22 +1995,75 @@ function lookupHint(here, file, text) {
   const said = [];
   const emptied = emptiedListHint(source, failed[2], columns, rows);
   if (emptied) said.push(emptied);
-  const compared =[...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
+  for (const line of comparedLiteralLines(source, columns, rows, label)) if (!said.includes(line)) said.push(line);
+  return said.slice(0, 3).join(" ");
+}
+
+/** Levenshtein distance, capped: returns cap + 1 as soon as the distance exceeds cap. */
+function editDistance(a, b, cap = 2) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (Math.min(...cur) > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * What each `.field === "literal"` comparison in beat.mjs misses, read from data.json: the column that holds the
+ * literal, or — when no cell holds it — the closest value a column does hold, with its row. sealed5-cc-asia-map
+ * (Qwen3.5-9B, 2026-11-30) looked East Timor up as "TLM" where data.json codes it "TLS". `missingOnly` keeps only
+ * the literals no cell holds.
+ */
+function comparedLiteralLines(source, columns, rows, label, missingOnly = false) {
+  const said = [];
+  const compared = [...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
   const holding = (literal) => columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
   // A column that holds every value the beat compares is the one to name for each: "France" in entity and entity_fr,
   // "Italie" only in entity_fr, named one column each, sent sealed2-fr-france-italie's beat filtering on both.
   const shared = compared.map(([, , literal]) => holding(literal)).filter((h) => h.length).reduce((a, h) => a.filter((c) => h.includes(c)), columns);
+  const closest = (literal) => {
+    const cap = literal.length <= 4 ? 1 : 2;
+    let best;
+    for (const r of rows) {
+      for (const cell of r) {
+        if (typeof cell !== "string" || !cell) continue;
+        const d = editDistance(literal.toLowerCase(), cell.toLowerCase(), cap);
+        if (d <= cap && (!best || d < best.d)) best = { d, cell, row: r };
+      }
+    }
+    return best ? ` — closest: "${best.cell}"${label >= 0 && best.row[label] !== best.cell ? ` (${best.row[label]})` : ""}` : "";
+  };
   for (const [, field, literal] of compared) {
     const own = columns.indexOf(field);
     const found = holding(literal);
     const holds = [...found.filter((c) => shared.includes(c)), ...found.filter((c) => !shared.includes(c))];
     if (own >= 0 && holds.includes(field)) continue;
+    if (missingOnly && holds.length) continue;
     const line = holds.length
       ? `"${literal}" is a value of column "${holds[0]}"${own >= 0 ? `, not of "${field}"` : ""}: compare it with r[col("${holds[0]}")].`
-      : `no cell of data.json is "${literal}": look the row up by a value data.json holds.`;
+      : `no cell of data.json is "${literal}"${closest(literal)}: look the row up by a value data.json holds.`;
     if (!said.includes(line)) said.push(line);
   }
-  return said.slice(0, 3).join(" ");
+  return said;
+}
+
+/** For an error beat.mjs throws itself: the values its comparisons look up that no cell of data.json holds. */
+function ownThrowHint(here, file) {
+  const dataPath = join(here, "data.json");
+  if (!existsSync(dataPath) || !existsSync(file)) return "";
+  let table;
+  try {
+    table = JSON.parse(readFileSync(dataPath, "utf8"));
+  } catch {
+    return "";
+  }
+  const columns = (table.columns ?? []).map((c) => c.name);
+  const label = columns.indexOf(table.columns?.find((c) => c.type === "text")?.name ?? columns[0]);
+  return comparedLiteralLines(readFileSync(file, "utf8"), columns, table.rows ?? [], label, true).slice(0, 3).join(" ");
 }
 
 /**
@@ -2071,6 +2124,11 @@ export async function importBeat(here) {
       const line = /\(beat\.mjs line \d+: /.test(text) ? "" : throwingLine(file, error);
       const missed = lookupHint(here, file, text);
       throw new Error(`beat.mjs throws while loading: ${text}${line} — ${missed ? `${missed} ` : ""}${/data\.json/.test(text) ? "data.json is not a module to import from: read it as a file. " : ""}${readingHint(here)}`);
+    }
+    const top = String(error?.stack ?? "").split("\n").find((l) => /^\s*at /.test(l)) ?? "";
+    if (error instanceof Error && top.includes(file)) {
+      const missed = ownThrowHint(here, file);
+      if (missed) error.message = `${error.message} — ${missed}`;
     }
     throw error;
   }
