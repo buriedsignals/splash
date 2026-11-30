@@ -229,7 +229,11 @@ export function unknownColumnHint(dir: string): string {
   } catch {
     return "";
   }
-  const src = readFileSync(beat, "utf8");
+  // Comments are not code: the kit's own comment above col() names col("a"), col("b") (sealed5-cc-oceanie, 2026-11-30).
+  const src = readFileSync(beat, "utf8")
+    .replace(/\/\*[^]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/([;,{}()\]])\s*\/\/.*$/gm, "$1");
   const asked = [
     ...src.matchAll(/\bcol\w*\(\s*(["'`])([^"'`]+)\1\s*\)/g),
     // A name compared inside a columns lookup only: r.name === "South Korea" on mapped rows is a row, not a column.

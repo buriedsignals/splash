@@ -35,4 +35,12 @@ describe("unknownColumnHint", () => {
   it("should still catch a name comparison inside a columns.find", () => {
     expect(unknownColumnHint(beatDir('const c = data.columns.find((k) => k.name === "Value");\n'))).toContain('"Value"');
   });
+  // sealed5-cc-oceanie (Qwen3.5-9B, Osaurus, 2026-11-30): the kit's own comment above col() reads
+  // `[col("a"), col("b")].map(col) is harmless`, and every refusal of the beat carried "a", "b" as missing columns.
+  it("should not read a column lookup written in a comment", () => {
+    expect(unknownColumnHint(beatDir('// [col("a"), col("b")].map(col) is harmless\nconst v = r[col("Year")];\n'))).toBe("");
+  });
+  it("should still read a lookup after a URL in a string", () => {
+    expect(unknownColumnHint(beatDir('const u = "https://x.org"; const v = r[col("Value")];\n'))).toContain('"Value"');
+  });
 });
