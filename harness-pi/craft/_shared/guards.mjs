@@ -1993,7 +1993,9 @@ function lookupHint(here, file, text) {
   }
   const source = readFileSync(file, "utf8");
   const said = [];
-  const compared = [...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
+  const emptied = emptyListHint(source, failed[2], columns, rows);
+  if (emptied) said.push(emptied);
+  const compared =[...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
   const holding = (literal) => columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
   // A column that holds every value the beat compares is the one to name for each: "France" in entity and entity_fr,
   // "Italie" only in entity_fr, named one column each, sent sealed2-fr-france-italie's beat filtering on both.
@@ -2009,6 +2011,40 @@ function lookupHint(here, file, text) {
     if (!said.includes(line)) said.push(line);
   }
   return said.slice(0, 3).join(" ");
+}
+
+/**
+ * A field read on an item taken from a list the beat's own filters emptied: name the list, and any `.test(r[X])` pattern
+ * that matches no value of X's column but does match another column. sealed5-cc-indonesia-rise (Qwen3.5-9B, 2026-11-30)
+ * tested the country-code pattern on entity; told only data.json's shape, it failed three times on `lastId.t`.
+ */
+function emptyListHint(source, evaluating, columns, rows) {
+  const name = evaluating.split(".")[0];
+  if (!/^\w+$/.test(name)) return "";
+  const taken = source.match(new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*(\\w+)(\\.at\\(\\s*-?\\d+\\s*\\)|\\[\\s*\\d+\\s*\\]|\\.find\\(|\\.findLast\\()`));
+  const parts = [];
+  if (taken) parts.push(`${name} is undefined: ${taken[1]}${taken[2].startsWith(".find") ? taken[2].slice(0, -1) : taken[2]} on a list that holds no row — a filter that builds ${taken[1]} keeps nothing of data.json.`);
+  const aliases = new Map([...source.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*(?:col|\w+\.columns\.findIndex)\(\s*(?:["']([^"']+)["']|\(?\w+\)?\s*=>\s*\w+\.name\s*===\s*["']([^"']+)["'])/g)].map((m) => [m[1], m[2] ?? m[3]]));
+  const cells = (i) => rows.map((r) => String(r[i] ?? "")).filter((v) => v !== "");
+  for (const m of source.matchAll(/\/((?:\\.|[^/\n\\])+)\/([gimsuy]*)\.test\(\s*(?:String\()?\s*\w+\[\s*(?:(\w+)|col\(\s*["']([^"']+)["']\s*\))\s*\]/g)) {
+    const column = m[4] ?? aliases.get(m[3]);
+    const at = columns.indexOf(column);
+    if (at < 0) continue;
+    let pattern;
+    try {
+      pattern = new RegExp(m[1], m[2].replace("g", ""));
+    } catch {
+      continue;
+    }
+    const own = cells(at);
+    if (!own.length || own.some((v) => pattern.test(v))) continue;
+    const other = columns.findIndex((c, i) => i !== at && cells(i).some((v) => pattern.test(v)));
+    const line = other < 0
+      ? `/${m[1]}/ matches no value of column "${column}" (e.g. "${own[0]}"): every row fails that filter.`
+      : `/${m[1]}/ matches no value of column "${column}" (e.g. "${own[0]}") but matches column "${columns[other]}" (e.g. "${cells(other).find((v) => pattern.test(v))}"): a value that works: .test(r[col("${columns[other]}")]).`;
+    if (!parts.includes(line)) parts.push(line);
+  }
+  return parts.join(" ");
 }
 
 /** Whether a beat reads data.json, itself or through a module beside it (the kit's `readTable` in series.mjs). */
