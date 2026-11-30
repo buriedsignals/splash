@@ -1178,6 +1178,13 @@ export function assertDrawsClaimColumn(drawn, here) {
   const columnHolds = (i, v) => table.rows.some((r) => near(v, Number(String(r[i]).replace(/\s/g, "").replace(",", ".")) * best.scale));
   const drawsClaim = drawn.filter(Number.isFinite).length > foreign.length;
   if (foreign.length && drawsClaim && (table.columns ?? []).some((_, i) => i !== at && foreign.every((v) => columnHolds(i, v)))) foreign = [];
+  // An empty cell through Number() is 0: the beat drew the column, and its blanks with it (sealed5-us-nevada-spike,
+  // Qwen3.5-9B, 2026-11-30). Name them and the filter that drops them.
+  const empty = table.rows.filter((r) => r[at] === null || r[at] === undefined || String(r[at]).trim() === "").length;
+  if (foreign.length && empty && foreign.every((v) => v === 0) && !held.includes(0))
+    throw new Error(
+      `${empty} row${empty === 1 ? "" : "s"} of data.json hold${empty === 1 ? "s" : ""} no ${column} (an empty cell), and Number() of an empty cell is 0: they are drawn as 0. Drop them before drawing: .filter((r) => r[${at}] !== null && r[${at}] !== "")`,
+    );
   if (foreign.length)
     throw new Error(`the claim is about the column ${column}, but the plate draws values that column does not hold (${foreign.slice(0, 3).join(", ")}): draw ${column}'s values`);
 }

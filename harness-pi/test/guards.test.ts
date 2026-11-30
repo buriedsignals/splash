@@ -104,6 +104,25 @@ describe("assertDrawsClaimColumn beside a comparison series", () => {
   });
 });
 
+// sealed5-us-nevada-spike (Qwen3.5-9B, 2026-11-30): rows with an empty unemployment_rate went through Number(null) and
+// were drawn as 0; the refusal said "draw unemployment_rate's values", which the beat already did.
+describe("assertDrawsClaimColumn on empty cells", () => {
+  const story = () => {
+    const root = mkdtempSync(join(tmpdir(), "splash-empty-"));
+    const dir = join(root, "beats", "1");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(root, "STORYBOARD.md"), `---\nclaimColumn: "rate"\n---\n`);
+    writeFileSync(
+      join(dir, "data.json"),
+      JSON.stringify({ columns: [{ name: "month" }, { name: "rate" }], rows: [["2020-03", 7.2], ["2020-04", 30.5], ["2020-05", null]] }),
+    );
+    return dir;
+  };
+  it("should name empty cells drawn as 0 and the filter that drops them", () => {
+    expect(() => assertDrawsClaimColumn([7.2, 30.5, 0], story())).toThrow(/1 row of data\.json holds? no rate.*drawn as 0.*\.filter\(\(r\) => r\[.*\] !== null/);
+  });
+});
+
 describe("assertDrawsClaimColumn on a ratio", () => {
   const story = () => {
     const root = mkdtempSync(join(tmpdir(), "splash-ratio-"));
