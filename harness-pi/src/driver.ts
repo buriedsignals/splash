@@ -90,6 +90,17 @@ export function recordedAgain(storyDir: string, said: string): string | undefine
   return `${fields.map((f) => `${f} is already recorded: ${JSON.stringify(meta[f])}`).join("; ")} — do not ask it again`;
 }
 
+/**
+ * The closing offer still open, named, as a question for the journalist: "not both answered" let Qwen3.5-9B record the
+ * subject offer again and again and never ask the format one (sealed5-br-states-map, 2026-11-30).
+ */
+export function closingGapText(d: { answer: unknown; subjects: unknown }): string {
+  const open = [d.answer === "pending" && "the format offer (this beat in another publication format)", d.subjects === "pending" && "the subject offer (another subject in this data)"].filter(Boolean);
+  if (!open.length) return "The closing offers are not both answered yet.";
+  const recorded = [d.answer !== "pending" && "the format offer", d.subjects !== "pending" && "the subject offer"].filter(Boolean);
+  return `Still unanswered: ${open.join(" and ")}${recorded.length ? `; ${recorded.join(" and ")} is recorded already, do not record it again` : ""}. Ask the journalist about ${open.length > 1 ? "them" : "it"} in one short question and end your turn.`;
+}
+
 /** Both closing offers answered by the journalist, not merely offered ("pending"). */
 async function closingAnswered(exportDir: string): Promise<boolean> {
   if (!existsSync(join(exportDir, "HANDOVER.md"))) return false;
@@ -683,9 +694,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
       conversational: true,
       done: async () => await closingAnswered(exportDir),
       gaps: async () =>
-        existsSync(join(exportDir, "HANDOVER.md"))
-          ? "The closing offers are not both answered yet."
-          : "Nothing is materialised yet.",
+        existsSync(join(exportDir, "HANDOVER.md")) ? closingGapText(await deliveryClosed(exportDir)) : "Nothing is materialised yet.",
       log: transcript,
       limits: { minutes: 8 },
     });

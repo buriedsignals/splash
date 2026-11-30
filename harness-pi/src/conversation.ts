@@ -519,7 +519,12 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         continue;
       }
       if (claimsRecord(said) && recorded === 0) {
-        prompt = `[harness] Nothing was recorded in your last turn: no record tool succeeded. ${await o.gaps()} Record the journalist's last answer with the right tool now (their last message was: ${JSON.stringify(o.dialogue.lastJournalist)}), then continue.`;
+        // A gap that is a question for the journalist is not answered by recording their last message again
+        // (sealed5-br-states-map, Qwen3.5-9B, 2026-11-30: the subject offer recorded six times, the format offer never asked).
+        const gap = await o.gaps();
+        prompt = /end your turn/.test(gap)
+          ? `[harness] Nothing new was recorded in your last turn. ${gap}`
+          : `[harness] Nothing was recorded in your last turn: no record tool succeeded. ${gap} Record the journalist's last answer with the right tool now (their last message was: ${JSON.stringify(o.dialogue.lastJournalist)}), then continue.`;
         o.log.push(`HARNESS: ${prompt}`);
         recorded = 0;
         continue;
