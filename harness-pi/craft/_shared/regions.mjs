@@ -27,17 +27,25 @@ export const REGION_MEMBERS = Object.freeze({
 });
 
 // Each phrasing a sentence uses for a region, longest first so "European Union" is not read as Europe.
+// A region word in the story's language (case kept: "eu" is French for "had"): English, French, Spanish, Portuguese,
+// German. sealed5-cc-oceanie (Qwen3.5-9B, 2026-11-30) wrote "Océanie", which the English words never read, and the hex
+// grid drew the world.
+const L = (body) => new RegExp(`(?<![\\p{L}])(?:${body})(?![\\p{L}])`, "u");
 const SCOPE_WORDS = [
-  ["European Union", /\b(?:the\s+)?(?:European\s+Union|EU)\b/],
-  ["Latin America", /\bLatin[-\s]American?\b/],
-  ["South America", /\bSouth[-\s]American?\b/],
-  ["North America", /\bNorth[-\s]American?\b/],
-  ["Americas", /\b(?:the\s+)?Americas\b/],
-  ["Europe", /\bEurope(?:'s|’s)?\b|\bEuropean\b(?!\s+Union)/],
-  ["Africa", /\bAfrica(?:'s|’s)?\b|\bAfrican\b/],
-  ["Asia", /\bAsia(?:'s|’s)?\b|\bAsian\b/],
-  ["Oceania", /\bOceania(?:'s|’s)?\b/],
+  ["European Union", L("(?:the\\s+)?European\\s+Union|EU|UE|Union\\s+europ[ée]enne|Uni[óo]n\\s+Europea|Uni[ãa]o\\s+Europeia|Europ[äa]ische[nr]?\\s+Union")],
+  ["Latin America", L("Latin[-\\s]American?|Am[ée]rique\\s+latine|Am[ée]rica\\s+Latina|Lateinamerika|latino-?am[ée]ricain(?:e|s|es)?|latinoamerican[oa]s?")],
+  ["South America", L("South[-\\s]American?|Am[ée]rique\\s+du\\s+Sud|Am[ée]rica\\s+del\\s+Sur|Am[ée]rica\\s+do\\s+Sul|S[üu]damerika")],
+  ["North America", L("North[-\\s]American?|Am[ée]rique\\s+du\\s+Nord|Am[ée]rica\\s+del\\s+Norte|Nordamerika")],
+  ["Americas", L("(?:the\\s+)?Americas|(?:les\\s+)?Am[ée]riques|(?:las\\s+)?Am[ée]ricas")],
+  ["Europe", L("Europe(?:'s|’s)?|European|Europa|europ[ée]en(?:ne)?s?|europe[oa]s?|europ[äa]isch(?:e[nmrs]?)?")],
+  ["Africa", L("Africa(?:'s|’s)?|African|Afrique|africain(?:e|s|es)?|[ÁA]frica|africano?s?|Afrika|afrikanisch(?:e[nmrs]?)?")],
+  ["Asia", L("Asia(?:'s|’s)?|Asian|Asie|asiatiques?|[ÁA]sia|asi[áa]tic[oa]s?|Asien|asiatisch(?:e[nmrs]?)?")],
+  ["Oceania", L("Oceania(?:'s|’s)?|Oc[ée]anie|Ocean[íi]a|Oce[âa]nia|Ozeanien")],
 ];
+
+/** A sentence about the whole world ("the lowest in the world", "le plus bas du monde"): no region scopes it. */
+export const worldScoped = (sentence) =>
+  /\b(?:in|of|across)\s+the\s+world\b|\bworld(?:'s|’s|wide)\b|\bglobal(?:ly)?\b|\b(?:du|au|dans\s+le)\s+monde\b|\bmondial(?:e|es|ement)?\b|\b(?:del|en\s+el)\s+mundo\b|\bdo\s+mundo\b|\bmundial(?:es|mente)?\b|\bder\s+Welt\b|\bweltweit\b/i.test(String(sentence ?? ""));
 
 // Territories that are not states: dependencies of another state, and Western Sahara. A sentence about a region's
 // COUNTRIES ranks states only — "Gabon was the most urban country in Africa" is true, and Réunion (97.3%, a French
@@ -58,13 +66,13 @@ const AMBIGUOUS = { "North America": "M49's Northern America and the North Ameri
  */
 export function regionScopeIn(sentence) {
   const text = String(sentence ?? "");
-  if (/\b(?:in|of|across)\s+the\s+world\b|\bworld(?:'s|’s|wide)\b|\bglobal(?:ly)?\b/i.test(text)) return null;
+  if (worldScoped(text)) return null;
   const named = [];
   let rest = text;
   for (const [name, word] of SCOPE_WORDS) {
     if (!word.test(rest)) continue;
     named.push(name);
-    rest = rest.replace(new RegExp(word.source, "g"), " ");
+    rest = rest.replace(new RegExp(word.source, `${word.flags}g`), " ");
   }
   if (named.length === 0) return null;
   if (named.length > 1) return { name: named[0], several: named };

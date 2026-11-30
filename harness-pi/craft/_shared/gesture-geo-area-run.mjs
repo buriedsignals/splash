@@ -11,7 +11,7 @@ import { areaWeightedMean } from "./country-areas.mjs";
 export { areaWeightedMean };
 import { gridCodes } from "./gesture-geo-area-shapes.mjs";
 import { WORLD_ISO3, rowsOnMap } from "./world-codes.mjs";
-import { regionScopeIn } from "./regions.mjs";
+import { regionScopeIn, worldScoped } from "./regions.mjs";
 import { withRegions } from "./admin1.mjs";
 import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
@@ -116,8 +116,10 @@ export function wholeEuropeClaim(text) {
  * (sealed4-mo-europe-map, Qwen3.5-9B, 2026-11-29). Membership is the claim check's own (regions.mjs, UN M49); a union
  * inside a region keeps its context, and a row that is no country code (an aggregate) is left to the map's own rule.
  */
-export function rowsInRegion(rows, takeaway) {
-  const region = regionScopeIn(takeaway);
+export function rowsInRegion(rows, takeaway, beatWords = []) {
+  // A takeaway naming places and no region (sealed5-cc-oceanie: four countries, "Cuisson · Océanie" as eyebrow) takes
+  // the region the beat's own eyebrow or title names; a takeaway about the world is never narrowed.
+  const region = regionScopeIn(takeaway) ?? (worldScoped(takeaway) ? null : beatWords.map(regionScopeIn).find((r) => r?.members) ?? null);
   if (!region?.members || region.name === "European Union") return { kept: rows, outside: [], region: null };
   const outside = rows.filter((r) => WORLD_ISO3.has(String(r.key)) && !region.members.has(String(r.key)));
   if (!outside.length || !rows.some((r) => region.members.has(String(r.key)))) return { kept: rows, outside: [], region: null };
@@ -221,7 +223,7 @@ export async function readGeoBeat(here, variant) {
       rows = [...rows, ...filled.map(({ key, name, value }) => ({ key, name, value }))];
       console.log(`NOTE — rows left out ${filled.slice(0, 8).map((p) => p.name).join(", ")}${filled.length > 8 ? ` and ${filled.length - 8} more` : ""}, which data.json reports${filled[0].year === undefined ? "" : ` for ${filled[0].year}`} in ${owedRegion(takeaway).name}, the region the takeaway is about: drawn from data.json`);
     }
-    const scoped = rowsInRegion(rows, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
+    const scoped = rowsInRegion(rows, storyFront(here)("takeaway") ?? [beat.title].flat()[0], [beat.eyebrow, ...[beat.title].flat()].filter((w) => typeof w === "string"));
     if (scoped.region) {
       rows = scoped.kept;
       leftOut = scoped.outside;
