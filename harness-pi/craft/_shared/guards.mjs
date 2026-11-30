@@ -1993,7 +1993,7 @@ function lookupHint(here, file, text) {
   }
   const source = readFileSync(file, "utf8");
   const said = [];
-  const emptied = emptyListHint(source, failed[2], columns, rows);
+  const emptied = emptiedListHint(source, failed[2], columns, rows);
   if (emptied) said.push(emptied);
   const compared =[...source.matchAll(/\.(\w+)(?:\.to(?:Upper|Lower)Case\(\))?\s*===?\s*["']([^"'\n]{1,40})["']/g)];
   const holding = (literal) => columns.filter((_, i) => rows.some((r) => String(r[i] ?? "").toLowerCase() === literal.toLowerCase()));
@@ -2018,7 +2018,7 @@ function lookupHint(here, file, text) {
  * that matches no value of X's column but does match another column. sealed5-cc-indonesia-rise (Qwen3.5-9B, 2026-11-30)
  * tested the country-code pattern on entity; told only data.json's shape, it failed three times on `lastId.t`.
  */
-function emptyListHint(source, evaluating, columns, rows) {
+function emptiedListHint(source, evaluating, columns, rows) {
   const name = evaluating.split(".")[0];
   if (!/^\w+$/.test(name)) return "";
   const taken = source.match(new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*(\\w+)(\\.at\\(\\s*-?\\d+\\s*\\)|\\[\\s*\\d+\\s*\\]|\\.find\\(|\\.findLast\\()`));
