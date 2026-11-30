@@ -35,3 +35,18 @@ describe("fallbackFits", () => {
     expect(fallbackFits(beat(["a", "b", "c"]), kit(EUROPE_KIT))).toBe(true);
   });
 });
+
+// sealed5-us-states-map (Qwen3.5-9B, 2026-11-30): the beat's places are US states ("US-AL"), no country code, and the
+// world-keyed per-type choropleth took over for 15 minutes on rows it can never draw.
+describe("fallbackFits on subdivisions", () => {
+  const STATES = ["US-AL", "US-AK", "US-DC", "US-SD", "US-NY", "US-TX"];
+  it("should refuse a country-keyed map kit for a beat whose places are subdivisions", () => {
+    expect(fallbackFits(beat(STATES), kit("# Choropleth\n\niso must be the ISO 3166 alpha-3 code (iso3Of).\n"))).toBe(false);
+  });
+  it("should allow a map kit that draws subdivisions", () => {
+    expect(fallbackFits(beat(STATES), kit("# Choropleth\n\nalpha-3, or an ISO 3166-2 code for an admin1 map.\n"))).toBe(true);
+  });
+  it("should allow a kit that keys no place", () => {
+    expect(fallbackFits(beat(STATES), kit("# Bars\n"))).toBe(true);
+  });
+});

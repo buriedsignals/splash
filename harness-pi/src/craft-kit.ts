@@ -113,7 +113,7 @@ const EUROPE = new Set(REGION_MEMBERS.Europe);
  */
 export function fallbackFits(beatDir: string, kit: string | null): boolean {
   if (!kit || !existsSync(join(kit, "CONTRACT.md"))) return true;
-  if (!/\*\*Europe only\.\*\*/.test(readFileSync(join(kit, "CONTRACT.md"), "utf8"))) return true;
+  const contract = readFileSync(join(kit, "CONTRACT.md"), "utf8");
   if (!existsSync(join(beatDir, "data.json"))) return true;
   let rows: unknown[] = [];
   try {
@@ -121,7 +121,15 @@ export function fallbackFits(beatDir: string, kit: string | null): boolean {
   } catch {
     return true;
   }
-  const codes = new Set(rows.flatMap((r) => (Array.isArray(r) ? r : Object.values(r ?? {}))).map(String).filter((c) => COUNTRIES.has(c)));
+  const cells = rows.flatMap((r) => (Array.isArray(r) ? r : Object.values(r ?? {}))).map(String);
+  // A map keyed on country codes cannot draw subdivisions ("US-AL"): sealed5-us-states-map (Qwen3.5-9B, 2026-11-30)
+  // spent 15 minutes on the world-keyed per-type choropleth with rows it could never place.
+  const keysCountries = /alpha-3|iso3Of/.test(contract) && !/3166-2|admin1/i.test(contract);
+  const subdivisions = new Set(cells.filter((c) => /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(c)));
+  const countryCells = new Set(cells.filter((c) => COUNTRIES.has(c)));
+  if (keysCountries && subdivisions.size > countryCells.size) return false;
+  if (!/\*\*Europe only\.\*\*/.test(contract)) return true;
+  const codes = countryCells;
   if (codes.size === 0) return true;
   return [...codes].filter((c) => !EUROPE.has(c)).length / codes.size <= 0.5;
 }

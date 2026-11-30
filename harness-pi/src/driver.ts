@@ -553,7 +553,7 @@ writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
     // A per-type kit that cannot hold the beat's places (a Europe-only camera under a world map) is no fallback.
     const perType = choice.fallbackAllowed ? perTypeKit(String(slot.chosen), String(slot.format ?? "static")) : null;
     if (final.exitCode !== 0 && choice.fallbackAllowed && !fallbackFits(beatDir, perType))
-      say(`CRAFT no fallback: ${perType?.split("/craft/")[1] ?? perType} draws Europe only, and this beat's places are mostly outside it`);
+      say(`CRAFT no fallback: ${perType?.split("/craft/")[1] ?? perType} cannot place this beat's places (Europe only, or countries only under subdivisions)`);
     if (final.exitCode !== 0 && choice.fallbackAllowed && fallbackFits(beatDir, perType)) {
       const reason = (final.stdout.match(/REFUSED.*/)?.[0] ?? final.stderr).slice(-400);
       const to = recordFallback(beatDir, String(slot.chosen), String(slot.format ?? "static"), { from: adapter, refusal: reason });
