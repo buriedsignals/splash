@@ -237,6 +237,18 @@ function placeCounts(sentence) {
     .filter((c) => c > 1 && !(c >= 1700 && c <= 2100));
 }
 
+/** The kit's class reading in each story language: [the long form, the short form]. */
+const CLASS_READING = {
+  en: ["Reading: the colour is a class, not a number; its limits are printed in the legend.", "Reading: the colour is a class."],
+  fr: ["Lecture : la couleur est une classe, pas un nombre ; ses bornes sont imprimées dans la légende.", "Lecture : la couleur est une classe."],
+  es: ["Lectura: el color es una clase, no un número; sus límites figuran en la leyenda.", "Lectura: el color es una clase."],
+  pt: ["Leitura: a cor é uma classe, não um número; os limites estão na legenda.", "Leitura: a cor é uma classe."],
+  de: ["Lesehilfe: Die Farbe ist eine Klasse, keine Zahl; ihre Grenzen stehen in der Legende.", "Lesehilfe: Die Farbe ist eine Klasse."],
+  it: ["Lettura: il colore è una classe, non un numero; i limiti sono nella legenda.", "Lettura: il colore è una classe."],
+  nl: ["Lezing: de kleur is een klasse, geen getal; de grenzen staan in de legenda.", "Lezing: de kleur is een klasse."],
+};
+const CLASS_WORDS = /couleur est une classe|colou?r is a class|color es una clase|cor é uma classe|Farbe ist eine Klasse|colore è una classe|kleur is een klasse/i;
+
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
   if (!beat || typeof beat !== "object")
@@ -634,6 +646,16 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     const words = String(text).replace(/\p{Lu}\p{L}*\s+(?:\p{Ll}{1,3}\s+)+(?=\p{Lu})/gu, "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
     return words.some((w) => NOT_ENGLISH.has(w));
   };
+  // The kit's class reading is the worked example's French sentence; a student copies it and translates the label only
+  // (sealed5-cc-latam-map rerun, Gemma 12B, 2026-11-30: refused 3x). It is the kit's words, so the code writes them.
+  if (Array.isArray(beat.reading) || typeof beat.reading === "string") {
+    const forms = [beat.reading].flat();
+    const local = CLASS_READING[language];
+    if (local && forms.some((f) => typeof f === "string" && CLASS_WORDS.test(f) && isForeign(f))) {
+      beat.reading = forms.map((f, i) => (typeof f === "string" && CLASS_WORDS.test(f) && isForeign(f) ? local[i === 0 && forms.length > 1 ? 0 : 1] : f));
+      console.log(`NOTE — reading: the kit's class reading is written in the storyboard's language (${language}): ${JSON.stringify(beat.reading)}`);
+    }
+  }
   // The title's and standfirst's first forms are held above in the journalist's own words; the credit is the storyboard's.
   const held = new Set([title, standfirst, source, "rows", "check", "format", "alt"]);
   const strays = [];

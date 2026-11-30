@@ -948,6 +948,23 @@ describe("applyStoryboard on the title's shorter forms", () => {
     expect(() => applyStoryboard(b, storyIn("fr"))).not.toThrow(/storyboard's language/);
   });
 
+  // sealed5-cc-latam-map rerun (Gemma 12B, 2026-11-30): the kit's French reading lines, copied from beat.example.mjs
+  // ("Reading: la couleur est une classe."), refused 3x; the student translated the label and never the sentence.
+  it("should write the kit's class reading in the story's language", () => {
+    const b = {
+      title: [TAKEAWAY],
+      reading: [
+        "Reading: la couleur est une classe, pas un nombre ; ses bornes sont imprimées dans la légende.",
+        "Lecture : la couleur est une classe.",
+      ],
+    };
+    applyStoryboard(b, storyIn("en"));
+    expect(b.reading).toEqual([
+      "Reading: the colour is a class, not a number; its limits are printed in the legend.",
+      "Reading: the colour is a class.",
+    ]);
+  });
+
   it("should not refuse the storyboard's credit behind a label, as the student wrote it", () => {
     const credit = "Ember, Energy Institute — Statistical Review of World Energy (2025), via Our World in Data";
     const story = mkdtempSync(join(tmpdir(), "splash-language-"));
