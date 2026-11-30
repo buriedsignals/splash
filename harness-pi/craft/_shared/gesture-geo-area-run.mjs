@@ -219,7 +219,7 @@ export async function readGeoBeat(here, variant) {
     const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : null;
     rows = onePlaceRow(rows, table, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
     if (beat.limits !== undefined) {
-      const said = limitsCounted([beat.limits].flat(), beat.rows.length, held, rows);
+      const said = limitsCounted([beat.limits].flat(), beat.rows.length, [held, beat.rows.length], rows);
       if (said.some((t, i) => t !== [beat.limits].flat()[i])) {
         console.log(`NOTE: limits counted the rows the beat holds (${beat.rows.length}, ${held} with a value) where the map draws ${rows.length} places; printed the map's count`);
         beat.limits = Array.isArray(beat.limits) ? said : said[0];
@@ -252,7 +252,7 @@ export async function readGeoBeat(here, variant) {
   const what = variant === "dot-density" ? "groups" : "places";
   assertHeadlineNumbersDrawn(titles[0], readings, what, undefined, { percent });
   // The alt is read aloud in the title's place: it may not state a figure the title could not (TUNE.md H3).
-  beat.alt = assertAltsDrawn(beat.alt, readings, what, values, percent, undefined, held);
+  beat.alt = assertAltsDrawn(beat.alt, readings, what, values, percent, undefined, variant === "dot-density" ? held : [held, beat.rows.length]);
   assertTextsBase([["alt", beat.alt], ["title", titles], ["limits", beat.limits], ["reading", beat.reading]], beat.unit, percent);
 
   const front = storyFront(here);
@@ -274,7 +274,7 @@ export async function readGeoBeat(here, variant) {
 export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined, held = undefined) {
   const recounted = recountAlt(alt, held, values.length);
   if (recounted !== alt && JSON.stringify(recounted) !== JSON.stringify(alt))
-    console.log(`alt: ${held} counted every ${what.replace(/s$/, "")} the beat holds; the map draws ${values.length}, so the alt says ${values.length}`);
+    console.log(`alt: ${[held].flat().join(" or ")} counted every ${what.replace(/s$/, "")} the beat holds; the map draws ${values.length}, so the alt says ${values.length}`);
   for (const a of [recounted].flat().filter((x) => typeof x === "string"))
     assertHeadlineNumbersDrawn(a, readings, what, dataPath, { percent, field: "alt", counts: true, drawnCount: values.length });
   return recounted;
@@ -295,8 +295,10 @@ export function figureWithUnit(figure, unit) {
  * (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: "across 166 European countries" over a plate of 50).
  */
 export function recountAlt(alt, held, drawn) {
-  if (!Number.isInteger(held) || held <= drawn) return alt;
-  const at = new RegExp(`(?<![\\d.,])${held}(?![\\d]|[.,]\\d)`, "g");
+  // Every row the beat held counts too, valued or not (sealed5-cc-latam-map, Qwen3.5-9B: 194 rows, fewer with a value).
+  const counts = [held].flat().filter((n) => Number.isInteger(n) && n > drawn);
+  if (!counts.length) return alt;
+  const at = new RegExp(`(?<![\\d.,])(?:${[...new Set(counts)].join("|")})(?![\\d]|[.,]\\d)`, "g");
   return Array.isArray(alt) ? alt.map((a) => (typeof a === "string" ? a.replace(at, String(drawn)) : a)) : typeof alt === "string" ? alt.replace(at, String(drawn)) : alt;
 }
 

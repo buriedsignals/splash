@@ -17,6 +17,16 @@ describe("an alt that counts the places before the map left some out", () => {
   });
 });
 
+// sealed5-cc-latam-map (Qwen3.5-9B, Osaurus, 2026-11-30): the alt said "${rows.length} Latin American and Caribbean
+// countries", every row the beat held (194, some without a value) over a map of 33; refused until the cap, then the kit fell back.
+describe("an alt that counts every row the beat held, valued or not", () => {
+  it("should count the places the map draws", () => {
+    expect(recountAlt("Tile cartogram: 194 Latin American and Caribbean countries, one tile each.", [190, 194], 33)).toBe(
+      "Tile cartogram: 33 Latin American and Caribbean countries, one tile each.",
+    );
+  });
+});
+
 describe("the alt the render checks", () => {
   const values = Array.from({ length: 50 }, (_, k) => 14.7 + k * 0.6);
   it("should pass, recounted, an alt that counted the places the map left out", () => {
