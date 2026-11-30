@@ -109,6 +109,17 @@ function mainRings(ft) {
 const overlapsWindow = (ft) =>
   outerRings(ft.geometry).some((r) => r.some(([lon, lat]) => lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north));
 
+/** Min and max of a list too long to spread into Math.min(...) (an outline per row is ~10⁵ vertices). */
+function extent(values) {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const v of values) {
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  return [lo, hi];
+}
+
 /** The frame around lon/lat points: a regional equal-area window, or the world when they span most of it. */
 function frameAround(points, floor = 3) {
   if (!points.length) return EUROPE_FRAME;
@@ -118,7 +129,8 @@ function frameAround(points, floor = 3) {
   const ref = Math.atan2(sx, cx) / RAD;
   const lons = points.map(([lon]) => ref + ((((lon - ref) % 360) + 540) % 360) - 180);
   const lats = points.map(([, lat]) => lat);
-  const [w, e, s, n] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  const [w, e] = extent(lons);
+  const [s, n] = extent(lats);
   if (e - w > 160 || n - s > 110) return WORLD_FRAME;
   const padLon = Math.max((e - w) * 0.12, floor);
   const padLat = Math.max((n - s) * 0.12, floor);
@@ -173,7 +185,8 @@ function fit(points, box, pad = 0) {
 /** A study's features in the map file, with the rows the file holds no shape for. */
 function featuresOf(rows, shapes) {
   const byIso = new Map((shapes?.features ?? []).filter((ft) => ft.properties?.iso && ft.properties.iso !== "-99").map((ft) => [ft.properties.iso, ft]));
-  return { found: rows.map((r) => byIso.get(r.key)).filter(Boolean), byIso };
+  // One outline per place, however many rows (one per year) name it: sealed5-cc-oceanie's 4850 rows were 194 places.
+  return { found: [...new Set(rows.map((r) => byIso.get(r.key)).filter(Boolean))], byIso };
 }
 
 /** Where a place sits in a frame: the seat of its largest visible ring, projected. */
@@ -282,7 +295,7 @@ function edgeDistance(x, y, ring) {
 export function seatOf(ring) {
   const xs = ring.map((p) => p[0]);
   const ys = ring.map((p) => p[1]);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [[x0, x1], [y0, y1]] = [extent(xs), extent(ys)];
   const size = Math.min(x1 - x0, y1 - y0);
   if (!(size > 0)) return [(x0 + x1) / 2, (y0 + y1) / 2];
   const precision = size / 200;
