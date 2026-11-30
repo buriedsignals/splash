@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { FAMILIES, familyByNumber, familyFor, readNeeds, resolveNeed } from "../src/chart-choice.ts";
+import { FAMILIES, familyByNumber, familyFor, needNamedBy, readNeeds, resolveNeed } from "../src/chart-choice.ts";
 
 // eval/choice/family-*.json: word lists tuned on 114 answers read 8 of 42 held-out answers right and 4 wrong;
 // the students, given the seven families numbered, read 39 (Qwen) and 37 (12B). Code reads only a family's name.
@@ -60,5 +60,20 @@ describe("resolveNeed", () => {
   // r8 road deaths on the 12B (2026-11-20) pasted the whole menu as need: that is no decision.
   it("should name no need when the pick lists several of them", () => {
     expect(resolveNeed("change over time", "show a measured trend over time; compare before and after; show rank changing over time")).toBeUndefined();
+  });
+});
+
+describe("needNamedBy", () => {
+  it("should read the need whose title the words share two stems with", () => {
+    expect(needNamedBy("show before and after")?.need.title).toBe("compare before and after");
+  });
+  it("should give the family that holds the need, numbered within it", () => {
+    expect(needNamedBy("compare before and after")).toMatchObject({ family: "change over time", n: 2 });
+  });
+  it("should leave a family's name to familyFor", () => {
+    expect(needNamedBy("Change over time.")).toBeUndefined();
+  });
+  it("should leave a free answer to the student", () => {
+    expect(needNamedBy("How it evolved since 2010.")).toBeUndefined();
   });
 });

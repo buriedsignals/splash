@@ -1287,6 +1287,21 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" })).rejects.toThrow(/record_slot 1 chosen Pictogram \(isotype\)/);
   });
 
+  // sealed5-us-nevada-spike (Qwen3.5-9B, 2026-11-30): the recorded intent was a need's own words ("show before and
+  // after"); the student guessed family 4, then 3, then 5, each with need 1, and got connected scatter, histogram, pie —
+  // never the slope it named — until the storyboard's 20 minutes ran out. Code reads the need the intent names.
+  it("should read the need the recorded intent names over the student's guessed family", async () => {
+    const tools = await withIntent("show before and after");
+    await call(tools.showCandidates, { slot: "1", family: "4", need: "1" });
+    expect(meta().slots[0].candidates[0]).toBe("Slope (slopegraph)");
+  });
+
+  it("should read a need's exact title as the intent over the student's guessed family", async () => {
+    const tools = await withIntent("show a measured trend over time");
+    await call(tools.showCandidates, { slot: "1", family: "3", need: "1" });
+    expect(meta().slots[0].candidates[0]).toBe("Line");
+  });
+
   it("should answer a family with that family's numbered needs", async () => {
     const tools = await withIntent("How it evolved since 2010.");
     const out = await call(tools.showCandidates, { slot: "1", family: "2" });

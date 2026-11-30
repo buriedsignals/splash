@@ -37,6 +37,7 @@ import {
   FAMILY_QUESTION,
   familyByNumber,
   familyFor,
+  needNamedBy,
   needMenu,
   needsFor,
   readNeeds,
@@ -1498,8 +1499,16 @@ export function storyboardTools(
         throw new Error(
           `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", end your turn, then record_slot ${slot} intent with their answer and call show_candidates again`,
         );
+      // An intent in a need's own words names its family and need: the student's guesses at either are not asked for
+      // (sealed5-us-nevada-spike, Qwen3.5-9B, 2026-11-30: families 4, 3, 5 guessed, the 20 minutes spent).
+      const byNeed =
+        current.intent && medium !== "map" && !familyFor(String(current.intent), medium) &&
+        !candidates.some((c) => journalistNamed(c.type, medium))
+          ? needNamedBy(String(current.intent))
+          : undefined;
+      if (byNeed) need = String(byNeed.n);
       const named0 = current.intent
-        ? familyFor(String(current.intent), medium)
+        ? (familyFor(String(current.intent), medium) ?? byNeed?.family)
         : undefined;
       const hasNeed = need !== undefined && String(need).trim() !== "";
       if (
@@ -1550,7 +1559,7 @@ export function storyboardTools(
               ? `the recorded intent ${JSON.stringify(current.intent)} names none of the families; ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`
               : `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`,
           );
-        const picked = resolveNeed(family, need);
+        const picked = resolveNeed(family, String(need));
         if (!picked)
           throw new Error(
             `need must be one of: ${needMenu(family)} — give ONE number, the need this story's reader must see`,

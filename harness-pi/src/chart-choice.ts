@@ -121,6 +121,30 @@ export function resolveNeed(
   return best > 0 ? scored.find((x) => x.hits === best)?.need : undefined;
 }
 
+/**
+ * The one need whose title holds every word of the journalist's answer ("show before and after" in "compare before
+ * and after"), with the family that holds it and its number there; undefined when the answer is a family's own name,
+ * says anything the title does not, or fits two needs. A free answer stays the student's narrow decision.
+ */
+export function needNamedBy(
+  words: string,
+  needs = readNeeds(),
+): { family: string; n: number; need: Need } | undefined {
+  if (familyFor(words)) return undefined;
+  const said = stemsOf(words);
+  if (said.size < 2) return undefined;
+  const hits = needs.flatMap((need, i) => {
+    const title = stemsOf(need.title);
+    if (![...said].every((w) => title.has(w))) return [];
+    const family = Object.keys(FAMILIES).find((f) => FAMILIES[f].includes(i + 1));
+    return family ? [{ family, n: FAMILIES[family].indexOf(i + 1) + 1, need }] : [];
+  });
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+const stemsOf = (s: string) =>
+  new Set(plain(s).split(/[^a-z]+/).filter((w) => w.length > 3 && !STOP.has(w)).map((w) => w.slice(0, 5)));
+
 const STOP = new Set(["show", "what", "that", "this", "with", "from", "they", "their", "reader", "must", "values", "value",
   // Quantifiers say how many, not which need: "several countries" is no "several series" (sealed2-wp-half-seats).
   "several", "exactly", "many", "some"]);
