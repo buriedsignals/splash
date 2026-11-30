@@ -60,7 +60,7 @@ The evidence is in the Appendix.
 
 **Process**
 - R9. Every refusal names the field at fault and either a value that works or the next step. A raw JavaScript error never reaches the student untranslated.
-- R10. Two identical refusals on the same storyboard slot make the harness put the question to the journalist itself.
+- R10. Two refusals of the same class on the same storyboard slot make the harness put the question to the journalist itself.
 
 **Geography**
 - R11. Every map is framed by the countries or subdivisions it draws, for any region in the world.
@@ -120,10 +120,10 @@ These are measured on sealed6, run once on both students at the same HEAD:
 - KTD3. **Bound annotations live in the gesture schema.** A gesture's reader-facing text can carry `{value}` / `{row}` placeholders. The kit fills them from the marked row (`craft/_shared/gesture-core.mjs`). `namedReading` already fixes a figure beside a row name to that row's value. U6 turns the rest of that path into a refusal that names the placeholder to use.
 - KTD4. **The gap guard compares against `data.json`, not against the drawn points.** The student's `Number(r[col])` turns null into 0 before `readPoints` (`craft/_shared/gesture-family-time.mjs`) sees it. Nevada's missing month is an absent row, not a null cell. The worked examples that teach `Number(r[...])` are swept to null-safe reads in the same unit, or the model keeps copying the defect.
 - KTD5. **Refusals are enforced by one translator plus a contract test, not by a sweep.** `errorText` in `craft/_shared/guards.mjs` already translates errors at about 190 call sites. It gains mappings for the raw errors the logs show (stack overflow, `reduce` of an empty array, property of undefined), each naming the line and the next step. A contract test enumerates every `GestureRefusal` and `REFUSED` string under `craft/_shared/` and `src/`. Each must carry a `fixHint` or a value that works. The class mix is measured on real logs by U5.
-- KTD6. **The storyboard rule is per slot.** `src/conversation.ts` keys its loop detection on identical call plus output, so a slot loop with varying text evades it. A per-slot counter in `src/tools/storyboard.ts` tracks refusals by class. On the second same-class refusal for a slot, it calls the existing `harnessAsk` path. The per-trigger patches (50affc536, fbe842740, a34ed0f72) become regression tests of this one rule.
+- KTD6. **The storyboard rule is per slot.** `src/conversation.ts` keys its loop detection on identical call plus output, so a slot loop with varying text evades it. A per-slot counter in `src/tools/storyboard.ts` tracks refusals by class. On the second same-class refusal for a slot, the tool returns a refusal carrying a stable `ask the journalist "<question>"` and a slot-rule marker; `src/conversation.ts` routes a marked question to `harnessAsk` the first time it sees it (`harnessAsk` is a closure inside the loop, not callable from the tool). The per-trigger patches (50affc536, fbe842740, a34ed0f72) become regression tests of this one rule.
 - KTD7. **One camera.** `craft/_shared/geo-frame.mjs` becomes the only place that turns codes into a camera. It learns subdivision codes through `craft/_shared/admin1.mjs`. The data-derived pattern of `frameFor` in `craft/_shared/gesture-geo-area-shapes.mjs` is the model: a Europe frame only when every drawn feature is in Europe, otherwise a regional frame. The Europe window survives as one exported constant in `geo-frame.mjs`. A lint test fails on any lat/lon window constant anywhere else under `craft/`.
 - KTD8. **Locale is one helper, reachable from the examples.** `craft/_shared/locale.mjs` exposes number, date, country-name and month-name formatters keyed by `storyLanguage` (`craft/_shared/web.mjs`), built on `Intl.NumberFormat`, `Intl.DateTimeFormat` and `Intl.DisplayNames`. The 329 `fr-FR` literals sit mostly in worked examples that the student copies, so the examples import the helper too.
-- KTD9. **Changes to `shared/` are gated, and each gated unit ships a harness-side fallback.** U8's fallback keeps the kit-side font measurement from b930bd47d and adds a harness-side SVG overlap pass in the score. U23's fallback composes harness-side. `src/driver.ts` builds a story-specific candidate list (subject convention first, then house) and passes it as `filed` to `composeRunDirection`, which already accepts filed directions. No `shared/` edit is needed.
+- KTD9. **Changes to `shared/` are gated, and each gated unit ships a harness-side fallback.** U8's fallback keeps the kit-side font measurement from b930bd47d, and U2's overlap pass in the score catches what slips through. U23's fallback composes harness-side. `src/driver.ts` builds a story-specific candidate list (subject convention first, then house) and passes it as `filed` to `composeRunDirection`, which already accepts filed directions. No `shared/` edit is needed.
 - KTD10. **The accent follows the grounded subject.** `implicitAccent` in `craft/_shared/gesture-core.mjs`, and the time-family accent line in `gesture-family-time.mjs`, take the subject from `SUBJECTS.md` / the grounded claim before any gesture order. There is one central function. Its ~10 call sites pass the subject through and need no logic change.
 - KTD11. **Sealed6 is authored blind to the defect list.** Rémy picks or approves the eight story topics against R19. The data comes from public primary sources. Nobody runs the set before the P5 measurement, so it stays sealed.
 
@@ -208,7 +208,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Dependencies:** none.
 - **Files:** `src/figure-attribution.ts`, `src/beat-strings.mjs`, `eval/score.ts`, `test/figure-attribution.test.ts`, `test/render-truth.test.ts` (new).
 - **Approach:**
-  1. Extend `misattributedFigure` beyond the 40-character window. A figure in a string that names one row is checked against that row. A figure in a string that names no row is checked for presence among the beat's drawn or derivable values (value, difference, share, rank).
+  1. Extend `misattributedFigure` beyond the 40-character window. Bind each figure to (place, time): the place the string names, and the time of the gesture mark or point the string is attached to, else a year named in the same string. Check it against that one reading. Use the place's full set of values only when no time can be derived. A figure in a string that names no row is checked for presence among the beat's drawn values; a derived figure (difference, share, rank) is accepted only when the string names the rows or the operation it derives from. Matching against every pairwise difference would let invented figures pass (about 1,225 differences on a 50-row beat).
   2. Add an `inventedFigure` result for figures that match nothing at the stated scale. Honour the same scale rules as `figuresIn` in `craft/_shared/gesture-core.mjs`.
   3. Export a `renderTruth(beatDir)` function that returns the list of defects with string, figure, expected value and row. `eval/score.ts` consumes it per beat (KTD1, KTD2).
 - **Execution note:** write the three audit repros as failing tests first, with fixture `data.json` and `beat.mjs`/`gestures.json` built in `mkdtemp`. Use no sealed files.
@@ -218,7 +218,9 @@ The phases run in order, because each one makes the next measurable. Within a ph
   - A callout "California 4.7", where 4.7 is Nevada's value, is flagged on California.
   - A subtitle giving Haiti 3% beside a tile that holds 6% is flagged.
   - A true subtitle "Haiti 6%, the region's lowest" passes.
-  - A figure that is a derived difference ("+2.1 points" between two rows) passes.
+  - A figure that is a derived difference ("+2.1 points" between two named rows) passes.
+  - Time series: Indonesia holds 6 in 2000 and 90 in 2024; a callout attached to the 2024 point saying "Indonesia: 6%" is flagged with expected 90.
+  - On a 50-row fixture, an invented figure that happens to equal some unnamed pairwise difference is still flagged as invented.
   - A figure in a string that names no row, and matches no value at any scale, is flagged as invented.
   - A year ("2025") and an ordinal ("3rd") are not treated as data figures.
 - **Verification:** the new tests pass. Reverting the extension turns the three repro tests red. Run on the kept sealed5 runs, the checker flags Indonesia 12B, Nevada 12B and LatAm Qwen, and nothing on the runs the visual audit found clean.
@@ -232,6 +234,8 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Approach:**
   1. Static and video: read the beat's newest SVG still. Measure text boxes with the font family each `<text>` declares, using the same resvg font files the render used (the measurement `shared/chart-beat/render-still.mjs` gets wrong, per the memory note on b930bd47d). Flag overlaps above 50% of the smaller box (the same threshold as `assertNoOverlappingText`) and any box outside the frame.
   2. Web: load the delivered HTML in the pinned Chrome at two widths (desktop first, per Rémy's rule) and read the boxes from the DOM.
+  2b. Scrolly: load the delivered HTML in the pinned Chrome and read the text boxes at each card state.
+  2c. A beat with no render at all is recorded as a `no render` defect, never a pass.
   3. Empty frame: for map beats, the share of frame pixels that are neither land nor mark, measured on the still. Flag above a threshold set from the sealed5 renders the audit judged good.
 - **Patterns to follow:** `svgFacts` in `src/tools/review.ts`; the browser launch used by `web.mjs` verifiers.
 - **Test scenarios:**
@@ -241,7 +245,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
   - A clean fixture SVG produces no defect.
   - A map still where 70% of the frame is empty sea is flagged, and a fitted regional map is not.
   - Rotated or transformed text runs are measured in their transformed box, not skipped.
-- **Verification:** the tests pass. Removing the font-family lookup turns the font-family test red. On the kept sealed5 runs, the checks flag br-states (collision and zoom-out) and the web maps the audit found mostly empty.
+- **Verification:** the tests pass. Removing the font-family lookup turns the font-family test red. On the kept sealed5 runs, the checks flag br-states (collision and zoom-out, read from its scrolly cards), the web maps the audit found mostly empty (US states, LatAm), and Oceania drawn on the whole world. The kept br-states 12B run with no render is flagged `no render`. Kept sealed5 map runs hold web or scrolly HTML and PNGs, not SVG, except Asia; the verification relies on the DOM paths for them.
 
 ### U3. Semantic visual checks
 
@@ -250,9 +254,9 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Dependencies:** U2.
 - **Files:** `eval/visual-checks.ts`, `test/visual-checks.test.ts`.
 - **Approach:**
-  1. Accent: read the accent colour from the run direction and the subject from `SUBJECTS.md`. Find which marks carry the accent in the still (by fill or stroke attribute) and which row each mark belongs to (from the kit's `data-row` attributes where present, else the nearest label). Flag when the subject is not among them.
+  1. Accent: read the accent colour from the run direction and the subject from `SUBJECTS.md`. Find which marks carry the accent in the SVG still, or in the web and scrolly DOM (by fill or stroke attribute) and which row each mark belongs to (from the kit's `data-row` attributes where present, else the nearest label). Flag when the subject is not among them.
   2. Gap: for time beats, list the (series, time) pairs absent or null in `data.json`. Flag a drawn point or line vertex at any of them.
-  3. Unmarked subject: for map beats, flag a named subject whose drawn area is below the U16 threshold and that has no marker element.
+  3. Unmarked subject: for map beats, flag a named subject whose drawn area is below the U16 threshold and that has no marker element, reading the SVG still or the web and scrolly DOM, whichever the beat delivered.
 - **Execution note:** confirm which kits emit `data-row` before relying on it. Where they do not, add the attribute in the kit as part of this unit rather than guessing from geometry.
 - **Test scenarios:**
   - An Indonesia-like fixture with the accent fill on the World line is flagged as accent-off-subject.
@@ -260,7 +264,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
   - A Nevada-like fixture with October 2025 absent from `data.json` and a vertex drawn at that month is flagged.
   - A fixture with a null cell drawn as a break in the line passes.
   - A US-states fixture where DC is a subject with no marker is flagged, and one with a marker passes.
-- **Verification:** the tests pass. Each check turns red when its comparison is inverted. On kept sealed5, the checks flag Indonesia (both), Nevada (both), and US states, Asia and Oceania.
+- **Verification:** the tests pass. Each check turns red when its comparison is inverted. On kept sealed5, the checks flag Indonesia (both), Nevada (both), US states and Asia.
 
 ### U4. New `faithful` and re-score of sealed4/5
 
@@ -271,14 +275,14 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Approach:**
   1. `fidelity()` iterates over every beat. `scoreRun` sets `faithfulHeadline` (the old value), `faithful` (R1) and `defects` (the U1–U3 lists).
   2. `evaluate()` runs the checks before `rmSync`.
-  3. `eval/rescore.ts` re-scores from `kept-runs/` without rerunning a model.
+  3. `eval/rescore.ts` re-scores from `kept-runs/` without rerunning a model. Every check takes a resolver that maps a beat id to its renders directory, its beat directory and the story files. A live run uses the `stories/<slug>/beats/<beat>/renders` resolver; a kept run uses the flattened `renders/<beat>/` and `beats/<beat>/` layout `evaluate()` writes. A check that needs a file kept runs do not carry (NEWSROOM.md, `source/`) reports `not rescorable` instead of passing.
   4. Write a RESULTS.md section that sets the old and new numbers side by side.
 - **Patterns to follow:** the `score()` literal builder in `test/score.test.ts`, which gains the new fields.
 - **Test scenarios:**
   - A run whose second beat draws a misattributed figure is not faithful, while `faithfulHeadline` stays true.
   - A run with one visual blocker is not faithful.
   - A run with no defects is faithful on both fields.
-  - Re-scoring a kept-run directory gives the same result as scoring the live root it came from.
+  - Re-scoring a kept-run directory gives the same result as scoring the live root it came from, through the two resolvers on the same fixture laid out both ways.
 - **Verification:** tests pass. Sealed4 and sealed5 are re-scored and RESULTS.md shows both columns. The new numbers are expected to be lower.
 
 ### U5. Per-run metrics
@@ -296,7 +300,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
   - "REFUSED: title figure not drawn" is class B.
   - "RangeError: Maximum call stack size exceeded" is class C.
   - A log with a storyboard cap stop records `capHits.storyboard = 1`.
-- **Verification:** tests pass. Re-scored sealed5 shows a class mix close to the audit's measured 47% A and 13% C. A large gap means the classifier needs another look.
+- **Verification:** tests pass. Label 50 sampled sealed5 refusals by hand and compare with the classifier; agreement below 90% means the classifier is fixed before U10 relies on it. Re-scored sealed5 shows a class mix close to the audit's measured 47% A and 13% C.
 
 ### P1 — Close the recurring classes
 
@@ -347,7 +351,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
   1. One layout pass runs after all text is placed. In order, it nudges a label within its anchor's tolerance, moves it to a leader line, and drops it with a note in the render log.
   2. It measures in the declared family. It reuses the existing helpers in `craft/_shared/geo-label-clear.mjs` and `gesture-time-notes.mjs` rather than duplicating them.
   3. **If authorised:** `assertWithinFrame` / `assertNoOverlappingText` in `shared/chart-beat/render-still.mjs` measure with the declared font family.
-  4. **Fallback (KTD9):** keep the kit-side max-width wrap from b930bd47d. U2's check in the score catches what slips through.
+  4. **Fallback (KTD9):** keep the kit-side font measurement and max-width wrap from b930bd47d. U2's overlap pass in the score catches what slips through.
 - **Test scenarios:**
   - Two map labels whose boxes overlap 60% are separated by a nudge within tolerance.
   - A label with no free space within tolerance moves to a leader line.
@@ -394,7 +398,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Files:** `src/tools/storyboard.ts`, `src/conversation.ts`, `test/storyboard-slot-loop.test.ts` (new), `test/storyboard-tools.test.ts`, `test/storyboard-refusal-hands-question.test.ts`.
 - **Approach:**
   1. Keep a `slotRefusals` map keyed by slot and refusal class, beside `menuUnanswered`.
-  2. On the second hit, build the question from the refusal's own field and options and route it through `harnessAsk`. Record the answer as the journalist's turn (KTD6).
+  2. On the second hit, the tool returns a refusal with a stable `ask the journalist "<question>"` built from the refusal's own field and options, plus a slot-rule marker. `src/conversation.ts` routes a marked question to `harnessAsk` on first sight; unmarked hand-overs keep the existing two-sightings rule. Record the answer as the journalist's turn (KTD6).
   3. Keep the existing per-trigger patches. Their tests become cases of this rule.
 - **Test scenarios:**
   - Two `record_slot` refusals on slot 2 for the same class, with different wording, trigger one journalist question naming slot 2's field.
@@ -425,11 +429,11 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Goal:** `geo-frame.mjs` frames any set of alpha-3 or admin1 codes.
 - **Requirements:** R11.
 - **Dependencies:** none.
-- **Files:** `craft/_shared/geo-frame.mjs`, `craft/_shared/admin1.mjs`, `craft/_shared/gesture-geo-area-shapes.mjs` (`frameFor` delegates), `test/geo-frame.test.ts`.
+- **Files:** `craft/_shared/geo-frame.mjs`, `craft/_shared/admin1.mjs`, `craft/_shared/gesture-geo-area-shapes.mjs` (`frameFor` wraps the shared decision), `test/geo-frame.test.ts`.
 - **Approach:**
-  1. `cameraOnCountries` accepts admin1 codes (`REGION_CODE`) and resolves them through `admin1.mjs` features.
-  2. The Europe window becomes the one exported `EUROPE_WINDOW`, used only when the frame test passes (KTD7).
-  3. `frameFor` delegates to it so the two never disagree.
+  1. One decision function in `geo-frame.mjs`: the Europe window only when every feature is in Europe, otherwise the padded union box with the antimeridian rule. No per-kit fallback window.
+  2. `cameraOnCountries` returns that box. Admin1 features come in through `withRegions` and its existing `iso` accessor (`REGION_CODE`).
+  3. `frameFor` keeps returning a projection frame, built by wrapping the same decision, so the two never disagree. The Europe window becomes the one exported `EUROPE_WINDOW` (KTD7).
 - **Test scenarios:**
   - The 27 BR states frame Brazil, not the Atlantic.
   - US-NV alone frames Nevada with padding.
@@ -473,7 +477,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
 
 - **Goal:** a named subject too small to see gets a dot and a label.
 - **Requirements:** R12.
-- **Dependencies:** U13.
+- **Dependencies:** U8, U13.
 - **Files:** `craft/_shared/small-subject.mjs` (new), geo-area and geo-point kits in all formats, `test/geo-small-subject.test.ts` (new).
 - **Approach:** after projection, a subject whose drawn area is below a pixel threshold (set from DC at the US-states scale) gets a locator dot at its centroid and a label placed by U8's pass. It reuses `dotUnderLabel` from `geo-label-clear.mjs` and `COUNTRY_AREA_KM2`.
 - **Test scenarios:**
@@ -556,8 +560,8 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Goal:** the newsroom's typefaces and text-per-register enter `composeRunDirection`.
 - **Requirements:** R16.
 - **Dependencies:** none.
-- **Files:** `src/driver.ts` (`craftPhase`, ~380), `src/tools/palette.ts` (`newsroomOf` / `readNewsroomBasics`), `test/driver-direction.test.ts` (new).
-- **Approach:** `readNewsroomBasics` parses `typefaces:` from NEWSROOM.md frontmatter. `craftPhase` passes them, plus `textPerRegister` from the beat, into the generated `.harness/direction.mjs`. `composeRunDirection` already accepts both. This is harness-only.
+- **Files:** `src/driver.ts` (`craftPhase`, ~380), `src/tools/palette.ts` (`newsroomOf`), `test/driver-direction.test.ts` (new).
+- **Approach:** harness `newsroomOf` parses `typefaces:` from NEWSROOM.md the same way it already parses `accents:`. `readNewsroomBasics` lives under `skills/` and stays untouched. `craftPhase` passes the faces as `newsroom.typefaces`, plus `textPerRegister` from the beat, into the generated `.harness/direction.mjs`. `composeRunDirection` already reads both. This is harness-only.
 - **Test scenarios:**
   - A NEWSROOM.md with `typefaces: Source Serif 4, Inter` yields a DIRECTION.md that names those faces.
   - A NEWSROOM.md with no typefaces keeps today's ladder.
@@ -630,8 +634,10 @@ The phases run in order, because each one makes the next measurable. Within a ph
 | Mutation check | Revert or invert the unit's core line, rerun its test, confirm red, restore | Every feature unit, before commit |
 | Fast suite | `bun test harness-pi/test` (last known 3487/0) | End of each phase, never during a model run |
 | Re-score | `bun harness-pi/eval/rescore.ts <kept-run dirs>` (from U4) | After U4, and after each phase |
-| Phase mini-run | `bun harness-pi/eval/run-eval.ts --stories <one non-sealed repro> --arm osaurus`, then `--arm osaurus-qwen`, same HEAD | End of P1, P2, P3 and P4 |
+| Phase mini-run | `bun harness-pi/eval/run-eval.ts --stories <one non-sealed repro> --arm osaurus`, then `--arm osaurus-qwen`, same HEAD | End of P0, P1, P2, P3 and P4 |
 | Sealed6 | `run-eval.ts --stories <sealed6 list>` per arm, segmented | U26 only |
+
+Each phase's first unit builds its mini-run repro outside the sealed sets: P0 and P1, a time beat with a named subject and typed figures (Indonesia-like); P2, a non-Europe admin1 map with a small subject; P3, a Greek-language story; P4, two stories with different convention subjects under one NEWSROOM.md. One story only confirms the fix live. Class-wide evidence comes from the unit tests, the U18 matrix and the U20 leak test.
 
 No `shared/` or `skills/` test runs are required unless KTD9's gated paths are authorised. Then `bun run test` from the repo root covers `skills/splash/test/carried-copies.test.ts`.
 
