@@ -111,3 +111,25 @@ describe("an alt that counts more places than the map draws", () => {
     expect(refusal()).not.toContain("computed from it");
   });
 });
+
+// sealed5-br-states-map (Qwen3.5-9B, Osaurus, 2026-11-30): "the highest illiteracy rate among people aged 15 and over,
+// 13.1 per cent" was refused for 15, an age band the measure is defined on, and the refusal sent the model to draw
+// Piauí's 2019 row. An age is no figure a mark draws.
+describe("an age band in the title", () => {
+  const drawn = [13.1, 13.1, 1.5, 6.2];
+  it("should not hold the age in 'aged 15 and over' to the drawn marks", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("In 2025 Alagoas had the highest illiteracy rate among people aged 15 and over, 13.1 per cent", drawn, "places", dataPath),
+    ).not.toThrow();
+  });
+  it("should not hold the age in a French '15 ans et plus' to the drawn marks", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("Le taux d'analphabétisme des 15 ans et plus atteint 13,1 en Alagoas", drawn, "places", dataPath),
+    ).not.toThrow();
+  });
+  it("should still hold a figure the marks do not draw", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("Alagoas had 27 per cent of people aged 15 and over", drawn, "places", dataPath, { percent: true }),
+    ).toThrow(/states 27/);
+  });
+});

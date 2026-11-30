@@ -984,6 +984,8 @@ export function assertOnePerX(points, x = "year") {
  * beat once drew the inside-built-up-areas series (17 to 119) under a takeaway that says 36 to 214. A
  * takeaway may state a figure the plate does not draw, so only a majority missing refuses.
  */
+const AGE_BEFORE = /(?:\baged?|\bages|\bâgée?s?(?: de)?|\bthe age of)\s*$/iu;
+const AGE_AFTER = /^(?:\s*\+|\s+(?:and|or) (?:over|older|above|younger)\b|[- ]years?[- ]old|-year-olds?\b|\s+ans (?:et|ou) (?:plus|moins)\b|\s+(?:à|to|-)\s*\d+\s+(?:ans|years)\b)/iu;
 export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
@@ -1011,6 +1013,10 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
       const n = Number(text);
       places.set(n, Math.max(places.get(n) ?? 0, text.split(".")[1]?.length ?? 0));
       const before = String(headline).slice(Math.max(0, m.index - 30), m.index);
+      const after = String(headline).slice(m.index + m[0].length, m.index + m[0].length + 30);
+      // An age band ("aged 15 and over", "des 15 ans et plus") defines the measure; no mark draws it
+      // (sealed5-br-states-map, Qwen3.5-9B, 2026-11-30).
+      if (!m[2] && (AGE_BEFORE.test(before) || AGE_AFTER.test(after))) return NaN;
       if (BOUND_BELOW.test(before)) bounds.set(n, "below");
       else if (BOUND_ABOVE.test(before)) bounds.set(n, "above");
       return n;
