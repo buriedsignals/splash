@@ -163,6 +163,14 @@ export function askedAgain(
   return fields;
 }
 
+// A slot's question, named in a refusal so the harness asks it when the student does not: the 12B recorded "static"
+// after "A chart." six times over two sessions (sealed5-br-northeast-top rerun, 2026-11-30). Not in FIELD_QUESTIONS,
+// which reads the frontmatter fields a prose question asks.
+const SLOT_QUESTIONS: Record<string, string> = {
+  medium: "Should this be a chart, a map or an image?",
+  format: "Static, interactive web, video or scrollytelling?",
+};
+
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */
 export function assertJournalistOwns(
   field: string,
@@ -204,7 +212,7 @@ export function assertJournalistOwns(
     throw new Error(
       `the journalist did not accept your proposed ${field} as you wrote it. Their last answer was ${JSON.stringify(d.lastJournalist.slice(0, 120))}: if that answers the ${field}, record exactly those words; if it answers another question, ask the journalist "Shall I record ${field}: ${value.replace(/"/g, "'")}?" and end your turn.`,
     );
-  const question = FIELD_QUESTIONS[field];
+  const question = FIELD_QUESTIONS[field] ?? SLOT_QUESTIONS[field];
   if (question)
     throw new Error(
       `${field} must be the journalist's own words. Their last message was ${JSON.stringify(d.lastJournalist.slice(0, 160))}: if that answers the ${field}, record it exactly as they wrote it — no rewording, no translation; if it does not, ask the journalist "${question}" and end your turn`,

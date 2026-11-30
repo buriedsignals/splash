@@ -43,6 +43,14 @@ describe("journalist ownership", () => {
     ).toThrow(/Comparison between places/);
   });
 
+  // sealed5-br-northeast-top rerun (Gemma 12B, 2026-11-30): "static" recorded six times over two sessions after "A chart.";
+  // the refusal named no question, so the harness never asked it for the student.
+  it("should hand over the format question when the format is not the journalist's", () => {
+    expect(() =>
+      assertJournalistOwns("format", "static", { lastJournalist: "A chart.", lastProposal: "" }),
+    ).toThrow(/ask the journalist "Static, interactive web, video or scrollytelling\?"/);
+  });
+
   it("should accept an intent recorded in the journalist's own words", () => {
     expect(() =>
       assertJournalistOwns("intent", "Comparison between places", {
