@@ -45,3 +45,16 @@ describe("a beat that throws its own error after looking up a value data.json do
     expect(await refusal(BEAT.replace('"TLM"', '"TLS"').replace("!lao || !timor", "true"))).not.toContain("no cell of data.json");
   });
 });
+
+// sealed5-us-states-map (Qwen3.5-9B, Osaurus, 2026-11-30): data.json codes the states "US-DC", "US-SD"; the beat looked
+// them up as "DC" and "SD", and the refusal named no value that works.
+describe("a beat that looks a subdivision up by its code without the country prefix", () => {
+  it("should name the prefixed code data.json holds, with its row", async () => {
+    const states = { ...data, rows: [["District of Columbia", "US-DC", 2026, 5.4], ["South Dakota", "US-SD", 2026, 2]] };
+    const dir = mkdtempSync(join(tmpdir(), "splash-own-"));
+    writeFileSync(join(dir, "data.json"), JSON.stringify(states));
+    writeFileSync(join(dir, "beat.mjs"), BEAT.replace('"TLM"', '"DC"'));
+    const message = await importBeat(dir).then(() => "loaded", (e: Error) => e.message);
+    expect(message).toMatch(/no cell of data\.json is "DC"[^]*closest: "US-DC" \(District of Columbia\)/);
+  });
+});

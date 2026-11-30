@@ -2031,7 +2031,8 @@ function comparedLiteralLines(source, columns, rows, label, missingOnly = false)
     for (const r of rows) {
       for (const cell of r) {
         if (typeof cell !== "string" || !cell) continue;
-        const d = editDistance(literal.toLowerCase(), cell.toLowerCase(), cap);
+        // A subdivision code without its country prefix ("DC" for "US-DC", sealed5-us-states-map) is the nearest of all.
+        const d = cell.toLowerCase().endsWith(`-${literal.toLowerCase()}`) ? 0.5 : editDistance(literal.toLowerCase(), cell.toLowerCase(), cap);
         if (d <= cap && (!best || d < best.d)) best = { d, cell, row: r };
       }
     }
