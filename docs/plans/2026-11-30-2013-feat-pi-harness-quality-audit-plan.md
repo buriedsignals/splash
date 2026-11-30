@@ -16,13 +16,13 @@ execution: code
 
 ## Goal Capsule
 
-- **Objective:** every render a student delivers prints only numbers that are true for the place they sit beside. It is framed on its subject, written in its story's language, and composed from its story. The harness gets there without storyboard loops or cap hits on both students (Gemma 4 12B and Qwen3.5-9B through Osaurus), and the eval score turns red on every defect the 2026-11-30 audit found.
+- **Objective:** every render a student delivers prints only numbers that are true for the place they sit beside. It is framed on its subject, written in its story's language, and composed from its story. The harness gets there without storyboard loops, and with cap hits at most half the sealed5 count, on both students (Gemma 4 12B and Qwen3.5-9B through Osaurus), and the eval score turns red on every defect the 2026-11-30 audit found.
 - **Means:** first change the score so it reads the delivered picture (KTD1, KTD2). Then close each recurring defect class with one rule in code, tested first with a mutation check (KTD3–KTD10). Then measure on a new sealed set (KTD11).
 - **Authority:** Rémy decides. Tom's method governs process (code before model; every refusal names a value that works or the next step; triage Tune/Harness/Helper; look at every render). Tom's claims stay unverified inputs. Where this plan and the code disagree on present behaviour, the code and its tests win.
 - **Execution profile:** one model run or render at a time. No paid calls. Osaurus runs and training never overlap. Each phase ends with a seeded mini-run: one story per student, at the same HEAD.
 - **Stop conditions:**
   - Stop and report if a phase's mini-run shows the class it closed still present after two fix attempts.
-  - Stop before any edit under `shared/` or `skills/` other than `skills/storyboard/scripts/ground-claim.mjs` until Rémy authorises it (KTD9).
+  - Stop before any edit under `shared/` or `skills/` other than `skills/storyboard/scripts/ground-claim.mjs`, `shared/chart-beat/render-still.mjs` (U8) and `shared/design-base/compose.mjs` (U23), which Rémy authorised on 2026-11-30 (KTD9).
   - Stop if a change would modify a sealed story, a sealed sheet or the Osaurus config.
 - **Who finishes:** the implementing agent lands U1–U26 on `feat-pi-harness`. Rémy reviews after P0 and after P5. Pushing happens only on his request.
 
@@ -84,7 +84,7 @@ The evidence is in the Appendix.
 These are measured on sealed6, run once on both students at the same HEAD:
 
 - 8/8 faithful under R1 on both students.
-- 0 visual blockers.
+- 0 visual blockers in the score, and 0 blockers found by a look at all 16 sealed6 renders against the same blocker list. U26 lists every blocker the look found that the score missed.
 - At least 90% of refusals in class A, and none in class C.
 - Storyboard and craft cap hits at most half the sealed5 count per run.
 - At least three distinct directions across the eight stories.
@@ -107,7 +107,7 @@ These are measured on sealed6, run once on both students at the same HEAD:
 
 ### Open Questions
 
-- **Blocking for U8 and U23 only:** may U8 edit `shared/chart-beat/render-still.mjs` (measure in the font actually used), and may U23 edit `shared/design-base/compose.mjs` (the story enters the sort)? Each unit carries a harness-side fallback that ships if the answer is no (KTD9).
+- **Resolved 2026-11-30:** Rémy authorised U8 to edit `shared/chart-beat/render-still.mjs` and U23 to edit `shared/design-base/compose.mjs`. Both take their authorised path; the fallbacks are kept only as the route if a `shared/` change breaks the carried-copies or root suites.
 
 ---
 
@@ -123,7 +123,7 @@ These are measured on sealed6, run once on both students at the same HEAD:
 - KTD6. **The storyboard rule is per slot.** `src/conversation.ts` keys its loop detection on identical call plus output, so a slot loop with varying text evades it. A per-slot counter in `src/tools/storyboard.ts` tracks refusals by class. On the second same-class refusal for a slot, the tool returns a refusal carrying a stable `ask the journalist "<question>"` and a slot-rule marker; `src/conversation.ts` routes a marked question to `harnessAsk` the first time it sees it (`harnessAsk` is a closure inside the loop, not callable from the tool). The per-trigger patches (50affc536, fbe842740, a34ed0f72) become regression tests of this one rule.
 - KTD7. **One camera.** `craft/_shared/geo-frame.mjs` becomes the only place that turns codes into a camera. It learns subdivision codes through `craft/_shared/admin1.mjs`. The data-derived pattern of `frameFor` in `craft/_shared/gesture-geo-area-shapes.mjs` is the model: a Europe frame only when every drawn feature is in Europe, otherwise a regional frame. The Europe window survives as one exported constant in `geo-frame.mjs`. A lint test fails on any lat/lon window constant anywhere else under `craft/`.
 - KTD8. **Locale is one helper, reachable from the examples.** `craft/_shared/locale.mjs` exposes number, date, country-name and month-name formatters keyed by `storyLanguage` (`craft/_shared/web.mjs`), built on `Intl.NumberFormat`, `Intl.DateTimeFormat` and `Intl.DisplayNames`. The 329 `fr-FR` literals sit mostly in worked examples that the student copies, so the examples import the helper too.
-- KTD9. **Changes to `shared/` are gated, and each gated unit ships a harness-side fallback.** U8's fallback keeps the kit-side font measurement from b930bd47d, and U2's overlap pass in the score catches what slips through. U23's fallback composes harness-side. `src/driver.ts` builds a story-specific candidate list (subject convention first, then house) and passes it as `filed` to `composeRunDirection`, which already accepts filed directions. No `shared/` edit is needed.
+- KTD9. **Changes to `shared/` are gated; U8 and U23 are authorised (2026-11-30), and each keeps a harness-side fallback as the route if its `shared/` change breaks the root suites.** U8's fallback keeps the kit-side font measurement from b930bd47d, and U2's overlap pass in the score catches what slips through. U23's fallback composes harness-side. `src/driver.ts` builds a story-specific candidate list (subject convention first, then house) and passes it as `filed` to `composeRunDirection`, which already accepts filed directions. No `shared/` edit is needed.
 - KTD10. **The accent follows the grounded subject.** `implicitAccent` in `craft/_shared/gesture-core.mjs`, and the time-family accent line in `gesture-family-time.mjs`, take the subject from `SUBJECTS.md` / the grounded claim before any gesture order. There is one central function. Its ~10 call sites pass the subject through and need no logic change.
 - KTD11. **Sealed6 is authored blind to the defect list.** Rémy picks or approves the eight story topics against R19. The data comes from public primary sources. Nobody runs the set before the P5 measurement, so it stays sealed.
 
@@ -280,7 +280,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Patterns to follow:** the `score()` literal builder in `test/score.test.ts`, which gains the new fields.
 - **Test scenarios:**
   - A run whose second beat draws a misattributed figure is not faithful, while `faithfulHeadline` stays true.
-  - A run with one visual blocker is not faithful.
+  - A run with one visual blocker is not faithful. Blockers are: a misattributed or invented figure (U1); text on text, text clipped by the frame, an empty frame or a beat with no render (U2); an accent off the subject, a gap drawn as a value, and a named subject not visible (U3). Every other finding is advisory and recorded in `defects` without blocking.
   - A run with no defects is faithful on both fields.
   - Re-scoring a kept-run directory gives the same result as scoring the live root it came from, through the two resolvers on the same fixture laid out both ways.
 - **Verification:** tests pass. Sealed4 and sealed5 are re-scored and RESULTS.md shows both columns. The new numbers are expected to be lower.
@@ -577,7 +577,7 @@ The phases run in order, because each one makes the next measurable. Within a ph
 - **Approach:**
   1. **If authorised:** the sort takes subject, register and tone. A subject convention (energy, water, heat, political parties) is offered before the house colours, following the palette skill's order.
   2. **Fallback (KTD9):** `src/direction-candidates.ts` builds story-specific filed directions from the subject (convention palette from `skills/palette` data, read-only) and the register. It passes them as `filed`, which `run-direction.mjs` already prefers.
-  3. Either way, the newsroom ground, accent and typefaces stay fixed (Rémy's rule: only the newsroom profile is fixed).
+  3. Either way, the newsroom ground and typefaces stay fixed. The accent follows the palette skill's order: a subject convention a reader already holds comes first, the house accent second, and DIRECTION.md says which one won and why. A house palette no longer drops every filed convention before ranking.
 - **Test scenarios:**
   - An energy story and an election story, under the same NEWSROOM.md, get different chosen directions.
   - Both keep the newsroom ground and typefaces.
