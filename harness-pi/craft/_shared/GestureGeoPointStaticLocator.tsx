@@ -134,7 +134,7 @@ export function GestureGeoPointStaticLocator({
     let w = widthCache.get(key);
     if (w === undefined) {
       w =
-        measureText(text, sizeOf(r)) +
+        Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) +
         Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
       widthCache.set(key, w);
     }

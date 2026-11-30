@@ -127,7 +127,7 @@ export function DirectedContourField({
     const key = `${r.fontFamily}|${r.fontSize}|${r.fontWeight}|${r.letterSpacing}|${text}`;
     let w = widthCache.get(key);
     if (w === undefined) {
-      w = measureText(text, sizeOf(r)) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
+      w = Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
       widthCache.set(key, w);
     }
     return w;

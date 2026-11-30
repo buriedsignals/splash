@@ -217,7 +217,7 @@ export function DirectedWaterfall({
    * than at each call site — which is the same reason the registers exist at all.
    */
   const widthOf = (text: string, r: any) =>
-    measureText(text, sizeOf(r)) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
+    Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
 
   /** RUNS ON ONE LINE SHARE A BASELINE, NOT AN INK-BOX EDGE — and the difference is visible.
    *

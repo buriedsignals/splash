@@ -122,7 +122,7 @@ export function DirectedColumns({
   });
   /** Tracking is width and `measureText` has nowhere to put it. */
   const widthOf = (text: string, r: any) =>
-    measureText(text, sizeOf(r)) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
+    Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
 
   /** RUNS ON ONE LINE SHARE A BASELINE, NOT AN INK-BOX EDGE — and the difference is visible.
    *

@@ -397,7 +397,7 @@ export function GestureGeoAreaStatic({
   const annot = reg("annot");
   const set = (text: string, r: { transform: string }) => applyCase(text, r.transform);
   const sizeOf = (r: any) => ({ fontSize: r.fontSize, fontWeight: r.fontWeight, fontFamily: r.fontFamily });
-  const widthOf = (text: string, r: any) => measureText(text, sizeOf(r)) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
+  const widthOf = (text: string, r: any) => Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
   const bandOf = (r: any) => measureTextBand("Hxpg1,", sizeOf(r));
   const wrap = (text: string, maxWidth: number, r: any): string[] => {
     const out: string[] = [];

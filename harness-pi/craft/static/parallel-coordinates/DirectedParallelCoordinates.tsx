@@ -116,7 +116,7 @@ export function DirectedParallelCoordinates({
     fontFamily: r.fontFamily,
   });
   const widthOf = (text: string, r: any) =>
-    measureText(text, sizeOf(r)) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
+    Math.max(measureText(text, sizeOf(r)), measureText(text, { ...sizeOf(r), fontFamily: undefined })) + Number(r.letterSpacing ?? 0) * Math.max(0, text.length - 1);
   const bandOf = (r: any) => measureTextBand("Hxpg1,", sizeOf(r));
 
   function wrap(text: string, maxWidth: number, r: any): string[] {
