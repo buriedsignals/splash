@@ -3132,3 +3132,60 @@ Defect 9, where the world map's 60 minutes went (Qwen run, profiled from the ses
   judged by the same journalist.
 
 Next: re-measure on seeded runs, one at a time.
+
+## Sealed5 2026-11-29/30 — outside Europe
+
+Eight stories written after the sealed4 fixes, none of them about Europe: Latin America, Asia, Oceania, Indonesia,
+Brazil's states and North-East, the US states, and Nevada. Sealed4 was mostly framed on Europe, and four kits had a
+camera fixed on Europe. Formats covered: static, web, scrolly, video. Each story was scored after its run, as
+delivered or not, and as faithful or not: the delivered headline says what the data supports.
+
+| Story | Gemma 12B | Qwen3.5-9B |
+|---|---|---|
+| cc-latam-map (web choropleth) | unfaithful: the takeaway's second clause (Guatemala, 51 %) dropped from the title | faithful |
+| br-northeast-top (static bar) | unfaithful: grounding refuted a true counted superlative | faithful |
+| cc-indonesia-rise (line) | unfaithful: grounding read "Indonesians" as the World row | faithful |
+| cc-asia-map (static choropleth) | faithful (Laos and East Timor unmarked, North Korea marked) | faithful |
+| cc-oceanie (hex cartogram) | faithful | faithful |
+| us-states-map (web choropleth) | faithful | faithful |
+| br-states-map (scrolly choropleth) | not delivered: craft cap twice on a Locator chosen from a free-text need | faithful |
+| us-nevada-spike (video line) | faithful | faithful |
+| **Delivered** | **7/8** | **8/8** |
+| **Faithful** | **4/8** | **8/8** |
+
+The two columns are not measured at equal arms. The 12B batch ran first, and every defect it hit was fixed in code
+before the Qwen batch: the free-text need, the Europe-only point cameras, the region left out of a typed list, and the
+three grounding defects that turned true takeaways into refuted ones. Qwen ran on the fixed code, and some fixes
+landed during a run, picked up at the next craft attempt. All three 12B headline misses trace to grounding code, not
+to the 12B's reading. The fourth miss, br-states, is one wrong storyboard choice made possible by the code. So these
+scores measure the harness at two points in time, not the two students against each other. A fair comparison needs
+the 12B rerun on its four failed stories at the current HEAD.
+
+Cost: Qwen runs took 37–92 minutes (median about 75). The 12B took 35–78 minutes. The time goes to the craft
+15-minute cap: at least one attempt hit it on six of the eight Qwen stories. The storyboard 20-minute cap was hit on
+cc-oceanie and twice on Nevada's first run.
+
+Fixes found by this batch, each test-first and mutation-checked (27 commits from 12f6c2333 to 8b2420a37). The ones
+that change what the batch measures:
+
+| Defect | Commit |
+|---|---|
+| A free-text need accepted, a journey offered with no route in the data | 12f6c2333 |
+| Point-map kits framed on a fixed Europe camera | 6b8769c45 |
+| A region's reported member left out of the beat's typed list, drawn grey | eeeedecc2, ebc41e52d |
+| Grounding: superlative subject read past a semicolon; counted set; demonym | 46eaa5dad, 96983097e, 73bd87bf4 |
+| Region words read in English only; a world grid under an Oceania takeaway | bb61dac52, 7f3937dab |
+| A late reveal leaves the accented place colourless for five cards | a06c438b1 |
+| A state looked up without its country prefix ("DC" for "US-DC") | 4470d983a |
+| A per-type fallback on a country-keyed kit for a map of subdivisions | bba45f7c9 |
+| The deliver step re-records the last answer instead of asking the open offer | 18c8c424f |
+| A model that claims it recorded the survey without the call | be9453198 |
+| Family numbers guessed while the intent names a need in its own words | 7abd6689c |
+| A maximum checked across every month instead of the one the takeaway names | 9f24ef853 |
+| Empty cells drawn as 0, refused with a message the beat already followed | 8b2420a37 |
+
+Still open:
+- Per-type fallback hex kit holds Europe only.
+- The craft 15-minute cap: each refusal message should be checked for the value that works. Today's empty-cell and
+  month refusals named nothing the student could act on.
+- Rerun the 12B on cc-latam-map, br-northeast-top, cc-indonesia-rise and br-states-map at HEAD.
