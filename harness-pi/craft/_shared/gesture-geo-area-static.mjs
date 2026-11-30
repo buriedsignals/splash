@@ -22,6 +22,7 @@ export function stageGeo({ gestures, geo, format, claim, repair = false, steps =
       const valid = checked.gestures;
       const entities = checked.entities;
       if (format === "static") rankedFilter(valid, claim);
+      else lateReveal(valid);
       return { gestures: list, valid, entities, staged: stage(valid), repairs };
     } catch (error) {
       // A safe fix (the staging's own, nothing lost) is applied outside repair mode too, as validateGestures does.
@@ -46,6 +47,25 @@ function rankedFilter(valid, claim) {
     `gestures[${i}]`,
     `filter on ${valid[i].marks.join(", ")} steps back every other place, but the takeaway ranks them against all the others: a reader must see the others' classes to check it. Drop the filter; highlight and name keep the subject apart`,
     { remove: i },
+  );
+}
+
+/**
+ * A reveal brings the classes in, and until it plays the map stands without them. In a sequence, a reveal after a
+ * gesture that reads a place's class (its value named, ringed, compared, a floor outlined) leaves those cards on a
+ * colourless map: sealed5-cc-oceanie (Qwen3.5-9B, 2026-11-30) revealed last, and Australia's 100 % was a blank cell
+ * under the accent ring for five cards. The reveal moves in before the first such gesture; nothing else changes.
+ */
+const READS_CLASS = new Set(["highlight", "name", "annotate", "compare", "reference"]);
+function lateReveal(valid) {
+  const r = valid.findIndex((g) => g.do === "reveal");
+  const j = valid.findIndex((g) => READS_CLASS.has(g.do));
+  if (r < 0 || j < 0 || j > r) return;
+  throw new GestureRefusal(
+    `gestures[${r}]`,
+    `the reveal brings the classes in, and gestures[${j}] (${valid[j].do}) already reads a place's class on a map that has none yet: move the reveal before it`,
+    [{ remove: r }, { add: { at: j, gesture: valid[r] } }],
+    { safe: true },
   );
 }
 

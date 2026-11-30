@@ -670,6 +670,16 @@ describe("the scrolly scheduler", () => {
   const claim = { ...LOWCARBON, facts: {} };
   const stage = (gestures: any[]) =>
     stageGeo({ gestures, geo, format: "scrolly", claim }).valid;
+  // sealed5-cc-oceanie (Qwen3.5-9B, Osaurus, 2026-11-30): the reveal came last, so the five cards before it, each
+  // naming a place's value, stood on a map with no class colour — Australia's 100 % a blank cell under the accent ring.
+  it("should bring a late reveal in before the first gesture that reads a place's class", () => {
+    const valid = stage([
+      { do: "filter", marks: keys, card: ["Seven countries."] },
+      { do: "name", mark: "ALB", card: ["Albania."] },
+      { do: "reveal", card: ["Every class."] },
+    ]);
+    expect(valid.map((g: any) => g.do)).toEqual(["filter", "reveal", "name"]);
+  });
   it("should give one card per gesture and a closing card", () => {
     const { cards } = scheduleGeoScrolly({
       valid: stage([
