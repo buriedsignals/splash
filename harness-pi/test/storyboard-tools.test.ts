@@ -1294,6 +1294,17 @@ describe("candidates from the reader's need", () => {
     expect(meta().slots[0].chosen).toBe("Bar and column");
   });
 
+  // sealed5-br-northeast-top rerun 2 (Gemma 12B, 2026-11-30): "Yes." to "Bar and column", recorded as the FORMAT; the
+  // refusal asked the format again, the journalist's pick was lost and the step stopped on six refusals.
+  it("should record as chosen a shown candidate the journalist accepted, when the student files it as the format", async () => {
+    const tools = await withIntent();
+    await call(tools.showCandidates, { slot: "1", need: "1" });
+    dialogue.lastProposal = "I recommend **Bar and column**. Would you like to go with the **Bar and column** format?";
+    dialogue.lastJournalist = "Yes.";
+    await call(tools.recordSlot, { slot: "1", field: "format", value: "Bar and column" });
+    expect(meta().slots[0].chosen).toBe("Bar and column");
+  });
+
   it("should name the candidate a yes accepted when the student records another", async () => {
     const tools = await withIntent();
     await call(tools.showCandidates, { slot: "1", need: "1" });

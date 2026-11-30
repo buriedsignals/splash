@@ -1133,6 +1133,20 @@ export function storyboardTools(
       value: Type.String(),
     }),
     async execute(_id, { slot, field, value: given }) {
+      // A shown candidate filed under a closed field (format, size) is the treatment pick: the 12B recorded "Bar and
+      // column" as the format on the journalist's "Yes.", was asked the format again, and the pick was lost (sealed5-
+      // br-northeast-top rerun 2, 2026-11-30). It goes through chosen, whose ownership check still applies.
+      if ((field === "format" || field === "size") && currentSlot(slot)?.chosen === undefined) {
+        const shown: string[] = Array.isArray(currentSlot(slot)?.candidates) ? currentSlot(slot)!.candidates : [];
+        const named = candidatesNamed(given, shown);
+        const closed = field === "format"
+          ? ["static", "web", "video", "scrolly"].includes(formatCode(given))
+          : ["landscape", "square", "portrait"].includes(given.trim().toLowerCase());
+        if (named.length === 1 && !closed) {
+          field = "chosen";
+          given = named[0];
+        }
+      }
       let value = field === "format" ? formatCode(given) : given;
       // The medium's answer recorded as the format ("A map." → format "map", three times: sealed2-fr-europe-lowest,
       // the 12B, 2026-11-24). A format is one of four, and only the journalist says which.
