@@ -46,7 +46,7 @@ const mode = (xs) => {
  * year the one those rows share. A beat that types its own list of codes left out Spain and the United Kingdom under
  * "the lowest rate in Europe" (sealed2-fr-europe-lowest, 12B, 2026-11-24).
  */
-export function placesLeftOut(rows, drawable, table) {
+export function placesLeftOut(rows, drawable, table, atYear = undefined) {
   const cols = table?.columns ?? [];
   const data = table?.rows ?? [];
   const keys = new Set(rows.map((r) => r.key));
@@ -65,7 +65,7 @@ export function placesLeftOut(rows, drawable, table) {
   }
   const valueCol = mode(read.map((x) => x.col));
   if (valueCol === undefined) return [];
-  const year = yearCol >= 0 ? mode(read.filter((x) => x.col === valueCol).map((x) => x.year)) : undefined;
+  const year = yearCol < 0 ? undefined : atYear !== undefined && data.some((d) => d[yearCol] === atYear) ? atYear : mode(read.filter((x) => x.col === valueCol).map((x) => x.year));
   const out = [];
   for (const d of data) {
     const key = String(d[codeCol]);
@@ -142,12 +142,7 @@ export function assertEuropeDrawn(rows, drawable, table, takeaway) {
   // Only the region's own members are owed to a claim about it: a Europe window also draws Algeria, Armenia, Greenland…
   // Any region regions.mjs defines is held the same way (sealed5-cc-latam-map, 12B, 2026-11-29: a typed region list
   // left Chile, Bolivia and Uruguay grey under "the lowest share in Latin America and the Caribbean").
-  const scope = regionScopeIn(takeaway);
-  const region = wholeEuropeClaim(takeaway)
-    ? { name: "Europe", owes: (k) => EUROPE_STATES.has(k) }
-    : scope?.members && scope.name !== "European Union" && scope.name !== "Europe"
-      ? { name: scope.name, owes: (k) => scope.members.has(k) }
-      : null;
+  const region = owedRegion(takeaway);
   const owed = region ? all.filter((p) => region.owes(p.key)) : [];
   const left = owed.length ? owed : all;
   const names = `${left.slice(0, 8).map((p) => p.name).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}`;
@@ -155,6 +150,28 @@ export function assertEuropeDrawn(rows, drawable, table, takeaway) {
   if (owed.length)
     throw new Error(`rows leave out ${names}, ${region.name === "Europe" ? "European states" : `places in ${region.name}`} data.json reports${year === null ? "" : ` for ${year}`}: the takeaway is about ${region.name}, so add every one of them to rows — their codes: ${left.map((p) => JSON.stringify(p.key)).join(", ")}`);
   return `NOTE — rows leave out ${names}, which data.json reports and the map draws: they are drawn as land outside the story`;
+}
+
+/** The region a takeaway is about as a whole, and the places a map of it owes the reader; null when it names none. */
+function owedRegion(takeaway) {
+  const scope = regionScopeIn(takeaway);
+  return wholeEuropeClaim(takeaway)
+    ? { name: "Europe", owes: (k) => EUROPE_STATES.has(k) }
+    : scope?.members && scope.name !== "European Union" && scope.name !== "Europe"
+      ? { name: scope.name, owes: (k) => scope.members.has(k) }
+      : null;
+}
+
+/**
+ * The members of the takeaway's region that data.json reports and the rows leave out, at the takeaway's year: a beat
+ * that types its own region list left out Haiti, the subject, under "the lowest share in Latin America and the
+ * Caribbean" (sealed5-cc-latam-map, Qwen3.5-9B, 2026-11-30). The code holds the region, not the model's list.
+ */
+export function regionMembersLeftOut(rows, table, takeaway) {
+  const region = owedRegion(takeaway);
+  if (!region || !table) return [];
+  const asked = String(takeaway ?? "").match(/\b(1[89]\d\d|20\d\d)\b/)?.[1];
+  return placesLeftOut(rows, { has: region.owes }, table, asked === undefined ? undefined : Number(asked));
 }
 
 /** Runs a kit body, printing REFUSED and exiting 1 on any refusal. */
@@ -197,6 +214,13 @@ export async function readGeoBeat(here, variant) {
     if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { key, name, value } per place (see CONTRACT.md)");
     rows = beat.rows.map((r) => ({ key: String(r.key ?? r.iso ?? r.code ?? ""), name: String(r.name ?? r.key), value: r.value === null || r.value === undefined || r.value === "" ? null : Number(r.value) }));
     held = new Set(rows.filter((r) => r.value !== null).map((r) => r.key)).size;
+    const takeaway = storyFront(here)("takeaway") ?? [beat.title].flat()[0];
+    const owedFile = join(here, "data.json");
+    const filled = regionMembersLeftOut(rows, existsSync(owedFile) ? JSON.parse(readFileSync(owedFile, "utf8")) : null, takeaway);
+    if (filled.length) {
+      rows = [...rows, ...filled.map(({ key, name, value }) => ({ key, name, value }))];
+      console.log(`NOTE — rows left out ${filled.slice(0, 8).map((p) => p.name).join(", ")}${filled.length > 8 ? ` and ${filled.length - 8} more` : ""}, which data.json reports${filled[0].year === undefined ? "" : ` for ${filled[0].year}`} in ${owedRegion(takeaway).name}, the region the takeaway is about: drawn from data.json`);
+    }
     const scoped = rowsInRegion(rows, storyFront(here)("takeaway") ?? [beat.title].flat()[0]);
     if (scoped.region) {
       rows = scoped.kept;
@@ -274,7 +298,7 @@ export async function readGeoBeat(here, variant) {
 export function assertAltsDrawn(alt, readings, what, values, percent = false, dataPath = undefined, held = undefined) {
   const recounted = recountAlt(alt, held, values.length);
   if (recounted !== alt && JSON.stringify(recounted) !== JSON.stringify(alt))
-    console.log(`alt: ${[held].flat().join(" or ")} counted every ${what.replace(/s$/, "")} the beat holds; the map draws ${values.length}, so the alt says ${values.length}`);
+    console.log(`alt: ${[held].flat().filter((n) => Number.isInteger(n) && n > values.length).join(" or ")} counted every ${what.replace(/s$/, "")} the beat holds; the map draws ${values.length}, so the alt says ${values.length}`);
   for (const a of [recounted].flat().filter((x) => typeof x === "string"))
     assertHeadlineNumbersDrawn(a, readings, what, dataPath, { percent, field: "alt", counts: true, drawnCount: values.length });
   return recounted;
