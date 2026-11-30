@@ -679,6 +679,9 @@ export function storyboardTools(
   } = {},
 ) {
   const path = join(bases.storyDir, "STORYBOARD.md");
+  /** Slot → the journalist turn count when the harness recorded a menu nobody had shown yet. */
+  const menuUnanswered = new Map<string, number>();
+  const journalistTurns = () => (dialogue.history?.length ?? 0) + (dialogue.lastJournalist ? 1 : 0);
 
   async function ensureFile() {
     if (!existsSync(path))
@@ -1238,6 +1241,13 @@ export function storyboardTools(
         dialogue.lastJournalist,
         ...(dialogue.history ?? []).map((h) => h.answer),
       ];
+      // sealed5-cc-indonesia-rise (12B, 2026-11-30): the harness recorded a menu, and the model recorded Area on the
+      // "Yes." the journalist gave before that menu existed. A recorded menu is answered by a later turn.
+      if (field === "chosen" && menuUnanswered.get(slot) === journalistTurns())
+        throw new Error(
+          `the journalist has not seen the menu the harness recorded for slot ${slot}: show it to them, ask which one, and end your turn; record_slot ${slot} chosen with the answer they then give.`,
+        );
+      if (field === "chosen") menuUnanswered.delete(slot);
       if (field === "chosen") {
         // The journalist named a different catalogue type than the one the model is recording.
         const medium0 = String(currentSlot(slot)?.medium ?? "chart");
@@ -1374,8 +1384,9 @@ export function storyboardTools(
           // builds the smallest honest one — that type and one different idea — records it, and
           // hands it back to be shown; the choice is recorded only once the journalist answers it.
           const format = String(currentSlot(slot)?.format ?? "static");
+          const theirs = answers.some((a) => sameTreatment(value, a, medium));
           const named = [
-            { type: value, why: "the type the journalist named", format },
+            { type: value, why: theirs ? "the type the journalist named" : "the type you proposed", format },
             {
               type: alt,
               why: "a different way of seeing the same values",
@@ -1389,6 +1400,7 @@ export function storyboardTools(
               fields: { candidates: named.map((c) => c.type) },
             },
           });
+          menuUnanswered.set(slot, journalistTurns());
           throw new Error(
             `no menu had been shown, so nothing is chosen yet. The harness recorded this menu; show it to the journalist, ask which one, and end your turn:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
           );

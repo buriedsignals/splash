@@ -133,14 +133,14 @@ export function refuseDoubleCount(points, here, stacked) {
   for (const p of points) {
     const top = ceiling.get(p.t);
     if (!entities.has(p.series) && top && Number.isFinite(p.value) && p.value > top * 1.005)
-      throw new Error(`points: ${p.series} at ${p.key} draws ${fmt(p.value)}, more than everything data.json holds that year (${fmt(top)}): it adds rows that are already totals of others (regions, the world) to countries — take one aggregate row as data.json holds it, or subtract (the world's row minus Africa's)`);
+      throw new Error(`points: ${p.series} at ${p.key} draws ${fmt(p.value)}, more than everything data.json holds that year (${fmt(top)}): it adds rows that are already totals of others (regions, the world) to countries — take one aggregate row as data.json holds it, or subtract (the world's row minus one region's)`);
   }
   if (!stacked) return;
   for (const [t, top] of ceiling) {
     const at = points.filter((p) => p.t === t && Number.isFinite(p.value));
     const total = at.reduce((s, p) => s + p.value, 0);
     if (at.length > 1 && top && total > top * 1.005)
-      throw new Error(`points: the stack at ${at[0].key} totals ${fmt(total)}, more than everything data.json holds that year (${fmt(top)}): a stacked series counts rows another series already holds — stack parts that do not overlap (Africa, and the world's row minus Africa's)`);
+      throw new Error(`points: the stack at ${at[0].key} totals ${fmt(total)}, more than everything data.json holds that year (${fmt(top)}): a stacked series counts rows another series already holds — stack parts that do not overlap (one region, and the world's row minus that region's)`);
   }
 }
 

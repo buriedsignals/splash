@@ -211,6 +211,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   let sameFailure = 0;
   let stop = "";
   let menu = "";
+  /** The menu came from a record_slot refusal: the model never showed it, so its prose does not ask it. */
+  let menuFromHarness = false;
   let offered = "";
   let everRecorded = false;
   let sinceRecord = 0;
@@ -300,13 +302,17 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       if (++refusalStreak >= REFUSAL_STREAK) stop ||= `${REFUSAL_STREAK} tool calls refused in a row`;
     } else refusalStreak = 0;
     // The menu the code recorded is the one the journalist sees, whatever the model's prose says.
-    if (!e.isError && e.toolName === "show_candidates")
+    if (!e.isError && e.toolName === "show_candidates") {
       menu = String(e.result?.content?.[0]?.text ?? "").split("ask which one:\n")[1] ?? "";
+      menuFromHarness = false;
+    }
     // gx-area scrolly delivery (Qwen3.5-9B, 2026-11-15): the forms were listed, the turn ended with no word, and the
     // journalist was sent "" — the list the tool returned is what they are asked to choose from.
     if (!e.isError && /^offer_(forms|closing)$/.test(e.toolName ?? "")) offered = String(e.result?.content?.[0]?.text ?? "");
-    if (e.isError && e.toolName === "record_slot" && /harness recorded this menu/.test(String(e.result?.content?.[0]?.text ?? "")))
+    if (e.isError && e.toolName === "record_slot" && /harness recorded this menu/.test(String(e.result?.content?.[0]?.text ?? ""))) {
       menu = String(e.result?.content?.[0]?.text ?? "").split("end your turn:\n")[1] ?? "";
+      menuFromHarness = true;
+    }
     // Counted per signature, not only back to back: a model that interleaves a successful call
     // between identical failures (35 renders of a missing beat.mjs, once) still gets stopped.
     if (e.isError) {
@@ -519,7 +525,10 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         narrow = true;
         continue;
       }
-      if (claimsRecord(said) && recorded === 0) {
+      // sealed5-cc-indonesia-rise (12B, 2026-11-30): told to show the menu the harness recorded, the model wrote "I have
+      // recorded the Area Chart" instead; this nudge then had it record that type on the "Yes." that predated the menu.
+      // A recorded menu nobody has seen goes to the journalist first.
+      if (claimsRecord(said) && recorded === 0 && !menu) {
         // A gap that is a question for the journalist is not answered by recording their last message again
         // (sealed5-br-states-map, Qwen3.5-9B, 2026-11-30: the subject offer recorded six times, the format offer never asked).
         const gap = await o.gaps();
@@ -557,7 +566,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       lastSent = said.trim();
       silent = recorded === 0 ? silent + 1 : 0;
       recorded = 0;
-      const spoken = said.trim() || !offered ? said : `${offered}\n\nWhich one?`;
+      const spoken = menuFromHarness ? "Which one?" : said.trim() || !offered ? said : `${offered}\n\nWhich one?`;
+      menuFromHarness = false;
       const shown = menu ? `The candidates, as recorded:\n${menu}\n\n${spoken}` : spoken;
       menu = "";
       offered = "";

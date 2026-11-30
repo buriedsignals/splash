@@ -1130,3 +1130,53 @@ describe("converse when the model claims the survey is recorded and nothing is",
     expect(prompts[1]).toStartWith("[harness] The survey of other subjects is yours to record");
   });
 });
+
+// sealed5-cc-indonesia-rise (12B, 2026-11-30): record_slot refused a chosen type with no menu shown and recorded one
+// itself; the model wrote "I have recorded the Area Chart" instead of showing it, and the nothing-recorded nudge then
+// had it record Area on the "Yes." the journalist gave before any menu existed.
+describe("converse with a menu the harness recorded", () => {
+  const MENU = "- **Area (and stacked area)** (video) — a line with the space beneath it filled\n- **Line** (video) — a trend";
+  const run = async () => {
+    const asked: string[] = [];
+    const prompts: string[] = [];
+    let listener: (e: object) => void = () => {};
+    let i = 0;
+    const session = {
+      subscribe: (l: (e: object) => void) => ((listener = l), () => {}),
+      prompt: async (text: string) => {
+        prompts.push(text);
+        if (i++ === 0)
+          listener({
+            type: "tool_execution_end",
+            toolName: "record_slot",
+            isError: true,
+            result: { content: [{ text: `no menu had been shown, so nothing is chosen yet. The harness recorded this menu; show it to the journalist, ask which one, and end your turn:\n${MENU}` }] },
+          });
+      },
+      getLastAssistantText: () => "I have recorded the Area Chart as the treatment for Slot 1. Next, what size should this video be?",
+      abort: async () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Start.",
+      journalist: { answer: async (q: string) => (asked.push(q), "Line.") },
+      dialogue: { lastJournalist: "Yes.", lastProposal: "Would you like to go with the Area Chart?" },
+      conversational: true,
+      done: async () => asked.length > 0,
+      gaps: async () => "slot 1: no treatment chosen — call show_candidates, show its menu as it returns, then record_slot 1 chosen with the journalist's pick",
+      limits: { rounds: 4 },
+      log: [],
+    });
+    return { asked, prompts };
+  };
+
+  it("should send the recorded menu to the journalist, not a nudge to record their earlier answer", async () => {
+    const { prompts } = await run();
+    expect(prompts.some((p) => p.includes("Record the journalist's last answer"))).toBe(false);
+  });
+
+  it("should ask the journalist which one of the recorded menu, without the model's false claim", async () => {
+    const { asked } = await run();
+    expect(asked[0]).toBe(`The candidates, as recorded:\n${MENU}\n\nWhich one?`);
+  });
+});

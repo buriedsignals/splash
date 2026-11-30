@@ -577,6 +577,43 @@ describe("no menu yet", () => {
   });
 });
 
+describe("a menu the harness recorded", () => {
+  // sealed5-cc-indonesia-rise (12B, 2026-11-30): the model recorded Area on the "Yes." given before the menu existed.
+  const recorded = async () => {
+    const tools = await withFormat();
+    dialogue.lastProposal = "Would you like to go with the Bar and column?";
+    dialogue.lastJournalist = "Yes.";
+    await expect(call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" })).rejects.toThrow(
+      /harness recorded this menu/,
+    );
+    return tools;
+  };
+
+  it("should refuse a pick before the journalist has answered that menu", async () => {
+    const tools = await recorded();
+    await expect(call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" })).rejects.toThrow(
+      /has not seen the menu the harness recorded/,
+    );
+  });
+
+  it("should record the pick the journalist gives once they have seen that menu", async () => {
+    const tools = await recorded();
+    dialogue.history = [{ proposal: dialogue.lastProposal, answer: dialogue.lastJournalist }];
+    dialogue.lastProposal = "Which one?";
+    dialogue.lastJournalist = "Bar and column.";
+    await call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" });
+    expect(meta().slots[0].chosen).toBe("Bar and column");
+  });
+
+  it("should not tell the journalist they named a type only the model proposed", async () => {
+    const tools = await withFormat();
+    dialogue.lastProposal = "Would you like to go with the Bar and column?";
+    dialogue.lastJournalist = "Yes.";
+    const refusal = await call(tools.recordSlot, { slot: "1", field: "chosen", value: "Bar and column" }).catch((e: Error) => e.message);
+    expect(refusal).not.toContain("the type the journalist named");
+  });
+});
+
 describe("the journalist chose another type", () => {
   it("should record the type the journalist chose off the menu, putting it on the menu", async () => {
     const tools = await withFormat();
