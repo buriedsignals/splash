@@ -1103,3 +1103,30 @@ describe("converse with a mute turn after tool calls", () => {
     expect((await mute("credit is not a known field")).prompts[1]).toStartWith("[harness] Your last turn called tools and then ended with nothing said");
   });
 });
+
+// sealed5-us-nevada-spike (Qwen3.5-9B, Osaurus, 2026-11-30): with only the survey open, the model wrote "I've recorded
+// the survey of other subjects" and named one, with no record_subject call, then asked the journalist; the storyboard
+// hit its 20-minute cap there. A claimed record with nothing recorded gets the survey's own nudge at once.
+describe("converse when the model claims the survey is recorded and nothing is", () => {
+  it("should send the survey nudge on the first such turn", async () => {
+    const prompts: string[] = [];
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void prompts.push(text),
+      getLastAssistantText: () => "I've recorded the survey of other subjects. Subject: state-unemployment-comparison.",
+      abort: async () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Start the storyboard.",
+      journalist: { answer: async () => "No, thank you." },
+      dialogue: { lastJournalist: "Landscape.", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "Still open (1): the survey of other subjects is open — it is yours to record, not a question for the journalist",
+      limits: { rounds: 3 },
+      log: [],
+    });
+    expect(prompts[1]).toStartWith("[harness] The survey of other subjects is yours to record");
+  });
+});

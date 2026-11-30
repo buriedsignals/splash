@@ -511,7 +511,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       }
       // sealed-cm-world-fall, Qwen3.5-9B (2026-11-24): with only the survey open, the model asked the journalist
       // whether they wanted other subjects, took "No, thank you." as the survey's end, and never called record_subject.
-      if (recorded === 0 && silent >= 3 && surveyOnly(await o.gaps())) {
+      // sealed5-us-nevada-spike (Qwen3.5-9B, 2026-11-30): "I've recorded the survey" with no call gets it at once.
+      if (recorded === 0 && (silent >= 3 || claimsRecord(said)) && surveyOnly(await o.gaps())) {
         prompt = `[harness] The survey of other subjects is yours to record, not a question for the journalist: ${silent} turns went to them with nothing recorded, and a "no" from them does not close it. Call record_subject now with ONE other angle this data supports that the takeaway does not use (id in hyphenated words, learns as the sentence a reader would learn, medium "chart" or "map", format "static"). The tool lists the data's columns if you need them.`;
         o.log.push(`HARNESS: ${prompt}`);
         silent = 0;
