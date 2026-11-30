@@ -3188,4 +3188,32 @@ Still open:
 - Per-type fallback hex kit holds Europe only.
 - The craft 15-minute cap: each refusal message should be checked for the value that works. Today's empty-cell and
   month refusals named nothing the student could act on.
-- Rerun the 12B on cc-latam-map, br-northeast-top, cc-indonesia-rise and br-states-map at HEAD.
+
+### 12B rerun on its four failed stories (2026-11-30)
+
+| Story | Result | Turns | Time | What the rerun hit |
+|---|---|---|---|---|
+| cc-latam-map | faithful | 72 | 57 min | the kit's class reading copied in French, refused instead of written (fixed 8f2ea8028 mid-run) |
+| br-northeast-top | faithful (run 3) | 59 | 39 min | run 1: storyboard ownership loop with no question for the journalist; run 2: two kits refused on a false overflow |
+| cc-indonesia-rise | faithful (run 2) | 57 | 35 min | run 1: a harness-built menu never shown, then the model's own proposal recorded on a stale "Yes." |
+| br-states-map | faithful | 60 | 39 min | none; 5 refusals, each recovered |
+
+With these, the 12B delivers 8/8 and 8/8 are faithful, the same as Qwen. The arms are still not equal: the 12B's four
+reruns ran on a later HEAD than its other four stories and than the Qwen batch. The rerun did not show a weakness of
+the student that code cannot fix. Every failure traced to the harness:
+
+| Defect | Commit |
+|---|---|
+| The kit's class reading copied in French, refused instead of written in the story's language | 8f2ea8028 |
+| An ownership refusal that did not name the medium, format or intent question, so the harness never asked it | 50affc536, fbe842740 |
+| A shown candidate filed as the format or size, instead of as the treatment pick | f9865d2b7 |
+| Kits wrapped lines with their own font (Source Serif 4); the frame guard measures in Open Sans and refused them (912 vs 853 px) | b930bd47d |
+| A menu built by the harness labelled the model's proposal "the type the journalist named", and a pick was recorded on the answer given before the menu existed | a34ed0f72 |
+
+For Rémy (shared/ is off-limits here): `shared/chart-beat/render-still.mjs` `assertWithinFrame` measures every
+`<text>` in the default family, whatever its own font-family. b930bd47d works around it in the kits. The real fix is
+for the guard to read each text's font-family.
+
+Still open:
+- Per-type fallback hex kit holds Europe only.
+- The craft 15-minute cap: each refusal message should be checked for the value that works.
