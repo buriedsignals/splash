@@ -26,7 +26,7 @@ const CODE = /^[A-Z]{2,3}$/;
 // A quantity derived from two places (a gap, a ratio, an average) is no place's own value.
 const CUE =
   /(?<![\p{L}])(difference|differ|gap|gaps|times|ratio|average|mean|total|sum|écart|ecart|différence|fois|moyenne|somme|soit|above|below|over|under|exceed|exceeds|exceeding|than|dépasse|dépassent|dépassant|plus|moins|au-dessus|dessous|supérieur|supérieure|inférieur|inférieure|que)(?![\p{L}])/iu;
-const POINTS = /^\S+\s*(percentage\s+|de\s+)?(points?|pp|pts)(?![\p{L}])/iu;
+const POINTS = /^\S+\s*(percentage\s+|de\s+)?(points?(\(s\))?|pp|pts)(?![\p{L}])/iu;
 // A figure a place's name owns stands right after it: "South Sudan (66.0 %)", "le Nigeria passe de 32,0 % à 99,5 %".
 const NEAR = 40;
 const TABLE_PATH = /^(rows|data|points|series|values|table|cells|items|records)(\b|\[|\.)/;
@@ -108,7 +108,8 @@ function spans(text: string, names: string[]) {
 
 const holds = (n: ReturnType<typeof figuresIn>[number], values: number[]) =>
   values.some((v) =>
-    [v, v * 100, v / 100, ...(n.exp ? [v / 10 ** n.exp] : [])].some(
+    // A printed share is never a hundredth of a value: read so, "1 %" would hold for anything from 50 to 149.
+    [v, v * 100, ...(n.percent ? [] : [v / 100]), ...(n.exp ? [v / 10 ** n.exp] : [])].some(
       (x) =>
         (n.value !== 0 || x === 0) &&
         Math.abs(n.value - x) <= 0.5 * 10 ** -n.decimals + 1e-9,
@@ -235,8 +236,58 @@ export const BEAT_STRINGS = join(import.meta.dirname, "beat-strings.mjs");
 
 const NAMED_ROWS = join(import.meta.dirname, "named-rows-preload.mjs");
 
-/** The refusal for the beat at beatDir when its words give a place another place's figure, else null. */
-export async function attributionRefusal(beatDir: string, beat: string): Promise<string | null> {
+export const STRINGS_MARK = "\u0000splash-beat-strings\u0000";
+
+/** Every finite number the beat's drawn tables carry ("rows[3].value", "points[12].v"): what the kit can print. */
+export function drawnValuesOf(beat: unknown): number[] {
+  const out = new Set<number>();
+  const walk = (v: unknown, path: string) => {
+    if (typeof v === "number") {
+      if (TABLE_PATH.test(path) && Number.isFinite(v)) out.add(v);
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+  };
+  walk(beat, "");
+  return [...out];
+}
+
+/** One element of a drawn table: its labels, its time when it carries one, and its numbers by field path. */
+export type DrawnRow = { labels: string[]; time: string | null; fields: Record<string, number> };
+const DRAWN_TIME = /^(t|year|month|date|period|time|day|week|quarter|x)$/i;
+
+/** The beat's drawn rows ("rows[3]" = { name, value }, "points[12]" = { series, t, value }): what the kit computed. */
+export function drawnRowsOf(beat: unknown): DrawnRow[] {
+  const out: DrawnRow[] = [];
+  if (!beat || typeof beat !== "object") return out;
+  for (const [k, list] of Object.entries(beat)) {
+    if (!TABLE_PATH.test(k) || !Array.isArray(list)) continue;
+    for (const el of list) {
+      if (!el || typeof el !== "object" || Array.isArray(el)) continue;
+      const labels: string[] = [];
+      const fields: Record<string, number> = {};
+      let time: string | null = null;
+      const walk = (v: unknown, path: string, top: boolean) => {
+        const field = path.split(".").at(-1)!;
+        if (typeof v === "string") {
+          if (top && DRAWN_TIME.test(field) && /^\d{4}(-\d{2})?/.test(v)) time = v.slice(0, 7);
+          else if (top) labels.push(v);
+        } else if (typeof v === "number" && Number.isFinite(v)) {
+          if (top && DRAWN_TIME.test(field) && Number.isInteger(v) && v >= 1700 && v <= 2100) time = String(v);
+          else fields[path] = v;
+        } else if (v && typeof v === "object" && !Array.isArray(v))
+          for (const [kk, x] of Object.entries(v)) walk(x, `${path}.${kk}`, false);
+      };
+      for (const [f, v] of Object.entries(el)) walk(v, f, true);
+      out.push({ labels, time, fields });
+    }
+  }
+  return out;
+}
+
+type BeatRead = { texts: { path: string; text: string }[]; values: number[]; rows: DrawnRow[]; table: Table };
+
+/** The strings a beat draws (its recorded staging over beat.mjs's own gestures), its drawn numbers and its data. */
+async function readBeat(beatDir: string): Promise<BeatRead | null> {
   const data = join(beatDir, "data.json");
   const module = join(beatDir, "beat.mjs");
   if (!existsSync(data) || !existsSync(module)) return null;
@@ -244,7 +295,10 @@ export async function attributionRefusal(beatDir: string, beat: string): Promise
   const out = await new Response(p.stdout).text();
   if ((await p.exited) !== 0) return null;
   try {
-    let texts: { path: string; text: string }[] = JSON.parse(out);
+    const payload = out.slice(out.lastIndexOf(STRINGS_MARK) + STRINGS_MARK.length).trim();
+    if (!out.includes(STRINGS_MARK)) return null;
+    const { strings, values, rows } = JSON.parse(payload) as { strings: BeatRead["texts"]; values: number[]; rows: DrawnRow[] };
+    let texts = strings;
     // A recorded staging is the one the kit draws; beat.mjs's own gestures are then not read.
     const staged = join(beatDir, "gestures.json");
     if (existsSync(staged))
@@ -252,9 +306,384 @@ export async function attributionRefusal(beatDir: string, beat: string): Promise
         ...texts.filter((t) => !t.path.startsWith("gestures")),
         ...stringsOf(JSON.parse(readFileSync(staged, "utf8")), "gestures"),
       ];
-    const m = misattributedFigure(texts, JSON.parse(readFileSync(data, "utf8")));
-    return m ? refusalLine(m, beat) : null;
+    return { texts, values, rows: rows ?? [], table: JSON.parse(readFileSync(data, "utf8")) };
   } catch {
     return null;
   }
+}
+
+/** The refusal for the beat at beatDir when its words give a place another place's figure, else null. */
+export async function attributionRefusal(beatDir: string, beat: string): Promise<string | null> {
+  const read = await readBeat(beatDir);
+  if (!read) return null;
+  const m = misattributedFigure(read.texts, read.table);
+  return m ? refusalLine(m, beat) : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Render truth: every figure a beat prints, bound to the place AND the time it stands for, against data.json. The guard
+// above checks only a figure within 40 characters after a name, against all of that place's years, so Indonesia's 2000
+// value printed on its 2024 point passed (sealed5 cc-indonesia-rise, 12B), as did Haiti's 2000 value on a 2024 map
+// (sealed5 cc-latam-map, Qwen) and California given Nevada's October figure (sealed5 us-nevada-spike, 12B).
+
+export type TruthDefect = {
+  kind: "misattributed" | "invented";
+  path: string;
+  text: string;
+  figure: string;
+  place?: string;
+  time?: string;
+  /** The values the bound reading holds; empty when data.json has no reading for that place at that time. */
+  expected?: number[];
+};
+
+const MONTHS: Record<string, number> = {};
+[
+  ["january", "jan", "janvier", "janv", "enero", "ene", "januar", "janeiro"],
+  ["february", "feb", "février", "fevrier", "févr", "fevr", "febrero", "februar", "fevereiro", "fev"],
+  ["march", "mar", "mars", "marzo", "märz", "marz", "março", "marco"],
+  ["april", "apr", "avril", "avr", "abril", "abr"],
+  ["may", "mai", "mayo", "maio"],
+  ["june", "jun", "juin", "junio", "juni", "junho"],
+  ["july", "jul", "juillet", "juil", "julio", "juli", "julho"],
+  ["august", "aug", "août", "aout", "agosto", "ago"],
+  ["september", "sep", "sept", "septembre", "septiembre", "setembro", "set"],
+  ["october", "oct", "octobre", "octubre", "oktober", "okt", "outubro", "out"],
+  ["november", "nov", "novembre", "noviembre", "novembro"],
+  ["december", "dec", "décembre", "decembre", "déc", "diciembre", "dic", "dezember", "dez", "dezembro"],
+].forEach((names, i) => names.forEach((n) => (MONTHS[n] = i + 1)));
+const MONTH_WORD = Object.keys(MONTHS).sort((a, b) => b.length - a.length).map(escape).join("|");
+const TIME = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:(\\d{4})-(\\d{2})(?!\\d)|(${MONTH_WORD})\\.?\\s+(?:de\\s+)?(\\d{4})|(1[89]\\d\\d|20\\d\\d))(?![\\p{L}\\p{N}])`,
+  "giu",
+);
+
+type TimeMention = { time: string; start: number; end: number };
+function timesIn(text: string): TimeMention[] {
+  return [...text.matchAll(TIME)].map((m) => {
+    const time = m[1]
+      ? `${m[1]}-${m[2]}`
+      : m[3]
+        ? `${m[4]}-${String(MONTHS[m[3].toLowerCase()]).padStart(2, "0")}`
+        : m[5]!;
+    return { time, start: m.index!, end: m.index! + m[0].length };
+  });
+}
+
+// A reading's time covers a mention at the same or a finer grain: "2020" covers every month of 2020, and a month named
+// against yearly data falls in its year.
+const covers = (row: string, said: string) => row === said || row.startsWith(`${said}-`) || said.startsWith(`${row}-`);
+
+const TIME_COLUMN = /^(year|month|date|period|time|day|week|quarter|année|annee|mois|année|jahr|año|ano)$/i;
+
+/** Readings per place: (time, numbers), with every spelling of a row's place mapped to one head name. */
+function readings(table: Table) {
+  const columns = table.columns ?? [];
+  const rows = (table.rows ?? []).filter(Array.isArray) as unknown[][];
+  let tc = columns.findIndex((c) => c.type === "date" || TIME_COLUMN.test(c.name));
+  if (tc < 0)
+    tc = columns.findIndex((_, i) =>
+      rows.length > 0 && rows.every((r) => Number.isInteger(r[i]) && (r[i] as number) >= 1700 && (r[i] as number) <= 2100),
+    );
+  const byPlace = new Map<string, { time: string | null; values: number[] }[]>();
+  const key = new Map<string, string>();
+  for (const row of rows) {
+    const names = row.filter((v, i): v is string => i !== tc && typeof v === "string" && v.trim() !== "");
+    const head = names[0];
+    if (!head) continue;
+    for (const n of names) if (!key.has(n)) key.set(n, head);
+    const values = row.filter((v, i): v is number => i !== tc && typeof v === "number" && Number.isFinite(v));
+    const time = tc >= 0 && row[tc] != null ? String(row[tc]) : null;
+    const list = byPlace.get(key.get(head)!) ?? [];
+    list.push({ time, values });
+    byPlace.set(key.get(head)!, list);
+  }
+  const at = (place: string, time: string | null) =>
+    (byPlace.get(place) ?? []).filter((r) => time === null || (r.time !== null && covers(r.time, time)));
+  return { key, at, places: [...byPlace.keys()] };
+}
+
+type Figure = ReturnType<typeof figuresIn>[number];
+const PROSE_SKIP = /(^|\.)(do|mark|marks(\[\d+\])?|key|code|id|unit|source|eyebrow|missingLabel|format|kind|type)$/;
+// A preposition that hands a figure to the time written right after it: "6 per cent in 2000", "4.7 % en octobre 2026".
+const TO_TIME = /^[\s\p{P}]*(%|per ?cent|pour ?cent|por ?ciento|points?|pp|pts)?[\s\p{P}]*(in|en|au|à|by|for|during|at|as of|im|em|no|na)?[\s\p{P}]*(the\s+month\s+of\s+|le mois d['’]\s*)?$/iu;
+// A time that opens the clause sets it for the figures after it: "In 2024 only 6 per cent", "Oct 2026: 4.7 %".
+const OPENS = /(^|[.!?;:,(]\s*|(?<![\p{L}])(in|en|by|as of|au|im|em)\s+)$/iu;
+
+const derivations = (vs: number[]) => {
+  const out: number[] = [];
+  for (const a of vs)
+    for (const b of vs) {
+      if (a === b) continue;
+      out.push(Math.abs(a - b), a + b, (a + b) / 2);
+      if (b !== 0) out.push(a / b, ((a - b) / b) * 100);
+    }
+  return out;
+};
+
+// A change is a derived figure too: "gained 5.0 years", "+2.5", "fell to".
+const CHANGE =
+  /(?<![\p{L}])(gain(ed|s)?|gagné|gagne|gagnent|rose|risen|rise|fell|fallen|falls?|drop(ped|s)?|increase[ds]?|decrease[ds]?|grew|grown|hausse|baisse|recul\w*|progress\w*|augment\w*|chut\w*|perd\w*|lost|change[ds]?|évolution|variation)(?![\p{L}])/iu;
+// A threshold is a bound, not a reading: "seven countries exceed 94 %", "plus de 50 %".
+const THRESHOLD =
+  /(?<![\p{L}])(dépasse\w*|depasse\w*|exceed\w*|surpass\w*|above|over|beyond|more than|less than|fewer than|under|below|at least|au moins|plus de|moins de|au-dessus de|au-delà de|sous|atteignent|reach(es)?|top|cross(es|ed|ing)?|franchi\w*|passe la barre de|passes the|threshold of|seuil de)\s*$|[<>≥≤]\s*$/iu;
+// A comparison hands the figure to the other side: "Chad, against 0.2 per cent in…".
+const NOT_OWNER = /(?<![\p{L}])(against|contre|versus|vs\.?|compared|par rapport|whereas|while|alors que|tandis)(?![\p{L}])/iu;
+// An aggregate named as a superlative's frame is its scope, not the figure's owner: "the lowest rate in Europe, 0.98".
+const SUPERLATIVE =
+  /(?<![\p{L}])(highest|lowest|largest|smallest|most|least|best|worst|biggest|top|bottom|record|plus (haut|bas|élevée?|faible|fort)e?s?|le plus|la plus|les plus|le moins|la moins)(?![\p{L}])/iu;
+const SCOPE_OF = /(much of|most of|all of|parts? of|across|throughout|une grande partie de|l['’]ensemble de|partout en)\s*(the\s+)?$/iu;
+const IN_FRAME = /(?<![\p{L}])(in|en|of|dans|de|d['’]|du)\s*(the\s+|l['’]\s*)?$/iu;
+// A place set up as the thing compared against ("ahead of Cuba", "au-dessus de l'Italie", "passed the United States")
+// is not the owner of the figure that follows it.
+const COMPARED =
+  /(?<![\p{L}])(ahead of|behind|than|above|below|over|passed|overtook|overtakes|overtaking|surpass\w*|dépass\w*|devant|derrière|que|qu['’]|au-dessus de|en dessous de|celui de|celle de|ceux de|au-dessous de|against|contre|versus|vs\.?|compared (to|with))\s*(the\s+|l['’]\s*|le\s+|la\s+|les\s+)?$/iu;
+// The data counts per thousand: a share written in per cent is the same reading a tenth as large.
+const PER_MILLE = /per (1[,.]?000|thousand)|pour mille|‰|pour 1[  ]?000/i;
+const GLOBAL = /(?<![\p{L}])(world('s)?|worldwide|global(ly)?|mondial\w*|du monde|planet)(?![\p{L}])/iu;
+// Figures said in one breath ("10,6 % et 11,8 %", "2.25 vs 4.06") pair with the places in the order they were named.
+const GROUPED = /^\s*(%|per ?cent|pour ?cent)?\s*,?\s*(and|et|y|und|e|vs\.?|versus|contre)?\s*$/iu;
+
+/** Every figure the strings print that the reading it is bound to does not hold. */
+export function truthDefects(
+  texts: { path: string; text: string }[],
+  table: Table,
+  drawn: number[],
+  drawnRows: DrawnRow[] = [],
+): TruthDefect[] {
+  const { key, at, places } = readings(table);
+  const head = (n: string) => key.get(n) ?? n;
+  // Aggregates are checked as places too: a figure written right after "World" is the World's.
+  const names = [...key.keys()].filter((n) => !CODE.test(n));
+  const pool = drawn.filter((v) => !(Number.isInteger(v) && v >= 1700 && v <= 2100));
+  const anyValue = pool.length ? pool : places.flatMap((p) => at(p, null).flatMap((r) => r.values));
+
+  // The kit draws what the beat computed (a share, a from/to pair), so a place's own drawn row is a true reading too, at
+  // its time when the row carries one. A place drawn several times without a time (every year of a map in one list,
+  // sealed5 cc-latam-map Qwen) gives no reading: which of them the words meant is not known.
+  const drawnBy = new Map<string, DrawnRow[]>();
+  for (const r of drawnRows) {
+    const label = r.labels.find((l) => key.has(l.trim())) ?? r.labels.find((l) => spans(l, names).length);
+    if (!label) continue;
+    const p = key.has(label.trim()) ? head(label.trim()) : head(spans(label, names)[0]!.name);
+    drawnBy.set(p, [...(drawnBy.get(p) ?? []), r]);
+  }
+  const drawnAt = (p: string, time: string | null) => {
+    const rs = drawnBy.get(p) ?? [];
+    if (rs.some((r) => r.time !== null)) return rs.filter((r) => time === null || (r.time !== null && covers(r.time, time))).flatMap((r) => Object.values(r.fields));
+    return rs.length === 1 ? Object.values(rs[0]!.fields) : [];
+  };
+  const readingOf = (p: string, time: string | null) => [...at(p, time).flatMap((r) => r.values), ...drawnAt(p, time)];
+  // The complement of a share is the same reading said the other way: "32.3 % for the other two" against 67.7.
+  const worldHead = names.map(head).find((h) => /^(world|monde)$/i.test(h)) ?? null;
+  const perMille = texts.some((t) => !TABLE_PATH.test(t.path) && PER_MILLE.test(t.text));
+  const truthOf = (n: Figure, p: string, time: string | null) => {
+    const vs = readingOf(p, time);
+    if (perMille && n.percent && holds({ ...n, percent: false }, vs.map((v) => v / 10))) return true;
+    // At its own scale only: 100 − 19 = 81 read as 0.81 would let "1 %" pass for a place at 19.
+    const tolerance = 0.5 * 10 ** -n.decimals + 1e-9;
+    return holds(n, vs) || (n.percent && vs.some((v) => v >= 0 && v <= 100 && Math.abs(n.value - (100 - v)) <= tolerance));
+  };
+  // A figure is checkable on its own only in the table's own measure: a share against a table of shares. Against raw
+  // counts (TWh, people) a share is computed in beat.mjs and the words alone cannot tell a true one from an invented one
+  // (847 kept beats, 2026-11-30: the gx sheets' energy and population tables), so there a figure is flagged only on
+  // evidence that it belongs elsewhere: another year of the same place, or another place.
+  const prose = texts.filter((t) => !TABLE_PATH.test(t.path) && !PROSE_SKIP.test(t.path));
+  let beatPlacesMemo: string[] | null = null;
+  const beatPlaces = () => (beatPlacesMemo ??= [...new Set(prose.flatMap((t) => spans(t.text, names).map((s) => head(s.name))))]);
+  const allValues = places.flatMap((p) => at(p, null).flatMap((r) => r.values));
+  const shareTable = allValues.length > 0 && allValues.every((v) => v >= 0 && v <= 100);
+  const ownMeasure = (n: Figure) => n.percent && shareTable;
+  const elsewhere = (n: Figure, p: string, time: string | null) =>
+    !n.percent &&
+    holds(n, [
+      ...at(p, null).filter((r) => time !== null && r.time !== null && !covers(r.time, time)).flatMap((r) => r.values),
+      ...places.filter((o) => o !== p).flatMap((o) => at(o, time).flatMap((r) => r.values)),
+    ]);
+  // A summary over the drawn rows (a mean, a total) is accepted when it is one, per field.
+  const byField = new Map<string, number[]>();
+  for (const r of drawnRows) for (const [f, v] of Object.entries(r.fields)) byField.set(f, [...(byField.get(f) ?? []), v]);
+  const summaries = [...byField.values()].flatMap((vs) => {
+    const sum = vs.reduce((a, b) => a + b, 0);
+    const sorted = [...vs].sort((a, b) => a - b);
+    return [sum, sum / vs.length, sorted[Math.floor((sorted.length - 1) / 2)]!, sorted[Math.ceil((sorted.length - 1) / 2)]!];
+  });
+
+  // A beat fixed to one time by its title ("In 2024 only 6 per cent…") reads every untimed figure at that time.
+  const titleTimes = new Set(texts.filter((t) => /^(title|subtitle|dek|headline)\b/.test(t.path)).flatMap((t) => timesIn(t.text).map((m) => m.time)));
+  const beatTime = titleTimes.size === 1 ? [...titleTimes][0]! : null;
+
+  // A gesture's marks name its places and, as "2024 · Indonesia" or a bare "2014", the time its words stand at.
+  const gestures = new Map<string, { places: Map<string, string | null>; time: string | null }>();
+  for (const t of texts) {
+    const g = t.path.match(/^(gestures\[\d+\])\.(mark|marks\[\d+\])$/)?.[1];
+    if (!g) continue;
+    const entry = gestures.get(g) ?? { places: new Map(), time: null };
+    const times = timesIn(t.text);
+    const whole = t.text.trim();
+    const marked = key.has(whole) ? [head(whole)] : spans(t.text, names).map((s) => head(s.name));
+    for (const p of marked) entry.places.set(p, times[0]?.time ?? null);
+    if (!marked.length && times.length) entry.time = times[0]!.time;
+    gestures.set(g, entry);
+  }
+  for (const e of gestures.values()) {
+    const ts = new Set([...e.places.values()].filter(Boolean));
+    if (!e.time && ts.size === 1) e.time = [...ts][0]!;
+  }
+
+  const out: TruthDefect[] = [];
+  for (const { path, text } of texts) {
+    if (TABLE_PATH.test(path) || PROSE_SKIP.test(path)) continue;
+    const gesture = gestures.get(path.match(/^(gestures\[\d+\])/)?.[1] ?? "");
+    const found = spans(text, names).filter((s) => {
+      if (!AGGREGATE.test(head(s.name))) return true;
+      const before = text.slice(0, s.start);
+      const clause = before.slice(Math.max(0, ...[...before.matchAll(/[.!?;:,]/g)].map((m) => m.index! + 1)));
+      return !(SCOPE_OF.test(before) || (IN_FRAME.test(before) && SUPERLATIVE.test(clause)));
+    });
+    const named = [...new Set([...found.map((s) => head(s.name)), ...(gesture?.places.keys() ?? [])])];
+    const times = timesIn(text);
+    const figures = figuresIn(text).filter((n) => n.decimals > 0 || n.percent || POINTS.test(text.slice(n.index)));
+    let prev: { end: number; place: string | null; time: string | null } | null = null;
+    // A time a figure already took ("15.6 per cent in 2005") does not open the clause for the figures after it.
+    const spent = new Set<number>();
+    const group: number[] = [];
+    figures.forEach((n, i) => {
+      const p = figures[i - 1];
+      group[i] = p && GROUPED.test(text.slice(p.index + p.raw.length, n.index)) ? group[i - 1]! : i;
+    });
+
+    for (const [i, n] of figures.entries()) {
+      const end = n.index + n.raw.length;
+      const unit = text.slice(end).match(/^\s?(%|per ?cent|pour ?cent)/i)?.[0] ?? "";
+      const figure = n.raw + unit;
+      const sentenceStart = Math.max(0, ...[...text.slice(0, n.index).matchAll(/[.!?;](?=\s|$)/g)].map((m) => m.index! + 1));
+
+      // Time: written right after the figure, else opening its clause, else the gesture's mark, else the beat's title.
+      const after = times.find((m) => {
+        if (m.start < end) return false;
+        const g = text.slice(end, m.start);
+        return !/[.!?;]/.test(g) && (TO_TIME.test(g) || /^\s+(?:\p{L}+\s+){1,4}(in|en|by)\s+$/u.test(g));
+      });
+      const before = times.filter((m) => !spent.has(m.start) && m.end <= n.index && m.start >= sentenceStart && OPENS.test(text.slice(sentenceStart, m.start))).at(-1);
+      if (after) spent.add(after.start);
+      const local = after?.time ?? before?.time ?? null;
+      const members = figures.map((_, j) => j).filter((j) => group[j] === group[i]);
+      const lastOfGroup = figures[members.at(-1)!]!;
+      const groupParen = text.slice(lastOfGroup.index + lastOfGroup.raw.length).match(/^[^()\d]{0,12}\(([^)]*)\)/)?.[1];
+      const groupStart = figures[members[0]!]!.index;
+      const pairedWith = (list: string[]) => (list.length === members.length ? list[members.indexOf(i)]! : null);
+      // A capitalised label the table does not know ("US: 38.9", "Reference: 0.2%") names an owner this check cannot read.
+      const label = text.slice(Math.max(sentenceStart, prev?.end ?? 0), n.index).match(/(\p{Lu}[\p{L}.'’-]*)\s*[:(]\s*$/u);
+      const labelKnown = label && found.some((s) => s.end === n.index - label[0].length + label[1]!.length);
+
+      // Place: the name the figure stands right after, chained across "… to", a parenthesised list after it, the only
+      // place the string refers to, else none.
+      let bound: string[] = [];
+      let attached = false;
+      const last = found.filter((s) => s.end <= n.index).at(-1);
+      const next = found.find((s) => s.start >= end);
+      const gap = last ? text.slice(last.end, n.index) : "";
+      const listedInGroup = groupParen ? [...new Set(spans(groupParen, names).map((s) => head(s.name)))] : [];
+      const namedBefore = [...new Set(found.filter((s) => s.end <= groupStart && s.start >= sentenceStart).map((s) => head(s.name)))];
+      // A member that names its own place ("versus 1.5% in Santa Catarina") breaks the pairing by order.
+      const ownsPlace = members.some((j) => {
+        const m = figures[j]!;
+        const e = m.index + m.raw.length;
+        const nx = found.find((f) => f.start >= e);
+        return nx && LEADS_TO_NEXT.test(text.slice(e, nx.start));
+      });
+      const paired =
+        members.length >= 2 ? (pairedWith(listedInGroup) ?? (listedInGroup.length || ownsPlace ? null : pairedWith(namedBefore))) : null;
+      if (label && !labelKnown) {
+        prev = { end, place: null, time: null };
+        continue;
+      } else if (
+        worldHead &&
+        /(?<![\p{L}])(world|global|worldwide|mondiale?|du monde)('s)?\s*(average|mean|level|rate|share|figure|moyenne|niveau|taux|part)?\s*(of|de|at|à|was|is|:|,)?\s*$/u.test(
+          text.slice(sentenceStart, n.index),
+        )
+      ) {
+        // "the world average of 62% in 2014": the aggregate written in lower case is still its owner.
+        bound = [worldHead];
+        attached = true;
+      } else if (paired) {
+        bound = [paired];
+        attached = true;
+      } else if (next && LEADS_TO_NEXT.test(text.slice(end, next.start)) && !COMPARED.test(text.slice(end, next.start))) {
+        bound = [head(next.name)];
+        attached = true;
+      } else if (last && ATTACHED.test(gap) && !CUE.test(gap) && !NOT_OWNER.test(gap) && (/^\s*(['’]s|at|à|\(|,)?\s*$/iu.test(gap) || !COMPARED.test(text.slice(sentenceStart, last.start)))) {
+        bound = [head(last.name)];
+        attached = true;
+      } else if (prev?.place && CHAIN.test(text.slice(prev.end, n.index).replace(TIME, " ").replace(/(?<![\p{L}])(in|en|au)(?![\p{L}])/giu, " "))) {
+        bound = [prev.place];
+        attached = true;
+      } else {
+        const paren = text.slice(end).match(/^[^()\d]{0,12}\(([^)]*)\)/)?.[1];
+        const listed = paren ? spans(paren, names).map((s) => head(s.name)) : [];
+        // Unattached, the figure is read against the places the gesture marks or the sentence named before it; a place
+        // named only after it ("6 per cent of Haitians … Guatemala came next") is not its owner.
+        // "1,64 … contre 1,20": the figure set against another belongs to a place other than that figure's own.
+        const counter = !!prev && NOT_OWNER.test(text.slice(prev.end, n.index)) && !/[.!?;]/.test(text.slice(prev.end, n.index));
+        const earlier = found
+          .filter((s) => s.end <= n.index && s.start >= sentenceStart)
+          .filter((s) => (counter ? head(s.name) !== prev!.place : !COMPARED.test(text.slice(sentenceStart, s.start))))
+          .map((s) => head(s.name));
+        const candidates = [...new Set([...(gesture?.places.keys() ?? []), ...earlier])];
+        bound = listed.length ? [...new Set(listed)] : candidates;
+        attached = listed.length > 0;
+      }
+      const fromPrev = prev ? text.slice(prev.end, n.index) : "";
+      // "from 7.5% to 70.0%" with no date of its own: the second figure is some later reading of the same place.
+      const anyTime = !after && !!prev && /^\s*(%|per ?cent|pour ?cent)?\s*(\p{L}+\s+){0,3}?(to|à|a|jusqu['’]à)\s*$/iu.test(fromPrev);
+      // "reached 128.2 in 2023, against 112.4": the compared figure shares its partner's date.
+      const partnerTime = !after && prev?.time && NOT_OWNER.test(fromPrev) && !/[.!?;]/.test(fromPrev) ? prev.time : null;
+      const ownTime = partnerTime ?? local;
+      prev = { end, place: attached && bound.length === 1 ? bound[0]! : null, time: ownTime };
+
+      const timeFor = (p: string) => (anyTime ? null : (ownTime ?? gesture?.places.get(p) ?? gesture?.time ?? beatTime));
+      const clause = text.slice(sentenceStart, n.index);
+      const rest = text.slice(end).split(/[.!?;]/)[0] ?? "";
+      // A figure dated in place ("rose from 6% in 2000 to 6% in 2024") is a reading, whatever verb carries it.
+      const changed = !local && (n.sign !== "" || CHANGE.test(clause) || CHANGE.test(rest));
+      const derived = changed || POINTS.test(text.slice(n.index)) || CUE.test(clause) || CUE.test(rest);
+      if (!attached && THRESHOLD.test(text.slice(Math.max(sentenceStart, n.index - 30), n.index))) continue;
+      // Derived from the places the string names: across them at their time, or, for a change, across one place's times.
+      const derivable = () => {
+        const sameTime = (named.length >= 2 ? named : beatPlaces()).flatMap((p) => readingOf(p, timeFor(p)));
+        if (holds(n, derivations(sameTime))) return true;
+        return changed && named.some((p) => holds(n, derivations([...new Set(readingOf(p, null))])));
+      };
+
+      if (!bound.length) {
+        if (GLOBAL.test(text) && worldHead && truthOf(n, worldHead, timeFor(worldHead))) continue;
+        if (perMille && n.percent && holds({ ...n, percent: false }, anyValue.map((v) => v / 10))) continue;
+        if (!ownMeasure(n) || holds(n, anyValue) || (derived && (holds(n, summaries) || (named.length >= 1 && derivable())))) continue;
+        out.push({ kind: "invented", path, text, figure });
+        continue;
+      }
+      if (derived && derivable()) continue;
+      if (!attached && bound.length > 1) {
+        if (!ownMeasure(n) || bound.some((p) => truthOf(n, p, timeFor(p)))) continue;
+        out.push({ kind: "invented", path, text, figure });
+        continue;
+      }
+      for (const p of bound) {
+        const time = timeFor(p);
+        const own = at(p, time).flatMap((r) => r.values);
+        // No reading for that place at that time (the data stops in 2023, the place is drawn but not in data.json): unknown.
+        if (!readingOf(p, time).length) continue;
+        if (truthOf(n, p, time) || !(ownMeasure(n) || elsewhere(n, p, time))) continue;
+        out.push({ kind: "misattributed", path, text, figure, place: p, ...(time ? { time } : {}), expected: [...new Set(own)].sort((a, b) => a - b) });
+      }
+    }
+  }
+  return out;
+}
+
+/** Every figure the beat at beatDir prints that is not true for the place and time it is bound to. */
+export async function renderTruth(beatDir: string): Promise<TruthDefect[]> {
+  const read = await readBeat(beatDir);
+  return read ? truthDefects(read.texts, read.table, read.values, read.rows) : [];
 }
