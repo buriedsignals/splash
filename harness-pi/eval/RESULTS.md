@@ -3294,3 +3294,24 @@ EISDIR and ENOENT.
 
 A craft session's cap reaches only the transcript (`CRAFT stop: 15 min cap`), because its step in `report.json`
 records the harness stop. `capHits` reads both sources.
+
+## Map frames outside Europe (plan U13–U15, 2026-12-02)
+
+One camera rule for every map (`cameraFor` in `craft/_shared/geo-frame.mjs`): the Europe window only
+when every place is Europe's, otherwise the places' own padded box. No kit carries a Europe window
+of its own any more (`test/geo-no-window-constants.test.ts`). The per-type choropleth kits keep
+their Europe-only refusal; other regions route to the gesture kits through `fallbackFits`.
+
+The empty-frame measure now reads how well the frame is used, not the region's own shape:
+fit = min(1, 1/k), where k is how far the subject could still grow inside the band. It blocks
+under 60 % fit or 12 % painted share. A tall continent in a wide band no longer trips it by shape alone.
+
+The scrolly area map stops letterboxing: the viewBox grows to the stage ratio, a whole view slides
+beside the card when the subject would sit under it, and a tall stage frames the subject's box.
+On a LatAm probe (Argentina vs Bolivia), fit went from 0.49 to 0.79 on desktop and from 0.48 to 0.94
+on a phone.
+
+A rescore of sealed4/5 under the new measure reads the **kept** renders, which the old kits drew.
+Still flagged: el-africa (12B, 54 %), br-states (both models, 36–39 %) and us-states (both models,
+10 % share). Only a fresh render can show whether U13–U15 clear them. That check comes with the
+P2 matrix run (U18).
