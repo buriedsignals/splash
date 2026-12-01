@@ -11,6 +11,7 @@
 
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
+import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
 
 // ── zone kit: carried from proof/video-locator-zaporizhzhia/map-plan.mjs (a beat cannot import another proof) ──
 
@@ -49,7 +50,7 @@ export const LAYER = "administrative";
 export const LEVEL = "level";
 export const ISO = "iso_a2";
 /** The hosts' window, [west, south, east, north]: Iceland to Ukraine, Cyprus to the North Cape. */
-export const WINDOW = Object.freeze([-25, 34, 41, 71.5]);
+export const WINDOW = EUROPE_GRID_WINDOW;
 /** Countries has no level-0 polygon for these below tile zoom 4 (Malta: the choropleth pilot's measurement; Liechtenstein
  *  as small): painted from their level-1 units there. */
 const SMALL_BELOW_Z4 = ["MT", "LI"];

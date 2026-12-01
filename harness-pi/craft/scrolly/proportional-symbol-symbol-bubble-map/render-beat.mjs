@@ -32,7 +32,7 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, stageViewOf, validateScrollyPlan, zoomShiftFor } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
-import { cameraOverPoints } from "./geo-frame.mjs";
+import { cameraOverPoints, EUROPE_SITES_WINDOW } from "./geo-frame.mjs";
 import { arrivalsFor, proportionalPlan } from "./plan.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -49,7 +49,7 @@ const HUNDRED = 100;
 /** THE WORKED EXAMPLE'S STUDY WINDOW: Iceland to Cyprus, Portugal to western Russia, north to 71.2° N. Kept when the
  *  sites' box (1st–99th percentile, north to the northernmost) fits in it; otherwise the window is that box
  *  (cameraOverPoints), so the map follows the subject. */
-const EXAMPLE_BOUNDS = [[-24.6, 34.5], [45, 71.2]];
+const EXAMPLE_BOUNDS = EUROPE_SITES_WINDOW;
 /** The window the circle sizes and the close-up were approved on (north edge 68° N). */
 const APPROVED_WINDOW_NORTH = 68;
 /** The stage the SVG beat's circle sizes were measured on (1280 × 800 viewport). */

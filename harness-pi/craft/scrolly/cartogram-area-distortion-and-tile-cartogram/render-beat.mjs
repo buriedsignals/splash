@@ -38,6 +38,7 @@ import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDraws
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 import { figureCheck, liveGuard, maptilerKey, openCards, owes, renderCardsPage, wordsOf } from "./scrolly-map.mjs";
+import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -56,7 +57,7 @@ const GRID = [
   "..  ..  ..  MLT MNE BIH MKD BGR ..  ..  ..  ..",
   "..  ..  ..  ..  ..  ALB GRC TUR CYP ..  ..  ..",
 ];
-const WINDOW = [-25, 34, 50, 72];
+const WINDOW = EUROPE_GRID_WINDOW;
 const FRAME = { width: 1000, height: 680 };
 const MARGIN = 900;
 /** Where the widest country's name sits on the live map: Russia's hand seat (inside its territory,

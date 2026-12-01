@@ -16,6 +16,7 @@
 // Everything is pure: the caller (render-beat, Node) reads shapes.geojson and passes it in. Browser-safe.
 
 import { codeFor } from "./country-names.mjs";
+import { cameraFor, EUROPE_CODES, EUROPE_WINDOW } from "./geo-frame.mjs";
 
 /** The tile cartogram's designed layout (static/cartogram-area-distortion-and-tile-cartogram/tile-grid.mjs). */
 export const TILE_GRID = [
@@ -55,10 +56,7 @@ export function laea(lon, lat) {
   return [k * Math.cos(p) * Math.sin(l - LON0), -k * (Math.cos(LAT0) * Math.sin(p) - Math.sin(LAT0) * Math.cos(p) * Math.cos(l - LON0))];
 }
 
-/** The places the Europe file held (the map's first 64 shapes): a study among them keeps the Europe window. */
-export const EUROPE_CODES = new Set(
-  "ALA ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK DZA ESP EST FIN FRA FRO GBR GEO GGY GRC GRL HRV HUN IMN IRL IRN IRQ ISL ITA JEY LBN LIE LTU LUX LVA MAR MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE SYR TUN TUR UKR VAT".split(" "),
-);
+export { EUROPE_CODES };
 
 /** Lambert azimuthal equal-area centred anywhere, x east, y SOUTH; `seen` drops the far side of the globe. */
 function laeaAt(lonDeg, latDeg) {
@@ -106,9 +104,6 @@ function mainRings(ft) {
   const big = Math.max(...rings.map((r) => Math.abs(ringArea(r))));
   return rings.filter((r) => Math.abs(ringArea(r)) >= big / 5);
 }
-const overlapsWindow = (ft) =>
-  outerRings(ft.geometry).some((r) => r.some(([lon, lat]) => lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north));
-
 /** Min and max of a list too long to spread into Math.min(...) (an outline per row is ~10⁵ vertices). */
 function extent(values) {
   let lo = Infinity;
@@ -148,7 +143,8 @@ export function frameFor(features, points = []) {
     return points.every((p) => p.lon >= WINDOW.west && p.lon <= WINDOW.east && p.lat >= WINDOW.south && p.lat <= WINDOW.north)
       ? EUROPE_FRAME
       : frameAround(points.map((p) => [p.lon, p.lat]));
-  if (features.every((ft) => EUROPE_CODES.has(ft.properties.iso) && overlapsWindow(ft))) return EUROPE_FRAME;
+  // The camera decision is geo-frame's, so the projection and the camera never disagree (plan U13).
+  if (cameraFor(features, features.map((ft) => ft.properties.iso)) === EUROPE_WINDOW) return EUROPE_FRAME;
   // One country's regions are the whole subject: a 3° floor, set so a small country keeps its neighbours, was wider
   // than Switzerland and drew its 26 cantons as a speck in Europe (stress-n web, 2026-11-28).
   const regional = features.length > 0 && features.every((ft) => /^[A-Z]{2}-/.test(ft.properties.iso));

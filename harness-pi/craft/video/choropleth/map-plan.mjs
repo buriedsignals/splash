@@ -12,8 +12,9 @@ import { cameraFields, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 /** Zone kit: the static plate's window (proof/static-choropleth-europe-lowcarbon/bake.mjs, `BEAT.bounds`) — the
  *  camera holds Europe, whatever the story's countries. */
-const BEAT = Object.freeze({ bounds: [[-25, 34], [42, 68]] });
+const BEAT = Object.freeze({ bounds: EUROPE_WINDOW });
 import { arrived, choroplethPlan, LAYER, LEVEL } from "./plan.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 /**
  * THE STAGE THE CAMERAS ARE AUTHORED FOR — the frame this run exports at, not a literal 1920 × 1080.

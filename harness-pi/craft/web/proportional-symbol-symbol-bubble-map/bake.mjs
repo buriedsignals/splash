@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { splashEnvPath } from "#shared/design-base/splash-root.mjs";
 import { mapLibreSource } from "#shared/map-beat/maplibre-source.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -38,10 +39,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  Europe, so the box is the one the sibling maps use: Iceland at 24°W to Ukraine's eastern border
  *  at 40°E. `assertCameraReachesBounds` turns a short bake into a refusal rather than a silent crop. */
 const BEAT = {
-  bounds: [
-    [-25, 34],
-    [42, 68],
-  ],
+  bounds: EUROPE_WINDOW,
   style: "dataviz",
 };
 

@@ -1,11 +1,12 @@
 // The study bounds the plate is baked at and the review camera is fitted to. They follow the subject
 // (Rémy, 2026-11-28: the maps follow the subject, not Europe).
 import { cameraOverPoints } from "./geo-frame.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 /** The camera the radii are stated at: the box the frozen photograph is taken in (live scale 1). */
 export const REVIEW_BOX = { width: 1464, height: 520 };
 /** The worked example's study bounds (bake.mjs's default). */
-export const EXAMPLE_BOUNDS = [[-25, 34], [42, 68]];
+export const EXAMPLE_BOUNDS = EUROPE_WINDOW;
 
 const RAD = Math.PI / 180;
 const yOf = (lat) => (1 - Math.log(Math.tan(lat * RAD) + 1 / Math.cos(lat * RAD)) / Math.PI) / 2;

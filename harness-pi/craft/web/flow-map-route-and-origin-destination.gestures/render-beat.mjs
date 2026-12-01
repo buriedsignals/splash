@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderStill } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
-import { cameraOnCountries } from "./geo-frame.mjs";
+import { cameraOnCountries, EUROPE_WINDOW } from "./geo-frame.mjs";
 import { beatFacts, applicableTreatments } from "#shared/chart-beat/treatments.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";
@@ -136,7 +136,7 @@ if (unknown.length)
   throw new Error(`${unknown.join(", ")} match no country in the geometry (ISO 3166 alpha-3 codes): ${beat.key} must hold three-letter codes such as DEU, POL, FRA, and origin one of them`);
 
 // The camera follows the origin and its destinations; the worked example's Europe camera when they fit in it.
-const bounds = beat.bounds ?? cameraOnCountries(geo.features, [beat.origin, ...flows.map((f) => f.code)], [[-25, 34], [48, 68]]);
+const bounds = beat.bounds ?? cameraOnCountries(geo.features, [beat.origin, ...flows.map((f) => f.code)], EUROPE_WINDOW);
 const PLATE_SIZE = "1000x760";
 const VIEW = 1000;
 const LAND_DOSE = 0.07;

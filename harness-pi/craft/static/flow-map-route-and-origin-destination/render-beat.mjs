@@ -26,6 +26,7 @@ import { plateWaterField } from "./plate-water.mjs";
 import { DirectedFlowMap } from "./DirectedFlowMap.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { cameraOnCountries, EUROPE_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 applyStoryboard(beat, HERE, { basemap: "©MapTiler ©OpenStreetMap contributors" });
@@ -85,7 +86,7 @@ const unknown = [beat.origin, ...flows.map((f) => f.code)].filter((c) => !known.
 if (unknown.length)
   throw new Error(`${unknown.join(", ")} match no country in the geometry (ISO 3166 alpha-3 codes, Europe and its neighbours): ${beat.key} must hold three-letter codes such as DEU, POL, FRA, and origin one of them`);
 
-const bounds = beat.bounds ?? [[-25, 34], [48, 68]];
+const bounds = beat.bounds ?? cameraOnCountries(geo.features, [beat.origin, ...flows.map((f) => f.code)], EUROPE_WINDOW);
 const PLATE_SIZE = "1000x760";
 const VIEW = 1000;
 const LAND_DOSE = 0.07;

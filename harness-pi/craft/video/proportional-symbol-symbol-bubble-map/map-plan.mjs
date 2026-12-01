@@ -8,12 +8,12 @@
 // camera, its projector and its measured seats are reused.
 
 import { cameraFields, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
-import { cameraOverPoints } from "./geo-frame.mjs";
+import { cameraOverPoints, EUROPE_REACH, EUROPE_WINDOW } from "./geo-frame.mjs";
 
 // ── carried from proof/video-dot-density-europe-stations/map-plan.mjs (zone kit: a beat cannot import another proof):
 // its whole-map camera, its projector and its seats. The static plate's window (`plate/creme/geometry.json` bounds)
 // is written in, widened as before by every station's own longitude and latitude.
-const STATIC_BOUNDS = Object.freeze([[-25, 34], [42, 68]]);
+const STATIC_BOUNDS = EUROPE_WINDOW;
 export const REFERENCE = Object.freeze({ width: 1920, height: 1080 });
 const KEY = "__MAPTILER" + "_KEY__";
 /** A seat in the open Atlantic: the colour of its cell is what « the sea » is. */
@@ -28,7 +28,7 @@ const latOfWorldY = (y) => (2 * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) * 180
 
 /** The worked example's window: when every site stands in it, the camera is the example's (the static window's
  *  longitudes, widened by every site's, and the sites' latitudes) and nothing the example renders moves. */
-const EXAMPLE_WINDOW = Object.freeze([[-32, 27], [60, 82]]);
+const EXAMPLE_WINDOW = EUROPE_REACH;
 /** After the Atlantic, a SEA_GRID x SEA_GRID grid of seats over the camera's own bounds when the sites stand outside
  *  the example's window: a story elsewhere finds its sea there (a seat on land reads the land tint and is skipped). */
 export const SEA_GRID = 5;

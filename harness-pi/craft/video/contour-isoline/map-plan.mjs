@@ -17,6 +17,7 @@ import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scr
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { laea } from "./contour-field.mjs";
 import { lonLatOfFrame, unlaea } from "./subject.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 /** The stage the cameras were authored for before this beat drew at three sizes — kept as the DEFAULT of
  *  `camerasOf` so landscape is bit-for-bit what it was, and as what `map-plan.test.ts` projects against. */
@@ -64,7 +65,7 @@ const latOfWorldY = (y) => (2 * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) * 180
  * @param {{ width: number, height: number } | null} [mapBand]  The ground the plate is FITTED into when the frame
  *   stacks a band of the direction's ground under the map (`build.mjs`, `bandFor`). Absent: the whole frame.
  */
-const STATIC_PLATE = Object.freeze({ bounds: [[-25, 34], [42, 68]], frame: { width: 1000, height: 760 } });
+const STATIC_PLATE = Object.freeze({ bounds: EUROPE_WINDOW, frame: { width: 1000, height: 760 } });
 export function camerasOf(stage = REFERENCE, mapBand = null) {
   // Zone kit: the static plate's bounds and frame (proof/static-contour-europe-distance/plate/creme/geometry.json).
   const { bounds, frame } = STATIC_PLATE;

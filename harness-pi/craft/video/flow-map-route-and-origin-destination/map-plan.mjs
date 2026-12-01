@@ -12,11 +12,12 @@
 
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
+import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
 
 export const REFERENCE = Object.freeze({ width: 1920, height: 1080 });
 const KEY = "__MAPTILER" + "_KEY__";
 /** The static beat's window, [west, south, east, north]; a seat is the centre of a country's part inside it. */
-export const WINDOW = Object.freeze([-25, 34, 45, 72]);
+export const WINDOW = EUROPE_GRID_WINDOW;
 /** A seat in the open Bay of Biscay, inside the camera: the colour of its cell is what « the sea » is. */
 export const BISCAY = Object.freeze([-5, 45.5]);
 /** Zone kit: the flows may sit anywhere in Europe, so after the proof's Biscay a ladder of open-sea seats (the locator

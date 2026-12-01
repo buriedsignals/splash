@@ -31,7 +31,7 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
-import { cameraOverPoints } from "./geo-frame.mjs";
+import { cameraOverPoints, EUROPE_WINDOW } from "./geo-frame.mjs";
 import { dotDensityPlan } from "./plan.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -44,7 +44,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CARDS = ["empty", "dots", "subject", "weight", "focus", "limits"];
 /** The worked example's clip (Europe): the box the sites fill is clipped to it when that box fits in it; otherwise the
  *  clip is the sites' own box (cameraOverPoints), so the map follows the subject. */
-const EUROPE_BOUNDS = [[-25, 34], [45, 72]];
+const EUROPE_BOUNDS = EUROPE_WINDOW;
 /** The worked example's dot sizes were set on a 1920-wide video; the reference here is 1280 wide. */
 const VIDEO_REFERENCE_WIDTH = 1920;
 const STATES_RAW = [

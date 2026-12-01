@@ -12,6 +12,7 @@
 // countries the field is measured over, named by ISO-3 code from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 // ── the measuring camera ──────────────────────────────────────────────────
 /** The worked example's window (Europe, the proof's own). A study set that fits inside it is measured in it
@@ -19,7 +20,7 @@ import { join } from "node:path";
 export const WINDOW = { west: -25, east: 45, south: 34, north: 72 };
 const WINDOW_EUROPE = WINDOW;
 /** The plate the worked example was baked at inside that window (bake.mjs's own Europe camera). */
-const EUROPE_PLATE = [[-25, 34], [42, 68]];
+const EUROPE_PLATE = EUROPE_WINDOW;
 const RAD = Math.PI / 180;
 const EARTH_KM = 6371;
 /** The finest cell. A window wider than Europe's coarsens it so the grid stays near MAX_CELLS. */

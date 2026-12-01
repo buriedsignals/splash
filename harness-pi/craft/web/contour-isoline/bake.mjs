@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { splashEnvPath } from "#shared/design-base/splash-root.mjs";
 import { mapLibreSource } from "#shared/map-beat/maplibre-source.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -35,10 +36,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  both, and `assertCameraReachesBounds` below is what turns that into a refusal rather than a plate
  *  nobody checked. Iceland at 24°W sets the west edge. */
 const BEAT = {
-  bounds: [
-    [-25, 34],
-    [42, 68],
-  ],
+  bounds: EUROPE_WINDOW,
   style: "dataviz-light",
 };
 

@@ -13,6 +13,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
 
 // ZONE KIT COPY of proof/video-cartogram-europe-lowcarbon/subject.mjs. Kept: the designed grids, the second form of
 // every code, the window and `cartogramGeometry`. Changed: the data is beat.mjs's rows, not the static beat's frozen
@@ -70,7 +71,7 @@ export const ALPHA2 = {
 };
 
 /** The map's window, [west, south, east, north]: Europe as the grid names it (the scrolly's own). */
-export const WINDOW = [-25, 34, 50, 72];
+export const WINDOW = EUROPE_GRID_WINDOW;
 
 /** The countries a grid holds (ISO alpha-3), in reading order. */
 export const gridCodes = (grid) => grid.flatMap((line) => line.trim().split(/\s+/).filter((c) => c !== ".."));

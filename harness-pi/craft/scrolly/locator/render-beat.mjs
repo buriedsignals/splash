@@ -34,7 +34,7 @@ import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan, zoomShiftFor } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
-import { cameraOverPoints } from "./geo-frame.mjs";
+import { cameraOverPoints, EUROPE_WINDOW } from "./geo-frame.mjs";
 import { nativeLabelOps } from "./native-labels.mjs";
 import { locatorPlan, seatedCamera } from "./plan.mjs";
 import { proseSpelling } from "./place-labels.mjs";
@@ -60,7 +60,7 @@ const BASE_STATES = [
 const NOTE_SLOTS = { tops: "topNote", country: "countryNote", zoom: "zoomNote", subject: "subjectNote", limits: "limitNote" };
 /** The worked example's whole-map camera (Europe), kept when the drawn sites and the subject's country fit in it;
  *  otherwise the whole map is the box of those sites and that country (cameraOverPoints). */
-const EUROPE_BOUNDS = [[-25, 34], [45, 72]];
+const EUROPE_BOUNDS = EUROPE_WINDOW;
 /** The close-up's default half-span around the subject, in degrees (the static plate's window). */
 const SPAN = { lon: 9, lat: 5.2 };
 /** Card 6 eases back this share of the way toward the whole map. */

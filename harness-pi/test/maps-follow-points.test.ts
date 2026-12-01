@@ -70,7 +70,7 @@ describe("every changed point-map kit", () => {
     it(`should derive its camera from geo-frame in ${file}`, () => {
       const src = readFileSync(join(CRAFT, file), "utf8");
       expect([
-        src.includes('import { cameraOverPoints } from "./geo-frame.mjs"'),
+        /^import \{[^}]*\bcameraOverPoints\b[^}]*\} from "\.\/geo-frame\.mjs";$/m.test(src),
         /cameraOverPoints\(/.test(src.replace(/^import.*$/gm, "")),
       ]).toEqual([true, true]);
     });

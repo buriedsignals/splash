@@ -6,7 +6,7 @@
 // optional — the runner projects its own outlines, so a plate need not carry 300 KB of them.
 //
 // Usage (the runner calls it):
-//   bun bake.mjs --size 1000x760 --bounds -25,34,42,68 --water '#c5d7de' --land '#edeadd' --out plate/<id>
+//   bun bake.mjs --size 1000x760 --bounds <west,south,east,north> --water '#c5d7de' --land '#edeadd' --out plate/<id>
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";

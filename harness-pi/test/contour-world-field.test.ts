@@ -1,12 +1,17 @@
 // The contour kits measured distance to the sea inside one fixed Europe window: a study set anywhere else was
 // refused as "wholly outside the measuring frame (Europe, …)" (Rémy, 2026-11-28: the maps must follow the subject).
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { measureSeaDistance, WINDOW } from "../craft/static/contour-isoline.gestures/field.mjs";
 
 const CRAFT = join(import.meta.dir, "..", "craft");
 const SHARED = join(CRAFT, "_shared");
+// At render time the driver copies craft/_shared beside the kit, so field.mjs imports ./geo-frame.mjs from its own folder.
+const AT = mkdtempSync(join(tmpdir(), "contour-field-"));
+cpSync(join(CRAFT, "static", "contour-isoline.gestures", "field.mjs"), join(AT, "field.mjs"));
+cpSync(join(SHARED, "geo-frame.mjs"), join(AT, "geo-frame.mjs"));
+const { measureSeaDistance, WINDOW } = await import(join(AT, "field.mjs"));
 
 describe("a contour field outside Europe", () => {
   let measured: any;

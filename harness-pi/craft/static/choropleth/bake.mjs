@@ -39,6 +39,7 @@ import { validatePlan } from "#shared/map-beat/plan.mjs";
 import { assertNoDoubledBasemap } from "#shared/map-beat/style.mjs";
 import { assertNotFallback, maptilerGlyphs, DEFAULT_RANGES } from "#shared/map-beat/glyphs.mjs";
 import { mapLibreSource } from "#shared/map-beat/maplibre-source.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -50,10 +51,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  it recorded against what this bake would use TODAY, rather than keeping a second, driftable copy
  *  of the same window and style beside it. */
 export const BEAT = {
-  bounds: [
-    [-25, 34],
-    [42, 68],
-  ],
+  bounds: EUROPE_WINDOW,
   style: "dataviz-light",
 };
 

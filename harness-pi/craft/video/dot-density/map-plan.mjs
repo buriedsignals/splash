@@ -9,11 +9,11 @@
 // by more than `BUCKET_PX` or `BUCKET_REL` of it.
 
 import { cameraFields, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
-import { cameraOverPoints } from "./geo-frame.mjs";
+import { cameraOverPoints, EUROPE_REACH, EUROPE_WINDOW } from "./geo-frame.mjs";
 
 export const REFERENCE = Object.freeze({ width: 1920, height: 1080 });
 /** Zone kit: the static plate's bounds (proof/static-dot-density-europe-stations/plate/creme/geometry.json). */
-const STATIC_BOUNDS = Object.freeze([[-25, 34], [42, 68]]);
+const STATIC_BOUNDS = EUROPE_WINDOW;
 const KEY = "__MAPTILER" + "_KEY__";
 /** A seat in the open Atlantic: the colour of its cell is what « the sea » is. */
 export const ATLANTIC = Object.freeze([-30, 45]);
@@ -27,7 +27,7 @@ const latOfWorldY = (y) => (2 * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) * 180
 
 /** The worked example's window: when every site stands in it, the camera is the example's (the static window's
  *  longitudes, widened by every site's, and the sites' latitudes) and nothing the example renders moves. */
-const EXAMPLE_WINDOW = Object.freeze([[-32, 27], [60, 82]]);
+const EXAMPLE_WINDOW = EUROPE_REACH;
 /** After the Atlantic, a SEA_GRID x SEA_GRID grid of seats over the camera's own bounds when the sites stand outside
  *  the example's window: a story elsewhere finds its sea there (a seat on land reads the land tint and is skipped). */
 export const SEA_GRID = 5;

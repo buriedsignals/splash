@@ -18,10 +18,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { cameraOnCountries } from "./geo-frame.mjs";
+import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The worked example's camera: Europe. A study set outside it gets a camera on its own countries. */
-export const EUROPE_BOUNDS = [[-25, 34], [42, 68]];
+export const EUROPE_BOUNDS = EUROPE_WINDOW;
 
 /**
  * The whole-map camera for a study set: the worked example's when every country's main parts fit in it, else a box on

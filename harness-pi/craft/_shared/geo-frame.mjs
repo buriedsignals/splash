@@ -24,6 +24,61 @@ export function mainParts(feature) {
   return parts.filter((b) => size(b) >= largest / 20);
 }
 
+/** The Europe window, [[west, south], [east, north]]: the one camera a study of Europe's places keeps (plan U13). */
+export const EUROPE_WINDOW = Object.freeze([Object.freeze([-25, 34]), Object.freeze([42, 68])]);
+
+/** The designed Europe grids' window, [west, south, east, north]: the Europe window widened to hold Nordkapp and the
+ *  Caucasus, which the tile and hex cartograms seat (their camera when every place is one the grid holds). */
+export const EUROPE_GRID_WINDOW = Object.freeze([EUROPE_WINDOW[0][0], EUROPE_WINDOW[0][1], 50, 72]);
+
+/** The Europe window for a study of sites (stations, plants): Iceland to the Urals' foot, north to Nordkapp — sites
+ *  stand where countries' main parts do not reach. */
+export const EUROPE_SITES_WINDOW = Object.freeze([Object.freeze([-24.6, 34.5]), Object.freeze([46.8, 71.2])]);
+
+/** As far as a Europe study's own sites reach (the Azores, the Canaries, the Urals, Svalbard): a video kit keeps its
+ *  worked example's camera when every site stands inside it. */
+export const EUROPE_REACH = Object.freeze([Object.freeze([-32, 27]), Object.freeze([60, 82])]);
+
+/** The places the Europe file held (the map's first 64 shapes): a study among them keeps the Europe window. */
+export const EUROPE_CODES = new Set(
+  "ALA ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK DZA ESP EST FIN FRA FRO GBR GEO GGY GRC GRL HRV HUN IMN IRL IRN IRQ ISL ITA JEY LBN LIE LTU LUX LVA MAR MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE SYR TUN TUR UKR VAT".split(" "),
+);
+
+/** A place the Europe window holds: one the Europe file held, with land inside the window. */
+export function inEuropeWindow(feature, iso = (f) => f.properties.iso) {
+  const [[w, s], [e, n]] = EUROPE_WINDOW;
+  return EUROPE_CODES.has(iso(feature)) && partsOf(feature).some((poly) => poly[0].some(([lon, lat]) => lon >= w && lon <= e && lat >= s && lat <= n));
+}
+
+/**
+ * The one camera decision every map shares (plan U13): the Europe window when every place drawn is one it holds,
+ * otherwise the padded box of the places' main parts. Places either side of the antimeridian keep the side holding
+ * most of their parts, since a flat camera cannot wrap. Codes are ISO alpha-3 or admin-1 ("BR-SP", "US-NV").
+ * @returns [[west, south], [east, north]]
+ */
+export function cameraFor(features, codes, iso = (f) => f.properties.iso) {
+  const want = new Set(codes);
+  const chosen = features.filter((f) => want.has(iso(f)));
+  if (!chosen.length) return EUROPE_WINDOW;
+  if (chosen.every((f) => inEuropeWindow(f, iso))) return EUROPE_WINDOW;
+  let parts = chosen.flatMap(mainParts);
+  if (Math.max(...parts.map((b) => b.east)) - Math.min(...parts.map((b) => b.west)) > 180) {
+    const east = parts.filter((b) => (b.west + b.east) / 2 >= 0).length >= parts.length / 2;
+    parts = parts.filter((b) => (b.west + b.east) / 2 >= 0 === east);
+  }
+  const west = Math.min(...parts.map((b) => b.west));
+  const east = Math.max(...parts.map((b) => b.east));
+  const south = Math.min(...parts.map((b) => b.south));
+  const north = Math.max(...parts.map((b) => b.north));
+  const pad = Math.max(admin1Only(chosen, iso) ? 0.5 : 2, 0.12 * Math.max(east - west, north - south));
+  return [
+    [Math.max(-180, west - pad), Math.max(-84, south - pad)],
+    [Math.min(180, east + pad), Math.min(84, north + pad)],
+  ];
+}
+
+const admin1Only = (features, iso) => features.every((f) => /^[A-Z]{2}-/.test(iso(f)));
+
 /**
  * @param features  the shapes file's features
  * @param codes     the ISO alpha-3 codes the story draws

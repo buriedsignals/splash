@@ -35,12 +35,13 @@ import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDraws
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 import { figureCheck, liveGuard, maptilerKey, openCards, owes, renderCardsPage, wordsOf } from "./scrolly-map.mjs";
+import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The cards, in the drive's order: the runner's own ids. */
 const CARDS = ["grid", "count", "rate", "rank", "pair", "limits"];
-const WINDOW = [-25, 34, 45, 72];
+const WINDOW = EUROPE_GRID_WINDOW;
 const REFERENCE = { width: 1200, height: 700 };
 /** The rate's base: residents per cell's rate. */
 const PER = 1000;
