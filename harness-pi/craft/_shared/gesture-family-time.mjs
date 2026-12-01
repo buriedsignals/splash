@@ -387,15 +387,24 @@ export function factsOf(model, base = {}) {
   return facts;
 }
 
-/** The series the claim names: the recorded entity, else the first series the takeaway names, else the beat's own. */
+/**
+ * The series the claim names: the recorded entity, else the storyboard's subject, else the first series the takeaway
+ * names, else the beat's own. The subject before the takeaway (plan U9): sealed5-cc-indonesia-rise (12B and Qwen,
+ * 2026-11-29) said "Indonesians … passing the world average" under subject Indonesia — "Indonesians" names no series,
+ * "world" names World — and World took the accent. A subject naming several series keeps the one the takeaway
+ * names first.
+ */
 export function claimSeries(model, claim, fallback) {
   const named = (text) => model.series.filter((s) => text && wordsOf(text).includes(wordsOf(s)));
-  const first = (text) => {
+  const first = (text, order = text) => {
     const hits = named(text);
-    const pos = (s) => fold(text).indexOf(fold(s));
-    return hits.sort((a, b) => pos(a) - pos(b))[0];
+    const pos = (s) => {
+      const i = fold(order ?? "").indexOf(fold(s));
+      return i < 0 ? Infinity : i;
+    };
+    return hits.sort((a, b) => pos(a) - pos(b) || fold(text).indexOf(fold(a)) - fold(text).indexOf(fold(b)))[0];
   };
-  const subject = model.series.length === 1 ? model.series[0] : first(claim.entity) ?? first(claim.takeaway) ?? first(claim.subject) ?? first(fallback);
+  const subject = model.series.length === 1 ? model.series[0] : first(claim.entity) ?? first(claim.subject, claim.takeaway) ?? first(claim.takeaway) ?? first(fallback);
   const versus = first(claim.versus) ?? named(claim.comparison).find((s) => s !== subject) ?? named(claim.takeaway).find((s) => s !== subject);
   return { subject, versus };
 }

@@ -31,7 +31,8 @@ export function assertWebHasAControl(gestures, model, claim = {}) {
   if (!Array.isArray(gestures) || !gestures.length || gestures.some((g) => !g || !WEB_RESTING.has(g.do))) return;
   const names = model.rows.map((r) => r.name);
   const named = (t) => names.find((n) => String(t ?? "").toLowerCase().includes(n.toLowerCase()));
-  const subject = named(claim.entity) ?? named(claim.takeaway) ?? names[0];
+  // The storyboard's subject before the takeaway, which may name the comparator first (plan U9).
+  const subject = named(claim.entity) ?? named(claim.subject) ?? named(claim.takeaway) ?? names[0];
   const value = model.rows.find((r) => r.name === subject)?.value;
   const other = named(claim.versus) ?? [...names].filter((n) => n !== subject).sort((a, b) => Math.abs(model.rows.find((r) => r.name === a).value - value) - Math.abs(model.rows.find((r) => r.name === b).value - value))[0];
   throw new GestureRefusal(
