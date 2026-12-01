@@ -4,6 +4,7 @@
 // card, credit, codes, named values, notes) in Bun, render the look stills and the mp4 through the kit's Remotion
 // entry (Root.tsx / index.ts beside it), and print the still to look at. No live tiles: the map is the frozen shapes
 // or the designed grid, so a render spends no MapTiler tile and needs no key.
+import { glyphText } from "./gesture-core.mjs";
 import { adjustToContrast, contrast, mix, NON_TEXT_CONTRAST_MIN, TEXT_CONTRAST_MIN } from "#shared/chart-beat/colour.mjs";
 import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { videoExportSize, frameInsetFor, sizeFor } from "#shared/chart-video/sizes.mjs";
@@ -35,7 +36,7 @@ export async function renderGeoAreaVideo(here, variant, { composition, timing })
     const title = plain(titles[0]);
     const eyebrow = plain(beat.eyebrow);
     const source = [beat.source].flat().map(plain);
-    const notesText = beat.gestures.map((g) => (g && g.note ? plain(g.note) : "")).join(" ");
+    const notesText = beat.gestures.map((g) => (g && g.note ? plain(glyphText(g.note)) : "")).join(" ");
     const textPerRegister = {
       display: title,
       eyebrow,

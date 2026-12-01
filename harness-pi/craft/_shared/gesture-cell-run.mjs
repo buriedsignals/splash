@@ -7,7 +7,7 @@
 // refuses the data's SHAPE: a cell the data does not give is drawn as missing, never as a zero, never refused.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
+import { applyFix, GestureRefusal, glyphText, validateGestures } from "./gesture-core.mjs";
 import { classOf, factsFor, gridOf, marksOf, stageCells } from "./gesture-family-cell.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, runCheck } from "./guards.mjs";
 
@@ -490,7 +490,7 @@ export async function runVideo(here, variant) {
     const claim = claimOf(here, beat, grid);
     const { buildCellVideo, textPerRegisterOf } = await import("./gesture-cell-video-build.mjs");
     const { CELL_VIDEO_TIMING } = await import(join(here, "timing-contract.ts"));
-    const notes = beat.gestures.filter((g) => g && typeof g === "object" && g.note).map((g) => String(g.note));
+    const notes = beat.gestures.filter((g) => g && typeof g === "object" && g.note).map((g) => glyphText(g.note));
     const { label, chosen } = pickDirection(here, textPerRegisterOf(copy, grid, notes), beat.evidenceLevels ?? 2);
     const staged = stageWithRepair({ beat, grid, claim, format: "video", then: ({ plan, orders }) => ({ built: buildCellVideo({ id: label, chosen, grid, plan, orders, copy, size: SIZE, timing: CELL_VIDEO_TIMING }) }) });
     assertHeadlineNumbersDrawn(copy.title, drawnFigures(grid, staged.plan), "cells");

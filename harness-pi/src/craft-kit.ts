@@ -231,7 +231,15 @@ export async function contractText(
   const rows = (await kitGestures(kit, format)).map(
     (a) => `| \`${a.do}\` | ${a.meaning} |`,
   );
-  return text.replace("{{GESTURES}}", rows.join("\n"));
+  // Plan U6: a note names the row and the words; the kit prints the reading, so a small model never types a figure.
+  const placeholders = [
+    "",
+    "",
+    "**Numbers in notes and cards.** Do not type a reading: write a placeholder and the kit prints it from the data, in the story's number format.",
+    "`{value}` prints the gesture's own row, `{value:Row}` a named row, `{row}` the gesture's row name, `{delta:RowA,RowB}` RowA minus RowB, signed.",
+    'Example: `note: "{row} reached {value}"` prints "Indonesia reached 90%". A typed figure that is not the row\'s reading is refused.',
+  ].join("\n");
+  return text.replace("{{GESTURES}}", rows.join("\n") + placeholders);
 }
 
 /** The refusal for a beat whose beat.mjs was never written names the folder and the next step: Qwen3.5-9B looked for

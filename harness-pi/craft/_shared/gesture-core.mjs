@@ -224,6 +224,104 @@ const SCALES = [0, -3, -6, -9, -12, 3, 6, 9, 12, -2, 2];
 const matches = (n, f) =>
   (n.value !== 0 || f === 0) && [f, ...(n.exp ? [f / 10 ** n.exp] : [])].some((x) => Math.abs(n.value - x) <= 0.5 * 10 ** -n.decimals + 1e-9);
 
+// ── bound annotations ─────────────────────────────────────────────────────────────────────────────
+
+// A student never types a number into a gesture's text (plan U6, R4): it names the row and the words, and the kit prints
+// the reading. sealed5 put "6%" beside Indonesia's 90 and a typed 0 beside Nevada's gap.
+const BOUND_FIELDS = ["note", "card", "title", "limits", "eyebrow", "alt"];
+const PLACEHOLDER = /(?<!\$)\{([A-Za-z]+)(?::([^{}]*))?\}/g;
+/** A note as a direction's fonts must cover it: a placeholder prints a row's name or digits, never braces. */
+export const glyphText = (text) => String(text ?? "").replace(PLACEHOLDER, (_, kind, arg) => `${arg ?? ""} 0123456789`.trim());
+const PLACEHOLDERS = "{value} (the gesture's row), {value:Row}, {row} (its name), {delta:RowA,RowB} (RowA minus RowB)";
+const PERCENT_AFTER = /^\s?(%|per ?cent\b|pour ?cent\b|procent\b)/iu;
+
+/** The nearest drawn names to one that names no row, closest first. */
+export function nearestNames(name, rows, k = 3) {
+  const n = fold(name);
+  return [...new Set(rows.map((r) => String(r.name)))]
+    .map((r) => ({ r, d: distance(n, fold(r)) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, k)
+    .map((x) => x.r);
+}
+
+/** The drawn row a placeholder or mark names: as written, folded, or by the place it names. */
+function rowNamed(name, rows) {
+  if (typeof name !== "string" || !name.trim()) return undefined;
+  const exact = rows.find((r) => r.name === name) ?? rows.find((r) => fold(r.name) === fold(name));
+  if (exact) return exact.name;
+  const named = rowsNamedIn(name, rows);
+  return named.length === 1 ? named[0] : undefined;
+}
+
+/** The decimals the beat's own readings carry (up to 3): the precision a printed reading keeps. */
+function beatDecimals(rows) {
+  const ds = rows.map((r) => r.value).filter(Number.isFinite).map((v) => (/e/i.test(String(v)) ? 3 : (String(v).split(".")[1] ?? "").length));
+  return Math.min(3, Math.max(0, ...ds));
+}
+
+function printReading(v, { decimals, decimal, group }, signed = false) {
+  const [whole, part] = Math.abs(v).toFixed(decimals).split(".");
+  const body = (whole.length > 3 ? whole.replace(/\B(?=(\d{3})+$)/g, group) : whole) + (part ? decimal + part : "");
+  const zero = Number(Math.abs(v).toFixed(decimals)) === 0;
+  return (zero ? "" : v < 0 ? "−" : signed ? "+" : "") + body;
+}
+
+/** Every placeholder in a gesture's reader-facing text filled from the drawn rows, or a refusal naming what works. */
+export function bindPlaceholders(gestures, rows, claim = {}) {
+  if (!Array.isArray(gestures)) return gestures;
+  const valueOf = new Map(rows.map((r) => [r.name, r.value]));
+  const sep = /^(fr|de|es|it|pt|nl|pl|cs|sk|sv|da|fi|nb|nn|no|ru|uk|tr|ro|hu|el|ca|hr|sl|bg|lt|lv|et|id)\b/i.test(String(claim.language ?? "en")) ? "," : ".";
+  const f = { decimals: beatDecimals(rows), decimal: sep, group: sep === "," ? " " : "," };
+  const percent = /%|\bper ?cent\b|\bpour ?cent\b|\bprocent\b/i.test(String(claim.unit ?? ""));
+  return gestures.map((g, i) => {
+    if (!g || typeof g !== "object") return g;
+    let out = g;
+    for (const field of BOUND_FIELDS) {
+      const text = g[field];
+      if (typeof text !== "string" || !text.includes("{")) continue;
+      const where = `gestures[${i}].${field}`;
+      const own = typeof g.mark === "string" ? g.mark : Array.isArray(g.marks) && typeof g.marks[0] === "string" ? g.marks[0] : undefined;
+      const row = (name, written) => {
+        const hit = rowNamed(name, rows);
+        if (hit !== undefined) return hit;
+        if (name === undefined)
+          throw new GestureRefusal(where, `${written} has no row to read: give the gesture a mark, or name the row: {value:${rows[0].name}}`, undefined);
+        const near = nearestNames(name, rows);
+        throw new GestureRefusal(
+          where,
+          `${written} names "${name}", which no drawn row is called; the closest: ${near.join(", ")} — a value that works: ${written.replace(name, near[0])}`,
+          { set: { index: i, field, value: text.replace(written, written.replace(name, near[0])) } },
+        );
+      };
+      const reading = (name, written) => {
+        const v = valueOf.get(name);
+        if (!Number.isFinite(v))
+          throw new GestureRefusal(where, `${written}: ${name} has no reading in the data, so nothing prints there: name another row, or drop the figure`, undefined);
+        return v;
+      };
+      const filled = text.replace(PLACEHOLDER, (written, kind, arg, at) => {
+        const after = text.slice(at + written.length);
+        if (kind === "row") return row(arg ?? own, written);
+        if (kind === "value") {
+          const v = reading(row(arg ?? own, written), written);
+          return printReading(v, f) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
+        }
+        if (kind === "delta") {
+          const names = String(arg ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+          if (names.length !== 2)
+            throw new GestureRefusal(where, `${written} needs two rows: write {delta:${own ?? rows[0].name},${rows.find((r) => r.name !== own)?.name ?? rows[0].name}}`, undefined);
+          const [a, b] = names.map((n) => reading(row(n, written), written));
+          return printReading(a - b, f, true);
+        }
+        throw new GestureRefusal(where, `${written} is no placeholder the kit fills: use ${PLACEHOLDERS}`, undefined);
+      });
+      if (filled !== text) out = { ...out, [field]: filled };
+    }
+    return out;
+  });
+}
+
 // A figure written right after a row's name ("Europe at 31.8%", "Cuba (55.7") states that row's reading, and nothing
 // else the gesture draws: sealed2-wp-world-rise (Qwen3.5-9B on Osaurus, 2026-11-26) wrote "Europe at 31.8%, Africa at
 // 24.8%" on a compare of their 2025 readings; 31.8 passed as Europe's lead in per cent, and Africa's true 24.8 was
@@ -255,7 +353,9 @@ function namedReading(g, i, marks, rows, valueOf) {
     // ("Europe still leads Africa: 32.6% and 24.8%").
     if (figuresIn(note).some((x) => x.index !== n.index && matches(x, v * 10 ** k))) continue;
     const said = formatLike(n, v * 10 ** k);
-    const fixed = note.slice(0, n.index) + said + note.slice(n.index + n.raw.length);
+    // The kit prints the reading itself where the note's scale and precision are the rows' own (plan U6): the
+    // placeholder, not a figure. A figure written at another precision ("80.0 %" on whole rows) keeps it.
+    const fixed = note.slice(0, n.index) + (k === 0 && n.decimals === beatDecimals(rows) ? `{value:${hit.m}}` : said) + note.slice(n.index + n.raw.length);
     throw new GestureRefusal(`gestures[${i}].note`, `states ${n.raw} beside ${hit.label}, but ${hit.label} reads ${said} here: write "${fixed}"`, {
       set: { index: i, field: "note", value: fixed },
     }, { safe: true });
@@ -475,6 +575,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
     gestures = gestures.map((g) => (g && typeof g.note === "string" ? { ...g, note: g.note.replace(/[ \t\r\n]+/g, " ").trim() } : g));
   if (Array.isArray(gestures))
     gestures = gestures.map((g) => (g && typeof g.note === "string" && !g.note.trim() ? Object.fromEntries(Object.entries(g).filter(([k]) => k !== "note")) : g));
+  gestures = bindPlaceholders(gestures, rows, claim);
   const allowed = admissible(family, format).map((a) => a.do);
   if (!Array.isArray(gestures) || !gestures.length)
     throw new GestureRefusal("gestures", `give a list of gestures, in story order, from: ${allowed.join(", ")}`, {
@@ -1181,7 +1282,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
           throw new GestureRefusal(
             `gestures[${i}].note`,
-            `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on`,
+            `states ${n.raw}, which nothing this ${g.do} draws comes near${own.length ? ` (${[...new Set(own.map((x) => formatLike(n, x * 10 ** scale)))].slice(0, 4).join(", ")})` : ""}: drop the note, or check the rows the gesture acts on${marks.length ? ` — or let the kit print ${marks[0]}'s reading: write {value:${marks[0]}} where the number stands` : ""}`,
             { set: { index: i, field: "note", value: undefined } },
           );
         const fixed = g.note.slice(0, n.index) + formatLike(n, best) + g.note.slice(n.index + n.raw.length);

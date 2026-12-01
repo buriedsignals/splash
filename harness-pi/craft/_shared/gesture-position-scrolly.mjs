@@ -12,7 +12,7 @@
 // (the card is validated as that gesture's note): a figure the gesture does not draw is refused, naming
 // `gestures[i].card` and a value that works. The drive (`applyPositionState`) is ONE self-contained function.
 // Browser-safe: no Node module.
-import { GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
+import { bindPlaceholders, GestureRefusal, implicitAccent, validateGestures } from "./gesture-core.mjs";
 import { createPosition, sceneOf } from "./gesture-family-position.mjs";
 import { applyGesture, defaultNote } from "./gesture-position-static.mjs";
 
@@ -68,7 +68,16 @@ export function scheduleScrollyPosition({ gestures, model, format = String, delt
 export function checkCardsPosition({ gestures, list, model, claim, hooks, fallback }) {
   return gestures.map((g, i) => {
     const raw = list[i]?.card;
-    const paragraphs = [raw].flat().filter((p) => typeof p === "string");
+    // A card's placeholders print the drawn reading (plan U6), on the page as in the check below.
+    const paragraphs = [raw].flat().filter((p) => typeof p === "string").map((p) => {
+      try {
+        return bindPlaceholders([{ ...list[i], card: p }], model.core, claim)[0].card;
+      } catch (error) {
+        if (!(error instanceof GestureRefusal)) throw error;
+        const fixed = error.fix?.set?.value;
+        throw new GestureRefusal(`gestures[${i}].card`, error.message.slice(error.field.length + 2), typeof fixed === "string" ? { set: { index: i, field: "card", value: fixed } } : undefined);
+      }
+    });
     if (!paragraphs.length || paragraphs.some((p) => !p.trim()))
       throw new GestureRefusal(`gestures[${i}].card`, `card ${i + 1} (${g.do}) has no prose: give the gesture a card, the sentence the reader reads while it plays, in the story's language`, {
         set: { index: i, field: "card", value: g.note ?? fallback(g.marks[0] ?? model.rows[0].name) },

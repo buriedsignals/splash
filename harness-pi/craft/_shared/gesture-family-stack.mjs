@@ -9,7 +9,7 @@
 // It answers where segments are in a given state and folds a validated gesture into a state; the format schedulers
 // decide when each state shows. Browser-safe (the video bundle and the scrolly drive import it): no Node module.
 import { FAMILIES } from "./gesture-registry.mjs";
-import { GestureRefusal, validateGestures } from "./gesture-core.mjs";
+import { bindPlaceholders, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 
 /** The gestures every Stack kit draws in all four formats (GRAMMAR §6 column F2, minus zoom, rescale and trace). */
 export const STACK_GESTURES = ["highlight", "name", "annotate", "bracket", "compare", "filter", "reference", "reorder", "count", "reveal", "pull-back"];
@@ -488,6 +488,9 @@ const remap = (error, i) => {
 export function validateStack({ gestures, stack, format, claim }) {
   const { claim: segClaim, subject } = stackClaim(stack, claim);
   if (!Array.isArray(gestures)) return validateGestures({ gestures, rows: stack.marks, family: "stack", format, claim: segClaim, hooks: stackHooks(stack) });
+  // Placeholders filled before the notes are kept as the beat wrote them (plan U6): a bar reads its segments' sum.
+  const bars = stack.names.map((b) => ({ name: b, value: stack.whole(b) }));
+  gestures = bindPlaceholders(gestures, [...stack.marks, ...bars.filter((b) => !stack.marks.some((m) => m.name === b.name))], claim);
   stack.conservation();
   // A gesture on a bridge's closing level names the sum of every mark: that is what a count draws.
   if (stack.anchorMode === "running")

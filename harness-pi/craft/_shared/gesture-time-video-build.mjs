@@ -7,6 +7,7 @@
 // THE LAYOUT ADAPTS; IT NEVER REFUSES THE DATA'S SHAPE: any number of series (end labels spread down the right
 // gutter), gaps (the line breaks, a dotted bridge marks it, its words written once), long notes (wrapped into caption
 // lines above the plot when they carry no reading). Runs in Bun only.
+import { glyphText } from "./gesture-core.mjs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { adjustToContrast, mix, NON_TEXT_CONTRAST_MIN, TEXT_CONTRAST_MIN } from "#shared/chart-beat/colour.mjs";
@@ -34,7 +35,7 @@ const band = (r) => {
 
 /** The words every register will draw, for resolving the direction's families against this beat's own text. */
 export function textPerRegisterOf(copy, model, gestures) {
-  const notes = gestures.map((g) => g?.note).filter(Boolean);
+  const notes = gestures.map((g) => g?.note).filter(Boolean).map(glyphText);
   return {
     display: copy.title,
     eyebrow: copy.eyebrow,
