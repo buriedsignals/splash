@@ -961,7 +961,7 @@ export function assertTicksSayTheirValue(ticks, tickFormat) {
  * The beat's check(), its refusal saying which side may be wrong: a 12B's check() threw "Mazowieckie is rank 3",
  * which is the takeaway itself, and three attempts went to editing the data rather than the inverted condition.
  */
-export function runCheck(beat) {
+export function runCheck(beat, here = process.argv[1] ? dirname(process.argv[1]) : undefined) {
   try {
     beat.check();
   } catch (error) {
@@ -986,6 +986,15 @@ export function runCheck(beat) {
       console.log(`NOTE — check(): ${pair[0]} rounds to ${pair[1]}, the takeaway's figure, so the data agrees with it; compare at that precision (Math.round), never ===`);
       return;
     }
+    // A check comparing decimal figures none of which the takeaway states read rows the takeaway is not about: check()
+    // was right and the rows were another month (sealed5-us-nevada-spike, Qwen3.5-9B, 2026-11-30: "5.3 against 22.7"
+    // under a takeaway of 30.5; told "check() is inverted — fix its condition, not the data", it edited check()).
+    const takeaway = here ? front(here)?.("takeaway") : undefined;
+    const stated = (takeaway?.match(/\d+(?:[.,]\d+)?/g) ?? []).map((d) => d.replace(",", "."));
+    const decimals = figures.filter((f) => f.includes("."));
+    const agrees = (f) => stated.some((s) => Math.abs(Number(f) - Number(s)) <= 0.5 * 10 ** -(s.split(".")[1] ?? "").length + 1e-9);
+    if (!sameTwice && stated.length && decimals.length && !figures.some(agrees))
+      throw new Error(`check() threw: ${message}. The takeaway states ${stated.join(", ")}, and check() compares ${decimals.join(", ")}, none of them: the rows beat.mjs reads are not the ones the takeaway is about (another month, series or column). Fix the filter that builds them — compare it with data.json's values — and leave check() as it is`);
     if (sameTwice)
       throw new Error(`check() threw: ${message}. Both sides print the same figure: the computed value only rounds to it, so compare with a tolerance, e.g. Math.abs(value - expected) > 0.05, never ===`);
     throw new Error(`check() threw: ${message}. If that is what the takeaway says, check() is inverted: it must throw only when the data contradicts the takeaway — fix its condition, not the data`);
@@ -1596,6 +1605,62 @@ export function fixHint(error) {
   return value !== undefined ? ` — a value that works: ${JSON.stringify(value)}` : "";
 }
 
+/**
+ * The four raw runtime errors a beat throws most, as a step (plan U10, KTD5): the student saw "Maximum call stack size
+ * exceeded." alone (sealed5-cc-oceanie, Qwen3.5-9B, 2026-11-30), with no line and nothing to do.
+ */
+function rawRuntime(e) {
+  const message = String(e?.message ?? "");
+  const stack = String(e?.stack ?? "");
+  const file = /(\/[^\s()]*\/beat\.mjs):\d+/.exec(stack)?.[1];
+  if (e instanceof RangeError && /call stack/i.test(message)) {
+    // The line a recursion repeats is the one on the stack most often.
+    const seen = {};
+    for (const m of stack.matchAll(/\/beat\.mjs:(\d+)/g)) seen[m[1]] = (seen[m[1]] ?? 0) + 1;
+    const line = Object.entries(seen).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!line)
+      return `no line of beat.mjs is on the stack, yet a function calls itself with no end (${message.replace(/\.$/, "")}): something beat.mjs hands the kit reads itself — a value that works: check each field and getter of export default, and make none of them return the beat or call itself`;
+    return `beat.mjs line ${line}${lineText(file, line)}: a function calls itself with no end (${message.replace(/\.$/, "")}) — a value that works: compute its result from its arguments without calling itself again`;
+  }
+  if (!(e instanceof TypeError)) return null;
+  if (/^Reduce of empty array/.test(message)) {
+    const columns = dataColumns(file);
+    return `${whereIn(e)}: .reduce() runs over an empty list (${message}) — the filter that builds it kept no row of data.json. Fix that filter: compare each name and value it tests with data.json's columns${columns ? ` (${columns})` : ""} and the values they hold`;
+  }
+  const field = /^Cannot read propert(?:y|ies) of (?:undefined|null) \(reading '([^']+)'\)/.exec(message)?.[1] ?? /^(?:undefined|null) is not an object \(evaluating '[^']*?\.([\w$]+)'\)/.exec(message)?.[1];
+  if (field)
+    return `${whereIn(e)}: the value before .${field} is undefined (${message}) — a lookup (find, an index, a table by key) matched nothing. Check that lookup: the name or key it searches must be one data.json holds${dataColumns(file) ? ` (columns: ${dataColumns(file)})` : ""}`;
+  const called = /^([\w$.]+) is not a function/.exec(message)?.[1];
+  if (called)
+    return `${whereIn(e)}: ${called} is called but is not a function (${message.split(". (In")[0]}) — call only a function beat.mjs defines or imports, or one CONTRACT.md names; a field that holds a value is read without ( )`;
+  return null;
+}
+
+/** "beat.mjs line N" from the stack, else "beat.mjs". */
+function whereIn(e) {
+  const line = /\/beat\.mjs:(\d+)/.exec(String(e?.stack ?? ""))?.[1];
+  const file = /(\/[^\s()]*\/beat\.mjs):\d+/.exec(String(e?.stack ?? ""))?.[1];
+  return line ? `beat.mjs line ${line}${lineText(file, line)}` : "beat.mjs";
+}
+
+function lineText(file, line) {
+  try {
+    const text = readFileSync(file, "utf8").split("\n")[Number(line) - 1]?.trim();
+    return text ? ` ("${text.slice(0, 100)}")` : "";
+  } catch {
+    return "";
+  }
+}
+
+/** data.json's column names next to a beat.mjs, quoted, or "". */
+function dataColumns(file) {
+  try {
+    return JSON.parse(readFileSync(join(dirname(file), "data.json"), "utf8")).columns.map((c) => `"${c.name}"`).join(", ");
+  } catch {
+    return "";
+  }
+}
+
 export function errorText(error) {
   const one = (e) => {
     // A gesture refusal carries its fix: outside repair mode it is the only way the student sees the value that works
@@ -1614,23 +1679,32 @@ export function errorText(error) {
     if (bare) {
       const line = /\/beat\.mjs:(\d+)/.exec(String(e.stack ?? ""))?.[1];
       const name = bare[1];
-      return `${name} is not defined${line ? ` (beat.mjs line ${line})` : ""}: a function in beat.mjs calls ${name} by its bare name, but nothing defines it there — a field of the beat is not a variable — a value that works: const ${name} = … above export default, then give the field as ${name}, (shorthand)`;
+      return `${line ? `beat.mjs line ${line}: ` : ""}${name} is not defined — a function in beat.mjs calls ${name} by its bare name, but nothing defines it there — a field of the beat is not a variable — a value that works: const ${name} = … above export default, then give the field as ${name}, (shorthand)`;
     }
     const emptyList = /^beat\.mjs: (\w+) must be a non-empty array/.exec(String(e?.message ?? ""));
     if (emptyList && process.argv[1]) {
       const hint = emptyListHint(emptyList[1], dirname(process.argv[1]));
       if (hint) return hint;
     }
+    // A translated runtime error leads with where it broke: led by the raw message, it read as the raw error itself.
+    // The line goes first, once: a translation that names it mid-sentence has that mention moved to the lead.
+    const lead = (t) => {
+      if (!t.startsWith(String(e?.message)) || !/\/beat\.mjs:\d+/.test(String(e?.stack))) return t;
+      const rest = t.replace(/ \(beat\.mjs line \d+(?:: "(?:[^"\\]|\\.)*")?\)/, "");
+      return /beat\.mjs line \d+/.test(rest) ? t : `${whereIn(e)} broke — ${rest}`;
+    };
     const readings = numberMethodOnReadings(e);
-    if (readings) return readings;
+    if (readings) return lead(readings);
     const nulled = nullItem(e);
-    if (nulled) return nulled;
+    if (nulled) return lead(nulled);
     const shape = undefinedField(e);
-    if (shape) return shape;
+    if (shape) return lead(shape);
     const miss = tableMiss(e);
-    if (miss) return miss;
+    if (miss) return lead(miss);
     const empty = emptyRead(e);
-    if (empty) return empty;
+    if (empty) return lead(empty);
+    const raw = rawRuntime(e);
+    if (raw) return raw;
     const untold = numberNotInTakeaway(e);
     if (untold) return untold;
     const where = e?.position ? ` (line ${e.position.line}: ${String(e.position.lineText ?? "").trim()})` : "";

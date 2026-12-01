@@ -1182,7 +1182,7 @@ describe("errorText", () => {
       error = e;
     }
     expect(errorText(error)).toMatch(
-      /^format is not defined \(beat\.mjs line 3\).*a value that works: const format = .* above export default, then give the field as format,/,
+      /^beat\.mjs line 3: format is not defined .*a value that works: const format = .* above export default, then give the field as format,/,
     );
   });
 
