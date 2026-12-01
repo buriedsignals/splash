@@ -50,7 +50,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [SIZE, LON, LAT] = [col("size"), col("x"), col("y")];
-const symbols = data.rows.map((r) => ({ lon: Number(r[LON]), lat: Number(r[LAT]), value: Number(r[SIZE]) })).filter((s) => s.value > 0);
+const symbols = data.rows.map((r) => ({ lon: readingOf(r[LON]), lat: readingOf(r[LAT]), value: readingOf(r[SIZE]) })).filter((s) => s.value > 0);
 ```
 
 ## Rules

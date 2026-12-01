@@ -53,8 +53,8 @@ const LEFT = [["low_a", "Low A"], ["low_b", "Low B"]];   // outward from the cen
 const RIGHT = [["high_a", "High A"], ["high_b", "High B"]];
 const CENTRE = ["middle", "Middle"];
 const rows = data.rows.filter((r) => r[at("year")] === 2020).map((r) => {
-  const total = [...LEFT, ...RIGHT, CENTRE].reduce((s, [c]) => s + Number(r[at(c)]), 0);
-  const level = ([c, label]) => ({ key: c, label, value: (Number(r[at(c)]) / total) * 100 });
+  const total = [...LEFT, ...RIGHT, CENTRE].reduce((s, [c]) => s + readingOf(r[at(c)]), 0);
+  const level = ([c, label]) => ({ key: c, label, value: (readingOf(r[at(c)]) / total) * 100 });
   return { key: r[at("region")], label: r[at("region")], left: LEFT.map(level), centre: level(CENTRE), right: RIGHT.map(level) };
 });
 ```

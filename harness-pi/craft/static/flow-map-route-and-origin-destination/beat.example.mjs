@@ -4,6 +4,8 @@
 // column names given here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 };
 const [CODE, PEOPLE, MONTH] = [col("code"), col("people"), col("month")];
 
-const flows = table.rows.map((r) => ({ code: r[CODE], people: Number(r[PEOPLE]) }));
+const flows = table.rows.map((r) => ({ code: r[CODE], people: readingOf(r[PEOPLE]) }));
 const month = table.rows[0][MONTH];
 const total = flows.reduce((s, f) => s + f.people, 0);
 const ranked = [...flows].sort((a, b) => b.people - a.people);

@@ -93,7 +93,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [KIND, NAME, AMOUNT, POP, LON, LAT] = ["kind", "name", "amount", "pop", "lon", "lat"].map(col);
-const rows = table.rows.map((r) => ({ kind: r[KIND], name: r[NAME], amount: Number(r[AMOUNT]), pop: Number(r[POP]), lon: Number(r[LON]), lat: Number(r[LAT]) }));
+const rows = table.rows.map((r) => ({ kind: r[KIND], name: r[NAME], amount: readingOf(r[AMOUNT]), pop: readingOf(r[POP]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]) }));
 const sites = rows.filter((r) => r.kind === "site").map((s) => ({ value: s.amount, lon: s.lon, lat: s.lat }));
 const top = rows.filter((r) => r.kind === "site").reduce((a, b) => (b.amount > a.amount ? b : a));
 const towns = rows.filter((r) => r.kind === "town").sort((a, b) => b.pop - a.pop).slice(0, 6);

@@ -4,6 +4,8 @@
 // numbers they are handed). check() tests the claim on the same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -17,7 +19,7 @@ const [CODE, NAME, Y, X] = [col("Code"), col("Entity"), col("Life expectancy at 
 
 // One point per country with both measures (aggregates have no three-letter code).
 const points = data.rows
-  .map((r) => ({ label: r[NAME], code: r[CODE], x: Number(r[X]), y: Number(r[Y]) }))
+  .map((r) => ({ label: r[NAME], code: r[CODE], x: readingOf(r[X]), y: readingOf(r[Y]) }))
   .filter((p) => /^[A-Z]{3}$/.test(p.code ?? "") && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0)
   .map(({ label, x, y }) => ({ label, x, y }));
 

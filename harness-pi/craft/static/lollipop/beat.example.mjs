@@ -3,6 +3,8 @@
 // plate is COMPUTED from data.json; render-beat.mjs computes each pair's change.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [NAME, CODE, BEFORE, AFTER, PEOPLE] = [col("entity"), col("code"), col("value_2000"), col("value_2023"), col("population_2023")];
 
 // The six are a computed rule, not a pick: the largest TOTAL emitters in 2023 (per person x population).
-const all = data.rows.map((r) => ({ code: r[CODE], name: r[NAME], before: Number(r[BEFORE]), after: Number(r[AFTER]), total: (Number(r[AFTER]) * Number(r[PEOPLE])) / 1e9 }));
+const all = data.rows.map((r) => ({ code: r[CODE], name: r[NAME], before: readingOf(r[BEFORE]), after: readingOf(r[AFTER]), total: (readingOf(r[AFTER]) * readingOf(r[PEOPLE])) / 1e9 }));
 const worldTotal = all.reduce((s, c) => s + c.total, 0);
 const chosen = [...all].sort((a, b) => b.total - a.total).slice(0, 6);
 const share = (chosen.reduce((s, c) => s + c.total, 0) / worldTotal) * 100;

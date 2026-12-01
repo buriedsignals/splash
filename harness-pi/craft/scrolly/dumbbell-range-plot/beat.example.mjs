@@ -3,6 +3,8 @@
 // starts, the step back, the gains and the orders come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,7 +30,7 @@ const COUNTRIES = {
 
 // One value per year, FROM to TO, per country.
 const years = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i);
-const valueOf = (entity, year) => Number(table.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year)[VALUE]);
+const valueOf = (entity, year) => Number(table.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year)[VALUE]);
 const rows = Object.keys(COUNTRIES).map((entity) => ({ key: entity, label: COUNTRIES[entity][0], series: years.map((y) => valueOf(entity, y)) }));
 
 const the = (row) => COUNTRIES[row.key][1];

@@ -85,7 +85,7 @@ number no figure of `r` rounds to.
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, PART, WHOLE] = [col("iso3"), col("part"), col("whole")];
-const rows = table.rows.map((r) => ({ iso: r[CODE], name: r[CODE], value: r[WHOLE] > 0 ? (r[PART] / r[WHOLE]) * 100 : null, weight: Number(r[WHOLE]) }));
+const rows = table.rows.map((r) => ({ iso: r[CODE], name: r[CODE], value: r[WHOLE] > 0 ? (r[PART] / r[WHOLE]) * 100 : null, weight: readingOf(r[WHOLE]) }));
 ```
 
 ## Rules

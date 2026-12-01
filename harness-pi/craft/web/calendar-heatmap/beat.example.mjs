@@ -4,6 +4,8 @@
 // only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,8 +18,8 @@ const col = (name) => {
 const [DATE, MEAN, MAX] = [col("date"), col("mean_c"), col("max_c")];
 
 // Every day of the year, its daily mean drawn; the daily maximum is only told in the tooltip.
-const days = table.rows.map((r) => ({ date: r[DATE], value: Number(r[MEAN]) }));
-const maxOf = Object.fromEntries(table.rows.map((r) => [r[DATE], Number(r[MAX])]));
+const days = table.rows.map((r) => ({ date: r[DATE], value: readingOf(r[MEAN]) }));
+const maxOf = Object.fromEntries(table.rows.map((r) => [r[DATE], readingOf(r[MAX])]));
 
 const THRESHOLD = 20;
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

@@ -4,6 +4,8 @@
 // `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -30,7 +32,7 @@ const ITEMS = [
 
 // Each item's total generation, and each source's SHARE of it, in %.
 const rows = ITEMS.map((item) => {
-  const row = data.rows.find((r) => r[at("Entity")] === item.entity && Number(r[at("Year")]) === YEAR);
+  const row = data.rows.find((r) => r[at("Entity")] === item.entity && readingOf(r[at("Year")]) === YEAR);
   if (!row) throw new Error(`no ${YEAR} row for ${item.entity}`);
   const total = SPOKES.reduce((s, sp) => s + Number(row[at(sp.column)]), 0);
   return { total, shares: SPOKES.map((sp) => (Number(row[at(sp.column)]) / total) * 100) };

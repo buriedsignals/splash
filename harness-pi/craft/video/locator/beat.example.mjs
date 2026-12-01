@@ -4,6 +4,8 @@
 // placement of every name are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -14,7 +16,7 @@ const col = (name) => {
   return i;
 };
 const [NAME, KIND, MW, POP, LON, LAT] = ["name", "kind", "capacity_mw", "pop", "lon", "lat"].map(col);
-const rows = table.rows.map((r) => ({ name: r[NAME], kind: r[KIND], mw: Number(r[MW]), pop: Number(r[POP]), lon: Number(r[LON]), lat: Number(r[LAT]) }));
+const rows = table.rows.map((r) => ({ name: r[NAME], kind: r[KIND], mw: readingOf(r[MW]), pop: readingOf(r[POP]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]) }));
 
 // The video is in French.
 const FRENCH_PLACE = {

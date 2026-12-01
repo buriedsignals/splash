@@ -65,7 +65,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const units = data.rows
   .filter((r) => r[col("share")] !== null)
-  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: Number(r[col("share")]), size: Number(r[col("amount")]) }));
+  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: readingOf(r[col("share")]), size: readingOf(r[col("amount")]) }));
 ```
 
 Filter to ONE year (or survey) first, so each thing is one square.

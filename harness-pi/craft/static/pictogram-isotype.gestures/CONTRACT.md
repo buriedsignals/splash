@@ -62,7 +62,7 @@ Rows are arrays; find columns by name, never by position:
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const units = data.rows
   .filter((r) => r[col("value")] !== null && r[col("value")] !== "")   // a thing with no reading is not drawn
-  .map((r) => ({ name: r[col("place")], value: Number(r[col("value")]) }));
+  .map((r) => ({ name: r[col("place")], value: readingOf(r[col("value")]) }));
 ```
 
 Filter to ONE year (or survey) first, so each thing is counted once.

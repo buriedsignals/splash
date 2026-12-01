@@ -3,6 +3,8 @@
 // the foot, both halves on one scale; one card per gesture. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [BAND, MEN, WOMEN] = [col("age_band"), col("male"), col("female")];
 
 // The bands, YOUNGEST FIRST (the foot of the pyramid).
-const bands = table.rows.map((r) => ({ name: String(r[BAND]), men: Number(r[MEN]), women: Number(r[WOMEN]) }));
+const bands = table.rows.map((r) => ({ name: String(r[BAND]), men: readingOf(r[MEN]), women: readingOf(r[WOMEN]) }));
 const crossing = bands.findIndex((b) => b.women > b.men);
 const after = bands.slice(crossing);
 const ahead = bands.filter((b) => b.women > b.men).length;

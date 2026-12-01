@@ -68,7 +68,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE] = [col("region"), col("amount")];
-const rows = data.rows.map((r) => ({ column: r[GROUP], segment: r[PART], value: Number(r[VALUE]) }));
+const rows = data.rows.map((r) => ({ column: r[GROUP], segment: r[PART], value: readingOf(r[VALUE]) }));
 ```
 
 - Never type the rows or their numbers: `beat.mjs` must read `data.json`, or the render refuses it.

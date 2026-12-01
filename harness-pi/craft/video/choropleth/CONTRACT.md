@@ -67,7 +67,7 @@ Find columns by name, never by position:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, NAME, VALUE] = [col("iso3"), col("country"), col("rate")];
-const rows = table.rows.map((r) => ({ iso: r[CODE], name: r[NAME], value: r[VALUE] === null || r[VALUE] === "" ? null : Number(r[VALUE]) }));
+const rows = table.rows.map((r) => ({ iso: r[CODE], name: r[NAME], value: r[VALUE] === null || r[VALUE] === "" ? null : readingOf(r[VALUE]) }));
 ```
 
 Keep ONE row per country (filter to one year or one series first). When the table names countries but

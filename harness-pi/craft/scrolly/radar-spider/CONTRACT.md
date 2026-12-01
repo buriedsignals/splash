@@ -81,7 +81,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const PARTS = [{ column: "part_a", label: "A", family: 0 }, { column: "part_b", label: "B", family: 0 }, { column: "part_c", label: "C", family: 1 }];
 const rows = ["Place 1", "Place 2"].map((place) => {
-  const row = data.rows.find((r) => r[col("place")] === place && Number(r[col("year")]) === 2024);
+  const row = data.rows.find((r) => r[col("place")] === place && readingOf(r[col("year")]) === 2024);
   const total = PARTS.reduce((s, p) => s + Number(row[col(p.column)]), 0);
   return { total, shares: PARTS.map((p) => (Number(row[col(p.column)]) / total) * 100) };
 });

@@ -2,6 +2,8 @@
 // low-carbon electricity than France since 2000". Every number on the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -13,7 +15,7 @@ const col = (name) => {
 };
 const [ENTITY, YEAR] = [col("entity"), col("year")];
 const CLEAN = ["hydro_generation__twh", "wind_generation__twh", "solar_generation__twh", "bioenergy_stacked_generation__twh", "other_renewables_generation__twh", "nuclear_generation__twh"].map(col);
-const lowCarbon = (r) => CLEAN.reduce((s, i) => s + Number(r[i] || 0), 0);
+const lowCarbon = (r) => CLEAN.reduce((s, i) => s + readingOf(r[i] || 0), 0);
 
 const FROM = 2000;
 const TO = 2024;
@@ -28,8 +30,8 @@ const FRENCH = {
 const entities = [...new Set(table.rows.map((r) => r[ENTITY]))];
 const all = entities
   .map((e) => {
-    const a = table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === FROM);
-    const b = table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === TO);
+    const a = table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === FROM);
+    const b = table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === TO);
     const level = lowCarbon(a);
     return { name: FRENCH[e] ?? e, level, growth: lowCarbon(b) - level };
   })

@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { rankTracks } from "./ranks.mjs";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,7 +24,7 @@ const SLOTS = 10;
 // world total never take a rank.
 const values = table.rows
   .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && r[VALUE] !== "" && r[VALUE] !== null)
-  .map((r) => ({ entity: r[ENTITY], year: Number(r[YEAR]), value: Number(r[VALUE]) }))
+  .map((r) => ({ entity: r[ENTITY], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }))
   .filter((v) => Number.isFinite(v.value) && v.year >= FIRST && v.year <= LAST);
 
 const SUBJECT = "India";

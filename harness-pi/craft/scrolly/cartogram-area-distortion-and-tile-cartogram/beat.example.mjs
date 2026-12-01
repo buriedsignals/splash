@@ -4,6 +4,8 @@
 // production ranking come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -21,8 +23,8 @@ const YEAR = table.rows[0][YEAR_COL];
 // The value is the low-carbon share of generation; the weight is the generation itself (TWh). A
 // country whose generation is not reported is null — a hollow tile.
 const rows = table.rows.map((r) => {
-  const clean = CLEAN.reduce((s, i) => s + Number(r[i] || 0), 0);
-  const total = clean + FOSSIL.reduce((s, i) => s + Number(r[i] || 0), 0);
+  const clean = CLEAN.reduce((s, i) => s + readingOf(r[i] || 0), 0);
+  const total = clean + FOSSIL.reduce((s, i) => s + readingOf(r[i] || 0), 0);
   return { iso: r[CODE], name: r[CODE], value: total > 0 ? (clean / total) * 100 : null, weight: total };
 });
 // The French names (and articles) the cards print.

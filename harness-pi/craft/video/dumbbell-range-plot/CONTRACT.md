@@ -50,7 +50,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
-const valueAt = (key, year) => Number(data.rows.find((r) => r[at("region")] === key && Number(r[at("year")]) === year)?.[at("amount")]);
+const valueAt = (key, year) => Number(data.rows.find((r) => r[at("region")] === key && readingOf(r[at("year")]) === year)?.[at("amount")]);
 const keys = [...new Set(data.rows.map((r) => r[at("region")]))];
 const rows = keys.map((key) => ({ key, label: key, from: valueAt(key, 2000), to: valueAt(key, 2020) }));
 const ranked = rows.map((r) => ({ ...r, gain: r.to - r.from })).sort((a, b) => b.gain - a.gain);

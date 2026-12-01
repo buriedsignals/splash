@@ -84,10 +84,10 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const axes = [{ key: "part_a", name: "A" }, { key: "part_b", name: "B" }, { key: "part_c", name: "C" }];
 const ALL = ["part_a", "part_b", "part_c", "part_other"]; // every part, drawn or not
 const lines = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024)
+  .filter((r) => readingOf(r[col("year")]) === 2024)
   .map((r) => {
-    const total = ALL.reduce((s, k) => s + Number(r[col(k)]), 0);
-    return { key: r[col("code")], name: r[col("place")], values: Object.fromEntries(axes.map((a) => [a.key, (Number(r[col(a.key)]) / total) * 100])) };
+    const total = ALL.reduce((s, k) => s + readingOf(r[col(k)]), 0);
+    return { key: r[col("code")], name: r[col("place")], values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[col(a.key)]) / total) * 100])) };
   });
 ```
 

@@ -3,6 +3,8 @@
 // the measure, the rank, the count past the floor and the routes' check are run by render-beat.mjs from `rows`.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -35,7 +37,7 @@ const RENEWABLE = heads.filter((h) => h.family === "renouvelables").map((h) => h
 // Each country: every cell is a SHARE of its own generation. A country reporting no generation is dropped.
 const everyCountry = data.rows
   .map((r) => {
-    const twh = heads.map((h) => Number(r[at(h.key)] ?? 0));
+    const twh = heads.map((h) => readingOf(r[at(h.key)] ?? 0));
     const total = twh.reduce((a, b) => a + b, 0);
     return { r, twh, total };
   })

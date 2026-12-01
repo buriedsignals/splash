@@ -4,6 +4,8 @@
 // are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -33,12 +35,12 @@ const NAMES = {
 const lines = data.rows
   .filter((r) => r[at("year")] === YEAR)
   .map((r) => {
-    const total = ALL.reduce((s, k) => s + Number(r[at(k)]), 0);
+    const total = ALL.reduce((s, k) => s + readingOf(r[at(k)]), 0);
     return {
       key: r[at("code")],
       name: NAMES[r[at("code")]] ?? r[at("entity")],
       total,
-      values: Object.fromEntries(axes.map((a) => [a.key, (Number(r[at(a.key)]) / total) * 100])),
+      values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[at(a.key)]) / total) * 100])),
     };
   });
 const nuclear = (l) => l.values.nuclear_generation__twh;

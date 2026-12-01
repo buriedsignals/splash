@@ -4,6 +4,8 @@
 // year's multiple come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,8 +24,8 @@ const LABELS = { Hydropower: "Hydraulique", Nuclear: "Nucléaire", Solar: "Solai
 const keys = data.columns.filter((c) => c.type === "number" && c.name !== "Year").map((c) => c.name);
 for (const k of keys) if (!LABELS[k]) throw new Error(`${k} has no French name filed in this beat`);
 const readings = data.rows
-  .filter((r) => r[ENTITY] === "Switzerland" && Number(r[YEAR]) >= FIRST && Number(r[YEAR]) <= LAST)
-  .map((r) => ({ year: Number(r[YEAR]), ...Object.fromEntries(keys.map((k) => [k, Number(r[col(k)])])) }));
+  .filter((r) => r[ENTITY] === "Switzerland" && readingOf(r[YEAR]) >= FIRST && readingOf(r[YEAR]) <= LAST)
+  .map((r) => ({ year: readingOf(r[YEAR]), ...Object.fromEntries(keys.map((k) => [k, readingOf(r[col(k)])])) }));
 
 const fr = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const two = (v) => fr(v, 2);

@@ -3,6 +3,8 @@
 // COMPUTED from data.json; render-beat.mjs measures the correlation between the two claim axes.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -34,10 +36,10 @@ const NAMES = {
 
 // One line per country, 2024: each value is the source's share of the country's own production, in %.
 const lines = data.rows
-  .filter((r) => Number(r[YEAR]) === 2024)
+  .filter((r) => readingOf(r[YEAR]) === 2024)
   .map((r) => {
-    const total = allSources.reduce((s, k) => s + Number(r[col(k)]), 0);
-    return { key: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], values: Object.fromEntries(axes.map((a) => [a.key, (Number(r[col(a.key)]) / total) * 100])) };
+    const total = allSources.reduce((s, k) => s + readingOf(r[col(k)]), 0);
+    return { key: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[col(a.key)]) / total) * 100])) };
   });
 
 const NUCLEAR_FLOOR = 25;

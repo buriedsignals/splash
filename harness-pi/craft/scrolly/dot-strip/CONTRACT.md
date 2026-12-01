@@ -88,7 +88,7 @@ share:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, CODE, YEAR, PART, TOTAL] = [col("region"), col("region_code"), col("year"), col("part"), col("total")];
-const shareOf = (name, year) => { const r = table.rows.find((x) => x[NAME] === name && Number(x[YEAR]) === year); return (Number(r[PART]) / Number(r[TOTAL])) * 100; };
+const shareOf = (name, year) => { const r = table.rows.find((x) => x[NAME] === name && Number(x[YEAR]) === year); return (readingOf(r[PART]) / readingOf(r[TOTAL])) * 100; };
 const names = [...new Set(table.rows.map((r) => r[NAME]))];
 const marks = names.map((name) => ({ name, code: table.rows.find((r) => r[NAME] === name)[CODE], before: shareOf(name, 2000), after: shareOf(name, 2024) }));
 ```

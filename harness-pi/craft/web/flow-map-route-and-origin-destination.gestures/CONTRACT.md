@@ -115,7 +115,7 @@ import { join } from "node:path";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, AMOUNT] = [col("country_code"), col("amount")];
-const flows = table.rows.map((r) => ({ code: r[CODE], amount: Number(r[AMOUNT]) }));
+const flows = table.rows.map((r) => ({ code: r[CODE], amount: readingOf(r[AMOUNT]) }));
 const total = flows.reduce((s, f) => s + f.amount, 0);
 ```
 

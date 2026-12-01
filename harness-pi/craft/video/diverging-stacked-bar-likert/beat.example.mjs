@@ -3,6 +3,8 @@
 // is a share of its own row; the sides' totals, the order and the comparison are re-run by render-beat.mjs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -15,11 +17,11 @@ const CENTRE = ["Nuclear", "Nucléaire"];
 const NAMES = { France: "France", Germany: "Allemagne", Norway: "Norvège", Poland: "Pologne", Sweden: "Suède", Switzerland: "Suisse" };
 
 const rows = data.rows
-  .filter((r) => Number(r[at("Year")]) === YEAR)
+  .filter((r) => readingOf(r[at("Year")]) === YEAR)
   .map((r) => {
-    const total = [...LEFT, ...RIGHT, CENTRE].reduce((s, [c]) => s + Number(r[at(c)]), 0);
+    const total = [...LEFT, ...RIGHT, CENTRE].reduce((s, [c]) => s + readingOf(r[at(c)]), 0);
     // Each level is a SHARE of its own row, so every row adds up to 100.
-    const level = ([c, label]) => ({ key: c, label, value: (Number(r[at(c)]) / total) * 100 });
+    const level = ([c, label]) => ({ key: c, label, value: (readingOf(r[at(c)]) / total) * 100 });
     return { key: r[at("Entity")], label: NAMES[r[at("Entity")]] ?? r[at("Entity")], left: LEFT.map(level), centre: level(CENTRE), right: RIGHT.map(level) };
   });
 const sum = (levels) => levels.reduce((s, l) => s + l.value, 0);

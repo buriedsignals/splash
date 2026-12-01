@@ -3,6 +3,8 @@
 // FIRST (the foot of the pyramid) and keep that order.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -13,7 +15,7 @@ const col = (name) => {
   return i;
 };
 const [BAND, LEFT, RIGHT] = [col("age_band"), col("male"), col("female")];
-const rows = table.rows.map((r) => ({ name: String(r[BAND]), values: [Number(r[LEFT]), Number(r[RIGHT])] }));
+const rows = table.rows.map((r) => ({ name: String(r[BAND]), values: [readingOf(r[LEFT]), readingOf(r[RIGHT])] }));
 const crossing = rows.find((r) => r.values[1] > r.values[0])?.name;
 const old = rows.slice(rows.findIndex((r) => r.name === "65-69"));
 const oldSum = old.reduce((s, r) => s + r.values[0] + r.values[1], 0);

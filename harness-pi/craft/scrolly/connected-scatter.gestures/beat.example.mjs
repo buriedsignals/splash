@@ -3,6 +3,8 @@
 // for the SCROLLY gesture kit (one card per gesture, each with its `card` prose): the staging is the `gestures` list. Both shares are COMPUTED from the generation columns.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,8 +18,8 @@ const LOW_CARBON = ["other_renewables_generation__twh", "bioenergy_stacked_gener
 const FOSSIL = ["gas_generation__twh", "oil_generation__twh", "coal_generation__twh"];
 const [ENTITY, YEAR] = [col("entity"), col("year")];
 const YEARS = [2000, 2024];
-const sum = (r, cols) => cols.reduce((s, c) => s + Number(r[col(c)]), 0);
-const at = (year) => data.rows.filter((r) => Number(r[YEAR]) === year);
+const sum = (r, cols) => cols.reduce((s, c) => s + readingOf(r[col(c)]), 0);
+const at = (year) => data.rows.filter((r) => readingOf(r[YEAR]) === year);
 const groupLow = (year) => at(year).reduce((s, r) => s + sum(r, LOW_CARBON), 0);
 
 // The marks: one row per country and year. x = its share of the group's low-carbon output; value = the low-carbon

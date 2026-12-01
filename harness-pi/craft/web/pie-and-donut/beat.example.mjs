@@ -4,6 +4,8 @@
 // data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,8 +24,8 @@ const NAMES = {
 const parts = data.rows.map((r) => ({
   key: r[col("code")],
   name: NAMES[r[col("code")]] ?? r[col("entity")],
-  before: (Number(r[col("t_per_person_2000")]) * Number(r[col("population_2000")])) / 1e9,
-  after: (Number(r[col("t_per_person_2023")]) * Number(r[col("population_2023")])) / 1e9,
+  before: (readingOf(r[col("t_per_person_2000")]) * readingOf(r[col("population_2000")])) / 1e9,
+  after: (readingOf(r[col("t_per_person_2023")]) * readingOf(r[col("population_2023")])) / 1e9,
 }));
 const wholeBefore = parts.reduce((s, p) => s + p.before, 0);
 const wholeAfter = parts.reduce((s, p) => s + p.after, 0);

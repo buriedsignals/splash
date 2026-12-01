@@ -4,6 +4,8 @@
 // COMPUTED by render-beat.mjs and only WORDED here; every other number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,7 +30,7 @@ const ARTICLE = {
 
 // A wide table (one row per country, one column per source) → one flow per source × country, 2024 only.
 const rows = data.rows.filter((r) => r[col("Year")] === YEAR && NAMES[r[col("Code")]]);
-const flows = SOURCES.flatMap(([key]) => rows.map((r) => ({ from: key, to: r[col("Code")], value: Number(r[col(key)]) })));
+const flows = SOURCES.flatMap(([key]) => rows.map((r) => ({ from: key, to: r[col("Code")], value: readingOf(r[col(key)]) })));
 const total = (key) => flows.filter((f) => f.from === key).reduce((s, f) => s + f.value, 0);
 const grand = flows.reduce((s, f) => s + f.value, 0);
 const biggest = SOURCES.map(([k]) => k).reduce((a, b) => (total(b) > total(a) ? b : a));

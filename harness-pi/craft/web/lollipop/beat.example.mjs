@@ -4,6 +4,8 @@
 // are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -31,9 +33,9 @@ const IN_PROSE = {
 
 // Every country with its 2023 TOTAL (per person × population): the six drawn are the largest totals.
 const all = data.rows.map((r) => {
-  const after = Number(r[AFTER]);
-  const people = Number(r[PEOPLE]);
-  return { key: r[CODE], entity: r[ENTITY], before: Number(r[BEFORE]), after, people, total: (after * people) / 1e9 };
+  const after = readingOf(r[AFTER]);
+  const people = readingOf(r[PEOPLE]);
+  return { key: r[CODE], entity: r[ENTITY], before: readingOf(r[BEFORE]), after, people, total: (after * people) / 1e9 };
 });
 const worldTotal = all.reduce((s, c) => s + c.total, 0);
 const chosen = [...all].sort((a, b) => b.total - a.total).slice(0, HOW_MANY);

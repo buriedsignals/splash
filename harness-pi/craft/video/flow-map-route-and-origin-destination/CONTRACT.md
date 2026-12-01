@@ -54,7 +54,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [TO, AMOUNT] = [col("destination_iso3"), col("count")];
-const flows = data.rows.map((r) => ({ iso: r[TO], name: NAMES[r[TO]] ?? r[TO], value: Number(r[AMOUNT]) })).filter((f) => f.value > 0);
+const flows = data.rows.map((r) => ({ iso: r[TO], name: NAMES[r[TO]] ?? r[TO], value: readingOf(r[AMOUNT]) })).filter((f) => f.value > 0);
 ```
 
 Keep ONE row per destination (filter to one month or one series first). Country names without codes:

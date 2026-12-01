@@ -4,6 +4,8 @@
 // the bands and the shares are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -24,7 +26,7 @@ const NAMES = {
   LUX: "Luxembourg", MLT: "Malte", LIE: "Liechtenstein",
 };
 const month = table.rows[0][MONTH];
-const flows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], value: Number(r[PEOPLE]) }));
+const flows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], value: readingOf(r[PEOPLE]) }));
 
 const NB = " ";
 const n0 = (v) => Math.round(v).toLocaleString("fr-FR");

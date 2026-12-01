@@ -57,8 +57,8 @@ Rows are arrays; find columns by name. When each band is a column of the table (
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const bandOrder = [{ key: "type_a", label: "A" }, { key: "type_b", label: "B" }];
 const columns = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024)
-  .map((r) => ({ key: r[col("place")], label: r[col("place")], values: Object.fromEntries(bandOrder.map((b) => [b.key, Number(r[col(b.key)])])) }));
+  .filter((r) => readingOf(r[col("year")]) === 2024)
+  .map((r) => ({ key: r[col("place")], label: r[col("place")], values: Object.fromEntries(bandOrder.map((b) => [b.key, readingOf(r[col(b.key)])])) }));
 ```
 
 When the table is long (one row per place per band), build each column's `values` by reading the

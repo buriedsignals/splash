@@ -60,7 +60,7 @@ Rows of `data.json` are arrays; find columns by name. Example with neutral names
 ```js
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("region"), col("year"), col("value")];
-const at = (n, y) => Number(table.rows.find((r) => r[NAME] === n && Number(r[YEAR]) === y)[VALUE]);
+const at = (n, y) => Number(table.rows.find((r) => r[NAME] === n && readingOf(r[YEAR]) === y)[VALUE]);
 const lines = names.map((n) => ({ key: n, label: n, from: at(n, 2000), to: at(n, 2024), thread: n === "A" || n === "B" }));
 ```
 

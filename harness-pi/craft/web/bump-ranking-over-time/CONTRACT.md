@@ -63,7 +63,7 @@ const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("member"), col("year"), col("amount")];
 const rows = table.rows
   .filter((r) => r[NAME] !== "Total")
-  .map((r) => ({ name: r[NAME], year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .map((r) => ({ name: r[NAME], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 ```
 
 For `check()`, a member's rank in one year is its place among that year's rows sorted by value,

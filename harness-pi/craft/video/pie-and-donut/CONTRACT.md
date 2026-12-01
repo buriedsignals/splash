@@ -54,7 +54,7 @@ Rows are arrays; find columns by name (neutral names here):
 
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: Number(r[col("amount_start")]), after: Number(r[col("amount_end")]) }));
+const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: readingOf(r[col("amount_start")]), after: readingOf(r[col("amount_end")]) }));
 const wholeBefore = all.reduce((s, c) => s + c.before, 0);
 const wholeAfter = all.reduce((s, c) => s + c.after, 0);
 const rings = [...all].sort((a, b) => b.after - a.after).slice(0, 6);

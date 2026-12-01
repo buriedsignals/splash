@@ -4,6 +4,8 @@
 // is its TWh. Every number on the plate is COMPUTED from data.json; only the title's first form is typed.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,9 +18,9 @@ const col = (name) => {
 const [COUNTRY, SOURCE, TWH] = [col("country"), col("source"), col("twh")];
 
 // One cell per country and source; columns from the largest generator down, sources in one fixed order.
-const totalOf = (c) => data.rows.filter((r) => r[COUNTRY] === c).reduce((s, r) => s + Number(r[TWH]), 0);
+const totalOf = (c) => data.rows.filter((r) => r[COUNTRY] === c).reduce((s, r) => s + readingOf(r[TWH]), 0);
 const countries = [...new Set(data.rows.map((r) => r[COUNTRY]))].sort((a, b) => totalOf(b) - totalOf(a));
-const rows = countries.flatMap((c) => data.rows.filter((r) => r[COUNTRY] === c).map((r) => ({ column: c, segment: r[SOURCE], value: Number(r[TWH]) })));
+const rows = countries.flatMap((c) => data.rows.filter((r) => r[COUNTRY] === c).map((r) => ({ column: c, segment: r[SOURCE], value: readingOf(r[TWH]) })));
 
 const all = rows.reduce((s, r) => s + r.value, 0);
 const coal = rows.filter((r) => r.segment === "Coal");

@@ -56,7 +56,7 @@ import { join } from "node:path";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [KIND, AMOUNT] = [col("kind"), col("amount")];
-const rows = table.rows.map((r) => ({ kind: r[KIND], amount: Number(r[AMOUNT]) }));
+const rows = table.rows.map((r) => ({ kind: r[KIND], amount: readingOf(r[AMOUNT]) }));
 ```
 
 The render refuses, by name: a column that is not in data.json, a value or coordinate that is not a

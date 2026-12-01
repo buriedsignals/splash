@@ -3,6 +3,8 @@
 // longest run at or above the threshold are found by render-beat.mjs and checked here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [DATE, MEAN] = [col("date"), col("mean_c")];
 
 // One value a day: the daily mean temperature.
-const days = table.rows.map((r) => ({ date: r[DATE], value: Number(r[MEAN]) }));
+const days = table.rows.map((r) => ({ date: r[DATE], value: readingOf(r[MEAN]) }));
 
 // The claim: the longest run of days at or above 20 °C is 31 days.
 const THRESHOLD = 20;

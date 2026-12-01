@@ -3,6 +3,8 @@
 // bracket over the years after it prints their share of the whole surface.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [YEAR, VALUE] = [col("Year"), col("Annual CO₂ emissions")];
 
 // One reading per year, in millions of tonnes.
-const points = table.rows.map((r) => ({ series: "CO₂", t: Number(r[YEAR]), value: Number(r[VALUE]) / 1e6 })).sort((a, b) => a.t - b.t);
+const points = table.rows.map((r) => ({ series: "CO₂", t: readingOf(r[YEAR]), value: readingOf(r[VALUE]) / 1e6 })).sort((a, b) => a.t - b.t);
 const total = points.reduce((s, p) => s + p.value, 0);
 let running = 0;
 const cut = points.find((p) => (running += p.value) >= total / 2).t;

@@ -44,7 +44,7 @@ const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "u
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [ITEM, VALUE] = [col("item"), col("value")];
 const by = new Map();
-for (const r of table.rows) by.set(r[ITEM], (by.get(r[ITEM]) ?? 0) + Number(r[VALUE]));
+for (const r of table.rows) by.set(r[ITEM], (by.get(r[ITEM]) ?? 0) + readingOf(r[VALUE]));
 ```
 
 Rows are arrays; read cells by the column's index, never by name on the row.

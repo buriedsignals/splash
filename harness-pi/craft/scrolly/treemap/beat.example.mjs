@@ -4,6 +4,8 @@
 // come from render-beat.mjs as `r` and are only WORDED here. One item per power station.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -25,7 +27,7 @@ const NAMES = {
 // Every station, its capacity in GW (so a card's "469 GW" is the total itself).
 const items = data.rows.map((r) => {
   if (!NAMES[r[COUNTRY]]) throw new Error(`${r[COUNTRY]} has no French name filed in this beat`);
-  return { member: NAMES[r[COUNTRY]], category: r[FUEL], value: Number(r[MW]) / 1000 };
+  return { member: NAMES[r[COUNTRY]], category: r[FUEL], value: readingOf(r[MW]) / 1000 };
 });
 
 const n0 = (v) => Math.round(v).toLocaleString("fr-FR");

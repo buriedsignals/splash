@@ -3,6 +3,8 @@
 // spoke's shares of its item's own whole are computed by render-beat.mjs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -30,7 +32,7 @@ const ITEMS = [
   { entity: "France", name: "France" },
   { entity: "Germany", name: "Allemagne" },
 ];
-const rowOf = (entity) => data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === 2024);
+const rowOf = (entity) => data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === 2024);
 // Each spoke's TWh in 2024 for both countries, in the order of items.
 const spokes = SPOKES.map((s) => ({ ...s, values: ITEMS.map((it) => Number(rowOf(it.entity)[col(s.key)])) }));
 

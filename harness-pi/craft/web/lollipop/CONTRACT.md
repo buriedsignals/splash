@@ -58,7 +58,7 @@ Each row of `data.json` is an array; find columns by name, never by position. Ex
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [KEY, NAME, START, END] = [col("code"), col("place"), col("value_start"), col("value_end")];
-const pairs = data.rows.map((r) => ({ key: r[KEY], name: r[NAME], before: Number(r[START]), after: Number(r[END]) }));
+const pairs = data.rows.map((r) => ({ key: r[KEY], name: r[NAME], before: readingOf(r[START]), after: readingOf(r[END]) }));
 ```
 
 If the two states are rows rather than columns (one row per place per year), read each place's value

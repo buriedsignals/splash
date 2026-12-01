@@ -95,11 +95,11 @@ Rows are arrays; find columns by name. Example with neutral names (one row per e
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("region"), col("year"), col("share")];
-const years = [...new Set(data.rows.map((r) => Number(r[YEAR])))].sort((a, b) => a - b);
+const years = [...new Set(data.rows.map((r) => readingOf(r[YEAR])))].sort((a, b) => a - b);
 const names = [...new Set(data.rows.map((r) => r[NAME]))];
 const rows = names.map((n) => ({
   label: n,
-  cells: years.map((y) => Number(data.rows.find((r) => r[NAME] === n && Number(r[YEAR]) === y)[VALUE])),
+  cells: years.map((y) => Number(data.rows.find((r) => r[NAME] === n && readingOf(r[YEAR]) === y)[VALUE])),
 }));
 ```
 

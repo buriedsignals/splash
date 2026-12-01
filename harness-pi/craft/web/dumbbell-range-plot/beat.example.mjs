@@ -4,6 +4,8 @@
 // the counts are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -20,7 +22,7 @@ const NAMES = {
   POL: "Pologne", KOR: "Corée du Sud", PRT: "Portugal", ESP: "Espagne", ITA: "Italie", FRA: "France", DEU: "Allemagne", GBR: "Royaume-Uni",
   CHE: "Suisse", USA: "États-Unis", JPN: "Japon", SWE: "Suède", NLD: "Pays-Bas", AUT: "Autriche", NOR: "Norvège",
 };
-const valueAt = (code, year) => Number(table.rows.find((r) => r[CODE] === code && Number(r[YEAR]) === year)?.[VALUE]);
+const valueAt = (code, year) => Number(table.rows.find((r) => r[CODE] === code && readingOf(r[YEAR]) === year)?.[VALUE]);
 const codes = [...new Set(table.rows.map((r) => r[CODE]))].filter((c) => /^[A-Z]{3}$/.test(c));
 
 // One row per country: its two levels. The render ranks them by change.

@@ -50,7 +50,7 @@ Rows are arrays; find columns by name:
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const points = data.rows.map((r) => ({ series: r[col("Entity")], t: Number(r[col("Year")]), value: Number(r[col("Value")]) }));
+const points = data.rows.map((r) => ({ series: r[col("Entity")], t: readingOf(r[col("Year")]), value: readingOf(r[col("Value")]) }));
 ```
 
 Leave out aggregate rows (a "World" or region row is not a series). Large raw values may be rescaled (tonnes →

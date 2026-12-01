@@ -63,7 +63,7 @@ const at = (name) => data.columns.findIndex((c) => c.name === name);
 const heads = [{ key: "part_a", label: "A" }, { key: "part_b", label: "B" }, { key: "part_c", label: "C" }];
 const rows = data.rows
   .map((r) => {
-    const amounts = heads.map((h) => Number(r[at(h.key)]));
+    const amounts = heads.map((h) => readingOf(r[at(h.key)]));
     const total = amounts.reduce((a, b) => a + b, 0);
     return { label: r[at("region")], amounts, total, cells: amounts.map((v) => (v / total) * 100) };
   })

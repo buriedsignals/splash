@@ -4,6 +4,8 @@
 // number in a card comes from render-beat.mjs as `r` and is only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -24,7 +26,7 @@ const FOSSIL = [
 ];
 const ALL = [...RENEWABLE, ...FOSSIL.map((f) => f.column), "Nuclear"];
 const at = (year) => {
-  const row = data.rows.find((r) => Number(r[col("Year")]) === year);
+  const row = data.rows.find((r) => readingOf(r[col("Year")]) === year);
   if (!row) throw new Error(`the bridge reads ${year} and data.json has no row for it`);
   return row;
 };

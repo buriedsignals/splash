@@ -75,7 +75,7 @@ the groups, so the bridge balances by construction. Example with neutral names:
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const at = (year) => data.rows.find((r) => Number(r[col("year")]) === year);
+const at = (year) => data.rows.find((r) => readingOf(r[col("year")]) === year);
 const sum = (row, keys) => keys.reduce((t, k) => t + Number(row[col(k)] ?? 0), 0);
 const [A, B, C] = [["a1", "a2"], ["b"], ["c1", "c2", "c3"]];
 const [first, last] = [at(2015), at(2024)];

@@ -42,7 +42,7 @@ share from that row.
 
 ```js
 const col = (name) => table.columns.findIndex((c) => c.name === name);
-const row = table.rows.find((r) => r[col("name")] === "Item A" && Number(r[col("year")]) === 2024);
+const row = table.rows.find((r) => r[col("name")] === "Item A" && readingOf(r[col("year")]) === 2024);
 const values = SPOKES.map((s) => Number(row[col(s.column)]));
 const total = values.reduce((a, b) => a + b, 0);
 const shares = values.map((v) => (v / total) * 100);

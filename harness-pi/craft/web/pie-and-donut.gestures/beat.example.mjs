@@ -4,6 +4,8 @@
 // number on the plate is COMPUTED from data.json; only the title's first form is typed.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const col = (name) => {
 const [NAME, PER, POP] = [col("entity"), col("t_per_person_2023"), col("population_2023")];
 
 // Each country's 2023 emissions, in billions of tonnes: per person times population. The whole is every country.
-const rows = data.rows.map((r) => ({ name: r[NAME], value: (Number(r[PER]) * Number(r[POP])) / 1e9 })).sort((a, b) => b.value - a.value);
+const rows = data.rows.map((r) => ({ name: r[NAME], value: (readingOf(r[PER]) * readingOf(r[POP])) / 1e9 })).sort((a, b) => b.value - a.value);
 const world = rows.reduce((s, r) => s + r.value, 0);
 const shareOf = (n) => (rows.find((r) => r.name === n).value / world) * 100;
 const china = rows.find((r) => r.name === "China");

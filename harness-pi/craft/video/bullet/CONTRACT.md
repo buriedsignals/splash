@@ -56,7 +56,7 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, PART, WHOLE] = [col("region"), col("year"), col("renewable"), col("total")];
 const shareOf = (region, year) => {
   const r = data.rows.find((row) => row[NAME] === region && Number(row[YEAR]) === year);
-  return (Number(r[PART]) / Number(r[WHOLE])) * 100;
+  return (readingOf(r[PART]) / readingOf(r[WHOLE])) * 100;
 };
 const regions = [...new Set(data.rows.map((r) => r[NAME]))];
 const rows = regions.map((name) => ({ name, marker: shareOf(name, 2015), measure: shareOf(name, 2024) }));

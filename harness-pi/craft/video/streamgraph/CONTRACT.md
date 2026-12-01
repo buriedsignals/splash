@@ -62,8 +62,8 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const keys = ["Alpha", "Beta", "Gamma", "Delta"];
 const readings = data.rows
-  .filter((r) => Number(r[col("year")]) <= 2024)
-  .map((r) => ({ year: Number(r[col("year")]), ...Object.fromEntries(keys.map((k) => [k, Number(r[col(k)])])) }));
+  .filter((r) => readingOf(r[col("year")]) <= 2024)
+  .map((r) => ({ year: readingOf(r[col("year")]), ...Object.fromEntries(keys.map((k) => [k, readingOf(r[col(k)])])) }));
 const rankOf = (r, key) => keys.map((k) => ({ k, v: r[k] })).sort((a, b) => b.v - a.v).findIndex((o) => o.k === key) + 1;
 ```
 

@@ -3,6 +3,8 @@
 // Every number the video draws is COMPUTED from data.json; the ranking, the shares and the circles are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -13,7 +15,7 @@ const col = (name) => {
   return i;
 };
 const [MW, LON, LAT] = [col("capacity_mw"), col("lon"), col("lat")];
-const symbols = table.rows.map((r) => ({ lon: Number(r[LON]), lat: Number(r[LAT]), value: Number(r[MW]) }));
+const symbols = table.rows.map((r) => ({ lon: readingOf(r[LON]), lat: readingOf(r[LAT]), value: readingOf(r[MW]) }));
 
 // The video is in French; the counts are set with non-breaking spaces, as the proof sets them.
 const NB = " ";

@@ -85,8 +85,8 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE] = [col("place"), col("amount")];
 const observations = data.rows
-  .filter((r) => r[VALUE] !== null && Number.isFinite(Number(r[VALUE])))
-  .map((r) => ({ name: r[NAME], value: Number(r[VALUE]) }));
+  .filter((r) => r[VALUE] !== null && Number.isFinite(readingOf(r[VALUE])))
+  .map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]) }));
 ```
 
 Leave out aggregate rows (a "World" or "Total" row is not one more reading).

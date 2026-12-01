@@ -4,6 +4,8 @@
 // here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -27,10 +29,10 @@ const FRENCH = {
 };
 
 // One ribbon per source and country, in TWh, for one year.
-const rows = data.rows.filter((r) => Number(r[at("Year")]) === YEAR);
+const rows = data.rows.filter((r) => readingOf(r[at("Year")]) === YEAR);
 for (const r of rows) if (!FRENCH[r[at("Entity")]]) throw new Error(`no French name recorded for ${r[at("Entity")]}`);
 const targets = rows.map((r) => ({ key: r[at("Entity")], label: FRENCH[r[at("Entity")]][0] }));
-const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[at("Entity")], value: Number(r[at(s.key)]) })));
+const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[at("Entity")], value: readingOf(r[at(s.key)]) })));
 
 const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const whole = (v) => Math.round(v).toLocaleString("fr-FR");

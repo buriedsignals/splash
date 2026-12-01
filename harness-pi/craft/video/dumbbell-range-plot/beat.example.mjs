@@ -3,6 +3,8 @@
 // both orders and the largest and smallest gain are worked out by render-beat.mjs from `rows`, and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -13,7 +15,7 @@ const NAMES = {
   France: "France", Germany: "Allemagne", Italy: "Italie", Japan: "Japon", Netherlands: "Pays-Bas", Poland: "Pologne",
   Spain: "Espagne", Switzerland: "Suisse", "United Kingdom": "Royaume-Uni", "United States": "États-Unis",
 };
-const valueAt = (entity, year) => Number(data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year)?.[VALUE]);
+const valueAt = (entity, year) => Number(data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year)?.[VALUE]);
 
 // One row per country, read at the two states. The render computes each gain (to − from) and ranks by it.
 const rows = Object.keys(NAMES).map((key) => ({ key, label: NAMES[key], from: valueAt(key, FROM), to: valueAt(key, TO) }));

@@ -4,6 +4,8 @@
 // WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -11,8 +13,8 @@ const at = (name) => data.columns.findIndex((c) => c.name === name);
 const YEAR = 2023;
 // One row per five-year band, youngest first: men on the left (the accent), women on the right.
 const bands = data.rows
-  .filter((r) => Number(r[at("year")]) === YEAR)
-  .map((r) => ({ band: String(r[at("age_band")]), left: Number(r[at("male")]), right: Number(r[at("female")]) }));
+  .filter((r) => readingOf(r[at("year")]) === YEAR)
+  .map((r) => ({ band: String(r[at("age_band")]), left: readingOf(r[at("male")]), right: readingOf(r[at("female")]) }));
 
 const whole = (v) => Math.round(v).toLocaleString("fr-FR");
 const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

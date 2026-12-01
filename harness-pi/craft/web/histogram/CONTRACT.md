@@ -64,7 +64,7 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, PERIOD, VALUE] = [col("place"), col("period"), col("value")];
 const observations = data.rows
   .filter((r) => r[PERIOD] === 2023)
-  .map((r) => ({ name: r[NAME], value: Number(r[VALUE]) }));
+  .map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]) }));
 ```
 
 If the table holds several years or groups, filter to the ONE the takeaway is about first, so each

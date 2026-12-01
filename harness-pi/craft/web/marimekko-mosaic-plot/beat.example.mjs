@@ -4,6 +4,8 @@
 // comparison between the two compared coal tiles and hands it to the hold words, check() and alt().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -25,7 +27,7 @@ const bandOrder = [
 
 const columns = data.rows
   .filter((r) => NAMES[r[at("Code")]] && r[at("Year")] === YEAR)
-  .map((r) => ({ key: r[at("Code")], label: NAMES[r[at("Code")]], values: Object.fromEntries(bandOrder.map((b) => [b.key, Number(r[at(b.key)])])) }));
+  .map((r) => ({ key: r[at("Code")], label: NAMES[r[at("Code")]], values: Object.fromEntries(bandOrder.map((b) => [b.key, readingOf(r[at(b.key)])])) }));
 const grand = columns.reduce((s, c) => s + bandOrder.reduce((t, b) => t + c.values[b.key], 0), 0);
 const coal = columns.reduce((s, c) => s + c.values.Coal, 0);
 const holders = [...columns].sort((a, b) => b.values.Coal - a.values.Coal);

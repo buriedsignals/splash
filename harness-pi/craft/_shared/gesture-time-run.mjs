@@ -101,6 +101,43 @@ export function refuseRewrittenSeries(points, here) {
 }
 
 /**
+ * A 0 drawn where data.json holds no reading is a gap read as a zero (plan U7): `Number(r[col])` turns an empty cell
+ * into 0. sealed5-us-nevada-spike (12B, 2026-11-29) drew October 2025 at 0% for Nevada and California, where every
+ * state's cell is empty. A series is found as a cell of its rows (long table) or as a column (wide table); a time with
+ * no row of that series, or a row whose reading cells are all empty, is a gap. A 0 data.json holds passes.
+ */
+export function refuseGapAsZero(points, here) {
+  let table;
+  try {
+    table = JSON.parse(readFileSync(join(here, "data.json"), "utf8"));
+  } catch {
+    return;
+  }
+  const rows = table.rows ?? [];
+  const names = (table.columns ?? []).map((c) => String(c?.name ?? c));
+  const empty = (v) => v === null || v === undefined || v === "" || v === "-";
+  const numeric = (v) => !empty(v) && typeof v !== "boolean" && Number.isFinite(Number(v));
+  const timeAt = (cell, p) => String(cell) === p.key || (numeric(cell) && Number(cell) === p.t);
+  const timeCol = names.findIndex((_, c) => rows.length && points.some((p) => rows.some((r) => timeAt(r[c], p))));
+  for (const p of points) {
+    if (p.value !== 0) continue;
+    const column = names.indexOf(p.series);
+    let gap;
+    if (column >= 0 && timeCol >= 0) {
+      const row = rows.find((r) => timeAt(r[timeCol], p));
+      gap = !row || empty(row[column]);
+    } else {
+      const own = rows.filter((r) => r.some((cell) => cell === p.series));
+      if (!own.length) continue;
+      const row = own.find((r) => r.some((cell, c) => c === timeCol && timeAt(cell, p)));
+      gap = !row || !row.some((cell, c) => c !== timeCol && numeric(cell));
+    }
+    if (gap)
+      throw new Error(`points: ${p.series} is drawn at 0 at ${p.key}, but data.json holds no reading for ${p.series} there — a missing reading is a gap, not a zero: read each cell with readingOf(v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v)), never Number(v), and the line breaks there, labelled "no data"`);
+  }
+}
+
+/**
  * No reading counts a row twice. When a code column tells countries from aggregates, nothing the plate draws at a time
  * (a composed series, or a stack's total) exceeds that time's largest aggregate or the sum of its countries. A 12B
  * real-gwis beat drew "Rest of World" as every row but Africa: countries, continents and the World row added together.
@@ -345,6 +382,7 @@ export async function loadTimeBeat(here, variant, { required = [], format: wante
   if (!model.marks.length) throw new Error(`no reading of points can be drawn (every value is missing, or no series reaches the top ${model.slots})`);
   if (variant === "area-and-stacked-area" || variant === "streamgraph") refuseRunningTotal(points, here);
   refuseRewrittenSeries(points, here);
+  refuseGapAsZero(points, here);
   refuseDoubleCount(points, here, variant === "area-and-stacked-area" || variant === "streamgraph");
   runCheck(beat);
 

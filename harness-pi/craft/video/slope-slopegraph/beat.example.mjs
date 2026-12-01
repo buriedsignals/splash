@@ -4,6 +4,8 @@
 // check() tests the claim on the same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -27,7 +29,7 @@ const YEAR = col("year");
 // The low-carbon share of a country's generation in one year, in percent.
 const shareOf = (entity, year) => {
   const r = data.rows.find((z) => z[ENTITY] === entity && Number(z[YEAR]) === year);
-  const sum = (keys) => keys.reduce((s, k) => s + Number(r[col(k)] || 0), 0);
+  const sum = (keys) => keys.reduce((s, k) => s + readingOf(r[col(k)] || 0), 0);
   return (sum(LOW) / (sum(LOW) + sum(FOSSIL))) * 100;
 };
 const lines = [...new Set(data.rows.map((r) => r[ENTITY]))].sort().map((entity) => ({ key: entity, label: FRENCH[entity] ?? entity, from: shareOf(entity, FROM), to: shareOf(entity, TO) }));

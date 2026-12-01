@@ -76,7 +76,7 @@ Rows are arrays; find columns by name, never by position. Example with neutral n
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: Number(r[col("amount_a")]) / 1e9, after: Number(r[col("amount_b")]) / 1e9 }));
+const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: readingOf(r[col("amount_a")]) / 1e9, after: readingOf(r[col("amount_b")]) / 1e9 }));
 const wholeBefore = all.reduce((s, p) => s + p.before, 0);
 const wholeAfter = all.reduce((s, p) => s + p.after, 0);
 const rings = [...all].sort((a, b) => b.after - a.after).slice(0, 6);

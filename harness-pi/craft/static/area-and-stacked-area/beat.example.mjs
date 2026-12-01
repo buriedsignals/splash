@@ -3,6 +3,8 @@
 // data.json; the cut year itself is computed (the year the running total passes half).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const [YEAR, VALUE] = [col("Year"), col("Annual CO₂ emissions")];
 
 // The series: one { year, value } per year, in year order, in millions of tonnes.
 const data = table.rows
-  .map((r) => ({ year: Number(r[YEAR]), value: Number(r[VALUE]) / 1e6 }))
+  .map((r) => ({ year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) / 1e6 }))
   .sort((a, b) => a.year - b.year);
 const first = data[0];
 const last = data[data.length - 1];

@@ -47,7 +47,7 @@ import { toDays, longestRun, monthlyMeans } from "./calendar.mjs";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [DATE, VALUE] = [col("date"), col("value")];
-const readings = table.rows.map((r) => ({ date: String(r[DATE]), value: Number(r[VALUE]) }));
+const readings = table.rows.map((r) => ({ date: String(r[DATE]), value: readingOf(r[VALUE]) }));
 const { year, days } = toDays(readings);       // days: [{ date, month (0-11), day, value }]
 const run = longestRun(days, 20);             // { length, from, to } — from/to are days
 const means = monthlyMeans(days);              // [{ month, mean }]

@@ -4,6 +4,8 @@
 // meets) are derived by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,8 +30,8 @@ const FEM = new Set(["France", "Espagne", "Italie", "Pologne", "Suède", "Norvè
 
 const shareOf = (code, year) => {
   const r = table.rows.find((z) => z[col("code")] === code && Number(z[col("year")]) === year);
-  const low = LOW.reduce((s, k) => s + Number(r[col(k)]), 0);
-  return (low / (low + FOSSIL.reduce((s, k) => s + Number(r[col(k)]), 0))) * 100;
+  const low = LOW.reduce((s, k) => s + readingOf(r[col(k)]), 0);
+  return (low / (low + FOSSIL.reduce((s, k) => s + readingOf(r[col(k)]), 0))) * 100;
 };
 const codes = [...new Set(table.rows.map((r) => r[col("code")]))];
 const all = codes.map((code) => ({ key: code, label: NAMES[code], from: shareOf(code, FROM), to: shareOf(code, TO) }));

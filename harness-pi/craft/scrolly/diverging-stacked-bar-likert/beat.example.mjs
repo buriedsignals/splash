@@ -4,6 +4,8 @@
 // sides together come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,10 +30,10 @@ const FRENCH = {
 // Each level's share of the row's total generation, in percent.
 const SOURCES = [...FOSSIL, CENTRE, ...RENEWABLE].map(([column]) => column);
 const rows = table.rows
-  .filter((r) => Number(r[YEAR_COL]) === YEAR)
+  .filter((r) => readingOf(r[YEAR_COL]) === YEAR)
   .map((r) => {
-    const total = SOURCES.reduce((s, c) => s + Number(r[col(c)]), 0);
-    const level = ([column, label]) => ({ key: column, label, value: (Number(r[col(column)]) / total) * 100 });
+    const total = SOURCES.reduce((s, c) => s + readingOf(r[col(c)]), 0);
+    const level = ([column, label]) => ({ key: column, label, value: (readingOf(r[col(column)]) / total) * 100 });
     return { key: r[ENTITY], label: FRENCH[r[ENTITY]][0], left: FOSSIL.map(level), centre: level(CENTRE), right: RENEWABLE.map(level) };
   });
 

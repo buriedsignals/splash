@@ -5,6 +5,8 @@
 // and each band's camp are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -34,8 +36,8 @@ const columnShare = {};
 const rows = Object.entries(NAMES).map(([code, name]) => {
   const r = table.rows.find((row) => row[CODE] === code && Number(row[YEAR]) === YEAR_DRAWN);
   if (!r) throw new Error(`${name} has no ${YEAR_DRAWN} row`);
-  const total = COLUMNS.reduce((s, c) => s + Number(r[col(c)]), 0);
-  columnShare[name] = Object.fromEntries(COLUMNS.map((c) => [c, (Number(r[col(c)]) / total) * 100]));
+  const total = COLUMNS.reduce((s, c) => s + readingOf(r[col(c)]), 0);
+  columnShare[name] = Object.fromEntries(COLUMNS.map((c) => [c, (readingOf(r[col(c)]) / total) * 100]));
   return { name, shares: LEVELS.map((l) => l.cols.reduce((s, c) => s + columnShare[name][c], 0)) };
 });
 const share = (name, level) => rows.find((r) => r.name === name).shares[level];

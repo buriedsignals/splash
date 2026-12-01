@@ -52,7 +52,7 @@ inside it, or the credit finds no free corner (shorten the words).
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, VALUE] = [col("iso3"), col("share")];
-const rows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], value: r[VALUE] === null || r[VALUE] === "" ? null : Number(r[VALUE]) }));
+const rows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], value: r[VALUE] === null || r[VALUE] === "" ? null : readingOf(r[VALUE]) }));
 ```
 
 Keep ONE row per country. Country names without codes: `import { iso3Of } from "./countries.mjs"`.

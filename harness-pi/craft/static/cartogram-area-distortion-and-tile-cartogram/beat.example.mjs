@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { meansOf } from "./tile-grid.mjs";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,7 +21,7 @@ const CLEAN = [
   "bioenergy_stacked_generation__twh", "other_renewables_generation__twh", "nuclear_generation__twh",
 ].map(col);
 const FOSSIL = ["gas_generation__twh", "coal_generation__twh", "oil_generation__twh"].map(col);
-const sum = (r, cols) => cols.reduce((s, i) => s + Number(r[i] || 0), 0);
+const sum = (r, cols) => cols.reduce((s, i) => s + readingOf(r[i] || 0), 0);
 
 // The join: one { code, value } per row of data.json; value null where the source reports nothing.
 const values = table.rows.map((r) => {

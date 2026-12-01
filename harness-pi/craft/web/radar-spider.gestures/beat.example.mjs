@@ -3,6 +3,8 @@
 // spoke is a share of the country's own production; every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -20,7 +22,7 @@ const SPOKES = [
 ];
 const ITEMS = [["France", "France"], ["Germany", "Allemagne"]];
 const entities = ITEMS.map(([entity, name]) => {
-  const row = table.rows.find((r) => r[col("Entity")] === entity && Number(r[col("Year")]) === YEAR);
+  const row = table.rows.find((r) => r[col("Entity")] === entity && readingOf(r[col("Year")]) === YEAR);
   const values = SPOKES.map(([c]) => Number(row[col(c)]));
   const total = values.reduce((a, b) => a + b, 0);
   return { name, total, values: Object.fromEntries(SPOKES.map(([, label], i) => [label, (values[i] / total) * 100])) };

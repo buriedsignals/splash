@@ -40,7 +40,7 @@ const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "u
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("name"), col("year"), col("value")];
 const values = table.rows
-  .map((r) => ({ entity: r[NAME], year: Number(r[YEAR]), value: Number(r[VALUE]) }))
+  .map((r) => ({ entity: r[NAME], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }))
   .filter((v) => Number.isFinite(v.value) && v.year >= 2000);
 const { years, everIn, rankOf } = rankTracks(values, 10);
 const from = rankOf("Subject name", years[0]);               // undefined if outside the top 10 that year

@@ -4,6 +4,8 @@
 // only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -20,8 +22,8 @@ const SLOTS = 10;
 
 // Countries only (ISO-3 codes; OWID aggregates have none), each year's ten largest.
 const readings = data.rows
-  .filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(Number(r[VALUE])) && r[YEAR] >= FIRST && r[YEAR] <= LAST)
-  .map((r) => ({ entity: r[ENTITY], year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(readingOf(r[VALUE])) && r[YEAR] >= FIRST && r[YEAR] <= LAST)
+  .map((r) => ({ entity: r[ENTITY], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 const years = [...new Set(readings.map((r) => r.year))].sort((a, b) => a - b);
 const held = new Map();
 for (const year of years)

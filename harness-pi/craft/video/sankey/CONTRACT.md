@@ -57,9 +57,9 @@ Rows are arrays; find columns by name (neutral names here). When each source is 
 
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const rows = data.rows.filter((r) => Number(r[col("year")]) === 2024);
+const rows = data.rows.filter((r) => readingOf(r[col("year")]) === 2024);
 const sources = [{ key: "part_a", label: "A" }, { key: "part_b", label: "B" }];
-const flows = sources.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("place")], value: Number(r[col(s.key)]) })));
+const flows = sources.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("place")], value: readingOf(r[col(s.key)]) })));
 const targets = rows.map((r) => ({ key: r[col("place")], label: r[col("place")] }));
 ```
 

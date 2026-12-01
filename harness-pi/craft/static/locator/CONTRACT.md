@@ -53,7 +53,7 @@ import { join } from "node:path";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, KIND, AMOUNT, LON, LAT] = [col("name"), col("kind"), col("amount"), col("lon"), col("lat")];
-const rows = table.rows.map((r) => ({ name: r[NAME], kind: r[KIND], amount: Number(r[AMOUNT]), lon: Number(r[LON]), lat: Number(r[LAT]) }));
+const rows = table.rows.map((r) => ({ name: r[NAME], kind: r[KIND], amount: readingOf(r[AMOUNT]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]) }));
 const top = rows.reduce((a, b) => (b.amount > a.amount ? b : a));
 // subject: { lon: top.lon, lat: top.lat }
 ```

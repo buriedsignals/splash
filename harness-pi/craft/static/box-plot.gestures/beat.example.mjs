@@ -4,6 +4,8 @@
 // journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,8 +17,8 @@ const col = (name) => {
 };
 const [ENTITY, YEAR, VALUE] = [col("Entity"), col("Year"), col("CO₂ emissions per capita")];
 const readings = table.rows
-  .filter((r) => r[ENTITY] === "France" && Number(r[YEAR]) >= 1950 && Number.isFinite(Number(r[VALUE])))
-  .map((r) => ({ year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .filter((r) => r[ENTITY] === "France" && readingOf(r[YEAR]) >= 1950 && Number.isFinite(readingOf(r[VALUE])))
+  .map((r) => ({ year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 // One group per decade, in time order, each holding its years' readings.
 const byDecade = new Map();
 for (const r of readings) {

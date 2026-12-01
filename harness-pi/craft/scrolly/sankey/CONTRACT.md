@@ -81,9 +81,9 @@ source and one row per target:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const SOURCES = [{ key: "part_a", label: "A" }, { key: "part_b", label: "B" }];
-const rows = data.rows.filter((r) => Number(r[col("year")]) === 2024);
+const rows = data.rows.filter((r) => readingOf(r[col("year")]) === 2024);
 const targets = rows.map((r) => ({ key: r[col("place")], label: r[col("place")] }));
-const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("place")], value: Number(r[col(s.key)]) })));
+const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("place")], value: readingOf(r[col(s.key)]) })));
 ```
 
 ## Rules

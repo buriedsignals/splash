@@ -60,8 +60,8 @@ const [ITEM, KIND, AMOUNT] = [col("region"), col("kind"), col("amount")];
 const byItem = new Map();
 for (const r of data.rows) {
   const cell = byItem.get(r[ITEM]) ?? { name: r[ITEM], value: 0, part: 0 };
-  cell.value += Number(r[AMOUNT]);
-  if (r[KIND] === "new") cell.part += Number(r[AMOUNT]);
+  cell.value += readingOf(r[AMOUNT]);
+  if (r[KIND] === "new") cell.part += readingOf(r[AMOUNT]);
   byItem.set(r[ITEM], cell);
 }
 const cells = [...byItem.values()];

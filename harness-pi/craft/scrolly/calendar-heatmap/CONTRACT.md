@@ -87,7 +87,7 @@ const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [DATE, VALUE] = [col("day"), col("reading")];
 const days = table.rows
   .filter((r) => String(r[DATE]).startsWith("2024-"))
-  .map((r) => ({ date: String(r[DATE]), value: Number(r[VALUE]) }));
+  .map((r) => ({ date: String(r[DATE]), value: readingOf(r[VALUE]) }));
 ```
 
 ## Rules

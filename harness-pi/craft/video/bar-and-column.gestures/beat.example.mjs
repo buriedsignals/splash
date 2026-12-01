@@ -3,6 +3,8 @@
 // Every number the video draws is COMPUTED from data.json; nothing is typed in a note that the data could contradict.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,7 +24,7 @@ const FRENCH = {
 };
 const rows = data.rows
   .filter((r) => /^[A-Z]{3}$/.test(r[CODE]))
-  .map((r) => ({ name: FRENCH[r[COUNTRY]] ?? r[COUNTRY], value: Number(r[VALUE]) / 1e9 }))
+  .map((r) => ({ name: FRENCH[r[COUNTRY]] ?? r[COUNTRY], value: readingOf(r[VALUE]) / 1e9 }))
   .sort((a, b) => b.value - a.value);
 
 // The claim: the leader, and the five after it, added up.

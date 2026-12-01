@@ -4,6 +4,8 @@
 // `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -31,10 +33,10 @@ const unstacked = data.columns.filter((c) => c.type === "number" && c.name !== "
 if (unstacked.length) throw new Error(`unstacked source(s): ${unstacked.join(", ")}`);
 const FRENCH = { France: ["France", "la France"], Germany: ["Allemagne", "l’Allemagne"], Norway: ["Norvège", "la Norvège"], Poland: ["Pologne", "la Pologne"], Sweden: ["Suède", "la Suède"], Switzerland: ["Suisse", "la Suisse"] };
 const columns = data.rows
-  .filter((r) => Number(r[YEAR_COL]) === YEAR)
+  .filter((r) => readingOf(r[YEAR_COL]) === YEAR)
   .map((r) => {
     if (!FRENCH[r[ENTITY]]) throw new Error(`no French name recorded for ${r[ENTITY]}`);
-    return { key: r[CODE], label: FRENCH[r[ENTITY]][0], values: Object.fromEntries(SOURCES.map((s) => [s.key, Number(r[col(s.key)])])) };
+    return { key: r[CODE], label: FRENCH[r[ENTITY]][0], values: Object.fromEntries(SOURCES.map((s) => [s.key, readingOf(r[col(s.key)])])) };
   });
 // "la Pologne", from a column's label.
 const ARTICLE = Object.fromEntries(Object.values(FRENCH));

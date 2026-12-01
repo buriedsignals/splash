@@ -62,7 +62,7 @@ const heads = [
   { key: "part_c", label: "C", family: "dirty" },
 ];
 const rows = data.rows.map((r) => {
-  const parts = heads.map((h) => Number(r[at(h.key)] ?? 0));
+  const parts = heads.map((h) => readingOf(r[at(h.key)] ?? 0));
   const total = parts.reduce((a, b) => a + b, 0);
   return { key: r[at("region")], label: r[at("region")], cells: parts.map((v) => (v / total) * 100) };
 });

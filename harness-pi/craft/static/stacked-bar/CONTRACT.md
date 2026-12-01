@@ -43,7 +43,7 @@ Rows of `data.json` are arrays; find a column's index by name:
 ```js
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("name"), col("year"), col("value")];
-const at = (n, y) => table.rows.find((r) => r[NAME] === n && Number(r[YEAR]) === y);
+const at = (n, y) => table.rows.find((r) => r[NAME] === n && readingOf(r[YEAR]) === y);
 // level = Number(at(n, FROM)[VALUE]); growth = Number(at(n, TO)[VALUE]) - level
 ```
 

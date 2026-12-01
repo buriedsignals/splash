@@ -90,7 +90,7 @@ const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "u
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("region"), col("year"), col("amount")];
 const years = Array.from({ length: 2023 - 2000 + 1 }, (_, i) => 2000 + i);
-const valueOf = (name, year) => Number(table.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === year)[VALUE]);
+const valueOf = (name, year) => Number(table.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === year)[VALUE]);
 const names = [...new Set(table.rows.map((r) => r[NAME]))];
 const rows = names.map((name) => ({ key: name, series: years.map((y) => valueOf(name, y)) }));
 ```

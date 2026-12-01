@@ -94,7 +94,7 @@ const [NAME, YEAR] = [col("member"), col("year")];
 const heldIn = new Map();
 for (const r of data.rows) {
   if (!heldIn.has(r[NAME])) heldIn.set(r[NAME], []);
-  heldIn.get(r[NAME]).push(Number(r[YEAR]));
+  heldIn.get(r[NAME]).push(readingOf(r[YEAR]));
 }
 const runsOf = (years) => {
   const out = [];

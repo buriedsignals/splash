@@ -51,7 +51,7 @@ Rows are arrays; find columns by name. Example with neutral names, one row per y
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const rowOf = (year) => data.rows.find((r) => Number(r[col("year")]) === year);
+const rowOf = (year) => data.rows.find((r) => readingOf(r[col("year")]) === year);
 const sum = (row, columns) => columns.reduce((t, c) => t + Number(row[col(c)]), 0);
 const GROUPS = [
   { name: "Group A", columns: ["a1", "a2"] },

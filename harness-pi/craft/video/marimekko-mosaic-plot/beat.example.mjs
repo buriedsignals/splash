@@ -3,6 +3,8 @@
 // band's total, share and holders are computed by render-beat.mjs and handed to check().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -30,8 +32,8 @@ const FRENCH = { France: "France", Germany: "Allemagne", Norway: "Norvège", Pol
 
 // One column per country, 2024 only.
 const columns = data.rows
-  .filter((r) => Number(r[YEAR]) === 2024)
-  .map((r) => ({ key: r[ENTITY], label: FRENCH[r[ENTITY]] ?? r[ENTITY], values: Object.fromEntries(bandOrder.map((b) => [b.key, Number(r[col(b.key)])])) }));
+  .filter((r) => readingOf(r[YEAR]) === 2024)
+  .map((r) => ({ key: r[ENTITY], label: FRENCH[r[ENTITY]] ?? r[ENTITY], values: Object.fromEntries(bandOrder.map((b) => [b.key, readingOf(r[col(b.key)])])) }));
 
 export default {
   lang: "fr",

@@ -64,8 +64,8 @@ Rows of `data.json` are arrays; find a column's index by name. Example with neut
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR] = [col("region"), col("year")];
 const BANDS = [{ key: "a", cols: ["part_a"], name: "part A" }, { key: "b", cols: ["part_b", "part_c"], name: "B and C" }];
-const at = (name, year) => table.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === year);
-const values = (r) => Object.fromEntries(BANDS.map((b) => [b.key, b.cols.reduce((s, c) => s + Number(r[col(c)]), 0)]));
+const at = (name, year) => table.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === year);
+const values = (r) => Object.fromEntries(BANDS.map((b) => [b.key, b.cols.reduce((s, c) => s + readingOf(r[col(c)]), 0)]));
 const rows = names.map((n) => ({ name: n, values: values(at(n, 2024)), earlier: values(at(n, 2000)) }));
 ```
 

@@ -56,8 +56,8 @@ Rows are arrays; find columns by name (neutral names here):
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const units = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024 && r[col("share")] !== null && r[col("share")] !== "")
-  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: Number(r[col("share")]) }));
+  .filter((r) => readingOf(r[col("year")]) === 2024 && r[col("share")] !== null && r[col("share")] !== "")
+  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: readingOf(r[col("share")]) }));
 ```
 
 If the share is not a column, compute it from its parts (`part / total * 100`).

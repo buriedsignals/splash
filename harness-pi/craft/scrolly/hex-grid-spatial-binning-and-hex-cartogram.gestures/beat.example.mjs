@@ -3,6 +3,8 @@
 // designed grid; the staging is the `gestures` list. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const [CODE, PEOPLE, POP, MONTH] = [col("code"), col("people"), col("population"
 const FRENCH = { CZE: "Tchéquie", DEU: "Allemagne", POL: "Pologne", UKR: "Ukraine" };
 
 // THE JOIN: `key` is the code the grid places; the value is a rate per 1,000 inhabitants, computed.
-const rows = table.rows.map((r) => ({ key: r[CODE], name: FRENCH[r[CODE]] ?? r[CODE], value: (Number(r[PEOPLE]) / Number(r[POP])) * 1000 }));
+const rows = table.rows.map((r) => ({ key: r[CODE], name: FRENCH[r[CODE]] ?? r[CODE], value: (readingOf(r[PEOPLE]) / readingOf(r[POP])) * 1000 }));
 // Ukraine has a cell on the grid and no reading: it is where the people counted come from. Drawn as no data.
 rows.push({ key: "UKR", name: "Ukraine", value: null });
 

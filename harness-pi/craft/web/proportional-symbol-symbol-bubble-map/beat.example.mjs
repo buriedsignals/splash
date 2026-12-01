@@ -5,6 +5,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { iso3Of } from "./countries.mjs";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,7 +21,7 @@ const [COUNTRY, FUEL, MW, LON, LAT] = ["country", "fuel", "capacity_mw", "lon", 
 // total that leaves one out is a different number.
 const OUTSIDE = new Set(["Algeria", "Iraq", "Morocco", "Syrian Arab Republic", "Tunisia"]);
 const stations = table.rows
-  .map((r) => ({ country: r[COUNTRY], fuel: r[FUEL], mw: Number(r[MW]), lon: Number(r[LON]), lat: Number(r[LAT]) }))
+  .map((r) => ({ country: r[COUNTRY], fuel: r[FUEL], mw: readingOf(r[MW]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]) }))
   .filter((s) => s.mw > 0 && Number.isFinite(s.lon) && Number.isFinite(s.lat) && !OUTSIDE.has(s.country));
 // The camera stops at 68°N: the stations beyond it are left out, and limits says how many and how much they weigh.
 const NORTH = 68;

@@ -4,6 +4,8 @@
 // render-beat.mjs and only WORDED here; every other number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,10 +21,10 @@ const points = data.rows
   .map((r) => ({
     key: r[col("Code")],
     label: r[col("Entity")],
-    x: Number(r[col("GDP per capita")]),
-    y: Number(r[col("Life expectancy at birth")]),
+    x: readingOf(r[col("GDP per capita")]),
+    y: readingOf(r[col("Life expectancy at birth")]),
     group: r[col("World region")],
-    weight: Number(r[col("Population")]),
+    weight: readingOf(r[col("Population")]),
     year: r[col("Year")],
   }))
   .filter((p) => /^[A-Z]{3}$/.test(p.key ?? "") && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0);

@@ -50,7 +50,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [DATE, VALUE] = [col("day"), col("reading")];
-const days = data.rows.filter((r) => String(r[DATE]).startsWith("2023-")).map((r) => ({ date: r[DATE], value: Number(r[VALUE]) }));
+const days = data.rows.filter((r) => String(r[DATE]).startsWith("2023-")).map((r) => ({ date: r[DATE], value: readingOf(r[VALUE]) }));
 ```
 
 ## Rules

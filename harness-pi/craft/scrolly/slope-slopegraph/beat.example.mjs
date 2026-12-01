@@ -4,6 +4,8 @@
 // as `r` and are only WORDED here; the shares themselves are computed below from the generation columns.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -33,8 +35,8 @@ const lowCarbon = (row) => ((sum(row, [...RENEWABLE, NUCLEAR]) / sum(row, ALL)) 
 const entities = [...new Set(data.rows.map((r) => r[ENTITY]))].sort();
 const lines = entities.map((entity) => {
   if (!FRENCH[entity]) throw new Error(`no French name recorded for ${entity}`);
-  const a = data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === FROM);
-  const b = data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === TO);
+  const a = data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === FROM);
+  const b = data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === TO);
   if (!a || !b) throw new Error(`${entity} is missing ${FROM} or ${TO}`);
   // weight: total generation in the right rail's year — card 6 keeps the pair and the largest producers.
   return { key: entity, label: FRENCH[entity][0], from: lowCarbon(a), to: lowCarbon(b), weight: sum(b, ALL), thread: entity === "Finland" || entity === "France" };

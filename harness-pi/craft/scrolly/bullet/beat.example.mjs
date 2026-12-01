@@ -4,6 +4,8 @@
 // render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const names = data.columns.map((c) => c.name);
@@ -15,7 +17,7 @@ const LOW_CARBON = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropowe
 // The source columns by type, not by position: a text column after them (Entity_fr) would make every share NaN.
 const SOURCES = data.columns.filter((c) => c.type === "number" && c.name !== "Year").map((c) => c.name);
 const shareOf = (entity, year) => {
-  const row = data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year);
+  const row = data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year);
   if (!row) throw new Error(`no ${year} row for ${entity}`);
   const sum = (cols) => cols.reduce((s, c) => s + Number(row[names.indexOf(c)]), 0);
   return (sum(LOW_CARBON) / sum(SOURCES)) * 100;

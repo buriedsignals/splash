@@ -4,6 +4,8 @@
 // only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,7 +30,7 @@ const NAMES = {
 // Low-carbon generation's share of each country's own electricity, in percent.
 const sum = (row, cols) => cols.reduce((s, i) => s + Number(row[i]), 0);
 const share = (code, year) => {
-  const row = table.rows.find((r) => r[CODE] === code && Number(r[YEAR]) === year);
+  const row = table.rows.find((r) => r[CODE] === code && readingOf(r[YEAR]) === year);
   const lc = sum(row, LOW_CARBON);
   return (lc / (lc + sum(row, FOSSIL))) * 100;
 };

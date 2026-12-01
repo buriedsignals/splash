@@ -4,6 +4,8 @@
 // number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -25,13 +27,13 @@ const NAMES = { FRA: "France", DEU: "Allemagne" };
 // Each country: its share (%) of its own 2024 generation on every spoke, and the TWh behind it.
 const shapes = ["FRA", "DEU"].map((code) => {
   const r = data.rows.find((row) => row[col("Code")] === code && row[col("Year")] === YEAR);
-  const total = ALL.reduce((s, k) => s + Number(r[col(k)]), 0);
+  const total = ALL.reduce((s, k) => s + readingOf(r[col(k)]), 0);
   return {
     key: code,
     name: NAMES[code],
     total,
-    values: Object.fromEntries(AXES.map(([k]) => [k, (Number(r[col(k)]) / total) * 100])),
-    amounts: Object.fromEntries(AXES.map(([k]) => [k, Number(r[col(k)])])),
+    values: Object.fromEntries(AXES.map(([k]) => [k, (readingOf(r[col(k)]) / total) * 100])),
+    amounts: Object.fromEntries(AXES.map(([k]) => [k, readingOf(r[col(k)])])),
   };
 });
 const [a, b] = shapes;

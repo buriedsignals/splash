@@ -4,6 +4,8 @@
 // only WORDS each reading.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,8 +18,8 @@ const col = (name) => {
 const [ENTITY, CODE, YEAR, VALUE] = [col("Entity"), col("Code"), col("Year"), col("Annual CO₂ emissions")];
 
 // Every country (three-letter code — the aggregates have none) at every year: the WHOLE ranking.
-const countries = table.rows.filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && Number.isFinite(Number(r[VALUE])));
-const rows = countries.map((r) => ({ name: r[ENTITY], year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+const countries = table.rows.filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && Number.isFinite(readingOf(r[VALUE])));
+const rows = countries.map((r) => ({ name: r[ENTITY], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 const codeOf = Object.fromEntries(countries.map((r) => [r[ENTITY], r[CODE]]));
 
 // French names, and the same with their article for a sentence. Written out: French articles are not

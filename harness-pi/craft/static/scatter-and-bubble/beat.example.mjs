@@ -3,6 +3,8 @@
 // data.json; the break is declared (editorial), the spreads on each side are arithmetic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const [CODE, LIFE, GDP] = [col("Code"), col("Life expectancy at birth"), col("GD
 
 // The points: one { x, y } per country that has both measures (aggregates have no 3-letter code).
 const points = table.rows
-  .map((r) => ({ code: r[CODE], x: Number(r[GDP]), y: Number(r[LIFE]) }))
+  .map((r) => ({ code: r[CODE], x: readingOf(r[GDP]), y: readingOf(r[LIFE]) }))
   .filter((p) => /^[A-Z]{3}$/.test(p.code ?? "") && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0)
   .map(({ x, y }) => ({ x, y }));
 

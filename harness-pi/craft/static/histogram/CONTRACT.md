@@ -40,7 +40,7 @@ Each row of `data.json` is an array; find columns by name, never by position:
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE] = [col("place"), col("value")];
-const observations = data.rows.map((r) => ({ name: r[NAME], value: Number(r[VALUE]) }));
+const observations = data.rows.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]) }));
 ```
 
 If the table holds several years or groups, filter to the ONE the takeaway is about first, so each

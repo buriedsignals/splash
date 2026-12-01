@@ -87,8 +87,8 @@ compute the two measures:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, CODE, YEAR, A, B] = [col("name"), col("code"), col("year"), col("measure_a"), col("measure_b")];
-const rowOf = (name, year) => table.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === year);
-const state = (name, year) => { const r = rowOf(name, year); return { x: Number(r[A]), y: Number(r[B]) }; };
+const rowOf = (name, year) => table.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === year);
+const state = (name, year) => { const r = rowOf(name, year); return { x: readingOf(r[A]), y: readingOf(r[B]) }; };
 const names = [...new Set(table.rows.map((r) => r[NAME]))];
 const entities = names.map((name) => ({ name, code: rowOf(name, 2000)[CODE], from: state(name, 2000), to: state(name, 2024) }));
 ```

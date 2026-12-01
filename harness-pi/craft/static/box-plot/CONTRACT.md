@@ -45,9 +45,9 @@ const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [YEAR, VALUE] = [col("year"), col("value")];
 const byGroup = new Map();
 for (const r of table.rows) {
-  const label = `${Math.floor(Number(r[YEAR]) / 10) * 10}s`;
+  const label = `${Math.floor(readingOf(r[YEAR]) / 10) * 10}s`;
   if (!byGroup.has(label)) byGroup.set(label, []);
-  byGroup.get(label).push(Number(r[VALUE]));
+  byGroup.get(label).push(readingOf(r[VALUE]));
 }
 const groups = [...byGroup].map(([label, values]) => ({ label, values }));
 // For the numbers in your sentences and in check(): the same summary the render draws.

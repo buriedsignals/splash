@@ -3,6 +3,8 @@
 // rises and the closure are worked out by render-beat.mjs from `marks`, and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -18,7 +20,7 @@ const shareOf = (row) => {
   return (lc / (lc + fossil)) * 100;
 };
 const byCode = {};
-for (const r of data.rows) (byCode[r[at("code")]] ??= {})[Number(r[at("year")])] = shareOf(r);
+for (const r of data.rows) (byCode[r[at("code")]] ??= {})[readingOf(r[at("year")])] = shareOf(r);
 // One mark per country, read at both states; `code` is printed on its chip.
 const marks = Object.entries(byCode).map(([code, v]) => ({ code, before: v[FROM], after: v[TO] }));
 const floor = marks.reduce((a, b) => (b.before < a.before ? b : a));

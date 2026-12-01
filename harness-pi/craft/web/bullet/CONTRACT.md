@@ -61,8 +61,8 @@ computed from parts:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const shareOf = (place, year) => {
-  const r = table.rows.find((r) => r[col("place")] === place && Number(r[col("year")]) === year);
-  return (Number(r[col("part")]) / Number(r[col("total")])) * 100;
+  const r = table.rows.find((r) => r[col("place")] === place && readingOf(r[col("year")]) === year);
+  return (readingOf(r[col("part")]) / readingOf(r[col("total")])) * 100;
 };
 const rows = ["A", "B", "C"].map((name) => ({ name, before: shareOf(name, 2015), after: shareOf(name, 2024) }));
 ```

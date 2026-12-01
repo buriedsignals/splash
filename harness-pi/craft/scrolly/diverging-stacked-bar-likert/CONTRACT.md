@@ -80,9 +80,9 @@ const col = (name) => table.columns.findIndex((c) => c.name === name);
 const LEFT = [["agree", "agree"], ["strongly_agree", "strongly agree"]];        // outward
 const RIGHT = [["disagree", "disagree"], ["strongly_disagree", "strongly disagree"]];
 const CENTRE = ["neutral", "neither"];
-const rows = table.rows.filter((r) => Number(r[col("year")]) === 2024).map((r) => {
-  const total = [...LEFT, CENTRE, ...RIGHT].reduce((s, [c]) => s + Number(r[col(c)]), 0);
-  const level = ([c, label]) => ({ key: c, label, value: (Number(r[col(c)]) / total) * 100 });
+const rows = table.rows.filter((r) => readingOf(r[col("year")]) === 2024).map((r) => {
+  const total = [...LEFT, CENTRE, ...RIGHT].reduce((s, [c]) => s + readingOf(r[col(c)]), 0);
+  const level = ([c, label]) => ({ key: c, label, value: (readingOf(r[col(c)]) / total) * 100 });
   return { key: r[col("group")], left: LEFT.map(level), centre: level(CENTRE), right: RIGHT.map(level) };
 });
 ```

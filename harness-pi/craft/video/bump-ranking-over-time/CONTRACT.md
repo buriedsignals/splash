@@ -49,7 +49,7 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("club"), col("season"), col("points")];
 const values = data.rows
   .filter((r) => r[NAME] !== "Total")
-  .map((r) => ({ entity: r[NAME], year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .map((r) => ({ entity: r[NAME], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 ```
 
 ## Rules

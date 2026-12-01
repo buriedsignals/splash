@@ -4,6 +4,8 @@
 // checked here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -25,7 +27,7 @@ const NAMES = {
 
 // The six drawn are the largest 2023 TOTALS (per person × population), in that order.
 const pairs = data.rows
-  .map((r) => ({ key: r[CODE], name: NAMES[r[CODE]] ?? r[ENTITY], before: Number(r[BEFORE]), after: Number(r[AFTER]), total: Number(r[AFTER]) * Number(r[PEOPLE]) }))
+  .map((r) => ({ key: r[CODE], name: NAMES[r[CODE]] ?? r[ENTITY], before: readingOf(r[BEFORE]), after: readingOf(r[AFTER]), total: readingOf(r[AFTER]) * readingOf(r[PEOPLE]) }))
   .sort((a, b) => b.total - a.total)
   .slice(0, HOW_MANY);
 

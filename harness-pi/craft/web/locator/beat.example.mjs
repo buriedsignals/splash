@@ -4,6 +4,8 @@
 // COMPUTED from data.json or taken from the reading the render hands a word function.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const col = (name) => {
 const [NAME, KIND, COUNTRY, FUEL, MW, POP, LON, LAT] = ["name", "kind", "country", "fuel", "capacity_mw", "pop", "lon", "lat"].map(col);
 const rows = table.rows.map((r) => ({
   name: r[NAME], kind: r[KIND], country: r[COUNTRY], fuel: r[FUEL],
-  mw: Number(r[MW]), pop: Number(r[POP]), lon: Number(r[LON]), lat: Number(r[LAT]),
+  mw: readingOf(r[MW]), pop: readingOf(r[POP]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]),
 }));
 
 // The page's language is French.

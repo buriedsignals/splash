@@ -4,6 +4,8 @@
 // is COMPUTED: the rates and the ranks come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -35,7 +37,7 @@ const article = (iso) => {
 };
 const rows = table.rows
   .filter((r) => r[CODE] !== ORIGIN)
-  .map((r) => ({ iso: r[CODE], name: named(r[CODE])[0], count: Number(r[PEOPLE]), population: Number(r[POPULATION]) }));
+  .map((r) => ({ iso: r[CODE], name: named(r[CODE])[0], count: readingOf(r[PEOPLE]), population: readingOf(r[POPULATION]) }));
 
 const number = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const n0 = (v) => number(v, 0);

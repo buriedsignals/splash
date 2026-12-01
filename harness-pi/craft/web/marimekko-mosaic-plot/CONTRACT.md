@@ -61,7 +61,7 @@ const at = (name) => data.columns.findIndex((c) => c.name === name);
 const bandOrder = [{ key: "part_c", label: "C" }, { key: "part_b", label: "B" }, { key: "part_a", label: "A" }];
 const columns = data.rows
   .filter((r) => r[at("period")] === 2024)
-  .map((r) => ({ key: r[at("code")], label: r[at("region")], values: Object.fromEntries(bandOrder.map((b) => [b.key, Number(r[at(b.key)])])) }));
+  .map((r) => ({ key: r[at("code")], label: r[at("region")], values: Object.fromEntries(bandOrder.map((b) => [b.key, readingOf(r[at(b.key)])])) }));
 ```
 
 If the bands are rows rather than columns (one row per place per band), read each place's value for

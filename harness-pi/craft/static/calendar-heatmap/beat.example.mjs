@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { toDays, longestRun, monthlyMeans } from "./calendar.mjs";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const col = (name) => {
 const [DATE, VALUE] = [col("date"), col("mean_c")];
 
 // One reading per day of the year.
-const readings = table.rows.map((r) => ({ date: String(r[DATE]), value: Number(r[VALUE]) }));
+const readings = table.rows.map((r) => ({ date: String(r[DATE]), value: readingOf(r[VALUE]) }));
 const { year, days } = toDays(readings);
 
 const THRESHOLD = 20;

@@ -87,7 +87,7 @@ const [NAME] = [col("region")];
 const columns = data.rows.map((r) => ({
   key: r[NAME],
   label: r[NAME],
-  values: Object.fromEntries(BANDS.map((b) => [b.key, Number(r[col(b.key)])])),
+  values: Object.fromEntries(BANDS.map((b) => [b.key, readingOf(r[col(b.key)])])),
 }));
 ```
 

@@ -3,6 +3,8 @@
 // absolute values and the two wholes come from data.json; render-beat.mjs computes the shares.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,8 +21,8 @@ const [PER0, PER1, POP0, POP1] = [col("per_person_2000"), col("per_person_2023")
 const all = data.rows.map((r) => ({
   key: r[CODE],
   name: r[NAME],
-  before: (Number(r[PER0]) * Number(r[POP0])) / 1e9,
-  after: (Number(r[PER1]) * Number(r[POP1])) / 1e9,
+  before: (readingOf(r[PER0]) * readingOf(r[POP0])) / 1e9,
+  after: (readingOf(r[PER1]) * readingOf(r[POP1])) / 1e9,
 }));
 // THE WHOLE is every country, not only the six drawn: one turn is 100 % of the world.
 const wholeBefore = all.reduce((s, c) => s + c.before, 0);

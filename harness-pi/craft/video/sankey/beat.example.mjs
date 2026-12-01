@@ -3,6 +3,8 @@
 // flow's share of its source are computed by render-beat.mjs and checked here the same way.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -13,7 +15,7 @@ const col = (name) => {
   return i;
 };
 const [ENTITY, YEAR] = [col("Entity"), col("Year")];
-const rows = data.rows.filter((r) => Number(r[YEAR]) === 2024);
+const rows = data.rows.filter((r) => readingOf(r[YEAR]) === 2024);
 
 // The left rail top to bottom: renewables, then nuclear, then fossil.
 const sources = [
@@ -30,7 +32,7 @@ const sources = [
 const FRENCH = { France: "France", Germany: "Allemagne", Norway: "Norvège", Poland: "Pologne", Sweden: "Suède", Switzerland: "Suisse" };
 
 // One flow per source × country, 2024.
-const flows = sources.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[ENTITY], value: Number(r[col(s.key)]) })));
+const flows = sources.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[ENTITY], value: readingOf(r[col(s.key)]) })));
 const sum = (list) => list.reduce((t, f) => t + f.value, 0);
 // The right rail: the countries, largest generation first.
 const targets = rows.map((r) => ({ key: r[ENTITY], label: FRENCH[r[ENTITY]] ?? r[ENTITY], total: sum(flows.filter((f) => f.to === r[ENTITY])) })).sort((a, b) => b.total - a.total);

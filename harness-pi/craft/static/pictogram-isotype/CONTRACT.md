@@ -45,7 +45,7 @@ Each row of `data.json` is an array; find columns by name, never by position:
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const units = data.rows
   .filter((r) => r[col("value")] !== null && r[col("value")] !== "")
-  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: Number(r[col("value")]) }));
+  .map((r) => ({ key: r[col("code")], label: r[col("place")], value: readingOf(r[col("value")]) }));
 ```
 
 Filter to ONE year (or survey) first, so each thing is one square.

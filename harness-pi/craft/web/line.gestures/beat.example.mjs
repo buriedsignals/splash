@@ -2,6 +2,8 @@
 // qu'en 1967." Every number on the plate is COMPUTED from data.json; the staging is the gestures below.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,8 +17,8 @@ const [ENTITY, YEAR, VALUE] = [col("Entity"), col("Year"), col("Annual CO₂ emi
 
 // One reading per year, in millions of tonnes, from 1950.
 const points = table.rows
-  .filter((r) => r[ENTITY] === "Switzerland" && Number(r[YEAR]) >= 1950)
-  .map((r) => ({ series: "Suisse", t: Number(r[YEAR]), value: Number(r[VALUE]) / 1e6 }));
+  .filter((r) => r[ENTITY] === "Switzerland" && readingOf(r[YEAR]) >= 1950)
+  .map((r) => ({ series: "Suisse", t: readingOf(r[YEAR]), value: readingOf(r[VALUE]) / 1e6 }));
 const at = (year) => points.find((p) => p.t === year).value;
 const last = points.at(-1);
 const peak = points.reduce((a, b) => (b.value > a.value ? b : a));

@@ -3,6 +3,8 @@
 // Every number on the plate is COMPUTED from data.json; the break is the journalist's, the spreads are arithmetic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -17,8 +19,8 @@ const [NAME, CODE, LIFE, GDP, POP] = [col("Entity"), col("Code"), col("Life expe
 // The marks: one point per country with both measures (aggregates have no three-letter code). x = income, value =
 // life expectancy, size = population (drawn as area: the plate keys it).
 const rows = data.rows
-  .filter((r) => /^[A-Z]{3}$/.test(r[CODE] ?? "") && Number(r[GDP]) > 0 && Number.isFinite(Number(r[LIFE])))
-  .map((r) => ({ name: r[NAME], x: Number(r[GDP]), value: Number(r[LIFE]), size: Number(r[POP]) }));
+  .filter((r) => /^[A-Z]{3}$/.test(r[CODE] ?? "") && readingOf(r[GDP]) > 0 && Number.isFinite(readingOf(r[LIFE])))
+  .map((r) => ({ name: r[NAME], x: readingOf(r[GDP]), value: readingOf(r[LIFE]), size: readingOf(r[POP]) }));
 
 // The claim: the spread of life expectancy on each side of $30,000.
 const BREAK = 30000;

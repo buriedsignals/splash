@@ -69,10 +69,10 @@ Rows are arrays; find columns by name. A long table (one row per series per time
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, VALUE] = [col("country"), col("year"), col("amount")];
-const points = data.rows.map((r) => ({ series: r[NAME], t: Number(r[YEAR]), value: r[VALUE] === null ? null : Number(r[VALUE]) }));
+const points = data.rows.map((r) => ({ series: r[NAME], t: readingOf(r[YEAR]), value: r[VALUE] === null ? null : readingOf(r[VALUE]) }));
 ```
 
-A wide table (one column per series): `["Solar", "Wind"].flatMap((k) => data.rows.map((r) => ({ series: k, t: Number(r[col("year")]), value: Number(r[col(k)]) })))`.
+A wide table (one column per series): `["Solar", "Wind"].flatMap((k) => data.rows.map((r) => ({ series: k, t: readingOf(r[col("year")]), value: readingOf(r[col(k)]) })))`.
 Leave out aggregate rows (a "World" or region row is not a series). Large raw values may be rescaled (tonnes →
 millions of tonnes) when the unit says so. Never type the readings: `beat.mjs` must read `data.json`.
 

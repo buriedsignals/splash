@@ -52,7 +52,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [KEY, NAME, START, END] = [col("id"), col("place"), col("value_start"), col("value_end")];
-const pairs = data.rows.map((r) => ({ key: r[KEY], name: r[NAME], before: Number(r[START]), after: Number(r[END]) }));
+const pairs = data.rows.map((r) => ({ key: r[KEY], name: r[NAME], before: readingOf(r[START]), after: readingOf(r[END]) }));
 const ratioStart = pairs.find((p) => p.key === "B").before / pairs.find((p) => p.key === "A").before;
 ```
 

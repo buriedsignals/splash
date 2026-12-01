@@ -45,7 +45,7 @@ import { join } from "node:path";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, VALUE] = [at("iso3"), at("share")];
-const values = table.rows.map((r) => ({ code: String(r[CODE]), value: r[VALUE] === null || r[VALUE] === "" ? null : Number(r[VALUE]) }));
+const values = table.rows.map((r) => ({ code: String(r[CODE]), value: r[VALUE] === null || r[VALUE] === "" ? null : readingOf(r[VALUE]) }));
 ```
 
 `./tile-grid.mjs` also gives `meansOf(values)` → `{ byCountry, byArea, widest: { code, value, areaShare } }`:

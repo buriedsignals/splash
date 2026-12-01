@@ -37,7 +37,7 @@ one row per band AND group (`band, group, count`). Build `bands` by column name,
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [BAND, A, B] = [col("band"), col("group_a"), col("group_b")];
-const bands = table.rows.map((r) => ({ band: String(r[BAND]), left: Number(r[A]), right: Number(r[B]) }));
+const bands = table.rows.map((r) => ({ band: String(r[BAND]), left: readingOf(r[A]), right: readingOf(r[B]) }));
 ```
 
 In the long shape, filter the rows of each group and pair them by band; filter to ONE year and ONE

@@ -4,6 +4,8 @@
 // it, are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -23,7 +25,7 @@ const SOURCE_FR = { Nuclear: "nucléaire", Hydropower: "hydraulique", Wind: "éo
 
 // The low-carbon share of each country's generation, in percent, for one year.
 const shareOf = (code, year) => {
-  const row = table.rows.find((r) => r[col("Code")] === code && Number(r[col("Year")]) === year);
+  const row = table.rows.find((r) => r[col("Code")] === code && readingOf(r[col("Year")]) === year);
   const low = LOW_CARBON.reduce((s, k) => s + Number(row[col(k)]), 0);
   const total = low + FOSSIL.reduce((s, k) => s + Number(row[col(k)]), 0);
   return { share: (low / total) * 100, parts: LOW_CARBON.map((k) => ({ key: k, pct: (Number(row[col(k)]) / total) * 100 })) };

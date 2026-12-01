@@ -3,6 +3,8 @@
 // ranking at 2016, the crossing with oil is solved by the kit, never read off the picture.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -18,8 +20,8 @@ const labels = {
   Bioenergy: "Bioénergie", "Other renewables": "Autres renouv.", Wind: "Éolien", Coal: "Charbon",
 };
 // 2025 is in the file and is partial (an incomplete year drawn reads as a collapse): left out, said in the source.
-const rows = table.rows.filter((r) => r[col("Entity")] === "Switzerland" && Number(r[YEAR]) <= 2024);
-const points = Object.keys(labels).flatMap((k) => rows.map((r) => ({ series: labels[k], t: Number(r[YEAR]), value: Number(r[col(k)]) })));
+const rows = table.rows.filter((r) => r[col("Entity")] === "Switzerland" && readingOf(r[YEAR]) <= 2024);
+const points = Object.keys(labels).flatMap((k) => rows.map((r) => ({ series: labels[k], t: readingOf(r[YEAR]), value: readingOf(r[col(k)]) })));
 const at = (s, t) => points.find((p) => p.series === s && p.t === t).value;
 const rankIn = (t) => [...new Set(points.map((p) => p.series))].sort((a, b) => at(b, t) - at(a, t)).indexOf("Solaire") + 1;
 const fr = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");

@@ -4,6 +4,8 @@
 // are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 };
 const [COUNTRY, FUEL, MW, LON, LAT] = ["country", "fuel", "capacity_mw", "lon", "lat"].map(col);
 // EVERY station, one dot each.
-const sites = table.rows.map((r) => ({ value: Number(r[MW]), lon: Number(r[LON]), lat: Number(r[LAT]), group: r[FUEL], region: r[COUNTRY] }));
+const sites = table.rows.map((r) => ({ value: readingOf(r[MW]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]), group: r[FUEL], region: r[COUNTRY] }));
 
 const FUEL_WORDS = { Solar: "solaire", Wind: "éolien", Hydro: "hydraulique", Biomass: "biomasse", Geothermal: "géothermie", "Wave and Tidal": "marées", Nuclear: "nucléaire" };
 const IN_REGION = { France: "en France", "United Kingdom": "au Royaume-Uni", Germany: "en Allemagne", Russia: "en Russie" };

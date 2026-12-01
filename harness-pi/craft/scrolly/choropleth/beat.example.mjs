@@ -4,6 +4,8 @@
 // neighbours come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -32,8 +34,8 @@ const FRENCH = {
 // THE JOIN: `code` holds ISO alpha-3. The value is the low-carbon share of generation; a country
 // whose generation is not reported (total 0) is null — the key's neutral, in no class.
 const rows = table.rows.map((r) => {
-  const low = LOW.reduce((s, i) => s + Number(r[i] || 0), 0);
-  const total = low + FOSSIL.reduce((s, i) => s + Number(r[i] || 0), 0);
+  const low = LOW.reduce((s, i) => s + readingOf(r[i] || 0), 0);
+  const total = low + FOSSIL.reduce((s, i) => s + readingOf(r[i] || 0), 0);
   return { iso: r[CODE], name: FRENCH[r[CODE]], value: total > 0 ? (low / total) * 100 : null };
 });
 

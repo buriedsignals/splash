@@ -3,6 +3,8 @@
 // data.json; nothing is typed in a sentence that the data could contradict.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -29,7 +31,7 @@ const SPOKES = [
 
 // One row per item; each spoke is a share of THAT item's own total (one denominator).
 const rowFor = (entity) => {
-  const row = table.rows.find((r) => r[col("Entity")] === entity && Number(r[col("Year")]) === YEAR);
+  const row = table.rows.find((r) => r[col("Entity")] === entity && readingOf(r[col("Year")]) === YEAR);
   if (!row) throw new Error(`no ${YEAR} row for ${entity}`);
   return row;
 };

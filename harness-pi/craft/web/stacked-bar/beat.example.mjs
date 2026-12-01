@@ -4,6 +4,8 @@
 // render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -35,7 +37,7 @@ const NAMES = {
 
 const bandValues = (code, year) => {
   const r = table.rows.find((z) => z[CODE] === code && Number(z[YEAR]) === year);
-  return Object.fromEntries(BANDS.map((b) => [b.key, b.cols.reduce((s, c) => s + Number(r[col(c)]), 0)]));
+  return Object.fromEntries(BANDS.map((b) => [b.key, b.cols.reduce((s, c) => s + readingOf(r[col(c)]), 0)]));
 };
 const codes = [...new Set(table.rows.map((r) => r[CODE]))];
 const rows = codes.map((code) => ({ name: NAMES[code], values: bandValues(code, TO), earlier: bandValues(code, FROM) }));

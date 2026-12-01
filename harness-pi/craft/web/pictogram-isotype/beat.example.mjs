@@ -5,6 +5,8 @@
 // WORDED here; every other number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -34,8 +36,8 @@ const absent = [];
 for (const r of data.rows) {
   const code = r[col("code")];
   const cells = [...LOW_COLUMNS, ...FOSSIL_COLUMNS].map((name) => r[col(name)]);
-  const low = LOW_COLUMNS.reduce((s, name) => s + Number(r[col(name)]), 0);
-  const fossil = FOSSIL_COLUMNS.reduce((s, name) => s + Number(r[col(name)]), 0);
+  const low = LOW_COLUMNS.reduce((s, name) => s + readingOf(r[col(name)]), 0);
+  const fossil = FOSSIL_COLUMNS.reduce((s, name) => s + readingOf(r[col(name)]), 0);
   if (cells.some((v) => v === null || !Number.isFinite(Number(v))) || !(low + fossil > 0)) {
     absent.push(FR_NAME[code] ?? code);
     continue;

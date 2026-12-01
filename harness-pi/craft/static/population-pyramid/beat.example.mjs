@@ -2,6 +2,8 @@
 // hommes à partir de 60-64 ans". Every number on the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -14,7 +16,7 @@ const col = (name) => {
 const [BAND, LEFT, RIGHT] = [col("age_band"), col("male"), col("female")];
 
 // The bands, YOUNGEST FIRST (the foot of the pyramid): left half and right half.
-const bands = table.rows.map((r) => ({ band: String(r[BAND]), left: Number(r[LEFT]), right: Number(r[RIGHT]) }));
+const bands = table.rows.map((r) => ({ band: String(r[BAND]), left: readingOf(r[LEFT]), right: readingOf(r[RIGHT]) }));
 
 // The crossing: the first band where the right half overtakes the left one.
 const crossing = bands.find((b) => b.right > b.left)?.band ?? null;

@@ -3,6 +3,8 @@
 // the bins and the share under the threshold, and hands them to check() and alt().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -17,7 +19,7 @@ const [COUNTRY, CODE, VALUE] = [col("country"), col("code"), col("co2_per_capita
 // The readings: one per country (three-letter codes only — aggregates like "World" are not countries).
 const observations = data.rows
   .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])))
-  .map((r) => ({ name: r[COUNTRY], value: Number(r[VALUE]) }));
+  .map((r) => ({ name: r[COUNTRY], value: readingOf(r[VALUE]) }));
 
 export default {
   eyebrow: "Climat · Monde",

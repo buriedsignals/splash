@@ -53,7 +53,7 @@ Rows are arrays; find columns by name (neutral names here):
 
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const rowOf = (place) => data.rows.find((r) => r[col("place")] === place && Number(r[col("year")]) === 2024);
+const rowOf = (place) => data.rows.find((r) => r[col("place")] === place && readingOf(r[col("year")]) === 2024);
 const spokes = [
   { key: "part_a", label: "A" },
   { key: "part_b", label: "B" },

@@ -60,7 +60,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, X, Y] = [col("region"), col("year"), col("share_of_total"), col("rate")];
-const at = (name, year) => data.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === year);
+const at = (name, year) => data.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === year);
 const names = [...new Set(data.rows.map((r) => r[NAME]))];
 const entities = names.map((name) => ({
   name,

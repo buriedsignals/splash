@@ -3,6 +3,8 @@
 // that moved left and the subject's two moves are found by render-beat.mjs and checked here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,7 +24,7 @@ const nameOf = (code) => table.rows.find((r) => r[col("code")] === code)[col(NAM
 // Each country's low-carbon and total generation, by year.
 const reading = (code, year) => {
   const r = table.rows.find((row) => row[col("code")] === code && String(row[col("year")]) === year);
-  const sum = (cols) => cols.reduce((s, c) => s + Number(r[col(c)]), 0);
+  const sum = (cols) => cols.reduce((s, c) => s + readingOf(r[col(c)]), 0);
   return { lc: sum(LOW_CARBON), total: sum(LOW_CARBON) + sum(FOSSIL) };
 };
 const codes = [...new Set(table.rows.map((r) => r[col("code")]))];

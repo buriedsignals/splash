@@ -3,6 +3,8 @@
 // is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [BAND, MEN, WOMEN] = [col("age_band"), col("male"), col("female")];
 
 // One row per age band, YOUNGEST FIRST (the foot of the pyramid): the left half, then the right half.
-const rows = data.rows.map((r) => ({ name: String(r[BAND]), values: [Number(r[MEN]), Number(r[WOMEN])] }));
+const rows = data.rows.map((r) => ({ name: String(r[BAND]), values: [readingOf(r[MEN]), readingOf(r[WOMEN])] }));
 // The crossing: the first band where women outnumber men, and every band from it up.
 const from = rows.findIndex((r) => r.values[1] > r.values[0]);
 const older = rows.slice(from);

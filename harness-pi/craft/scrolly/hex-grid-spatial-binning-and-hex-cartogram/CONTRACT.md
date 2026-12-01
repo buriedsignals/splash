@@ -74,7 +74,7 @@ what its picture shows; or a card, a note or the alt states a number no figure o
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, NAME, AMOUNT, RESIDENTS] = [col("iso3"), col("country"), col("amount"), col("residents")];
-const rows = table.rows.filter((r) => r[CODE] !== "XXX").map((r) => ({ iso: r[CODE], name: r[NAME], count: Number(r[AMOUNT]), population: Number(r[RESIDENTS]) }));
+const rows = table.rows.filter((r) => r[CODE] !== "XXX").map((r) => ({ iso: r[CODE], name: r[NAME], count: readingOf(r[AMOUNT]), population: readingOf(r[RESIDENTS]) }));
 ```
 
 ## Rules

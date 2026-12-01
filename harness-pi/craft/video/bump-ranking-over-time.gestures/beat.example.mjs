@@ -2,6 +2,8 @@
 // émetteurs de CO2". The kit ranks every country at every year from these readings; the chart draws the top 10.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,8 +17,8 @@ const [ENTITY, CODE, YEAR, VALUE] = [col("Entity"), col("Code"), col("Year"), co
 
 // Countries only — a three-letter code — so regions and the world never take a rank. In millions of tonnes.
 const points = table.rows
-  .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && Number(r[YEAR]) >= 1990 && Number(r[YEAR]) <= 2024)
-  .map((r) => ({ series: r[ENTITY], t: Number(r[YEAR]), value: Number(r[VALUE]) / 1e6 }));
+  .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && readingOf(r[YEAR]) >= 1990 && readingOf(r[YEAR]) <= 2024)
+  .map((r) => ({ series: r[ENTITY], t: readingOf(r[YEAR]), value: readingOf(r[VALUE]) / 1e6 }));
 const rankOf = (s, t) => {
   const year = points.filter((p) => p.t === t).sort((a, b) => b.value - a.value);
   return year.findIndex((p) => p.series === s) + 1;

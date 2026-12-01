@@ -53,8 +53,8 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const at = (name) => data.columns.findIndex((c) => c.name === name);
 const PARTS = ["part_a", "part_b", "part_c"];
 const groups = data.rows.filter((r) => r[at("year")] === 2020).map((r) => {
-  const total = [...PARTS, "series_one", "series_two"].reduce((s, c) => s + Number(r[at(c)]), 0);
-  const share = (c) => (Number(r[at(c)]) / total) * 100;
+  const total = [...PARTS, "series_one", "series_two"].reduce((s, c) => s + readingOf(r[at(c)]), 0);
+  const share = (c) => (readingOf(r[at(c)]) / total) * 100;
   return { name: r[at("region")], first: share("series_one"), second: share("series_two"), others: PARTS.map(share) };
 });
 const reversals = groups.filter((g) => g.second > g.first);

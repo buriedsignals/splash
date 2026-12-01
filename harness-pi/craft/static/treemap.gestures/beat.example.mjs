@@ -4,6 +4,8 @@
 // data.json; only the title's first form is typed, because it is the journalist's takeaway copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,9 +18,9 @@ const col = (name) => {
 const [COUNTRY, MW, WIND_SOLAR] = [col("country"), col("low_carbon_mw"), col("wind_solar_mw")];
 
 // The parts: one tile per country, its low-carbon capacity in gigawatts.
-const rows = data.rows.map((r) => ({ name: r[COUNTRY], value: Number(r[MW]) / 1000 })).sort((a, b) => b.value - a.value);
+const rows = data.rows.map((r) => ({ name: r[COUNTRY], value: readingOf(r[MW]) / 1000 })).sort((a, b) => b.value - a.value);
 // The thread: the countries whose low-carbon fleet is already more than half wind and solar.
-const tipped = data.rows.filter((r) => Number(r[WIND_SOLAR]) / Number(r[MW]) > 0.5).map((r) => r[COUNTRY]);
+const tipped = data.rows.filter((r) => readingOf(r[WIND_SOLAR]) / readingOf(r[MW]) > 0.5).map((r) => r[COUNTRY]);
 const total = rows.reduce((s, r) => s + r.value, 0);
 const held = rows.filter((r) => tipped.includes(r.name)).reduce((s, r) => s + r.value, 0);
 const share = (held / total) * 100;

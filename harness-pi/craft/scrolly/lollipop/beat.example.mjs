@@ -4,6 +4,8 @@
 // ratios and the growth come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -24,7 +26,7 @@ const ARTICLES = { CHN: "la", USA: "les", IND: "l’", RUS: "la", JPN: "le", IRN
 
 // Every country's total (per person × population); the six largest are drawn, and their share of the
 // sum over every country is stated on the last card.
-const all = data.rows.map((r) => ({ code: r[CODE], before: Number(r[BEFORE]), after: Number(r[AFTER]), people: Number(r[PEOPLE]) }));
+const all = data.rows.map((r) => ({ code: r[CODE], before: readingOf(r[BEFORE]), after: readingOf(r[AFTER]), people: readingOf(r[PEOPLE]) }));
 for (const c of all) if (!c.code || !Number.isFinite(c.before) || !Number.isFinite(c.after) || !(c.people > 0)) throw new Error(`a country has no usable reading: ${JSON.stringify(c)}`);
 const withTotals = all.map((c) => ({ ...c, total: (c.after * c.people) / 1e9 }));
 const worldTotal = withTotals.reduce((s, c) => s + c.total, 0);

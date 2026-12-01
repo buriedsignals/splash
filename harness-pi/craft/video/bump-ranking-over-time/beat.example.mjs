@@ -3,6 +3,8 @@
 // every country the subject passed are found by render-beat.mjs and checked here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,8 +24,8 @@ const FRENCH = {
 };
 // Countries only (aggregates carry no ISO-3 code), 1990 to 2024.
 const values = table.rows
-  .filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number(r[YEAR]) >= 1990 && Number(r[YEAR]) <= 2024)
-  .map((r) => ({ entity: FRENCH[r[ENTITY]] ?? r[ENTITY], year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && readingOf(r[YEAR]) >= 1990 && readingOf(r[YEAR]) <= 2024)
+  .map((r) => ({ entity: FRENCH[r[ENTITY]] ?? r[ENTITY], year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 
 // The claim: India's rank among the ten largest emitters in 1990 and in 2024.
 const rankIn = (year) =>

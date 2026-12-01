@@ -3,6 +3,8 @@
 // Every number on the plate is COMPUTED from data.json; only the title is typed (the takeaway).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -12,8 +14,8 @@ const col = (name) => {
   if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${table.columns.map((c) => c.name).join(", ")}`);
   return i;
 };
-const row = (year) => table.rows.find((r) => Number(r[col("Year")]) === year);
-const sum = (r, names) => names.reduce((t, n) => t + Number(r[col(n)] ?? 0), 0);
+const row = (year) => table.rows.find((r) => readingOf(r[col("Year")]) === year);
+const sum = (r, names) => names.reduce((t, n) => t + readingOf(r[col(n)] ?? 0), 0);
 const RENEWABLE = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower"];
 const FOSSIL = ["Gas", "Oil", "Coal"];
 const ALL = [...RENEWABLE, "Nuclear", ...FOSSIL];

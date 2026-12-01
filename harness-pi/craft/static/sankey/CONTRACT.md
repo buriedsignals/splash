@@ -50,8 +50,8 @@ Look up columns by name, never by position:
 
 ```js
 const col = (name) => table.columns.findIndex((c) => c.name === name);
-const rows = table.rows.filter((r) => Number(r[col("year")]) === 2024);
-const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("region")], value: Number(r[col(s.key)]) })));
+const rows = table.rows.filter((r) => readingOf(r[col("year")]) === 2024);
+const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s.key, to: r[col("region")], value: readingOf(r[col(s.key)]) })));
 ```
 
 ## Rules

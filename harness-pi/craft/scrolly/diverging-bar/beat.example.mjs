@@ -4,6 +4,8 @@
 // WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -31,7 +33,7 @@ const FRENCH = {
 };
 
 // Each member state's level in the two years.
-const levelOf = (country, year) => table.rows.find((r) => r[COUNTRY] === country && Number(r[YEAR]) === year)?.[VALUE];
+const levelOf = (country, year) => table.rows.find((r) => r[COUNTRY] === country && readingOf(r[YEAR]) === year)?.[VALUE];
 const countries = [...new Set(table.rows.map((r) => r[COUNTRY]))].filter((c) => levelOf(c, FROM) !== undefined && levelOf(c, TO) !== undefined);
 const rows = countries.map((c) => ({
   name: FRENCH[c][0],

@@ -62,7 +62,7 @@ const by = new Map();
 for (const r of table.rows) {
   if (!by.has(r[ITEM])) by.set(r[ITEM], { name: r[ITEM], parts: {}, counts: {} });
   const c = by.get(r[ITEM]);
-  c.parts[r[GROUP]] = (c.parts[r[GROUP]] ?? 0) + Number(r[VALUE]);
+  c.parts[r[GROUP]] = (c.parts[r[GROUP]] ?? 0) + readingOf(r[VALUE]);
   c.counts[r[GROUP]] = (c.counts[r[GROUP]] ?? 0) + 1;
 }
 const cells = [...by.values()].map((c) => ({ ...c, thread: /* the takeaway's rule */ false }));

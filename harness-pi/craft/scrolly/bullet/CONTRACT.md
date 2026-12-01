@@ -83,7 +83,7 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR, PART, WHOLE] = [col("region"), col("year"), col("renewable_gwh"), col("total_gwh")];
 const shareOf = (name, year) => {
   const r = data.rows.find((x) => x[NAME] === name && Number(x[YEAR]) === year);
-  return (Number(r[PART]) / Number(r[WHOLE])) * 100;
+  return (readingOf(r[PART]) / readingOf(r[WHOLE])) * 100;
 };
 const names = [...new Set(data.rows.map((r) => r[NAME]))];
 const rows = names.map((n) => ({ name: n, marker: shareOf(n, 2015), measure: shareOf(n, 2024) }));

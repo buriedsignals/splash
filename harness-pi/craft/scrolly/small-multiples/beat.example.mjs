@@ -3,6 +3,8 @@
 // the correlation and the extremes of the gain come from render-beat.mjs as `r` and are only WORDED
 // here; the shares themselves are computed below from the generation columns.
 import { members, readTable, series } from "./series.mjs";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = readTable(import.meta.dirname);
 const FROM = 2000;
@@ -11,7 +13,7 @@ const CLEAN = ["hydro_generation__twh", "wind_generation__twh", "solar_generatio
 const FOSSIL = ["gas_generation__twh", "coal_generation__twh", "oil_generation__twh"];
 // The low-carbon share (renewables + nuclear) of one row's generation, in percent (times 100, as the cards print "%"):
 // y is a function of the row read by column name, summing only the generation columns the measure names.
-const sum = (r, keys) => keys.reduce((s, k) => s + (Number(r[k]) || 0), 0);
+const sum = (r, keys) => keys.reduce((s, k) => s + (readingOf(r[k]) || 0), 0);
 const share = (r) => (100 * sum(r, CLEAN)) / (sum(r, CLEAN) + sum(r, FOSSIL));
 // One panel per country: members() gives each entity once, already named in the page's language (data.json's
 // entity_fr when the story is French) with the where that selects its rows — no names table to write.

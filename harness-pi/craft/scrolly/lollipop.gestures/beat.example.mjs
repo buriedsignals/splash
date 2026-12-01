@@ -4,6 +4,8 @@
 // data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,7 +21,7 @@ const [NAME, CODE, BEFORE, AFTER, PEOPLE] = [col("entity"), col("code"), col("t_
 const FRENCH = { CHN: "Chine", USA: "États-Unis", IND: "Inde", RUS: "Russie", JPN: "Japon", IRN: "Iran", IDN: "Indonésie", SAU: "Arabie saoudite" };
 const chosen = data.rows
   .filter((r) => /^[A-Z]{3}$/.test(r[CODE]))
-  .map((r) => ({ code: r[CODE], name: FRENCH[r[CODE]] ?? r[NAME], before: Number(r[BEFORE]), after: Number(r[AFTER]), total: Number(r[AFTER]) * Number(r[PEOPLE]) }))
+  .map((r) => ({ code: r[CODE], name: FRENCH[r[CODE]] ?? r[NAME], before: readingOf(r[BEFORE]), after: readingOf(r[AFTER]), total: readingOf(r[AFTER]) * readingOf(r[PEOPLE]) }))
   .sort((a, b) => b.total - a.total)
   .slice(0, 6)
   .sort((a, b) => b.after - a.after);

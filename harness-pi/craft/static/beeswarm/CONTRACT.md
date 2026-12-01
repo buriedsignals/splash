@@ -41,7 +41,7 @@ Rows are arrays in `columns` order. Find each column by name, then map every row
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE, SIZE] = [col("unit_name"), col("rate"), col("weight")];
-const marks = table.rows.map((r) => ({ name: r[NAME], value: Number(r[VALUE]), size: Number(r[SIZE]) }));
+const marks = table.rows.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]), size: readingOf(r[SIZE]) }));
 ```
 
 If data.json holds several years or groups, filter to ONE before mapping (one mark per unit — the

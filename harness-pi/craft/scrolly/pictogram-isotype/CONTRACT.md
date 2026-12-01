@@ -80,10 +80,10 @@ Rows are arrays; find columns by name, never by position. Example with neutral n
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const measured = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024)
+  .filter((r) => readingOf(r[col("year")]) === 2024)
   .map((r) => {
-    const part = Number(r[col("part_a")] || 0);
-    const total = part + Number(r[col("part_b")] || 0);
+    const part = readingOf(r[col("part_a")] || 0);
+    const total = part + readingOf(r[col("part_b")] || 0);
     return { key: r[col("code")], label: r[col("place")], value: total > 0 ? (part / total) * 100 : null };
   });
 const units = measured.filter((m) => m.value !== null);

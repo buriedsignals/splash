@@ -4,6 +4,8 @@
 // same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -21,7 +23,7 @@ const GROUPS = [
   { name: "Nucléaire", columns: ["Nuclear"] },
   { name: "Fossile", columns: ["Gas", "Oil", "Coal"] },
 ];
-const rowOf = (year) => data.rows.find((r) => Number(r[col("Year")]) === year);
+const rowOf = (year) => data.rows.find((r) => readingOf(r[col("Year")]) === year);
 const sum = (row, columns) => columns.reduce((t, c) => t + Number(row[col(c)]), 0);
 const members = GROUPS.map((g) => ({ name: g.name, from: sum(rowOf(FROM), g.columns), to: sum(rowOf(TO), g.columns) }));
 const net = members.reduce((t, m) => t + m.to - m.from, 0);

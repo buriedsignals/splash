@@ -91,7 +91,7 @@ Rows are arrays in `columns` order. Read each entity's level in the two years:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, CODE, YEAR, VALUE] = [col("region"), col("region_code"), col("year"), col("amount")];
-const levelOf = (name, year) => table.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === year)?.[VALUE];
+const levelOf = (name, year) => table.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === year)?.[VALUE];
 const names = [...new Set(table.rows.map((r) => r[NAME]))].filter((n) => levelOf(n, 1990) !== undefined && levelOf(n, 2024) !== undefined);
 const rows = names.map((name) => ({ name, code: table.rows.find((r) => r[NAME] === name)[CODE], from: Number(levelOf(name, 1990)), to: Number(levelOf(name, 2024)) }));
 ```

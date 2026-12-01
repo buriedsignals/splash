@@ -42,7 +42,7 @@ const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "u
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [X, Y] = [col("income"), col("outcome")];
 const points = table.rows
-  .map((r) => ({ x: Number(r[X]), y: Number(r[Y]) }))
+  .map((r) => ({ x: readingOf(r[X]), y: readingOf(r[Y]) }))
   .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
 ```
 

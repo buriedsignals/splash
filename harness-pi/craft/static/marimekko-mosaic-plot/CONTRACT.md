@@ -44,8 +44,8 @@ column of the table:
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const columns = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024)
-  .map((r) => ({ key: r[col("place")], label: r[col("place")], values: Object.fromEntries(bandOrder.map((b) => [b.key, Number(r[col(b.key)])])) }));
+  .filter((r) => readingOf(r[col("year")]) === 2024)
+  .map((r) => ({ key: r[col("place")], label: r[col("place")], values: Object.fromEntries(bandOrder.map((b) => [b.key, readingOf(r[col(b.key)])])) }));
 ```
 
 When the table is long (one row per place per band), build each column's `values` by reading the

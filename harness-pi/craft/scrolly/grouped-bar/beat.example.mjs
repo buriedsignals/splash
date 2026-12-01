@@ -4,6 +4,8 @@
 // are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -23,8 +25,8 @@ if (at.some((i) => i < 0)) throw new Error(`data.json lacks a source column: ${S
 const shares = (entity, year) => {
   const r = data.rows.find((x) => x[ENTITY] === entity && Number(x[YEAR_COL]) === year);
   if (!r) throw new Error(`no ${year} row for ${entity}`);
-  const total = at.reduce((s, i) => s + Number(r[i]), 0);
-  return { wind: (Number(r[col("Wind")]) / total) * 100, solar: (Number(r[col("Solar")]) / total) * 100 };
+  const total = at.reduce((s, i) => s + readingOf(r[i]), 0);
+  return { wind: (readingOf(r[col("Wind")]) / total) * 100, solar: (readingOf(r[col("Solar")]) / total) * 100 };
 };
 const FRENCH = { France: ["France", "la France"], Germany: ["Allemagne", "l’Allemagne"], Norway: ["Norvège", "la Norvège"], Poland: ["Pologne", "la Pologne"], Sweden: ["Suède", "la Suède"], Switzerland: ["Suisse", "la Suisse"] };
 const entities = [...new Set(data.rows.map((r) => r[ENTITY]))];

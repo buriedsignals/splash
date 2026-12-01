@@ -4,6 +4,8 @@
 // render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -39,7 +41,7 @@ const entities = [...new Set(data.rows.map((r) => r[ENTITY]))];
 const rows = entities.map((entity) => {
   if (!COUNTRIES[entity]) throw new Error(`${entity} is in the data and this beat has no French name for it`);
   const cells = years.map((y) => {
-    const row = data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === y);
+    const row = data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === y);
     if (!row) throw new Error(`no ${y} reading for ${entity}`);
     return Number(row[VALUE]);
   });

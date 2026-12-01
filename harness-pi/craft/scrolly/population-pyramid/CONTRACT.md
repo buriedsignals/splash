@@ -76,8 +76,8 @@ Rows are arrays; find columns by name, never by position. Example with neutral n
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const bands = data.rows
-  .filter((r) => Number(r[col("year")]) === 2023)
-  .map((r) => ({ band: String(r[col("band")]), left: Number(r[col("group_a")]), right: Number(r[col("group_b")]) }));
+  .filter((r) => readingOf(r[col("year")]) === 2023)
+  .map((r) => ({ band: String(r[col("band")]), left: readingOf(r[col("group_a")]), right: readingOf(r[col("group_b")]) }));
 ```
 
 Keep the bands youngest first, as the file gives them (check it: the foot of the pyramid is the first band).

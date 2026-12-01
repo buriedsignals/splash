@@ -4,6 +4,8 @@
 // come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -16,7 +18,7 @@ const col = (name) => {
 const [NAME, YEAR_COL, VALUE, SIZE] = [col("entity"), col("year"), col("co2_t_per_person"), col("population")];
 
 // One circle per country: placed by its tonnes per person, sized by its population.
-const marks = data.rows.map((r) => ({ name: r[NAME], value: Number(r[VALUE]), size: Number(r[SIZE]) }));
+const marks = data.rows.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]), size: readingOf(r[SIZE]) }));
 const YEAR = data.rows[0][YEAR_COL];
 
 /** The two callouts are chosen by the render, so their French names are a table that throws when the data moves. */

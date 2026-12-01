@@ -4,6 +4,8 @@
 // data.json; the grid, both rankings and the classes are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,7 +21,7 @@ const month = table.rows[0][MONTH];
 // The video is in French; only the largest host and the leader are named.
 const NAMES = { DEU: "Allemagne", CZE: "Tchéquie" };
 // THE JOIN: the count, and the rate per 1 000 inhabitants computed from the population.
-const rows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], count: Number(r[PEOPLE]), rate: (Number(r[PEOPLE]) / Number(r[POPULATION])) * 1000 }));
+const rows = table.rows.map((r) => ({ iso: r[CODE], name: NAMES[r[CODE]] ?? r[CODE], count: readingOf(r[PEOPLE]), rate: (readingOf(r[PEOPLE]) / readingOf(r[POPULATION])) * 1000 }));
 
 const NB = " ";
 const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

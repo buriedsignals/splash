@@ -4,6 +4,8 @@
 // the coordinates and the values itself, by the column names given here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 };
 const [FUEL, MW] = [col("fuel"), col("capacity_mw")];
 
-const all = table.rows.map((r) => ({ fuel: r[FUEL], mw: Number(r[MW]) }));
+const all = table.rows.map((r) => ({ fuel: r[FUEL], mw: readingOf(r[MW]) }));
 const total = all.length;
 const mwAll = all.reduce((a, s) => a + s.mw, 0);
 const nuclear = all.filter((s) => s.fuel === "Nuclear");

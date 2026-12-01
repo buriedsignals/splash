@@ -59,7 +59,7 @@ import { join } from "node:path";
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [CODE, COUNT, POP] = [col("code"), col("count"), col("population")];
-const units = table.rows.map((r) => ({ code: r[CODE], rate: (Number(r[COUNT]) / Number(r[POP])) * 1000 }));
+const units = table.rows.map((r) => ({ code: r[CODE], rate: (readingOf(r[COUNT]) / readingOf(r[POP])) * 1000 }));
 const ranked = [...units].sort((a, b) => b.rate - a.rate);
 ```
 

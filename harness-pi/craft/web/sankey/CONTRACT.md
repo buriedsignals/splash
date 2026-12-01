@@ -70,7 +70,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const rows = data.rows.filter((r) => r[col("year")] === 2024);
 const SOURCES = ["alpha", "beta", "gamma"];
-const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s, to: r[col("code")], value: Number(r[col(s)]) })));
+const flows = SOURCES.flatMap((s) => rows.map((r) => ({ from: s, to: r[col("code")], value: readingOf(r[col(s)]) })));
 ```
 
 A long table (`from`, `to`, `value` columns) maps row by row. Filter to ONE year first.

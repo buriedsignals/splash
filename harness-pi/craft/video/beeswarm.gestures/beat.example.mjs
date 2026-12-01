@@ -3,6 +3,8 @@
 // COMPUTED from data.json; the title's first form is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -14,7 +16,7 @@ const col = (name) => {
 };
 const [NAME, VALUE, SIZE] = [col("entity"), col("co2_t_per_person"), col("population")];
 // One row per country: its value places it, its size (population) is its circle's area.
-const rows = table.rows.map((r) => ({ name: r[NAME], value: Number(r[VALUE]), size: Number(r[SIZE]) }));
+const rows = table.rows.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]), size: readingOf(r[SIZE]) }));
 
 const HIGH = 20;
 const people = rows.reduce((s, m) => s + m.size, 0);

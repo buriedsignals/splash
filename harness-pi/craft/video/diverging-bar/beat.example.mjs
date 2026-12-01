@@ -3,6 +3,8 @@
 // the changes, their order and the falls counted are worked out by render-beat.mjs from `rows`, and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,7 +24,7 @@ const FRENCH = {
   Denmark: "Danemark", Finland: "Finlande", Slovakia: "Slovaquie", Germany: "Allemagne", Czechia: "Tchéquie", Estonia: "Estonie",
   Luxembourg: "Luxembourg",
 };
-const valueAt = (entity, year) => data.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year)?.[VALUE];
+const valueAt = (entity, year) => data.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year)?.[VALUE];
 
 // One row per member state with a reading in both years: its two levels.
 const rows = [...new Set(data.rows.map((r) => r[ENTITY]))]

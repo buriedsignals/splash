@@ -53,7 +53,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE, SIZE] = [col("unit"), col("rate"), col("population")];
-const marks = data.rows.map((r) => ({ name: r[NAME], value: Number(r[VALUE]), size: Number(r[SIZE]) }));
+const marks = data.rows.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]), size: readingOf(r[SIZE]) }));
 ```
 
 Leave out aggregate rows (a "Total" or "World" row is the whole, not a mark).

@@ -3,6 +3,8 @@
 // to 100 %, 2015 thick and pale, 2024 thin and full; one card per gesture. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -17,7 +19,7 @@ const [ENTITY, YEAR] = [col("Entity"), col("Year")];
 const SOURCES = table.columns.filter((c) => c.type === "number" && c.name !== "Year").map((c) => c.name);
 const LOW_CARBON = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower", "Nuclear"];
 const shareFor = (entity, year) => {
-  const row = table.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year);
+  const row = table.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year);
   const total = SOURCES.reduce((s, c) => s + Number(row[col(c)]), 0);
   return (LOW_CARBON.reduce((s, c) => s + Number(row[col(c)]), 0) / total) * 100;
 };

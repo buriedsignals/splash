@@ -4,6 +4,8 @@
 // on the same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -26,7 +28,7 @@ const YEAR = col("year");
 // Low-carbon generation of a country in one year, in TWh.
 const twh = (entity, year) => {
   const r = data.rows.find((z) => z[ENTITY] === entity && Number(z[YEAR]) === year);
-  return CLEAN.reduce((s, k) => s + Number(r[col(k)] || 0), 0);
+  return CLEAN.reduce((s, k) => s + readingOf(r[col(k)] || 0), 0);
 };
 const rows = [...new Set(data.rows.map((r) => r[ENTITY]))].map((entity) => {
   const level = twh(entity, FROM);

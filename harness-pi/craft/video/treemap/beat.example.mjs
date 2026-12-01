@@ -4,6 +4,8 @@
 // the gather into the largest cell are derived by render-beat.mjs, and check() tests the claim on the same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -35,7 +37,7 @@ const NAMES = {
 const byCountry = new Map();
 let legacy = 0;
 for (const r of data.rows) {
-  const mw = Number(r[MW]);
+  const mw = readingOf(r[MW]);
   const cell = byCountry.get(r[COUNTRY]) ?? { name: NAMES[r[COUNTRY]] ?? r[COUNTRY], value: 0, part: 0 };
   cell.value += mw;
   if (NEW_BUILD.includes(r[FUEL])) cell.part += mw;

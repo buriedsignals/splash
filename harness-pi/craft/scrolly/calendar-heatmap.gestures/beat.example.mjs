@@ -4,6 +4,8 @@
 // same run for its sentences.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -17,7 +19,7 @@ const [DATE, VALUE] = [col("date"), col("mean_c")];
 
 // One reading per day of the year (a day the data does not give is left out: the grid draws it as missing).
 // One year is drawn: the latest the data holds (the kit narrows to the takeaway's year too, and says so).
-const readings = table.rows.filter((r) => Number.isFinite(Number(r[VALUE])) && r[VALUE] !== null).map((r) => ({ date: String(r[DATE]), value: Number(r[VALUE]) }));
+const readings = table.rows.filter((r) => Number.isFinite(readingOf(r[VALUE])) && r[VALUE] !== null).map((r) => ({ date: String(r[DATE]), value: readingOf(r[VALUE]) }));
 const year = Math.max(...readings.map((d) => Number(d.date.slice(0, 4))));
 const days = readings.filter((d) => d.date.startsWith(String(year)));
 

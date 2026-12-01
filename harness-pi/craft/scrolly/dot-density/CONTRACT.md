@@ -83,7 +83,7 @@ or the alt states a number no figure of `r` rounds to.
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [AMOUNT, KIND, AREA, LON, LAT] = ["amount", "kind", "area", "lon", "lat"].map(col);
-const sites = table.rows.map((r) => ({ value: Number(r[AMOUNT]), lon: Number(r[LON]), lat: Number(r[LAT]), group: r[KIND], region: r[AREA] }));
+const sites = table.rows.map((r) => ({ value: readingOf(r[AMOUNT]), lon: readingOf(r[LON]), lat: readingOf(r[LAT]), group: r[KIND], region: r[AREA] }));
 ```
 
 ## Rules

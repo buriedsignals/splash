@@ -3,6 +3,8 @@
 // the lead and the one exception are worked out by render-beat.mjs from `groups`, and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -13,10 +15,10 @@ const OTHERS = ["Nuclear", "Hydropower", "Coal", "Gas", "Oil", "Bioenergy", "Oth
 
 // The measure the takeaway speaks of: each source's SHARE of the country's own generation, in %.
 const groups = data.rows
-  .filter((r) => NAMES[r[at("Entity")]] && Number(r[at("Year")]) === YEAR)
+  .filter((r) => NAMES[r[at("Entity")]] && readingOf(r[at("Year")]) === YEAR)
   .map((r) => {
-    const total = [...OTHERS, "Wind", "Solar"].reduce((s, c) => s + Number(r[at(c)]), 0);
-    const share = (c) => (Number(r[at(c)]) / total) * 100;
+    const total = [...OTHERS, "Wind", "Solar"].reduce((s, c) => s + readingOf(r[at(c)]), 0);
+    const share = (c) => (readingOf(r[at(c)]) / total) * 100;
     return { name: NAMES[r[at("Entity")]], first: share("Wind"), second: share("Solar"), others: OTHERS.map(share) };
   });
 const reversals = groups.filter((g) => g.second > g.first);

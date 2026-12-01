@@ -4,6 +4,8 @@
 // and every bin's reading, and hands them to the word functions, check() and alt().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -19,8 +21,8 @@ const YEAR = 2023;
 const UNIT = "t CO₂ par personne";
 // The readings: one per country in 2023 (three-letter codes only — aggregates like "World" are not countries).
 const observations = data.rows
-  .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && r[YEAR_COL] === YEAR && Number.isFinite(Number(r[VALUE])))
-  .map((r) => ({ name: r[ENTITY], value: Number(r[VALUE]) }));
+  .filter((r) => /^[A-Z]{3}$/.test(String(r[CODE])) && r[YEAR_COL] === YEAR && Number.isFinite(readingOf(r[VALUE])))
+  .map((r) => ({ name: r[ENTITY], value: readingOf(r[VALUE]) }));
 const highest = observations.reduce((a, b) => (b.value > a.value ? b : a));
 
 const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });

@@ -42,8 +42,8 @@ Each row of `data.json` is an array; find columns by name, never by position:
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const lines = data.rows
-  .filter((r) => Number(r[col("year")]) === 2024)
-  .map((r) => ({ key: r[col("code")], name: r[col("place")], values: Object.fromEntries(axes.map((a) => [a.key, Number(r[col(a.key)])])) }));
+  .filter((r) => readingOf(r[col("year")]) === 2024)
+  .map((r) => ({ key: r[col("code")], name: r[col("place")], values: Object.fromEntries(axes.map((a) => [a.key, readingOf(r[col(a.key)])])) }));
 ```
 
 If the takeaway speaks of shares, compute each share from the row's total (every part, including

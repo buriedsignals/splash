@@ -82,7 +82,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [KEY, NAME, A, B] = [col("id"), col("region"), col("value_start"), col("value_end")];
 const pairs = data.rows
-  .map((r) => ({ key: r[KEY], name: r[NAME], before: Number(r[A]), after: Number(r[B]) }))
+  .map((r) => ({ key: r[KEY], name: r[NAME], before: readingOf(r[A]), after: readingOf(r[B]) }))
   .sort((a, b) => b.after - a.after)
   .slice(0, 6);
 ```

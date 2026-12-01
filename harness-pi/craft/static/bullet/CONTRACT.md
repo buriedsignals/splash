@@ -44,7 +44,7 @@ the two states:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [ENTITY, YEAR, SHARE] = [col("entity"), col("year"), col("share")];
-const at = (entity, year) => Number(table.rows.find((r) => r[ENTITY] === entity && Number(r[YEAR]) === year)[SHARE]);
+const at = (entity, year) => Number(table.rows.find((r) => r[ENTITY] === entity && readingOf(r[YEAR]) === year)[SHARE]);
 const entities = [...new Set(table.rows.map((r) => r[ENTITY]))];
 const rows = entities.map((name) => ({ name, marker: at(name, 2015), measure: at(name, 2024) }));
 ```

@@ -3,6 +3,8 @@
 // the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -33,7 +35,7 @@ const entities = [...new Set(table.rows.map((r) => r[ENTITY]))].sort();
 // One panel per entity: { name, from, to }, sorted by the gain.
 const panels = entities
   .map((e) => {
-    const at = (y) => table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === y);
+    const at = (y) => table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === y);
     return { name: FRENCH[e] ?? e, from: shareOf(at(FROM)), to: shareOf(at(TO)) };
   })
   .sort((a, b) => b.to - b.from - (a.to - a.from));

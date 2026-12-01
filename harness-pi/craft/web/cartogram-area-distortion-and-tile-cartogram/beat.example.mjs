@@ -4,6 +4,8 @@
 // and the territory weights are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -33,10 +35,10 @@ const NAMES = {
 // THE JOIN: `code` holds ISO alpha-3. The value is the low-carbon share of generation; a country
 // whose generation is not reported (total 0) is null — a hollow tile. `low` and `total` ride along.
 const rows = table.rows
-  .filter((r) => Number(r[YEAR_COL]) === YEAR)
+  .filter((r) => readingOf(r[YEAR_COL]) === YEAR)
   .map((r) => {
-    const low = LOW.reduce((s, i) => s + Number(r[i] || 0), 0);
-    const total = low + FOSSIL.reduce((s, i) => s + Number(r[i] || 0), 0);
+    const low = LOW.reduce((s, i) => s + readingOf(r[i] || 0), 0);
+    const total = low + FOSSIL.reduce((s, i) => s + readingOf(r[i] || 0), 0);
     return { iso: r[CODE], name: NAMES[r[CODE]], value: total > 0 ? (low / total) * 100 : null, low, total };
   });
 

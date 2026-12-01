@@ -81,7 +81,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [NAME, VALUE] = [col("region"), col("amount")];
 const members = data.rows.filter((r) => r[NAME] !== "Total");
-const rows = members.map((r) => ({ name: r[NAME], value: Number(r[VALUE]) }));
+const rows = members.map((r) => ({ name: r[NAME], value: readingOf(r[VALUE]) }));
 const whole = rows.reduce((s, r) => s + r.value, 0);
 ```
 

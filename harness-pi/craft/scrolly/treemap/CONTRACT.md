@@ -89,7 +89,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [PLACE, KIND, AMOUNT] = [col("place"), col("kind"), col("amount")];
-const items = data.rows.map((r) => ({ member: r[PLACE], category: r[KIND], value: Number(r[AMOUNT]) / 1000 }));
+const items = data.rows.map((r) => ({ member: r[PLACE], category: r[KIND], value: readingOf(r[AMOUNT]) / 1000 }));
 ```
 
 ## Rules

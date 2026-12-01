@@ -65,8 +65,8 @@ const col = (name) => data.columns.findIndex((c) => c.name === name);
 const AXES = ["alpha", "beta", "gamma", "delta", "epsilon"];
 const shapes = ["A", "B"].map((code) => {
   const r = data.rows.find((row) => row[col("code")] === code && row[col("year")] === 2024);
-  const total = AXES.reduce((s, k) => s + Number(r[col(k)]), 0);
-  return { key: code, name: r[col("place")], values: Object.fromEntries(AXES.map((k) => [k, (Number(r[col(k)]) / total) * 100])) };
+  const total = AXES.reduce((s, k) => s + readingOf(r[col(k)]), 0);
+  return { key: code, name: r[col("place")], values: Object.fromEntries(AXES.map((k) => [k, (readingOf(r[col(k)]) / total) * 100])) };
 });
 ```
 

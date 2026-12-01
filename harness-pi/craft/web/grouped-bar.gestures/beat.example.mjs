@@ -3,6 +3,8 @@
 // each source's SHARE of the country's own 2024 generation.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -10,10 +12,10 @@ const NAMES = { France: "France", Germany: "Allemagne", Norway: "Norvège", Pola
 const SOURCES = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower", "Nuclear", "Gas", "Oil", "Coal"];
 
 const rows = data.rows
-  .filter((r) => NAMES[r[at("Entity")]] && Number(r[at("Year")]) === 2024)
+  .filter((r) => NAMES[r[at("Entity")]] && readingOf(r[at("Year")]) === 2024)
   .map((r) => {
-    const total = SOURCES.reduce((s, c) => s + Number(r[at(c)]), 0);
-    return { name: NAMES[r[at("Entity")]], values: [(Number(r[at("Wind")]) / total) * 100, (Number(r[at("Solar")]) / total) * 100] };
+    const total = SOURCES.reduce((s, c) => s + readingOf(r[at(c)]), 0);
+    return { name: NAMES[r[at("Entity")]], values: [(readingOf(r[at("Wind")]) / total) * 100, (readingOf(r[at("Solar")]) / total) * 100] };
   })
   .sort((a, b) => b.values[0] - b.values[1] - (a.values[0] - a.values[1]));
 const reversals = rows.filter((r) => r.values[1] > r.values[0]);

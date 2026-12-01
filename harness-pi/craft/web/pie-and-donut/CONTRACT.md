@@ -68,7 +68,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 ```js
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const parts = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: Number(r[col("value_start")]), after: Number(r[col("value_end")]) }));
+const parts = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: readingOf(r[col("value_start")]), after: readingOf(r[col("value_end")]) }));
 const wholeBefore = parts.reduce((s, p) => s + p.before, 0);
 ```
 

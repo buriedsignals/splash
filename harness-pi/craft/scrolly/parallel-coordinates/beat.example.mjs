@@ -4,6 +4,8 @@
 // render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -31,12 +33,12 @@ const NAMES = {
 
 // One line per country in 2024: each value is that source's SHARE of the country's generation, in %.
 const lines = data.rows
-  .filter((r) => Number(r[at("year")]) === YEAR)
+  .filter((r) => readingOf(r[at("year")]) === YEAR)
   .map((r) => {
     const code = r[at("code")];
     if (!NAMES[code]) throw new Error(`${code} has no French name filed in this beat`);
-    const total = ALL.reduce((s, k) => s + Number(r[at(k)]), 0);
-    return { key: code, name: NAMES[code][0], values: Object.fromEntries(axes.map((a) => [a.key, (Number(r[at(a.key)]) / total) * 100])) };
+    const total = ALL.reduce((s, k) => s + readingOf(r[at(k)]), 0);
+    return { key: code, name: NAMES[code][0], values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[at(a.key)]) / total) * 100])) };
   });
 const NUCLEAR_FLOOR = 25;
 const WIND_FLOOR = 20;

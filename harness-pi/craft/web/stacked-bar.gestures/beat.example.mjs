@@ -3,6 +3,8 @@
 // Every number on the plate is COMPUTED from data.json; only the title's first form is typed (the takeaway).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -14,7 +16,7 @@ const col = (name) => {
 };
 const [ENTITY, YEAR] = [col("entity"), col("year")];
 const CLEAN = ["hydro_generation__twh", "wind_generation__twh", "solar_generation__twh", "bioenergy_stacked_generation__twh", "other_renewables_generation__twh", "nuclear_generation__twh"].map(col);
-const lowCarbon = (r) => CLEAN.reduce((s, i) => s + Number(r[i] || 0), 0);
+const lowCarbon = (r) => CLEAN.reduce((s, i) => s + readingOf(r[i] || 0), 0);
 const [FROM, TO] = [2000, 2024];
 const FRENCH = { Austria: "Autriche", Belgium: "Belgique", Czechia: "Tchéquie", Denmark: "Danemark", Finland: "Finlande", France: "France", Germany: "Allemagne", Greece: "Grèce", Ireland: "Irlande", Italy: "Italie", Netherlands: "Pays-Bas", Poland: "Pologne", Portugal: "Portugal", Spain: "Espagne", Sweden: "Suède", "United Kingdom": "Royaume-Uni" };
 
@@ -23,8 +25,8 @@ const LEVEL = `produit en ${FROM}`;
 const ADDED = "ajouté depuis";
 const rows = [...new Set(table.rows.map((r) => r[ENTITY]))]
   .map((e) => {
-    const a = lowCarbon(table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === FROM));
-    const b = lowCarbon(table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === TO));
+    const a = lowCarbon(table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === FROM));
+    const b = lowCarbon(table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === TO));
     return { name: FRENCH[e] ?? e, parts: { [LEVEL]: a, [ADDED]: b - a } };
   })
   .sort((x, y) => y.parts[ADDED] - x.parts[ADDED]);

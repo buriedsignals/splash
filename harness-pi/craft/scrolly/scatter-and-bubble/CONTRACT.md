@@ -78,7 +78,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const [PLACE, INCOME, OUTCOME] = [col("place"), col("income"), col("outcome")];
 const points = data.rows
-  .map((r) => ({ name: r[PLACE], x: Number(r[INCOME]), y: Number(r[OUTCOME]) }))
+  .map((r) => ({ name: r[PLACE], x: readingOf(r[INCOME]), y: readingOf(r[OUTCOME]) }))
   .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0);
 ```
 

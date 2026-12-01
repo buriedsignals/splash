@@ -4,6 +4,8 @@
 // and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -24,9 +26,9 @@ const TAIL_NAMES = { SXM: "Sint-Maarten", NCL: "Nouvelle-Calédonie", ARE: "Émi
 const ARTICLE = { Qatar: "le Qatar" };
 
 // Countries only (ISO-3 codes; OWID aggregates have none), one reading each.
-const countries = data.rows.filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(Number(r[VALUE])));
-for (const r of countries) if (Number(r[YEAR_COL]) !== YEAR) throw new Error(`${r[ENTITY]} is not ${YEAR}`);
-const observations = countries.map((r) => ({ name: TAIL_NAMES[r[CODE]] ?? r[ENTITY], value: Number(r[VALUE]) }));
+const countries = data.rows.filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(readingOf(r[VALUE])));
+for (const r of countries) if (readingOf(r[YEAR_COL]) !== YEAR) throw new Error(`${r[ENTITY]} is not ${YEAR}`);
+const observations = countries.map((r) => ({ name: TAIL_NAMES[r[CODE]] ?? r[ENTITY], value: readingOf(r[VALUE]) }));
 
 const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const the = (o) => ARTICLE[o.name] ?? o.name;

@@ -53,7 +53,7 @@ reading in its group:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [YEAR, VALUE] = [col("year"), col("value")];
-const rows = table.rows.map((r) => ({ year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+const rows = table.rows.map((r) => ({ year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 const decades = [...new Set(rows.map((r) => Math.floor(r.year / 10) * 10))].sort((a, b) => a - b);
 const groups = decades.map((d) => ({
   label: `${d}s`,

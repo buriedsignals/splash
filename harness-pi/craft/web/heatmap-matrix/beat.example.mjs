@@ -4,6 +4,8 @@
 // render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -39,7 +41,7 @@ const NAMES = {
 const measured = data.rows
   .filter((r) => r[at("year")] === YEAR)
   .map((r) => {
-    const twh = heads.map((h) => Number(r[at(h.key)]));
+    const twh = heads.map((h) => readingOf(r[at(h.key)]));
     const total = twh.reduce((a, b) => a + b, 0);
     const cells = twh.map((v) => (total > 0 ? (v / total) * 100 : 0));
     const renewShare = cells.slice(0, RENEW).reduce((a, b) => a + b, 0);

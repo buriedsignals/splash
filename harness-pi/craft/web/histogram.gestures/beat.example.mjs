@@ -3,6 +3,8 @@
 // the `gestures` list. render-beat.mjs counts the bins; every number on the plate is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const col = (name) => {
 const [COUNTRY, CODE, VALUE] = [col("entity"), col("code"), col("co2_emissions_per_capita")];
 
 // One reading per country (three-letter codes only: "World" or "Africa" is not one more country).
-const units = data.rows.filter((r) => /^[A-Z]{3}$/.test(String(r[CODE]))).map((r) => ({ name: r[COUNTRY], value: Number(r[VALUE]) }));
+const units = data.rows.filter((r) => /^[A-Z]{3}$/.test(String(r[CODE]))).map((r) => ({ name: r[COUNTRY], value: readingOf(r[VALUE]) }));
 const below = units.filter((u) => u.value < 4).length;
 
 export default {

@@ -3,6 +3,8 @@
 // data.json; the title's first form is the takeaway, copied as a literal string, and check() holds it to the data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -14,7 +16,7 @@ const col = (name) => {
 };
 const YEAR = 2024;
 // One row per country, one column per source: keep ONE year so each pair has one flow.
-const rows = table.rows.filter((r) => Number(r[col("Year")]) === YEAR);
+const rows = table.rows.filter((r) => readingOf(r[col("Year")]) === YEAR);
 // The left rail, in an order that means something (renewables, nuclear, fossil), not the CSV's.
 const SOURCES = [
   ["Wind", "Éolien"], ["Solar", "Solaire"], ["Hydropower", "Hydraulique"], ["Bioenergy", "Bioénergie"],
@@ -22,7 +24,7 @@ const SOURCES = [
 ];
 const FRENCH = { France: "France", Germany: "Allemagne", Norway: "Norvège", Poland: "Pologne", Sweden: "Suède", Switzerland: "Suisse" };
 // Every flow the data carries: source column → country row, by the names the plate prints.
-const flows = SOURCES.flatMap(([key, label]) => rows.map((r) => ({ from: label, to: FRENCH[r[col("Entity")]], value: Number(r[col(key)]) })));
+const flows = SOURCES.flatMap(([key, label]) => rows.map((r) => ({ from: label, to: FRENCH[r[col("Entity")]], value: readingOf(r[col(key)]) })));
 const total = (side, name) => flows.filter((f) => f[side] === name).reduce((s, f) => s + f.value, 0);
 const nuclear = total("from", "Nucléaire");
 const french = flows.find((f) => f.from === "Nucléaire" && f.to === "France").value;

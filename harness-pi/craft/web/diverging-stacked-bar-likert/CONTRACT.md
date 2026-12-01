@@ -63,9 +63,9 @@ const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "u
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const LEVELS = [["very_low"], ["low"], ["middle"], ["high"], ["very_high", "top"]];
 const [NAME, YEAR] = [col("region"), col("year")];
-const rows = table.rows.filter((r) => Number(r[YEAR]) === 2024).map((r) => {
-  const total = LEVELS.flat().reduce((s, c) => s + Number(r[col(c)]), 0);
-  return { name: r[NAME], shares: LEVELS.map((cols) => cols.reduce((s, c) => s + Number(r[col(c)]), 0) / total * 100) };
+const rows = table.rows.filter((r) => readingOf(r[YEAR]) === 2024).map((r) => {
+  const total = LEVELS.flat().reduce((s, c) => s + readingOf(r[col(c)]), 0);
+  return { name: r[NAME], shares: LEVELS.map((cols) => cols.reduce((s, c) => s + readingOf(r[col(c)]), 0) / total * 100) };
 });
 ```
 

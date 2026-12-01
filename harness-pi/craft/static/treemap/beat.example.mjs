@@ -5,6 +5,8 @@
 // the journalist's takeaway copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -37,7 +39,7 @@ const FRENCH = {
 const by = new Map();
 for (const r of table.rows) {
   const d = by.get(r[COUNTRY]) ?? { mw: 0, sites: 0, newBuild: 0, legacy: 0 };
-  const mw = Number(r[MW]);
+  const mw = readingOf(r[MW]);
   d.mw += mw;
   d.sites += 1;
   if (NEW_BUILD.includes(r[FUEL])) d.newBuild += mw;

@@ -3,6 +3,8 @@
 // a gesture names are the GROUPS (a fuel), each worth its count of dots. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,10 +17,10 @@ const col = (name) => {
 const [LON, LAT, FUEL, MW] = [col("lon"), col("lat"), col("fuel"), col("capacity_mw")];
 
 // THE JOIN of a dot map is its coordinates: one { lon, lat, group } per row.
-const points = table.rows.map((r) => ({ lon: Number(r[LON]), lat: Number(r[LAT]), group: r[FUEL] }));
+const points = table.rows.map((r) => ({ lon: readingOf(r[LON]), lat: readingOf(r[LAT]), group: r[FUEL] }));
 const groupNames = { Nuclear: "nucléaire", Hydro: "hydraulique", Wind: "éolien", Solar: "solaire", Biomass: "biomasse", Geothermal: "géothermie" };
 const nuclear = table.rows.filter((r) => r[FUEL] === "Nuclear");
-const mw = (rs) => rs.reduce((s, r) => s + Number(r[MW]), 0);
+const mw = (rs) => rs.reduce((s, r) => s + readingOf(r[MW]), 0);
 const shareCapacity = (mw(nuclear) / mw(table.rows)) * 100;
 const plain = (s) => s.replace(/[  ]/g, " ");
 const n0 = (v) => plain(Math.round(v).toLocaleString("fr-FR"));

@@ -4,6 +4,8 @@
 // by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -27,13 +29,13 @@ const ARTICLE = {
 };
 
 // The ranking, year by year, over countries only (ISO-3 codes; aggregates are left out).
-const rows3 = table.rows.filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(Number(r[VALUE])));
-const years = [...new Set(rows3.map((r) => Number(r[YEAR])))].sort((a, b) => a - b);
+const rows3 = table.rows.filter((r) => /^[A-Z]{3}$/.test(r[CODE]) && Number.isFinite(readingOf(r[VALUE])));
+const years = [...new Set(rows3.map((r) => readingOf(r[YEAR])))].sort((a, b) => a - b);
 const [FIRST, LAST] = [years[0], years.at(-1)];
 const heldIn = new Map();
 const bestRank = new Map();
 for (const y of years)
-  rows3.filter((r) => Number(r[YEAR]) === y).sort((a, b) => Number(b[VALUE]) - Number(a[VALUE])).slice(0, TOP).forEach((r, i) => {
+  rows3.filter((r) => readingOf(r[YEAR]) === y).sort((a, b) => Number(b[VALUE]) - Number(a[VALUE])).slice(0, TOP).forEach((r, i) => {
     const c = r[CODE];
     if (!heldIn.has(c)) heldIn.set(c, []);
     heldIn.get(c).push(y);
@@ -114,7 +116,7 @@ export default {
   reading:
     "Lecture : changez l'alignement — les barres glissent, l'axe passe des années du calendrier aux années de présence. " +
     "Survolez ou tabulez une ligne pour ses périodes, ses absences et son rang.",
-  source: `Source : Global Carbon Budget 2025, via Our World in Data · ${FIRST}-${LAST}, classement calculé sur les ${rows3.filter((r) => Number(r[YEAR]) === LAST).length} pays du fichier`,
+  source: `Source : Global Carbon Budget 2025, via Our World in Data · ${FIRST}-${LAST}, classement calculé sur les ${rows3.filter((r) => readingOf(r[YEAR]) === LAST).length} pays du fichier`,
   alt: (s) => {
     const twinB = s.interrupted.find((r) => s.rows.some((o) => o !== r && o.years === r.years && o.window === o.years));
     const twinA = s.rows.find((o) => o !== twinB && o.years === twinB.years && o.window === o.years);

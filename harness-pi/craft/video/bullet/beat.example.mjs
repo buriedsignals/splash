@@ -3,6 +3,8 @@
 // gains, the row that gained most and the re-sorting are found by render-beat.mjs and checked here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -18,7 +20,7 @@ const FRENCH = { France: "France", Germany: "Allemagne", Norway: "Norvège", Pol
 
 // The low-carbon share of one country's electricity in one year, in percent.
 const shareOf = (entity, year) => {
-  const row = table.rows.find((r) => r[col("Entity")] === entity && Number(r[col("Year")]) === year);
+  const row = table.rows.find((r) => r[col("Entity")] === entity && readingOf(r[col("Year")]) === year);
   const sum = (cols) => cols.reduce((s, c) => s + Number(row[col(c)]), 0);
   return (sum(LOW_CARBON) / sum(ALL)) * 100;
 };

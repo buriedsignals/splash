@@ -66,7 +66,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => table.columns.findIndex((c) => c.name === name);
 const [NAME, YEAR] = [col("region"), col("year")];
-const rowOf = (name, state) => table.rows.find((r) => r[NAME] === name && Number(r[YEAR]) === Number(state));
+const rowOf = (name, state) => table.rows.find((r) => r[NAME] === name && readingOf(r[YEAR]) === Number(state));
 const sum = (name, state, cols) => cols.reduce((s, c) => s + Number(rowOf(name, state)[col(c)]), 0);
 const ALL = ["part_a", "part_b", "part_c", "rest"];
 const units = [...new Set(table.rows.map((r) => r[NAME]))].map((name) => ({ name }));

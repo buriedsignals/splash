@@ -44,7 +44,7 @@ Each row of `data.json` is an array; find columns by name, never by position:
 
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
-const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: Number(r[col("value_start")]), after: Number(r[col("value_end")]) }));
+const all = data.rows.map((r) => ({ key: r[col("code")], name: r[col("place")], before: readingOf(r[col("value_start")]), after: readingOf(r[col("value_end")]) }));
 const wholeBefore = all.reduce((s, c) => s + c.before, 0);
 ```
 

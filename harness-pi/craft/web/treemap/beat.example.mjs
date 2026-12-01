@@ -4,6 +4,8 @@
 // each group's leader are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -44,7 +46,7 @@ const OUTSIDE = new Set(["Algeria", "Iraq", "Morocco", "Syrian Arab Republic", "
 // One cell per country: its capacity per group in GW (the unit the cells print) and its station count.
 const by = new Map();
 for (const r of table.rows) {
-  const mw = Number(r[MW]);
+  const mw = readingOf(r[MW]);
   if (!GROUPS.some((g) => g.key === r[FUEL]) || !(mw > 0) || OUTSIDE.has(r[COUNTRY])) continue;
   const name = NAMES[r[COUNTRY]] ?? r[COUNTRY];
   if (!by.has(name)) by.set(name, { name, parts: {}, counts: {} });

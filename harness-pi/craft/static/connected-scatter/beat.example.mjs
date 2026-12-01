@@ -3,6 +3,8 @@
 // plate is COMPUTED from data.json; both shares are computed from the generation columns.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -22,7 +24,7 @@ const TO = 2024;
 const NAME = table.columns.find((c) => /^entity_[a-z]{2}$/.test(c.name))?.name ?? "entity";
 const nameOf = (code) => table.rows.find((r) => r[col("code")] === code)[col(NAME)];
 
-const sum = (r, cols) => cols.reduce((s, c) => s + Number(r[col(c)]), 0);
+const sum = (r, cols) => cols.reduce((s, c) => s + readingOf(r[col(c)]), 0);
 const reading = (code, year) => {
   const r = table.rows.find((row) => row[CODE] === code && Number(row[YEAR]) === year);
   if (!r) throw new Error(`no ${year} row for ${code}`);

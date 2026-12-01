@@ -2,6 +2,8 @@
 // émettre plus de CO2 par personne qu’en 1990" — written for the paired gesture kit (one signed value per key).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -15,7 +17,7 @@ const [ENTITY, YEAR, VALUE] = [col("Entity"), col("Year"), col("CO₂ emissions 
 const FROM = 1990;
 const TO = 2024;
 const FRENCH = { Austria: "Autriche", Belgium: "Belgique", Bulgaria: "Bulgarie", Croatia: "Croatie", Cyprus: "Chypre", Czechia: "Tchéquie", Denmark: "Danemark", Estonia: "Estonie", Finland: "Finlande", France: "France", Germany: "Allemagne", Greece: "Grèce", Hungary: "Hongrie", Ireland: "Irlande", Italy: "Italie", Latvia: "Lettonie", Lithuania: "Lituanie", Luxembourg: "Luxembourg", Malta: "Malte", Netherlands: "Pays-Bas", Poland: "Pologne", Portugal: "Portugal", Romania: "Roumanie", Slovakia: "Slovaquie", Slovenia: "Slovénie", Spain: "Espagne", Sweden: "Suède" };
-const valueAt = (e, y) => table.rows.find((r) => r[ENTITY] === e && Number(r[YEAR]) === y)?.[VALUE];
+const valueAt = (e, y) => table.rows.find((r) => r[ENTITY] === e && readingOf(r[YEAR]) === y)?.[VALUE];
 const rows = [...new Set(table.rows.map((r) => r[ENTITY]))]
   .map((e) => ({ e, from: valueAt(e, FROM), to: valueAt(e, TO) }))
   .filter((d) => Number.isFinite(d.from) && Number.isFinite(d.to))

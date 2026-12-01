@@ -5,6 +5,8 @@
 // need a median or an outlier compute it with the same quantile the render uses.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -18,8 +20,8 @@ const [ENTITY, YEAR, VALUE] = [col("Entity"), col("Year"), col("CO₂ emissions 
 
 // One reading per year from 1950, for the one entity drawn, grouped by decade.
 const rows = table.rows
-  .filter((r) => r[ENTITY] === "France" && Number(r[YEAR]) >= 1950)
-  .map((r) => ({ year: Number(r[YEAR]), value: Number(r[VALUE]) }));
+  .filter((r) => r[ENTITY] === "France" && readingOf(r[YEAR]) >= 1950)
+  .map((r) => ({ year: readingOf(r[YEAR]), value: readingOf(r[VALUE]) }));
 const decades = [...new Set(rows.map((r) => Math.floor(r.year / 10) * 10))].sort((a, b) => a - b);
 const groups = decades.map((d) => ({
   label: `${d}s`,

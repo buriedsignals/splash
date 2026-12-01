@@ -62,7 +62,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const points = data.rows
-  .map((r) => ({ key: r[col("code")], label: r[col("place")], x: Number(r[col("income")]), y: Number(r[col("outcome")]), group: r[col("area")], weight: Number(r[col("residents")]) }))
+  .map((r) => ({ key: r[col("code")], label: r[col("place")], x: readingOf(r[col("income")]), y: readingOf(r[col("outcome")]), group: r[col("area")], weight: readingOf(r[col("residents")]) }))
   .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0);
 ```
 

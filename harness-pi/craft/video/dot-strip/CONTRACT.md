@@ -54,7 +54,7 @@ Rows are arrays; find columns by name. Example with neutral names:
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
 const byCode = {};
-for (const r of data.rows) (byCode[r[at("code")]] ??= {})[Number(r[at("year")])] = Number(r[at("share")]);
+for (const r of data.rows) (byCode[r[at("code")]] ??= {})[readingOf(r[at("year")])] = readingOf(r[at("share")]);
 const marks = Object.entries(byCode).map(([code, v]) => ({ code, before: v[2000], after: v[2020] }));
 const floor = marks.reduce((a, b) => (b.before < a.before ? b : a));
 ```

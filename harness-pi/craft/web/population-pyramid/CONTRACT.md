@@ -68,7 +68,7 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "ut
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const bands = data.rows
   .filter((r) => r[col("year")] === 2023)
-  .map((r) => ({ band: String(r[col("group")]), left: Number(r[col("count_a")]), right: Number(r[col("count_b")]) }));
+  .map((r) => ({ band: String(r[col("group")]), left: readingOf(r[col("count_a")]), right: readingOf(r[col("count_b")]) }));
 ```
 
 Keep the bands in age order, youngest first.

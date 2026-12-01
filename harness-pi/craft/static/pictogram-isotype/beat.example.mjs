@@ -3,6 +3,8 @@
 // country in its block and counts the blocks, and passes the counts to check().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+// A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
+const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -28,7 +30,7 @@ const FRENCH = {
 // One unit per country: its low-carbon share of its own production, in %. A country with no
 // production reported has no share — it is not drawn, and absentNote says so.
 const measured = data.rows.map((r) => {
-  const sum = (keys) => keys.reduce((s, k) => s + Number(r[col(k)] || 0), 0);
+  const sum = (keys) => keys.reduce((s, k) => s + readingOf(r[col(k)] || 0), 0);
   const total = sum(CLEAN) + sum(FOSSIL);
   return { key: r[CODE], label: FRENCH[r[CODE]] ?? r[CODE], value: total > 0 ? (sum(CLEAN) / total) * 100 : null };
 });

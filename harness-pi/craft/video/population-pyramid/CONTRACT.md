@@ -58,8 +58,8 @@ Rows are arrays; find columns by name (neutral names here):
 ```js
 const col = (name) => data.columns.findIndex((c) => c.name === name);
 const bands = data.rows
-  .filter((r) => Number(r[col("year")]) === 2023)
-  .map((r) => ({ band: r[col("age_group")], left: Number(r[col("group_a")]), right: Number(r[col("group_b")]) }));
+  .filter((r) => readingOf(r[col("year")]) === 2023)
+  .map((r) => ({ band: r[col("age_group")], left: readingOf(r[col("group_a")]), right: readingOf(r[col("group_b")]) }));
 const leads = (b) => Math.sign(b.right - b.left);
 const flip = bands.findIndex((b, i) => i > 0 && leads(b) !== 0 && leads(b) !== leads(bands[0]));
 const crossing = flip > 0 ? bands[flip].band : null;

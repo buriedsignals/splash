@@ -227,6 +227,18 @@ export async function contractText(
       /^> \*\*Staging and check\.\*\*.*$/m,
       "> **Check.** Do not write `check()`: the kit computes it from the recorded claim and data.json. Write `gestures` in beat.mjs as below.",
     );
+  // Plan U7: Number(r[col]) reads an empty cell as 0, and the video drew Nevada's missing month at 0%. The snippets
+  // read cells with readingOf; its definition stands above the first one, so a beat that copies the snippet has it.
+  const firstRead = text.indexOf("readingOf(");
+  if (firstRead >= 0) {
+    // Inside a fenced block (an odd count of fences before it), above its opening fence; otherwise above its line.
+    const inBlock = (text.slice(0, firstRead).match(/```/g) ?? []).length % 2 === 1;
+    const at = inBlock ? text.lastIndexOf("```", firstRead) : text.lastIndexOf("\n", firstRead) + 1;
+    text =
+      text.slice(0, at) +
+      'Read every cell with `const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));` — an empty cell is a gap (NaN), never a 0.\n\n' +
+      text.slice(at);
+  }
   if (!text.includes("{{GESTURES}}")) return text;
   const rows = (await kitGestures(kit, format)).map(
     (a) => `| \`${a.do}\` | ${a.meaning} |`,
