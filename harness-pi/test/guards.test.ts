@@ -540,11 +540,11 @@ describe("applyStoryboard", () => {
   };
 
   it("should keep a shorter form that counts the rows the takeaway lists", () => {
-    expect(listed("Six places had women in at least half the seats in 2025").title).toHaveLength(2);
+    expect(listed("Six places had women in at least half the seats in 2025").title).toContain("Six places had women in at least half the seats in 2025");
   });
 
   it("should let the count stand for the listed rows", () => {
-    expect(listed("Six places reached half the seats in 2025").title).toHaveLength(2);
+    expect(listed("Six places reached half the seats in 2025").title).toContain("Six places reached half the seats in 2025");
   });
 
   it("should still drop a form that neither counts nor names the listed rows", () => {

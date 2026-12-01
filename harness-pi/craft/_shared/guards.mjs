@@ -3,7 +3,7 @@
 // what to change in beat.mjs — the model's only file.
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { codeFor, norm, placeNameIn } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
@@ -248,6 +248,58 @@ const CLASS_READING = {
   nl: ["Lezing: de kleur is een klasse, geen getal; de grenzen staan in de legenda.", "Lezing: de kleur is een klasse."],
 };
 const CLASS_WORDS = /couleur est une classe|colou?r is a class|color es una clase|cor é uma classe|Farbe ist eine Klasse|colore è una classe|kleur is een klasse/i;
+
+/**
+ * The characters two lines of a title hold at each export size (plan U12, R8). A plate's headline is set in the
+ * direction's display register: at most 32 px (nocturne; creme 30, rapport 27) on a column of the frame less two pads
+ * of at most 56 px. The frame is 960 px wide at landscape and 540 at square and portrait (directedFrame), and a display
+ * glyph averages about 0.55 em, so a line holds (960 − 112) / 17.6 = 48 characters at landscape and 24 at the others.
+ * An estimate, kept on the safe side: the sealed5 renders (2026-11-29) printed 130-character takeaways on four lines.
+ */
+export const TITLE_TWO_LINES = { landscape: 96, square: 48, portrait: 48 };
+
+/** The slot this beat renders, from STORYBOARD.md's slots list: its beat directory is named after its id. */
+function slotOf(here) {
+  const storyboard = join(here, "..", "..", "STORYBOARD.md");
+  if (!existsSync(storyboard)) return {};
+  const text = readFileSync(storyboard, "utf8").split("---")[1] ?? "";
+  const id = basename(here);
+  const entry = text.split(/^\s*-\s+id:\s*/m).slice(1).find((e) => e.split("\n")[0].trim().replace(/^"|"$/g, "") === id);
+  if (!entry) return {};
+  const value = (key) => entry.match(new RegExp(`^\\s*${key}:\\s*"?(.*?)"?\\s*$`, "m"))?.[1];
+  return { format: value("format"), size: value("size") };
+}
+
+/**
+ * A title longer than two lines at its size gives way to the beat's shortest form that does fit; every form left has
+ * already kept the takeaway's claim (claimKept). The takeaway is then no longer the headline, so it heads the
+ * standfirst, word for word: the beat still prints the journalist's sentence. It runs last, after the standfirst has
+ * dropped any sentence that restated the headline, so the takeaway is not there twice. A beat with no form that fits keeps its
+ * title, and the note says what a shorter form needs.
+ */
+function titleInTwoLines(beat, here, takeaway, { title, standfirst }) {
+  if (!takeaway || !(title in beat)) return;
+  const most = TITLE_TWO_LINES[slotOf(here).size] ?? TITLE_TWO_LINES.landscape;
+  const flat = (t) => String(t ?? "").replace(/\s+/g, " ").trim();
+  const length = (t) => [...flat(t)].length;
+  const forms = [beat[title]].flat();
+  if (typeof forms[0] !== "string" || length(forms[0]) <= most) return;
+  const fit = forms.filter((f) => typeof f === "string" && length(f) <= most);
+  if (!fit.length) {
+    console.log(`NOTE — title: "${flat(forms[0])}" runs past two lines at this size (${most} characters). A shorter form after it, in ${most} characters or fewer, says the takeaway with every number; the plate then prints the takeaway in full at the head of the standfirst.`);
+    return;
+  }
+  beat[title] = Array.isArray(beat[title]) ? fit : fit[0];
+  const said = flat(takeaway);
+  if (fit.some((f) => flat(f) === said)) return;
+  const sentence = /[.!?…。]$/.test(said) ? said : `${said}.`;
+  const headed = (f) => (typeof f !== "string" ? f : flat(f) ? `${sentence} ${f.trim()}` : sentence);
+  const first = beat[standfirst];
+  if (typeof first === "function") beat[standfirst] = (...a) => headed(first(...a));
+  else if (Array.isArray(first)) beat[standfirst] = first.map(headed);
+  else beat[standfirst] = headed(first ?? "");
+  console.log(`NOTE — title: "${flat(forms[0])}" runs past two lines at this size (${most} characters): the plate prints "${flat(fit[0])}" as the title and the takeaway at the head of the standfirst — the harness applied it`);
+}
 
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
@@ -625,7 +677,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       console.log(`NOTE — title: its form ${lost + 1}, "${norm(forms[lost])}", drops the takeaway's claim${figures.length ? ` (${as(figures)})` : ""}: ${why}, so it is not printed. A shorter form says the takeaway in fewer words: every number${figures.length ? ` (${as(figures)})` : ""} and at least ${need} of these words: ${claim.join(", ")}${set.length ? `, and the ${set.length} rows it lists (a name or their count)` : ""}. The title prints: ${JSON.stringify(kept)}`);
     }
   };
-  if (!STOPWORDS[language]) return claimKept();
+  if (!STOPWORDS[language]) return (claimKept(), titleInTwoLines(beat, here, takeaway, { title, standfirst }));
   // A row or series name copied from the data is the journalist's data, not the plate's words.
   const dataPath = join(here, "data.json");
   const table = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, "utf8")) : {};
@@ -667,7 +719,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   for (const key of [title, standfirst]) [beat[key]].flat().slice(1).forEach((form, i) => typeof form === "string" && strays.push([`${key}[${i + 1}]`, form]));
   for (const [k, v] of Object.entries(beat)) if (!held.has(k)) walk(v, k);
   const foreign = strays.filter(([, text]) => isForeign(text));
-  if (!foreign.length) return claimKept();
+  if (!foreign.length) return (claimKept(), titleInTwoLines(beat, here, takeaway, { title, standfirst }));
   const titled = foreign.some(([path]) => path.startsWith(`${title}[`));
   const list = foreign.map(([path, text]) => `${path} is "${text}"`).join("; ");
   throw new Error(
