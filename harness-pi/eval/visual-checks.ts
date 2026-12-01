@@ -11,9 +11,24 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { measureText } from "../../shared/chart-beat/render-still.mjs";
+import {
+  accentDefects,
+  gapDefects,
+  pageSubjectDefects,
+  type SubjectContext,
+  stillRegions,
+  unmarkedDefects,
+} from "./semantic-checks.ts";
 
 export type VisualDefect = {
-  kind: "collision" | "clipped" | "empty-frame" | "no-render";
+  kind:
+    | "collision"
+    | "clipped"
+    | "empty-frame"
+    | "no-render"
+    | "accent-off-subject"
+    | "gap-drawn"
+    | "subject-unmarked";
   detail: string;
   where?: string;
 };
@@ -25,6 +40,7 @@ export type TextRun = {
   top: number;
   bottom: number;
   layer?: string;
+  fill?: string;
 };
 
 /** Above this share of the smaller run, two runs read as printed through each other (the guard's own bar). */
@@ -111,18 +127,21 @@ type Context = {
   baseline?: string;
   spacing?: number;
   geoKey?: string;
+  geoName?: string;
+  fill?: string;
   clip?: string;
 };
 
-type Frame = {
+export type Frame = {
   width: number;
   height: number;
   runs: TextRun[];
   regions: number[][][];
+  keyed: { key: string; name?: string; ring: number[][] }[];
   clips: Map<string, Box>;
   band?: Box;
 };
-type Box = { left: number; top: number; right: number; bottom: number };
+export type Box = { left: number; top: number; right: number; bottom: number };
 
 function inherit(parent: Context, attrs: string): Context {
   const own = attr(attrs, "transform");
@@ -151,6 +170,10 @@ function inherit(parent: Context, attrs: string): Context {
     baseline: attr(attrs, "dominant-baseline") ?? parent.baseline,
     spacing: spacing ? Number.parseFloat(spacing) : parent.spacing,
     geoKey: attr(attrs, "data-geo-key") ?? parent.geoKey,
+    geoName: attr(attrs, "data-geo-key")
+      ? attr(attrs, "data-geo-name")
+      : parent.geoName,
+    fill: attr(attrs, "fill") ?? /(?:^|;)\s*fill\s*:\s*([^;]+)/.exec(style)?.[1]?.trim() ?? parent.fill,
     clip:
       /url\(#([^)]+)\)/.exec(attr(attrs, "clip-path") ?? "")?.[1] ??
       parent.clip,
@@ -191,6 +214,7 @@ function runBox(ctx: Context, x: number, y: number, words: string): TextRun {
     right: Math.max(...xs),
     top: Math.min(...ys),
     bottom: Math.max(...ys),
+    fill: ctx.fill,
   };
 }
 
@@ -233,7 +257,7 @@ export function pathRings(d: string): number[][][] {
   return rings;
 }
 
-const ringArea = (ring: number[][]) => {
+export const ringArea = (ring: number[][]) => {
   let a = 0;
   for (let i = 0; i < ring.length; i++) {
     const [x1, y1] = ring[i];
@@ -243,7 +267,7 @@ const ringArea = (ring: number[][]) => {
   return Math.abs(a) / 2;
 };
 
-const clipRing = (ring: number[][], box: Box): number[][] => {
+export const clipRing = (ring: number[][], box: Box): number[][] => {
   // Sutherland–Hodgman against an axis-aligned box: only the part of a region inside the band is painted.
   const edges: Array<
     [(p: number[]) => boolean, (a: number[], b: number[]) => number[]]
@@ -295,7 +319,7 @@ const clipRing = (ring: number[][], box: Box): number[][] => {
 };
 
 /** Every frame an SVG file holds: one for a still, one per shot for a video's frames file. */
-function readFrames(svg: string): Frame[] {
+export function readFrames(svg: string): Frame[] {
   const frames: Frame[] = [];
   const stack: Array<{ tag: string; ctx: Context; frame?: Frame }> = [];
   let current: Frame | undefined;
@@ -326,7 +350,7 @@ function readFrames(svg: string): Frame[] {
       const height = Number.parseFloat(attr(attrs, "height") ?? "");
       const nested = Number.isFinite(width) && Number.isFinite(height);
       const frame = nested
-        ? { width, height, runs: [], regions: [], clips: new Map() }
+        ? { width, height, runs: [], regions: [], keyed: [], clips: new Map() }
         : undefined;
       if (frame) {
         frames.push(frame);
@@ -366,8 +390,11 @@ function readFrames(svg: string): Frame[] {
       !own.hidden &&
       own.opacity > 0.05
     ) {
-      for (const ring of pathRings(attr(attrs, "d") ?? ""))
-        current.regions.push(ring.map(([x, y]) => apply(own.m, x, y)));
+      for (const ring of pathRings(attr(attrs, "d") ?? "")) {
+        const drawn = ring.map(([x, y]) => apply(own.m, x, y));
+        current.regions.push(drawn);
+        current.keyed.push({ key: own.geoKey, name: own.geoName, ring: drawn });
+      }
     }
     if (tag === "text" && !selfClosing) {
       const end = svg.indexOf("</text>", tags.lastIndex);
@@ -547,11 +574,15 @@ function resolveChrome(): string {
   return found;
 }
 
-type PageReading = {
+export type Region = { key?: string; name?: string; area: number };
+
+export type PageReading = {
   runs: TextRun[];
   clippedRuns: TextRun[];
   viewport: Box;
   share: number | null;
+  regions: Region[];
+  mapWords: string[];
 };
 
 /**
@@ -595,6 +626,7 @@ function readPage(): PageReading {
       top: r.top,
       bottom: r.bottom,
       layer: layerOf(t),
+      fill: getComputedStyle(t).fill,
     };
     runs.push(run);
     const owner = (t as SVGElement).ownerSVGElement?.getBoundingClientRect();
@@ -642,6 +674,8 @@ function readPage(): PageReading {
     }
   }
   let share: number | null = null;
+  const regions: Region[] = [];
+  const mapWords: string[] = [];
   // A baked map keys its regions; a web map draws them as marks inside an svg that carries borders.
   const REGIONS = "[data-geo-key], path[data-mark]";
   const map = [...document.querySelectorAll("svg")].find(
@@ -671,9 +705,26 @@ function readPage(): PageReading {
     const area = (
       window as unknown as { __ringArea: (r: number[][]) => number }
     ).__ringArea;
+    // A web map names a mark only on its hit target: data-mark-ref="p1-c26" carries "District of Columbia · …".
+    const named = new Map<string, string>();
+    for (const ref of map.querySelectorAll("[data-mark-ref][data-detail]")) {
+      const k = (ref.getAttribute("data-mark-ref") ?? "").replace(/^p\d+-/, "");
+      if (!named.has(k))
+        named.set(k, (ref.getAttribute("data-detail") ?? "").split(" · ")[0]);
+    }
+    const viewport = { left: 0, top: 0, right: vw, bottom: vh };
     let painted = 0;
     for (const region of map.querySelectorAll(REGIONS)) {
       if (!visible(region)) continue;
+      const mark = region.getAttribute("data-mark");
+      const own: Region = {
+        key: region.getAttribute("data-geo-key") ?? mark ?? undefined,
+        name:
+          region.getAttribute("data-geo-name") ??
+          (mark ? named.get(mark.replace(/^p\d+-/, "")) : undefined),
+        area: 0,
+      };
+      regions.push(own);
       const paths = region.matches("path")
         ? [region]
         : [...region.querySelectorAll("path")];
@@ -681,11 +732,12 @@ function readPage(): PageReading {
         const ctm = p.getScreenCTM();
         if (!ctm || !visible(p)) continue;
         for (const ring of rings(p.getAttribute("d") ?? "")) {
-          const screen = ring.map(([x, y]) => [
+          const drawn = ring.map(([x, y]) => [
             ctm.a * x + ctm.c * y + ctm.e,
             ctm.b * x + ctm.d * y + ctm.f,
           ]);
-          painted += area(clip(screen, band));
+          painted += area(clip(drawn, band));
+          own.area += area(clip(drawn, viewport));
         }
       }
     }
@@ -693,12 +745,18 @@ function readPage(): PageReading {
       1,
       painted / ((band.right - band.left) * (band.bottom - band.top)),
     );
+    // A web map sets its labels as HTML over the svg (span.geo-word), so read every run over the band.
+    for (const r of runs)
+      if (r.right > band.left && r.left < band.right && r.bottom > band.top && r.top < band.bottom)
+        mapWords.push(r.words);
   }
   return {
     runs,
     clippedRuns,
     viewport: { left: 0, top: 0, right: vw, bottom: vh },
     share,
+    regions,
+    mapWords,
   };
 }
 
@@ -735,15 +793,17 @@ async function settleOn(i: number) {
   await new Promise((r) => setTimeout(r, 700));
 }
 
-/** Collision, clipping and empty-frame defects of a web or scrolly page, at desktop then phone width. */
-export async function pageDefects(file: string): Promise<VisualDefect[]> {
+export type PageShot = { viewport: "desktop" | "phone"; where: string; read: PageReading };
+
+/** What a reader sees on a web or scrolly page at each card they can stop on, at desktop then phone width. */
+export async function pageShots(file: string): Promise<PageShot[]> {
   const { default: puppeteer } = await import("puppeteer-core");
   const browser = await puppeteer.launch({
     executablePath: resolveChrome(),
     headless: true,
     args: ["--allow-file-access-from-files", "--font-render-hinting=none"],
   });
-  const found: VisualDefect[] = [];
+  const shots: PageShot[] = [];
   try {
     const page = await browser.newPage();
     await page.evaluateOnNewDocument(
@@ -763,37 +823,49 @@ export async function pageDefects(file: string): Promise<VisualDefect[]> {
         if (cards) await page.evaluate(settleOn, i);
         else await new Promise((r) => setTimeout(r, 700));
         const where = cards ? `${name} card ${i + 1}` : name;
-        const read = await page.evaluate(readPage);
-        found.push(...collisions(read.runs, where));
-        found.push(
-          ...read.clippedRuns.map((r) => ({
-            kind: "clipped" as const,
-            detail: `"${r.words.slice(0, 40)}" runs ${Math.round(r.left)}–${Math.round(r.right)} past its frame`,
-            where,
-          })),
-        );
-        found.push(...emptyFrame(read.share, where));
+        shots.push({ viewport: name, where, read: await page.evaluate(readPage) });
       }
     }
   } finally {
     await browser.close();
   }
-  return found;
+  return shots;
+}
+
+function shotDefects(shots: PageShot[]): VisualDefect[] {
+  return shots.flatMap(({ where, read }) => [
+    ...collisions(read.runs, where),
+    ...read.clippedRuns.map((r) => ({
+      kind: "clipped" as const,
+      detail: `"${r.words.slice(0, 40)}" runs ${Math.round(r.left)}–${Math.round(r.right)} past its frame`,
+      where,
+    })),
+    ...emptyFrame(read.share, where),
+  ]);
+}
+
+/** Collision, clipping and empty-frame defects of a web or scrolly page, at desktop then phone width. */
+export async function pageDefects(file: string): Promise<VisualDefect[]> {
+  return shotDefects(await pageShots(file));
 }
 
 const RENDERED = /\.(svg|html|png|mp4)$/;
+const KEPT = /-props\.json$/;
 
 /**
  * The frame checks for one beat's render folder: the page when it delivered one, else the still,
  * else the video's frames file. A folder that holds no render at all is a defect, not a pass.
  */
-export async function checkRenderDir(dir: string): Promise<VisualDefect[]> {
+export async function checkRenderDir(
+  dir: string,
+  subject?: SubjectContext,
+): Promise<VisualDefect[]> {
   const files = existsSync(dir)
     ? readdirSync(dir).filter(
-        (f) => RENDERED.test(f) && statSync(join(dir, f)).size > 0,
+        (f) => (RENDERED.test(f) || KEPT.test(f)) && statSync(join(dir, f)).size > 0,
       )
     : [];
-  if (!files.length)
+  if (!files.some((f) => RENDERED.test(f)))
     return [{ kind: "no-render", detail: `${dir} holds no render` }];
   const newest = (pick: (f: string) => boolean) =>
     files
@@ -803,12 +875,27 @@ export async function checkRenderDir(dir: string): Promise<VisualDefect[]> {
           statSync(join(dir, b)).mtimeMs - statSync(join(dir, a)).mtimeMs,
       )[0];
   const html = newest((f) => f.endsWith(".html"));
-  if (html) return pageDefects(join(dir, html));
+  if (html) {
+    const shots = await pageShots(join(dir, html));
+    return [...shotDefects(shots), ...(subject ? pageSubjectDefects(shots, subject) : [])];
+  }
   const still =
     newest((f) => f.endsWith(".svg") && !f.endsWith("-frames.svg")) ??
     newest((f) => f.endsWith("-frames.svg"));
-  if (still) return frameDefects(readFileSync(join(dir, still), "utf8"), still);
-  return [];
+  if (!still) return [];
+  const svg = readFileSync(join(dir, still), "utf8");
+  const found = frameDefects(svg, still);
+  if (!subject) return found;
+  const read = stillRegions(svg);
+  const props = newest((f) => f.endsWith("-props.json"));
+  return [
+    ...found,
+    ...accentDefects(svg, subject, still),
+    ...unmarkedDefects(read.regions, read.mapWords, subject, still),
+    ...(props && still.endsWith("-frames.svg")
+      ? gapDefects(JSON.parse(readFileSync(join(dir, props), "utf8")), subject.table, still)
+      : []),
+  ];
 }
 
 if (import.meta.main) {

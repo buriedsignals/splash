@@ -78,7 +78,8 @@ function spans(text: string, names: string[]) {
       ? [name]
       : [name, ...localNames(name), ...placeNamesOf(name)];
     for (const s of new Set(spellings)) {
-      const words = foldKeep(s)
+      // A code is matched as written: folded, "AND" would be the word "and" and "TLS" would match nothing.
+      const words = (CODE.test(name) ? s : foldKeep(s))
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean);
       if (!words.length) continue;
@@ -686,4 +687,16 @@ export function truthDefects(
 export async function renderTruth(beatDir: string): Promise<TruthDefect[]> {
   const read = await readBeat(beatDir);
   return read ? truthDefects(read.texts, read.table, read.values, read.rows) : [];
+}
+
+/** The places a text names, each as its table's head spelling ("Soudan du Sud", "SSD" → "South Sudan"). */
+export function placesNamed(text: string, table: Table): string[] {
+  const { key } = readings(table);
+  return [...new Set(spans(text, [...key.keys()]).map((s) => key.get(s.name)!))];
+}
+
+/** The numbers the table holds for one place at one time (a month, a year); empty where it holds none. */
+export function valuesAt(table: Table): (place: string, time: string) => number[] {
+  const { at } = readings(table);
+  return (place, time) => at(place, time).flatMap((r) => r.values);
 }

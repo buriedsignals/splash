@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { misattributedFigure } from "../src/figure-attribution.ts";
+import { misattributedFigure, placesNamed } from "../src/figure-attribution.ts";
 
 // Synthetic table: two places whose series never overlap, and a third one only named by the text.
 const table = {
@@ -118,5 +118,28 @@ describe("misattributedFigure", () => {
 
   it("should pass a whole number without a unit, a count rather than a reading", () => {
     expect(one("North Vale reserves 61 seats for women.")).toBeNull();
+  });
+});
+
+describe("placesNamed", () => {
+  const coded = {
+    columns: [
+      { name: "entity", type: "text" },
+      { name: "code", type: "text" },
+      { name: "year", type: "number" },
+      { name: "value", type: "number" },
+    ],
+    rows: [
+      ["East Timor", "TLS", 2000, 1],
+      ["Andorra", "AND", 2000, 99],
+    ],
+  };
+
+  it("should read a place from its upper-case code", () => {
+    expect(placesNamed("· TLS", coded)).toEqual(["East Timor"]);
+  });
+
+  it("should not read the word 'and' as the code AND", () => {
+    expect(placesNamed("Laos and East Timor", coded)).toEqual(["East Timor"]);
   });
 });
