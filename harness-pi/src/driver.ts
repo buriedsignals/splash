@@ -47,10 +47,11 @@ import { reviewTools } from "./tools/review.ts";
 import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
 import {
   askedAgain,
-  closedSlotAnswer,
   type Dialogue,
   dropUnsizedSizes,
   gapsForModel,
+  heardAnswer,
+  nextStep,
   storyboardTools,
   surveyAsked,
 } from "./tools/storyboard.ts";
@@ -385,14 +386,17 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       gaps: storyboardGaps,
       askedAgain: (said) => recordedAgain(o.storyDir, said) ?? surveyAsked(said, gapsNow()),
       onAnswer: async (answer) => {
-        const pick = closedSlotAnswer(await openGaps(), answer);
-        if (!pick) return undefined;
+        const heard = heardAnswer(await openGaps(), dialogue.lastProposal ?? "", answer);
+        if (!heard) return undefined;
+        const tool = { record_hand: sb.recordHand, record_language: sb.recordLanguage, record_slot: sb.recordSlot }[heard.tool];
         try {
-          const r = (await sb.recordSlot.execute("harness", { slot: "1", field: pick.field, value: pick.value } as never, undefined, undefined, undefined as never)) as {
+          const r = (await tool.execute("harness", heard.args as never, undefined, undefined, undefined as never)) as {
             content?: { text?: string }[];
           };
-          const said = r.content?.map((c) => c.text ?? "").join(" ") ?? "";
-          return `The harness recorded this answer itself: slot 1 ${pick.field} ${JSON.stringify(pick.value)} — do not record it again. ${said}`.trimEnd();
+          const status = r.content?.map((c) => c.text ?? "").join(" ") ?? "";
+          const next = nextStep(status);
+          const what = `${heard.tool} ${Object.values(heard.args).join(" ")}`;
+          return `Already recorded by the harness from this answer: ${what} — do not record it again.${next ? ` Your next step: ${next}.` : ` ${status}`}`;
         } catch {
           return undefined;
         }

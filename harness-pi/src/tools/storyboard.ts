@@ -615,6 +615,46 @@ export function closedSlotAnswer(gaps: string[], answer: string): { field: "medi
   return ["static", "web", "video", "scrolly"].includes(code) ? { field, value: code } : null;
 }
 
+const LANGUAGE_CODES: Record<string, string> = {
+  english: "en", anglais: "en", french: "fr", "français": "fr", francais: "fr", german: "de", deutsch: "de",
+  allemand: "de", spanish: "es", "español": "es", espagnol: "es", italian: "it", italiano: "it", italien: "it",
+  portuguese: "pt", "português": "pt", portugais: "pt", polish: "pl", polski: "pl", polonais: "pl", dutch: "nl",
+  nederlands: "nl", "néerlandais": "nl",
+};
+
+/**
+ * The record a journalist's answer makes, when it answers the question the turn asked best and that field is open: the
+ * hand in their own words, a named language as its code, a closed slot answer. p1-repro-vietnam-clean-cooking (12B,
+ * 2026-12-01) spent two model turns on each hand answer — ask, then copy the words into record_hand.
+ */
+export function heardAnswer(
+  gaps: string[],
+  asked: string,
+  answer: string,
+): { tool: "record_hand" | "record_language" | "record_slot"; args: Record<string, string> } | null {
+  const said = answer.trim();
+  if (!said || said.endsWith("?") || /^(i don'?t know|no idea|not sure)\b/i.test(said)) return null;
+  const questions: Record<string, string> = { ...FIELD_QUESTIONS, language: "In which language is this piece published?" };
+  const score = (f: string) => overlap(questions[f]!, asked);
+  const best = Object.keys(questions).reduce((a, b) => (score(b) > score(a) ? b : a));
+  const open = (f: string) => gaps.some((g) => g.startsWith(`${f} is missing`));
+  if (score(best) >= 0.5 && open(best) && best !== "takeaway") {
+    if (best !== "language") return { tool: "record_hand", args: { field: best, value: said } };
+    const code = LANGUAGE_CODES[said.toLowerCase().replace(/[.!]+$/, "").trim()];
+    return code ? { tool: "record_language", args: { code } } : null;
+  }
+  const slot = closedSlotAnswer(gaps, said);
+  return slot ? { tool: "record_slot", args: { slot: "1", field: slot.field, value: slot.value } } : null;
+}
+
+/** The first thing a tool status leaves open, as the one step to take next. */
+export function nextStep(status: string): string | undefined {
+  const first = status.match(/Still open \(\d+\): ([^|]*)/)?.[1]?.trim();
+  if (!first) return undefined;
+  const question = first.match(/ask the journalist "([^"]+)"/)?.[1];
+  return question ? `ask the journalist "${question}" and end your turn` : first;
+}
+
 /**
  * Why a turn is not sent: it puts a question to the journalist while the only thing open before the slot is the survey,
  * which is the model's own record (p1-repro-vietnam-clean-cooking, 12B, 2026-12-01: three turns asked the journalist
