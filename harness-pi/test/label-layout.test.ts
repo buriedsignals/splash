@@ -1,0 +1,71 @@
+// The label pass (plan U8): seat, nudge within tolerance, leader line, or drop — never text on text.
+import { describe, expect, it } from "bun:test";
+import { layoutLabel } from "../craft/_shared/label-layout.mjs";
+import { seatName } from "../craft/_shared/geo-label-clear.mjs";
+
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const box = { x: 0, y: 0, width: 400, height: 300 };
+const base = { x: 200, y: 100, r: 10, w: 40, fontSize: 16, box };
+const clearOf = (b: Box, others: Box[]) =>
+  others.every(
+    (o) => b.x1 <= o.x0 || b.x0 >= o.x1 || b.y1 <= o.y0 || b.y0 >= o.y1,
+  );
+// The four ring seats a label of `base` takes, as layoutLabel draws them.
+const seats = () => {
+  const placed: Box[] = [];
+  const first = layoutLabel({ ...base, placed });
+  const all = [first.b];
+  for (let i = 0; i < 3; i++) all.push(layoutLabel({ ...base, placed }).b);
+  return all;
+};
+
+describe("layoutLabel", () => {
+  it("should separate two labels whose boxes overlap 60% by a nudge within tolerance", () => {
+    const [below, above, right, left] = seats();
+    const width = below.x1 - below.x0;
+    const blocker = {
+      ...below,
+      x0: below.x1 - width * 0.6,
+      x1: below.x1 - width * 0.6 + width,
+    };
+    const placed: Box[] = [above, right, left, blocker];
+    const out = layoutLabel({ ...base, placed: [...placed] });
+    expect([
+      out.kind,
+      clearOf(out.b, placed),
+      Math.abs(out.b.x0 - below.x0) <= 32,
+    ]).toEqual(["nudged", true, true]);
+  });
+
+  it("should move a label with no free space within tolerance to a leader line", () => {
+    // Labels all round the anchor, leaving one channel too narrow for this label below its ring.
+    const placed: Box[] = [
+      { x0: 120, x1: 198, y0: 50, y1: 160 },
+      { x0: 202, x1: 280, y0: 50, y1: 160 },
+      { x0: 198, x1: 202, y0: 50, y1: 88 },
+    ];
+    const out = layoutLabel({ ...base, placed: [...placed] });
+    expect([out.kind, clearOf(out.b, placed), typeof out.leader?.x2]).toEqual([
+      "leader",
+      true,
+      "number",
+    ]);
+  });
+
+  it("should drop and log a label that cannot be placed", () => {
+    const placed: Box[] = [{ x0: 0, x1: 400, y0: 0, y1: 300 }];
+    const out = layoutLabel({ ...base, placed, name: "Amapá" });
+    expect([out.kind, out.note?.includes("Amapá"), placed.length]).toEqual([
+      "dropped",
+      true,
+      1,
+    ]);
+  });
+});
+
+describe("seatName", () => {
+  it("should never hand back a seat that sits on a label already placed", () => {
+    const placed: Box[] = [{ x0: 0, x1: 400, y0: 0, y1: 300 }];
+    expect(seatName({ ...base, placed }).kind).toBe("dropped");
+  });
+});

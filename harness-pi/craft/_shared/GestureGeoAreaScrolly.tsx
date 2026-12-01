@@ -356,6 +356,7 @@ export function GestureGeoAreaScrolly({
               key={`n${c.key}`}
               data-geo-name={c.key}
               data-sy={c.seat.y}
+              data-sx={grids ? undefined : c.seat.x}
               data-dy={isDots ? -16 : grids ? 15 : outlinesItself(c.size, 9) ? 14 : ringR(c) + 14}
               data-reach={!isDots && !grids && outlinesItself(c.size, 9) ? reachOf(c) : undefined}
               data-fs={grids ? 13 : 15}

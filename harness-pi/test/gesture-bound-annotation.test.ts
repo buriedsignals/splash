@@ -3,6 +3,7 @@
 // one it cannot is refused, naming the placeholder that would print it.
 import { describe, expect, it } from "bun:test";
 import {
+  bindPlaceholders,
   GestureRefusal,
   strictly,
   validateGestures,
@@ -214,5 +215,23 @@ describe("the text a direction's fonts must cover", () => {
   it("should read a placeholder as the digits it prints, not as braces", async () => {
     const { glyphText } = await import("../craft/_shared/gesture-core.mjs");
     expect(glyphText("{row} reached {value:Indonesia}")).toBe("0123456789 reached Indonesia 0123456789");
+  });
+});
+
+describe("a placeholder on a map, whose gesture marks a place by its code", () => {
+  it("should print the place's name for {row}", () => {
+    const rows = [{ key: "NLD", name: "Netherlands", value: 56.9 }, { key: "BEL", name: "Belgium", value: 54.2 }];
+    expect(bindPlaceholders([{ do: "name", mark: "NLD", note: "{row}, {value}" }], rows)[0].note).toBe("Netherlands, 56.9");
+  });
+
+  it("should point an unknown mark at the mark, not at the placeholder", () => {
+    const rows = [{ key: "NLD", name: "Netherlands", value: 56.9 }];
+    let said = "";
+    try {
+      bindPlaceholders([{ do: "name", mark: "Nederlandz", note: "{row}" }], rows);
+    } catch (e) {
+      said = (e as Error).message;
+    }
+    expect(said).toContain('mark: "Netherlands"');
   });
 });

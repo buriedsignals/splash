@@ -185,6 +185,63 @@ export function applyGeoAreaState(root, state, context) {
     }
     for (const el of svg.querySelectorAll("[data-r0]")) el.setAttribute("r", String(Number(el.getAttribute("data-r0")) * s));
   }
+  // Plan U8 (sealed5 br-states, 2026-11-29): every name sat below its ring, so Piauí's and Alagoas's were printed on
+  // each other. Each name shown takes the first seat — below, above, right, left — clear of its ring, of the names
+  // already seated and of the view; else that seat nudged within two font sizes; else it is hidden for this state.
+  const scale = typeof state.vw === "number" && state.vw > 0 ? state.vw / Number(svg.getAttribute("data-frame-w") || state.vw) : 1;
+  const view = typeof state.vw === "number" && state.vw > 0 ? { x0: state.vx, y0: state.vy, x1: state.vx + state.vw, y1: state.vy + state.vh } : null;
+  const hit = (a, b) => !(a.x1 <= b.x0 || a.x0 >= b.x1 || a.y1 <= b.y0 || a.y0 >= b.y1);
+  const taken = [];
+  for (const el of g.names) {
+    if (!el.hasAttribute("data-sx") || Number(el.getAttribute("opacity")) <= 0.01) continue;
+    const sx = Number(el.getAttribute("data-sx"));
+    const sy = Number(el.getAttribute("data-sy"));
+    const reach = Number(el.getAttribute("data-reach") || 0);
+    const dy = Number(el.getAttribute("data-dy")) * scale;
+    const fs = Number(el.getAttribute("data-fs")) * scale;
+    const ringR = reach + Math.max(0, Number(el.getAttribute("data-dy")) - 14) * scale;
+    el.setAttribute("text-anchor", "middle");
+    el.setAttribute("x", String(sx));
+    el.setAttribute("y", String(sy + reach + dy));
+    const { width: w, height: h } = el.getBBox();
+    const side = ringR + 6 * scale;
+    const seats = [
+      [sx, sy + reach + dy, "middle"],
+      [sx, sy - reach - dy, "middle"],
+      [sx + side, sy, "start"],
+      [sx - side, sy, "end"],
+    ];
+    const boxAt = (x, y, anchor) => {
+      const x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+      return { x0, x1: x0 + w, y0: y - h / 2, y1: y + h / 2 };
+    };
+    const ring = { x0: sx - ringR, x1: sx + ringR, y0: sy - ringR, y1: sy + ringR };
+    const free = (b) => (!view || (b.x0 >= view.x0 && b.x1 <= view.x1 && b.y0 >= view.y0 && b.y1 <= view.y1)) && !hit(b, ring) && taken.every((t) => !hit(b, t));
+    let chosen = seats.find(([x, y, a]) => free(boxAt(x, y, a)));
+    if (!chosen) {
+      const shifts = [];
+      for (let dx = -2 * fs; dx <= 2 * fs; dx += 2 * scale)
+        for (let dy2 = -2 * fs; dy2 <= 2 * fs; dy2 += 2 * scale) if (Math.hypot(dx, dy2) <= 2 * fs) shifts.push([dx, dy2]);
+      shifts.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+      outer: for (const [dx, dy2] of shifts)
+        for (const [x, y, a] of seats)
+          if (free(boxAt(x + dx, y + dy2, a))) {
+            chosen = [x + dx, y + dy2, a];
+            break outer;
+          }
+    }
+    if (!chosen) {
+      el.setAttribute("opacity", "0");
+      el.setAttribute("data-dropped", "1");
+      continue;
+    }
+    el.removeAttribute("data-dropped");
+    const [x, y, anchor] = chosen;
+    el.setAttribute("x", String(x));
+    el.setAttribute("y", String(y));
+    el.setAttribute("text-anchor", anchor);
+    taken.push(boxAt(x, y, anchor));
+  }
 }
 
 export const geoDriveSource = () => applyGeoAreaState.toString();

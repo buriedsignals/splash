@@ -248,7 +248,8 @@ export function nearestNames(name, rows, k = 3) {
 /** The drawn row a placeholder or mark names: as written, folded, or by the place it names. */
 function rowNamed(name, rows) {
   if (typeof name !== "string" || !name.trim()) return undefined;
-  const exact = rows.find((r) => r.name === name) ?? rows.find((r) => fold(r.name) === fold(name));
+  // A map's gesture marks its place by code (mark: "NLD") and prints its name (Netherlands).
+  const exact = rows.find((r) => r.name === name) ?? rows.find((r) => r.key !== undefined && String(r.key) === name) ?? rows.find((r) => fold(r.name) === fold(name));
   if (exact) return exact.name;
   const named = rowsNamedIn(name, rows);
   return named.length === 1 ? named[0] : undefined;
@@ -288,6 +289,9 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
         if (name === undefined)
           throw new GestureRefusal(where, `${written} has no row to read: give the gesture a mark, or name the row: {value:${rows[0].name}}`, undefined);
         const near = nearestNames(name, rows);
+        // {row} and {value} read the gesture's own mark: the fix is the mark, not the placeholder.
+        if (!written.includes(name))
+          throw new GestureRefusal(where, `${written} reads the gesture's mark "${name}", which no drawn row is called; the closest: ${near.join(", ")} — a value that works: mark: ${JSON.stringify(near[0])}`, undefined);
         throw new GestureRefusal(
           where,
           `${written} names "${name}", which no drawn row is called; the closest: ${near.join(", ")} — a value that works: ${written.replace(name, near[0])}`,
