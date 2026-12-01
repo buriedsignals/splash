@@ -172,8 +172,28 @@ export function applyGeoAreaState(root, state, context) {
   }
   for (const el of g.names) el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`n:${el.getAttribute("data-geo-name")}`)))));
   for (const el of g.floors) el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`f:${el.getAttribute("data-geo-floor")}`)))));
+  // The camera at the stage's own ratio: the state's view grown on its short side, centred, so a 3:2 frame never
+  // letterboxes in a wide window or on a phone (plan U15). The land is drawn a whole frame beyond each edge.
+  let cam = null;
   if (typeof state.vw === "number" && state.vw > 0) {
-    svg.setAttribute("viewBox", `${state.vx} ${state.vy} ${state.vw} ${state.vh}`);
+    const rect = typeof svg.getBoundingClientRect === "function" ? svg.getBoundingClientRect() : null;
+    const ratio = rect && rect.width > 0 && rect.height > 0 ? rect.width / rect.height : state.vw / state.vh;
+    // On a stage taller than the frame (a phone) the whole map is framed on its subject, not on the 3:2 frame: a tall
+    // continent grown north-south still filled under half the phone's width (LatAm probe, plan U15). A close-up keeps
+    // its own view.
+    const subject = (svg.getAttribute("data-subject") || "").split(" ").map(Number);
+    const whole = state.vw >= Number(svg.getAttribute("data-frame-w") || state.vw) - 0.5;
+    let base = state;
+    if (ratio < state.vw / state.vh && whole && subject.length === 4 && subject.every(Number.isFinite) && subject[2] > 0) {
+      const pad = 0.03 * Math.max(subject[2], subject[3]);
+      base = { vx: subject[0] - pad, vy: subject[1] - pad, vw: subject[2] + 2 * pad, vh: subject[3] + 2 * pad };
+    }
+    const vw = Math.max(base.vw, base.vh * ratio);
+    const vh = Math.max(base.vh, base.vw / ratio);
+    cam = { vx: base.vx - (vw - base.vw) / 2, vy: base.vy - (vh - base.vh) / 2, vw, vh };
+  }
+  if (cam) {
+    svg.setAttribute("viewBox", `${cam.vx} ${cam.vy} ${cam.vw} ${cam.vh}`);
     // Words and rings keep their size on screen while the camera closes in: they are scaled by the view's width.
     const s = state.vw / Number(svg.getAttribute("data-frame-w") || state.vw);
     for (const el of g.names) {
@@ -189,7 +209,7 @@ export function applyGeoAreaState(root, state, context) {
   // each other. Each name shown takes the first seat — below, above, right, left — clear of its ring, of the names
   // already seated and of the view; else that seat nudged within two font sizes; else it is hidden for this state.
   const scale = typeof state.vw === "number" && state.vw > 0 ? state.vw / Number(svg.getAttribute("data-frame-w") || state.vw) : 1;
-  const view = typeof state.vw === "number" && state.vw > 0 ? { x0: state.vx, y0: state.vy, x1: state.vx + state.vw, y1: state.vy + state.vh } : null;
+  const view = cam ? { x0: cam.vx, y0: cam.vy, x1: cam.vx + cam.vw, y1: cam.vy + cam.vh } : null;
   const hit = (a, b) => !(a.x1 <= b.x0 || a.x0 >= b.x1 || a.y1 <= b.y0 || a.y0 >= b.y1);
   const taken = [];
   for (const el of g.names) {

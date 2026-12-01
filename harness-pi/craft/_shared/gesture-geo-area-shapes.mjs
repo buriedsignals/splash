@@ -527,7 +527,7 @@ export function closeView({ box, W, H, band = [0.66, 0.97] }) {
  * of the width, 40–65 % of the height), the camera pulls back just enough to seat it above the card (map top kept)
  * or below it (map bottom kept), whichever shrinks the map less (gx-hex-grid scrolly, mvg125: DEU under card 2).
  */
-export function wholeView({ box, W, H, card = { x: [0.33, 0.67], y: [0.38, 0.67] } }) {
+export function wholeView({ box, W, H, card = { x: [0.33, 0.67], y: [0.38, 0.67] }, subject = { x: 0, y: 0, width: W, height: H } }) {
   const whole = { vx: 0, vy: 0, vw: W, vh: H };
   if (!box) return whole;
   const under = box.x < card.x[1] * W && box.x + box.width > card.x[0] * W && box.y < card.y[1] * H && box.y + box.height > card.y[0] * H;
@@ -535,7 +535,23 @@ export function wholeView({ box, W, H, card = { x: [0.33, 0.67], y: [0.38, 0.67]
   const above = Math.max(1, (box.y + box.height) / (card.y[0] * H));
   const below = Math.max(1, (H - box.y) / ((1 - card.y[1]) * H));
   const k = Math.min(above, below);
-  return { vx: (W - W * k) / 2, vy: k === above ? 0 : H - H * k, vw: W * k, vh: H * k };
+  const pulled = { vx: (W - W * k) / 2, vy: k === above ? 0 : H - H * k, vw: W * k, vh: H * k };
+  // Or slide the map sideways at full size until the place sits beside the card (LatAm probe, plan U15: Argentina
+  // down a tall continent pulled the camera back ×1.6 on every card). Taken when it keeps more of the subject at its
+  // size than pulling back does: the share of the subject's width still in view against 1/k.
+  if (box.width > card.x[0] * W) return pulled;
+  const kept = (vx) => Math.max(0, Math.min(subject.x + subject.width, vx + W) - Math.max(subject.x, vx)) / (subject.width || 1);
+  const slid = [box.x - card.x[1] * W, box.x + box.width - card.x[0] * W].sort((a, b) => kept(b) - kept(a))[0];
+  return kept(slid) > 1 / k ? { vx: slid, vy: 0, vw: W, vh: H } : pulled;
+}
+
+/** The box, in frame units, the drawn cells cover (read from their paths): the subject a camera keeps in view. */
+export function cellsBox(cells) {
+  const xy = cells.flatMap((c) => [...String(c.d ?? "").matchAll(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+  if (!xy.length) return null;
+  const xs = xy.map((p) => p[0]);
+  const ys = xy.map((p) => p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
 }
 
 /**

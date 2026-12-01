@@ -10,7 +10,7 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { GestureGeoAreaScrolly, SCROLLY_FRAME } from "./GestureGeoAreaScrolly.tsx";
 import { stageGeo } from "./gesture-geo-area-static.mjs";
 import { GEO_APPLY, geoDriveSource, scheduleGeoScrolly } from "./gesture-geo-area-scrolly.mjs";
-import { closeUpBox, closeView, layoutCells, seatsBox, wholeView } from "./gesture-geo-area-shapes.mjs";
+import { cellsBox, closeUpBox, closeView, layoutCells, seatsBox, wholeView } from "./gesture-geo-area-shapes.mjs";
 import { assertZoomFactors, readGeoBeat, readShapes, REPAIR } from "./gesture-geo-area-run.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
@@ -24,10 +24,11 @@ export async function renderGeoAreaScrolly(here, variant) {
     const { width: W, height: H } = SCROLLY_FRAME;
     const layout = layoutCells(variant, { rows, shapes, grid: beat.grid, points, box: { x: 0, y: 0, width: W, height: H } });
     // The camera of a state: its close-up framed at the frame's ratio, else the whole map.
+    const subject = cellsBox(layout.cells) ?? undefined;
     const viewOf = (s) => {
       if (s.camera !== "closeUp" || !s.focus?.length) {
         const named = [...(s.named ?? []), ...(s.accent ? [s.accent] : [])];
-        return wholeView({ box: named.length ? seatsBox(layout.cells, named, Math.max(W, H) * 0.05) : null, W, H });
+        return wholeView({ box: named.length ? seatsBox(layout.cells, named, Math.max(W, H) * 0.05) : null, W, H, subject });
       }
       const b = closeUpBox(layout.cells, s.focus) ?? { x: 0, y: 0, width: W, height: H };
       return closeView({ box: b, W, H });

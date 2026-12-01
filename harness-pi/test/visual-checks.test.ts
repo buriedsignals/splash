@@ -111,6 +111,20 @@ describe("empty frame on a map still", () => {
     expect(frameDefects(band(fitted))).toEqual([]);
   });
 
+  // sealed5 cc-latam-map (12B, web): Mexico to Tierra del Fuego filled the plot's height and still painted 9 % of a
+  // 2.4:1 band; the rest was the Pacific and the Atlantic, which no camera removes. The share is read against the
+  // largest box of the subject's own shape the band holds, so a tall subject fitted to a wide frame is not empty.
+  it("should not flag a tall subject that fills a wide band's height", () => {
+    const tall = square("A", 450, 110, 90) + square("B", 450, 200, 90) + square("C", 450, 290, 90) + square("D", 450, 380, 90);
+    expect(subjectShare(band(tall))).toBeGreaterThan(0.6);
+    expect(frameDefects(band(tall))).toEqual([]);
+  });
+
+  it("should still flag a tall subject drawn at half the band's height", () => {
+    const short = square("A", 450, 200, 45) + square("B", 450, 245, 45) + square("C", 450, 290, 45) + square("D", 450, 335, 45);
+    expect(frameDefects(band(short)).some((d) => d.kind === "empty-frame")).toBe(true);
+  });
+
   it("should give no share for a still that draws no region", () => {
     expect(subjectShare(frame(text(52, 60, "A chart")))).toBeNull();
   });

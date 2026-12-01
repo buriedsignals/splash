@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   GestureRefusal,
@@ -39,7 +40,11 @@ import {
   visibleBox,
 } from "../craft/_shared/GestureGeoPointNotes.tsx";
 // @ts-ignore — the kit's own field (Node: reads shapes.geojson)
-import { measureSeaDistance } from "../craft/static/contour-isoline.gestures/field.mjs";
+// At render time the driver copies craft/_shared beside the kit, so field.mjs imports ./geo-frame.mjs from its own folder.
+const FIELD_AT = mkdtempSync(join(tmpdir(), "geo-point-field-"));
+cpSync(join(import.meta.dir, "..", "craft", "static", "contour-isoline.gestures", "field.mjs"), join(FIELD_AT, "field.mjs"));
+cpSync(join(import.meta.dir, "..", "craft", "_shared", "geo-frame.mjs"), join(FIELD_AT, "geo-frame.mjs"));
+const { measureSeaDistance } = await import(join(FIELD_AT, "field.mjs"));
 
 const PROOF = join(import.meta.dir, "..", "..", "proof");
 const csv = (path: string) => {

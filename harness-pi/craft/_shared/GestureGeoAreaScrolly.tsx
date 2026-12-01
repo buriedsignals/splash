@@ -17,7 +17,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/colour.mjs";
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
-import { layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
+import { cellsBox, layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
 export const SCROLLY_FRAME = { width: 900, height: 600 };
@@ -168,6 +168,10 @@ export function GestureGeoAreaScrolly({
       <svg
         data-geo-map={variant}
         data-frame-w={W}
+        data-subject={(() => {
+          const b = cellsBox(layout.cells);
+          return b ? [b.x, b.y, b.width, b.height].map((v) => v.toFixed(1)).join(" ") : undefined;
+        })()}
         xmlns="http://www.w3.org/2000/svg"
         viewBox={view}
         preserveAspectRatio="xMidYMid meet"

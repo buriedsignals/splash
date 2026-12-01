@@ -47,6 +47,35 @@ export type TextRun = {
 export const OVERLAP = 0.5;
 /** A map whose drawn subject covers less of its band than this reads as a camera left mostly empty. */
 export const EMPTY_FRAME = 0.12;
+/** Below this, the subject spans less of the band than its own shape lets it (1 = touching the band's edges). */
+export const FRAME_FIT = 0.6;
+
+export type FrameFill = { share: number; fit: number };
+
+/**
+ * How well a subject fills its map band, read against the largest box of the subject's own shape the band holds — so
+ * a tall continent fitted to a wide frame is not empty for the ocean beside it. sealed5 cc-latam-map (12B, web): Mexico
+ * to Tierra del Fuego filled the plot's height and painted 9 % of a 2.4:1 band, the rest being the Pacific and the
+ * Atlantic. `fit` is the subject's span over the span it could take; `share` the painted part of that largest box,
+ * which stays low when a far outlier stretches the camera over empty sea.
+ */
+export function frameFill(painted: number, bbox: Box | null, band: Box): FrameFill | null {
+  if (!bbox || !(painted > 0)) return null;
+  const [bw, bh] = [band.right - band.left, band.bottom - band.top];
+  const [sw, sh] = [bbox.right - bbox.left, bbox.bottom - bbox.top];
+  if (!(bw > 0 && bh > 0 && sw > 0 && sh > 0)) return null;
+  const k = Math.min(bw / sw, bh / sh);
+  return { share: Math.min(1, painted / (sw * sh * k * k)), fit: Math.min(1, 1 / k) };
+}
+
+/** The bounding box of rings, or null when they draw nothing. */
+const ringsBox = (rings: number[][][]): Box | null => {
+  const pts = rings.flat();
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+};
 const SLACK = 1;
 
 type Matrix = [number, number, number, number, number, number];
@@ -443,6 +472,11 @@ export function svgTextRuns(svg: string): TextRun[][] {
 
 /** Share of the map band the subject's regions paint, or null when the still draws no region. */
 export function subjectShare(svg: string): number | null {
+  return subjectFill(svg)?.share ?? null;
+}
+
+/** How the subject's regions fill the map band (frameFill), or null when the still draws no region. */
+export function subjectFill(svg: string): FrameFill | null {
   const frame = readFrames(svg).find((f) => f.regions.length);
   if (!frame) return null;
   const band = frame.band ?? {
@@ -451,12 +485,9 @@ export function subjectShare(svg: string): number | null {
     right: frame.width,
     bottom: frame.height,
   };
-  const area = (band.right - band.left) * (band.bottom - band.top);
-  const painted = frame.regions.reduce(
-    (sum, ring) => sum + ringArea(clipRing(ring, band)),
-    0,
-  );
-  return Math.min(1, painted / area);
+  const clippedRings = frame.regions.map((ring) => clipRing(ring, band)).filter((r) => r.length);
+  const painted = clippedRings.reduce((sum, ring) => sum + ringArea(ring), 0);
+  return frameFill(painted, ringsBox(clippedRings), band);
 }
 
 export function collisions(runs: TextRun[], where?: string): VisualDefect[] {
@@ -510,16 +541,26 @@ export function clipped(
     }));
 }
 
-const emptyFrame = (share: number | null, where?: string): VisualDefect[] =>
-  share !== null && share < EMPTY_FRAME
-    ? [
-        {
-          kind: "empty-frame",
-          detail: `the subject paints ${Math.round(share * 100)}% of the map band (floor ${Math.round(EMPTY_FRAME * 100)}%)`,
-          where,
-        },
-      ]
-    : [];
+const emptyFrame = (fill: FrameFill | null, where?: string): VisualDefect[] =>
+  fill === null
+    ? []
+    : fill.fit < FRAME_FIT
+      ? [
+          {
+            kind: "empty-frame",
+            detail: `the subject spans ${Math.round(fill.fit * 100)}% of what the map band lets it (floor ${Math.round(FRAME_FIT * 100)}%)`,
+            where,
+          },
+        ]
+      : fill.share < EMPTY_FRAME
+        ? [
+            {
+              kind: "empty-frame",
+              detail: `the subject paints ${Math.round(fill.share * 100)}% of the largest box of its shape the band holds (floor ${Math.round(EMPTY_FRAME * 100)}%)`,
+              where,
+            },
+          ]
+        : [];
 
 /** Collision, clipping and empty-frame defects of an SVG still, or of every shot of a frames file. */
 export function frameDefects(svg: string, where?: string): VisualDefect[] {
@@ -537,7 +578,7 @@ export function frameDefects(svg: string, where?: string): VisualDefect[] {
       ),
     );
   });
-  found.push(...emptyFrame(subjectShare(svg), where));
+  found.push(...emptyFrame(subjectFill(svg), where));
   return found;
 }
 
@@ -580,7 +621,8 @@ export type PageReading = {
   runs: TextRun[];
   clippedRuns: TextRun[];
   viewport: Box;
-  share: number | null;
+  /** How the subject fills the band (frameFill's inputs, read in the page). */
+  fill: { painted: number; bbox: Box | null; band: Box } | null;
   regions: Region[];
   mapWords: string[];
 };
@@ -673,7 +715,7 @@ function readPage(): PageReading {
       if (r.left < -1 || r.right > vw + 1) clippedRuns.push(run);
     }
   }
-  let share: number | null = null;
+  let fill: PageReading["fill"] = null;
   const regions: Region[] = [];
   const mapWords: string[] = [];
   // A baked map keys its regions; a web map draws them as marks inside an svg that carries borders.
@@ -714,6 +756,7 @@ function readPage(): PageReading {
     }
     const viewport = { left: 0, top: 0, right: vw, bottom: vh };
     let painted = 0;
+    let bbox: Box | null = null;
     for (const region of map.querySelectorAll(REGIONS)) {
       if (!visible(region)) continue;
       const mark = region.getAttribute("data-mark");
@@ -736,15 +779,17 @@ function readPage(): PageReading {
             ctm.a * x + ctm.c * y + ctm.e,
             ctm.b * x + ctm.d * y + ctm.f,
           ]);
-          painted += area(clip(drawn, band));
+          const kept = clip(drawn, band);
+          painted += area(kept);
+          for (const [x, y] of kept)
+            bbox = bbox
+              ? { left: Math.min(bbox.left, x), top: Math.min(bbox.top, y), right: Math.max(bbox.right, x), bottom: Math.max(bbox.bottom, y) }
+              : { left: x, top: y, right: x, bottom: y };
           own.area += area(clip(drawn, viewport));
         }
       }
     }
-    share = Math.min(
-      1,
-      painted / ((band.right - band.left) * (band.bottom - band.top)),
-    );
+    fill = { painted, bbox, band };
     // A web map sets its labels as HTML over the svg (span.geo-word), so read every run over the band.
     for (const r of runs)
       if (r.right > band.left && r.left < band.right && r.bottom > band.top && r.top < band.bottom)
@@ -754,7 +799,7 @@ function readPage(): PageReading {
     runs,
     clippedRuns,
     viewport: { left: 0, top: 0, right: vw, bottom: vh },
-    share,
+    fill,
     regions,
     mapWords,
   };
@@ -840,7 +885,7 @@ function shotDefects(shots: PageShot[]): VisualDefect[] {
       detail: `"${r.words.slice(0, 40)}" runs ${Math.round(r.left)}–${Math.round(r.right)} past its frame`,
       where,
     })),
-    ...emptyFrame(read.share, where),
+    ...emptyFrame(read.fill && frameFill(read.fill.painted, read.fill.bbox, read.fill.band), where),
   ]);
 }
 
