@@ -34,6 +34,8 @@ export interface ConverseOptions {
   log: string[];
   /** The record tools a stalled turn is narrowed to (Spotlight's last-turn narrowing); none narrows nothing. */
   recordTools?: string[];
+  /** After each journalist answer: what the harness recorded from it itself, told to the model with the answer. */
+  onAnswer?: (answer: string) => Promise<string | undefined>;
   /** What the harness answers instead of the journalist when a turn only asks fields already recorded. */
   askedAgain?: (said: string) => string | undefined;
   /** After each tool call: why the session's work is done though the model has not said so (src/craft-settle.ts). */
@@ -586,7 +588,12 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       // each time in other words, that video was not supported; record_slot took it at once when finally called. An
       // answer given twice with nothing recorded (not a yes, a no or an "I don't know") is the journalist's: the record tool, not prose, says if it cannot be.
       const before = o.dialogue.history?.[0]?.answer;
-      if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim())) {
+      const auto = await o.onAnswer?.(answer);
+      if (auto) {
+        prompt = `${answer}\n\n[harness] ${auto}`;
+        o.log.push(`HARNESS: ${auto}`);
+        silent = 0;
+      } else if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim())) {
         prompt = `[harness] The journalist answered ${JSON.stringify(answer)} twice and nothing was recorded. ${await o.gaps()} Record ${JSON.stringify(answer)} with its record_ tool now, in their words: do not tell them it is unavailable — the tool refuses with the reason if it cannot be recorded.`;
         o.log.push(`HARNESS: ${prompt}`);
         narrow = true;

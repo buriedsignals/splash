@@ -45,7 +45,15 @@ import {
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
 import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
-import { askedAgain, type Dialogue, dropUnsizedSizes, gapsForModel, storyboardTools } from "./tools/storyboard.ts";
+import {
+  askedAgain,
+  closedSlotAnswer,
+  type Dialogue,
+  dropUnsizedSizes,
+  gapsForModel,
+  storyboardTools,
+  surveyAsked,
+} from "./tools/storyboard.ts";
 export { adapterFor } from "./adapters.ts";
 import { deliverTools } from "./tools/deliver.ts";
 import { craftSettle } from "./craft-settle.ts";
@@ -151,6 +159,14 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       : ["the survey of other subjects (record_subject) is not recorded"];
     return [...gaps, ...subjects];
   };
+  /** openGaps without its size clean-up, for a check that cannot wait. */
+  const gapsNow = (): string[] =>
+    existsSync(join(o.storyDir, "STORYBOARD.md"))
+      ? [
+          ...gapsForModel(checkStoryboard(storyboardMeta(o.storyDir))),
+          ...(existsSync(join(o.storyDir, "SUBJECTS.md")) ? [] : ["the survey of other subjects (record_subject) is not recorded"]),
+        ]
+      : [];
   const storyboardGaps = async () => {
     if (!existsSync(join(o.storyDir, "STORYBOARD.md")))
       return "STORYBOARD.md does not exist yet.";
@@ -367,7 +383,20 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       conversational: true,
       done: async () => (await storyboardGaps()) === "Gate 2 can close.",
       gaps: storyboardGaps,
-      askedAgain: (said) => recordedAgain(o.storyDir, said),
+      askedAgain: (said) => recordedAgain(o.storyDir, said) ?? surveyAsked(said, gapsNow()),
+      onAnswer: async (answer) => {
+        const pick = closedSlotAnswer(await openGaps(), answer);
+        if (!pick) return undefined;
+        try {
+          const r = (await sb.recordSlot.execute("harness", { slot: "1", field: pick.field, value: pick.value } as never, undefined, undefined, undefined as never)) as {
+            content?: { text?: string }[];
+          };
+          const said = r.content?.map((c) => c.text ?? "").join(" ") ?? "";
+          return `The harness recorded this answer itself: slot 1 ${pick.field} ${JSON.stringify(pick.value)} — do not record it again. ${said}`.trimEnd();
+        } catch {
+          return undefined;
+        }
+      },
       log: transcript,
       limits: { minutes: 20 },
       recordTools: ["record_takeaway", "record_claim", "record_hand", "record_language", "record_slot", "show_candidates", "record_subject", "propose_palette", "record_palette"],

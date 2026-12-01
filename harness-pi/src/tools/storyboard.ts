@@ -589,6 +589,45 @@ const MEDIUM_WORDS: Record<string, RegExp> = {
   image: /\b(image|photo|picture|bild|imagen|immagine|zdjęcie)/i,
 };
 
+/**
+ * The slot field a short answer closes, when the first open question is that field's closed question: "Video." to the
+ * format question, "A chart." to the medium one. The harness records it, so the model has no turn to argue it away
+ * (p1-repro-vietnam-clean-cooking, 12B, 2026-12-01: "Video." refused twice in prose, four minutes of the cap).
+ */
+export function closedSlotAnswer(gaps: string[], answer: string): { field: "medium" | "format"; value: string } | null {
+  const first = gaps.find((g) => !/survey of other subjects/.test(g)) ?? "";
+  const field = /^(no slot yet|slot 1: medium is missing)/.test(first)
+    ? "medium"
+    : /^slot 1: format is missing/.test(first)
+      ? "format"
+      : null;
+  const words = answer
+    .toLowerCase()
+    .replace(/[.!]+\s*$/, "")
+    .replace(/^(a|an|the)\s+/, "")
+    .trim();
+  if (!field || !/^[\p{L} ]+$/u.test(words) || words.split(/\s+/).length > 2) return null;
+  if (field === "medium") {
+    const hits = Object.keys(MEDIUM_WORDS).filter((m) => MEDIUM_WORDS[m]!.test(words));
+    return hits.length === 1 ? { field, value: hits[0]! } : null;
+  }
+  const code = formatCode(words);
+  return ["static", "web", "video", "scrolly"].includes(code) ? { field, value: code } : null;
+}
+
+/**
+ * Why a turn is not sent: it puts a question to the journalist while the only thing open before the slot is the survey,
+ * which is the model's own record (p1-repro-vietnam-clean-cooking, 12B, 2026-12-01: three turns asked the journalist
+ * for an angle). The medium question, which the survey gap names next, goes through.
+ */
+export function surveyAsked(said: string, gaps: string[]): string | undefined {
+  if (!gaps.some((g) => /survey of other subjects/.test(g))) return undefined;
+  if (!gaps.every((g) => /survey of other subjects|^no slot yet/.test(g))) return undefined;
+  const asked = said.split(/(?<=\?)/).filter((q) => q.trim().endsWith("?"));
+  if (!asked.length || asked.some((q) => overlap(SLOT_QUESTIONS.medium, q) >= 0.5)) return undefined;
+  return "the survey of other subjects is yours to record, not a question for the journalist: call record_subject with ONE other angle this data supports that the takeaway does not use, then ask the journalist \"Should this be a chart, a map or an image?\"";
+}
+
 export function formatCode(words: string): string {
   const w = words.toLowerCase();
   if (/scroll/.test(w)) return "scrolly";
