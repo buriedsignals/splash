@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Landscape.",
+ "placement": "The video opens the piece.",
+ "credit": "World Health Organization, Global Health Observatory (2026), with minor processing by Our World in Data; last updated 22 May 2026.",
+ "medium": "A chart.",
+ "publication": "Video.",
+ "intent": "Change over time.",
+ "restitution": "Yes, that is the piece: how Vietnam moved its kitchens from coal and wood to gas and electricity in two decades.",
+ "takeaway": "The share of Vietnamese cooking mainly with clean fuels rose from 15 per cent in 2000 to 91 per cent in 2024, passing the world average in 2014.",
+ "claim": "None of those: it is a rise over time.",
+ "subject": "Vietnam.",
+ "comparison": "The world as Our World in Data groups it, on the same axis.",
+ "limits": "Primary reliance on clean fuels such as gas, electricity or solar; WHO models the figure where no household survey exists, and rounds it to the whole per cent."
+}

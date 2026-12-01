@@ -1399,18 +1399,48 @@ function entitySubjectFor(text, markerStart) {
 // Nothing looser — a prefix or fuzzy match would have made `stress-p`'s "Lisbon" resolve to the
 // table's "Lisboa", which is a DIFFERENT spelling the journalist should be told about, not one
 // this check should quietly paper over.
+// Each regular ending, and the endings its place's name may take once it is cut off. Only a name a table key spells
+// exactly ever matches, and `resolvePanelEntity` prefers the longest of several (Nigerians → Nigeria, not Niger).
+const DEMONYM_ENDINGS = [
+  [["ians", "ian", "ans", "an", "ns", "n"], ["", "a", "o"]],
+  [["ans", "an"], ["any"]],
+  [["uese"], ["al"]],
+  [["lese"], ["", "o"]],
+  [["ese"], ["", "a", "on", "al"]],
+  [["is", "i"], ["", "a", "ia"]],
+  [["nish"], ["land"]],
+  [["ish"], ["and", "ey", "en", "eland", "ain"]],
+];
+const DEMONYM_PLACES = {
+  filipino: ["Philippines"], filipinos: ["Philippines"], filipina: ["Philippines"], filipinas: ["Philippines"],
+  thai: ["Thailand"], thais: ["Thailand"], swiss: ["Switzerland"], dutch: ["Netherlands"], french: ["France"],
+  spanish: ["Spain"], spaniards: ["Spain"], danish: ["Denmark"], danes: ["Denmark"], greek: ["Greece"],
+  greeks: ["Greece"], welsh: ["Wales"], scots: ["Scotland"], scottish: ["Scotland"], czech: ["Czechia"],
+  czechs: ["Czechia"], americans: ["United States"], american: ["United States"], british: ["United Kingdom"],
+  emirati: ["United Arab Emirates"], emiratis: ["United Arab Emirates"], saudi: ["Saudi Arabia"], saudis: ["Saudi Arabia"],
+};
+
+/** The places a capitalised word could be the people of, by its English ending or as one of the few irregular ones. */
+function demonymPlaces(word) {
+  const lower = word.toLowerCase();
+  const regular = DEMONYM_ENDINGS.flatMap(([endings, tails]) =>
+    endings
+      .filter((ending) => lower.endsWith(ending) && word.length - ending.length >= 3)
+      .flatMap((ending) => tails.map((tail) => `${word.slice(0, word.length - ending.length)}${tail}`)),
+  );
+  return [...regular, ...(DEMONYM_PLACES[lower] ?? [])];
+}
+
 function entityKeys(entityName) {
   const base = entityName.trim().replace(/[.,;:]+$/, "");
   const bare = base.replace(/['’]s$/i, "");
   // A DEMONYM NAMES ITS PLACE: "Indonesians" → Indonesia, "Haitians" → Haiti, "Brazilians" → Brazil, "Mexicans" →
   // Mexico (sealed5-cc-indonesia-rise, 2026-11-29: the subject was read as the "World" row named later instead). Only
   // stems that a table key spells exactly ever match, so a word that is no demonym resolves to nothing.
-  const demonym = /^[A-ZÀ-Ý][\p{L}]+ns?$/u.test(bare)
-    ? ["ians", "ian", "ans", "an", "ns", "n"]
-        .filter((suffix) => bare.toLowerCase().endsWith(suffix))
-        .map((suffix) => bare.slice(0, bare.length - suffix.length))
-        .flatMap((stem) => [stem, `${stem}a`, `${stem}o`])
-    : [];
+  // p1-repro-vietnam-clean-cooking (12B, 2026-12-01) wrote "Vietnamese" and was refuted the same way, so every
+  // regular English ending is read: -ese (Vietnam, China, Lebanon, Portugal, Togo), -i (Pakistan, Somalia), -ish
+  // (Poland, Turkey, Sweden, Ireland), -an + y (Germany); and the few that follow no ending are listed.
+  const demonym = /^[A-ZÀ-Ý][\p{L}]+$/u.test(bare) ? demonymPlaces(bare) : [];
   return [...new Set([base, bare, bare.replace(/^(the|le|la|les|l['’])\s+/i, ""), ...demonym])]
     .map((k) => k.trim().toLowerCase())
     .filter((k) => k.length > 0);
@@ -1661,13 +1691,21 @@ function resolvePanelEntity(item, rows, panel, sentence) {
   const candidates = item.entityCandidates ?? (item.entity ? [item.entity] : []);
   for (const candidate of candidates) {
     const keys = entityKeys(candidate);
-    const hit = names.filter((n) => keys.includes(n.toLowerCase()));
-    if (hit.length === 1) return { name: hit[0], how: "named in this sentence" };
+    const hit = names.filter((n) => keys.includes(n.toLowerCase())).sort((a, b) => b.length - a.length);
+    if (hit.length === 1 || (hit.length > 1 && hit[0].length > hit[1].length))
+      return { name: hit[0], how: "named in this sentence" };
   }
   const text = `${item.clause ?? ""} ${sentence ?? ""}`;
   const appearing = names
     .filter((n) => n.length >= 2 && wordAppearsIn(n, text))
     .sort((a, b) => b.length - a.length);
+  // A ROW READ OFF A LOWERCASE WORD IS NOT THE NAME THE SENTENCE GAVE. When the clause names a people or place in
+  // capitals that no row carries, a key found only as a common word ("the world average") is a comparison, not
+  // the subject: deciding the claim against it refuted a true sentence (p1-repro-vietnam-clean-cooking, 2026-12-01).
+  const named = candidates.filter((c) => !CLAUSE_OPENER_RE.test(String(c).trim()));
+  const writtenAsName = (n) =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(text);
+  if (appearing.length > 0 && named.length > 0 && !writtenAsName(appearing[0])) return { tried: named };
   if (appearing.length > 0)
     return {
       name: appearing[0],
@@ -1676,6 +1714,9 @@ function resolvePanelEntity(item, rows, panel, sentence) {
     };
   return { tried: candidates };
 }
+
+// The words a clause opens with that are not a name, though written in capitals at the head of a sentence.
+const CLAUSE_OPENER_RE = /^(the|a|an|in|on|at|by|of|from|since|between|across|for|with|as|over|after|before|during|this|that|these|those|its|their|our)\b/i;
 
 /** The refusal a panel earns when the claim names no subject it carries. Names what would lift it. */
 function panelSubjectRefusal(panel, resolved) {
