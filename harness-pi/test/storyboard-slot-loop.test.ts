@@ -61,6 +61,32 @@ describe("the storyboard's per-slot rule", () => {
     ]).toEqual([true, "Static, interactive web, video or scrollytelling?"]);
   });
 
+  // p1-repro-vietnam-clean-cooking (12B, 2026-12-01): "show departure from an expected ordering", read off the skill's
+  // own reference, was recorded as slot 1's intent after "English."; refused twice, it cost six minutes of the cap.
+  it("should hand the intent question over on the first refusal of an intent no journalist word supports", async () => {
+    const tools = storyboardTools(bases, dialogue, { slots: ["1"] });
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    dialogue.lastJournalist = "English.";
+    dialogue.history = [{ proposal: "Who is the subject?", answer: "Vietnam." }];
+    const first = await refusal(
+      call(tools.recordSlot, { slot: "1", field: "intent", value: "show departure from an expected ordering" }),
+    );
+    expect([first.includes(SLOT_RULE_MARK), first.match(HANDED)?.[1]?.startsWith("Comparison between categories")]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("should keep the second-refusal threshold for an intent that rewords the journalist's answer", async () => {
+    const tools = storyboardTools(bases, dialogue, { slots: ["1"] });
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    dialogue.lastJournalist = "Change over time.";
+    const first = await refusal(
+      call(tools.recordSlot, { slot: "1", field: "intent", value: "change over time of the share" }),
+    );
+    expect([first !== "", first.includes(SLOT_RULE_MARK)]).toEqual([true, false]);
+  });
+
   it("should not hand anything over for refusals on two different slots", async () => {
     const tools = storyboardTools(bases, dialogue, { slots: ["1", "2"] });
     await withMedium(tools);

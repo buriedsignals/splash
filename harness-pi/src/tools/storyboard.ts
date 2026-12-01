@@ -719,7 +719,11 @@ export function storyboardTools(
       if (!(JOURNALIST_SLOT_FIELDS as readonly string[]).includes(args.field)) throw e;
       const seen = (slotRefusals.get(key) ?? 0) + 1;
       const question = slotQuestion(args.slot, args.field);
-      if (seen < SLOT_RULE_AT || !question) {
+      // An intent no word of the journalist's supports was read off a reference, not heard: only they can answer it, so
+      // it is handed over at once (p1-repro-vietnam-clean-cooking, 12B, 2026-12-01: six minutes of the cap).
+      const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((x) => x.answer)].join(" ");
+      const unheard = args.field === "intent" && overlap(String(args.value ?? ""), said) === 0;
+      if ((seen < SLOT_RULE_AT && !unheard) || !question) {
         slotRefusals.set(key, seen);
         throw e;
       }
