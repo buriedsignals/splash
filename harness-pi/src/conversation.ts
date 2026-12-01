@@ -39,7 +39,7 @@ export interface ConverseOptions {
   /** What the harness answers instead of the journalist when a turn only asks fields already recorded. */
   askedAgain?: (said: string) => string | undefined;
   /** After each tool call: why the session's work is done though the model has not said so (src/craft-settle.ts). */
-  settle?: (tool: string, isError: boolean) => string | undefined;
+  settle?: (tool: string, isError: boolean, text?: string) => string | undefined;
   /** After each tool call: the tools the NEXT turn is narrowed to, and what it is told, ending this turn now. */
   narrowOn?: (tool: string, isError: boolean, text: string) => { tools: string[]; prompt: string } | undefined;
 }
@@ -335,7 +335,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       harnessAsks = handed;
       abort();
     }
-    const settled = o.settle?.(e.toolName ?? "", !!e.isError);
+    const settled = o.settle?.(e.toolName ?? "", !!e.isError, String(e.result?.content?.[0]?.text ?? ""));
     if (settled) stop ||= settled;
     // sealed2-wp-europe-map seeded run 15 (Qwen3.5-9B, 2026-11-26): every read refused with the write it owed, and
     // sixteen more reads in the same turn. A refusal told is not a tool taken away: the turn ends, the next has the write.

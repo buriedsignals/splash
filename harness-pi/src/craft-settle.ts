@@ -8,13 +8,15 @@
 export function craftSettle() {
   let passing = false;
   let looked = false;
-  return (tool: string, isError: boolean): string | undefined => {
+  return (tool: string, isError: boolean, text = ""): string | undefined => {
     if (tool === "render_beat") {
       passing = !isError;
       looked = false;
       return;
     }
-    if (tool === "write_file" || tool === "edit_file" || tool === "record_gestures") {
+    // A write that changed nothing leaves the passing render as it was: it is idle, not an edit.
+    const idle = !isError && /nothing changed/.test(text);
+    if ((tool === "write_file" || tool === "edit_file" || tool === "record_gestures") && !idle) {
       if (!isError) passing = looked = false;
       return;
     }
