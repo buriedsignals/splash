@@ -66,6 +66,30 @@ const module = (fields: Record<string, unknown>) =>
   `export default ${JSON.stringify(fields)};`;
 
 describe("renderTruth", () => {
+  // p1-repro-vietnam-clean-cooking (12B, 2026-12-01): a compare over marks ["2024", "2014"] printed Vietnam's 2024 value,
+  // and the check read it at 2014 alone, the last mark, and failed a true render.
+  it("should read a figure under a gesture marking two years at either of them", async () => {
+    const dir = beat(
+      cooking,
+      module({
+        title: "Indonesia overtook the world",
+        gestures: [{ do: "compare", marks: ["2024", "2014"], note: "Indonesia: 90% vs. World in 2014: 62%" }],
+      }),
+    );
+    expect(await renderTruth(dir)).toEqual([]);
+  });
+
+  it("should still flag a figure under a gesture marking two years that holds at neither", async () => {
+    const dir = beat(
+      cooking,
+      module({
+        title: "Indonesia overtook the world",
+        gestures: [{ do: "compare", marks: ["2024", "2014"], note: "Indonesia: 6% vs. World in 2014: 62%" }],
+      }),
+    );
+    expect((await renderTruth(dir)).map((d) => [d.place, d.figure])).toEqual([["Indonesia", "6%"]]);
+  });
+
   it("should flag a callout giving Indonesia 6% where its row holds 90, with expected 90", async () => {
     const dir = beat(
       cooking,

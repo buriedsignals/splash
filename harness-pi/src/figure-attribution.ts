@@ -515,18 +515,20 @@ export function truthDefects(
   const beatTime = titleTimes.size === 1 ? [...titleTimes][0]! : null;
 
   // A gesture's marks name its places and, as "2024 · Indonesia" or a bare "2014", the time its words stand at.
-  const gestures = new Map<string, { places: Map<string, string | null>; time: string | null }>();
+  const gestures = new Map<string, { places: Map<string, string | null>; time: string | null; times: Set<string> }>();
   for (const t of texts) {
     const g = t.path.match(/^(gestures\[\d+\])\.(mark|marks\[\d+\])$/)?.[1];
     if (!g) continue;
-    const entry = gestures.get(g) ?? { places: new Map(), time: null };
+    const entry = gestures.get(g) ?? { places: new Map(), time: null, times: new Set<string>() };
     const times = timesIn(t.text);
     const whole = t.text.trim();
     const marked = key.has(whole) ? [head(whole)] : spans(t.text, names).map((s) => head(s.name));
     for (const p of marked) entry.places.set(p, times[0]?.time ?? null);
-    if (!marked.length && times.length) entry.time = times[0]!.time;
+    if (!marked.length && times.length) entry.times.add(times[0]!.time);
     gestures.set(g, entry);
   }
+  // Marks on two years ("2024", "2014") fix no one time: a figure falling back on them is true at either.
+  for (const e of gestures.values()) if (e.times.size === 1) e.time = [...e.times][0]!;
   for (const e of gestures.values()) {
     const ts = new Set([...e.places.values()].filter(Boolean));
     if (!e.time && ts.size === 1) e.time = [...ts][0]!;
@@ -672,7 +674,16 @@ export function truthDefects(
         out.push({ kind: "invented", path, text, figure });
         continue;
       }
+      const markTimes = (p: string) =>
+        !anyTime && !ownTime && !gesture?.places.get(p) && (gesture?.times.size ?? 0) > 1 ? [...gesture!.times] : [];
       for (const p of bound) {
+        const marked = markTimes(p).filter((t) => readingOf(p, t).length);
+        if (marked.length) {
+          if (marked.some((t) => truthOf(n, p, t)) || !(ownMeasure(n) || marked.some((t) => elsewhere(n, p, t)))) continue;
+          const own = marked.flatMap((t) => at(p, t).flatMap((r) => r.values));
+          out.push({ kind: "misattributed", path, text, figure, place: p, time: marked.join(" / "), expected: [...new Set(own)].sort((a, b) => a - b) });
+          continue;
+        }
         const time = timeFor(p);
         const own = at(p, time).flatMap((r) => r.values);
         // No reading for that place at that time (the data stops in 2023, the place is drawn but not in data.json): unknown.
