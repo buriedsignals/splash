@@ -4,7 +4,7 @@
 // the phase done while it is not. The journalist never sees those messages.
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import type { Journalist } from "./journalist.ts";
-import type { Dialogue } from "./tools/storyboard.ts";
+import { type Dialogue, SLOT_RULE_MARK } from "./tools/storyboard.ts";
 import type { GateState } from "./tools/palette.ts";
 import { thinkingLevel } from "./sessions.ts";
 
@@ -324,9 +324,12 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     }
     // A refusal that hands over the journalist's question, told twice and still not asked: the harness asks it
     // (sealed-cm-world-fall, 12B: twelve record_hand calls, each with another invented date, none the same failure).
-    const handed = e.isError ? String(e.result?.content?.[0]?.text ?? "").match(/ask the journalist "([^"]+)"/)?.[1] : undefined;
+    const refused = e.isError ? String(e.result?.content?.[0]?.text ?? "") : "";
+    const handed = refused.match(/ask the journalist "([^"]+)"/)?.[1];
     if (handed) turnHanded = handed;
-    if (handed && (handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 && !harnessAsks) {
+    // The storyboard's per-slot rule already counted its refusals (plan U11): its question is asked on first sight.
+    const slotRule = refused.includes(SLOT_RULE_MARK);
+    if (handed && ((handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 || slotRule) && !harnessAsks) {
       harnessAsks = handed;
       abort();
     }

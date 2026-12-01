@@ -172,6 +172,14 @@ const SLOT_QUESTIONS: Record<string, string> = {
   intent: FAMILY_QUESTION,
 };
 
+/**
+ * Marks a refusal the per-slot rule wrote (plan U11, KTD6): the conversation asks its question on first sight, where an
+ * unmarked hand-over waits for a second.
+ */
+export const SLOT_RULE_MARK = "[slot rule]";
+/** Refusals of one field on one slot before the rule hands the question over. */
+const SLOT_RULE_AT = 2;
+
 /** Throws unless the journalist said it, or said yes to the model having proposed it. */
 export function assertJournalistOwns(
   field: string,
@@ -681,6 +689,47 @@ export function storyboardTools(
   const path = join(bases.storyDir, "STORYBOARD.md");
   /** Slot → the journalist turn count when the harness recorded a menu nobody had shown yet. */
   const menuUnanswered = new Map<string, number>();
+  /** "slot:field" → refusals since that field last recorded or was handed over (plan U11). */
+  const slotRefusals = new Map<string, number>();
+
+  /** The journalist's question for one slot field, with its options; undefined when there is none to ask yet. */
+  function slotQuestion(slot: string, field: string): string | undefined {
+    if (field === "chosen") {
+      const shown = currentSlot(slot)?.candidates;
+      return Array.isArray(shown) && shown.length ? `Which one: ${shown.join(", ")}?` : undefined;
+    }
+    return (
+      SLOT_QUESTIONS[field] ??
+      { size: "Landscape, square or portrait?", producer: "Custom or Datawrapper?" }[field]
+    );
+  }
+
+  /**
+   * record_slot under the per-slot rule: the second refusal of one field on one slot, whatever its wording, hands that
+   * field's question to the journalist. The conversation's loop detection keys on identical call and output, and missed
+   * "static", then "web", then "video" after "A chart." (sealed5-br-northeast-top rerun, 12B, 2026-11-30).
+   */
+  async function underSlotRule<T>(args: { slot: string; field: string; value: string }, run: () => Promise<T>): Promise<T> {
+    const key = `${args.slot}:${args.field}`;
+    try {
+      const result = await run();
+      slotRefusals.delete(key);
+      return result;
+    } catch (e) {
+      if (!(JOURNALIST_SLOT_FIELDS as readonly string[]).includes(args.field)) throw e;
+      const seen = (slotRefusals.get(key) ?? 0) + 1;
+      const question = slotQuestion(args.slot, args.field);
+      if (seen < SLOT_RULE_AT || !question) {
+        slotRefusals.set(key, seen);
+        throw e;
+      }
+      slotRefusals.delete(key);
+      const why = String((e as Error)?.message ?? e).split(/(?<=[.:])\s/)[0].slice(0, 160);
+      throw new Error(
+        `slot ${args.slot}'s ${args.field} was refused ${seen} times (last: ${why}) — it is the journalist's to answer: ask the journalist "${question}", end your turn, then record_slot ${args.slot} ${args.field} with their words. ${SLOT_RULE_MARK}`,
+      );
+    }
+  }
   const journalistTurns = () => (dialogue.history?.length ?? 0) + (dialogue.lastJournalist ? 1 : 0);
 
   async function ensureFile() {
@@ -1135,7 +1184,11 @@ export function storyboardTools(
       field: Type.String(),
       value: Type.String(),
     }),
-    async execute(_id, { slot, field, value: given }) {
+    execute: (_id, args) => underSlotRule(args, () => recordSlotOnce(args)),
+  });
+
+  async function recordSlotOnce({ slot, field, value: given }: { slot: string; field: string; value: string }) {
+    {
       // A shown candidate filed under a closed field (format, size) is the treatment pick: the 12B recorded "Bar and
       // column" as the format on the journalist's "Yes.", was asked the format again, and the pick was lost (sealed5-
       // br-northeast-top rerun 2, 2026-11-30). It goes through chosen, whose ownership check still applies.
@@ -1502,8 +1555,8 @@ export function storyboardTools(
       await mutateStoryboard(path, { slot: { id: slot, fields } });
       if (offMap) return text(`${offMap}${await status()}`);
       return text(`recorded slot ${slot} ${field}. ${await status()}`);
-    },
-  });
+    }
+  }
 
   const showCandidates = defineTool({
     name: "show_candidates",
