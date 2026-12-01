@@ -3268,3 +3268,29 @@ frames on regional maps, unmarked small subjects, collisions, a gap drawn at 0, 
 The second group is code (P1–P2), the first is what tuning or guards must move. Empty-frame
 blockers on the 12 % floor were set in U2 from these same runs; they are a design threshold,
 not a measurement of a reader.
+
+## Refusal classes and cap hits (plan U5, 2026-12-01)
+
+Every errored tool result is now classed by what it told the model (`eval/refusal-class.ts`). Class A names the
+field and a value that works, or the next step. Class B names the field only. Class C is a raw error, or nothing
+the model can act on. Each `RunScore` and each re-scored line carries `refusals: {a,b,c}` and
+`capHits: {storyboard, craft, other}`.
+
+The classifier was checked against 50 sealed5 refusals labelled by hand before it ran (seed 5). It agrees on
+49 of 50. The one disagreement was a labelling error: that refusal ends on a hint that gives the next step
+("rewrite it whole with write_file").
+
+| Set | Refusals | A | B | C | Storyboard caps | Craft caps | Other caps |
+|---|---|---|---|---|---|---|---|
+| sealed4 (all kept runs) | 193 | 89% | 9% | 2% | 6 | 5 | 0 |
+| sealed5 (all kept runs) | 302 | 86% | 10% | 5% | 15 | 16 | 1 (deliver 8 min) |
+
+This does not match the audit's 47% A and 13% C, and it is not close. The classifier and the hand labels agree,
+so the gap comes from the definitions, not the count. The audit read class A narrowly, as a value that works.
+U5's definition also counts a next step, and most refusals give one ("drop that gesture", "look the row up by
+a value data.json holds"). Under the plan's definition, the C refusals that remain are the ones worth fixing
+first. They are the build and runtime errors: a repeated declaration, `Maximum call stack size exceeded`,
+EISDIR and ENOENT.
+
+A craft session's cap reaches only the transcript (`CRAFT stop: 15 min cap`), because its step in `report.json`
+records the harness stop. `capHits` reads both sources.

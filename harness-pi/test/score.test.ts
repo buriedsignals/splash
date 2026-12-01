@@ -24,11 +24,23 @@ async function runRoot(sessions: Record<string, object[]>) {
 }
 
 const score = (completed: boolean, gateRefusals: number, faithful = true): RunScore => ({
-  story: "x", phase: completed ? "done" : "storyboard", completed, gateRefusals, toolErrors: 0, turns: 0, seconds: 0, craftWithoutLook: [], failures: [], phaseSeconds: {},
+  story: "x", phase: completed ? "done" : "storyboard", completed, gateRefusals, toolErrors: 0, turns: 0, seconds: 0, craftWithoutLook: [], failures: [], phaseSeconds: {}, refusals: { a: 0, b: 0, c: 0 }, capHits: { storyboard: 0, craft: 0, other: 0 },
   faithfulHeadline: { headline: true, credit: true }, faithful, defects: [], notRescorable: [],
 });
 
 describe("run score", () => {
+  it("should count each errored tool result in its refusal class", async () => {
+    const root = await runRoot({ "skill-chart-beat": [call("render_beat"), result("render_beat", true), call("read_file"), msg("toolResult", { toolName: "read_file", isError: true, content: [{ type: "text", text: "ENOENT: no such file" }] })] });
+    expect((await scoreRun(root, STORY)).refusals).toEqual({ a: 0, b: 1, c: 1 });
+  });
+
+  it("should read a storyboard cap stop from the run report", async () => {
+    const root = await runRoot({});
+    mkdirSync(join(root, ".splash-harness"), { recursive: true });
+    writeFileSync(join(root, ".splash-harness", "report.json"), JSON.stringify({ steps: [{ owner: "persona:editor", stop: "20 min cap", seconds: 1200 }] }));
+    expect((await scoreRun(root, STORY)).capHits.storyboard).toBe(1);
+  });
+
   it("should flag a craft session whose last write comes after its last look", async () => {
     const root = await runRoot({ "skill-chart-beat": [call("look"), result("look"), call("write_file"), result("write_file")] });
     expect((await scoreRun(root, STORY)).craftWithoutLook).toHaveLength(1);

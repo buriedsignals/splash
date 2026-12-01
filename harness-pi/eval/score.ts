@@ -11,6 +11,7 @@ import { svgFacts } from "../src/tools/review.ts";
 import { renderTruthRead } from "../src/figure-attribution.ts";
 import { checkRenderDir } from "./visual-checks.ts";
 import { subjectContextOf } from "./semantic-checks.ts";
+import { type CapHits, classifyRefusal, type RefusalMix, reportCapHits } from "./refusal-class.ts";
 
 /** Tools whose refusal is a gate holding: the journalist-owned records and the delivery steps. */
 const GATE_TOOLS =
@@ -37,6 +38,10 @@ export interface RunScore {
   failures: FailurePoint[];
   /** Wall-clock seconds per owner session, to see where a run's time goes. */
   phaseSeconds: Record<string, number>;
+  /** U5: each errored tool result by how much it told the model (A field + value or next step, B field only, C raw). */
+  refusals: RefusalMix;
+  /** U5: sessions the run report records as stopped on a time, round or tool-call cap, by phase. */
+  capHits: CapHits;
   /** The pre-R1 reading (R2): the first beat draws the journalist's takeaway as its headline, and the credit. */
   faithfulHeadline: { headline: boolean; credit: boolean };
   /** R1: headline and credit drawn, every stated figure true to its place and time, no visual blocker, all checked. */
@@ -251,6 +256,7 @@ export async function scoreRun(root: string, story: string, sheet = join(import.
   const craftWithoutLook: string[] = [];
   const failures: FailurePoint[] = [];
   const phaseSeconds: Record<string, number> = {};
+  const refusals: RefusalMix = { a: 0, b: 0, c: 0 };
 
   for (const { owner, path } of files) {
     const entries: Entry[] = readFileSync(path, "utf8")
@@ -282,6 +288,7 @@ export async function scoreRun(root: string, story: string, sheet = join(import.
         toolErrors++;
         const tool = String(m.toolName);
         if (GATE_TOOLS.test(tool)) gateRefusals++;
+        refusals[classifyRefusal(textOf(m.content))]++;
         failures.push({
           owner,
           turn,
@@ -308,6 +315,8 @@ export async function scoreRun(root: string, story: string, sheet = join(import.
     craftWithoutLook,
     failures,
     phaseSeconds,
+    refusals,
+    capHits: reportCapHits(join(root, ".splash-harness", "report.json")),
     ...(await runFidelity(liveLayout(storyDir), sheetTakeaway(sheet))),
   };
 }

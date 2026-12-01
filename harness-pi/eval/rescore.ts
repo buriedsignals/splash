@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { ARMS } from "../src/pi.ts";
 import { keptLayout, runFidelity, sheetTakeaway } from "./score.ts";
+import { type CapHits, type RefusalMix, refusalsIn, reportCapHits } from "./refusal-class.ts";
 
 const KEPT = join(homedir(), ".splash-harness", "kept-runs");
 const RESULTS = join(import.meta.dirname, "results");
@@ -22,6 +23,8 @@ export type Rescored = {
   blockers: string[];
   advisory: string[];
   notRescorable: string[];
+  refusals: RefusalMix;
+  capHits: CapHits;
 };
 
 /** The story and arm a run-eval tag names, `<story>-<arm>-<epoch ms>`; the longest arm wins (osaurus-qwen, not qwen). */
@@ -62,6 +65,8 @@ export async function rescore(keepDir: string, tag: string, line?: Record<string
     blockers: r.defects.filter((d) => d.blocking).map((d) => `b${d.beat} ${d.kind}: ${d.detail}`),
     advisory: r.defects.filter((d) => !d.blocking).map((d) => `b${d.beat} ${d.kind}: ${d.detail}`),
     notRescorable: r.notRescorable,
+    refusals: refusalsIn(join(keepDir, "sessions", parsed.story)),
+    capHits: reportCapHits(join(keepDir, "report.json")),
   };
 }
 
