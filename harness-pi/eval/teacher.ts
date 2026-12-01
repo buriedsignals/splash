@@ -124,22 +124,23 @@ export interface GoldVerdict {
   gold: boolean;
   /** The gates the run passed (recorded as meta.gold_reasons). */
   reasons: string[];
-  /** The gates it failed: incomplete, headline, render, repair, fallback. */
+  /** The gates it failed: incomplete, faithful, render, repair, fallback. */
   rejected: string[];
 }
 
 /**
- * Tom's gold gates for Splash (plan KTD3), computed: the story reached done, its headline is faithful, the last craft
+ * Tom's gold gates for Splash (plan KTD3), computed: the story reached done, it is faithful under R1 (headline, credit,
+ * every figure, no visual blocker), the last craft
  * render passed, and neither a repair nor a fallback carried it. Repair and fallback are only in the driver's
  * transcript (report.json) and in a beat's .harness/fallback.json.
  */
-export function goldGates(storyDir: string, score: { completed: boolean; faithful: { headline: boolean } }, transcript: string[]): GoldVerdict {
+export function goldGates(storyDir: string, score: { completed: boolean; faithful: boolean }, transcript: string[]): GoldVerdict {
   const renders = transcript.filter((l) => l.startsWith("CRAFT final render:"));
   const beats = join(storyDir, "beats");
   const fellBack = existsSync(beats) && readdirSync(beats).some((b) => existsSync(join(beats, b, ".harness", "fallback.json")));
   const gates: [string, boolean][] = [
     ["done", score.completed],
-    ["headline", score.faithful.headline],
+    ["faithful", score.faithful],
     ["render", renders.length > 0 && /exit 0\b/.test(renders.at(-1) ?? "")],
     ["repair", !transcript.some((l) => l.startsWith("CRAFT repaired"))],
     ["fallback", !fellBack && !transcript.some((l) => l.startsWith("CRAFT fallback"))],

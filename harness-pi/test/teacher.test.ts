@@ -67,7 +67,7 @@ describe("spend ledger", () => {
 });
 
 describe("gold gates", () => {
-  const ok = { completed: true, faithful: { headline: true } };
+  const ok = { completed: true, faithful: true };
   const passed = ["CRAFT final render: exit 0"];
   const storyDir = async (fallback = false) => {
     const dir = await mkdtemp(join(tmpdir(), "splash-gold-"));
@@ -77,11 +77,12 @@ describe("gold gates", () => {
   };
 
   it("should accept a done, faithful run whose last render passed unaided", async () => {
-    expect(goldGates(await storyDir(), ok, passed)).toEqual({ gold: true, reasons: ["done", "headline", "render", "no-repair", "no-fallback"], rejected: [] });
+    expect(goldGates(await storyDir(), ok, passed)).toEqual({ gold: true, reasons: ["done", "faithful", "render", "no-repair", "no-fallback"], rejected: [] });
   });
 
-  it("should reject a done run whose headline is not faithful, with the reason headline", async () => {
-    expect(goldGates(await storyDir(), { completed: true, faithful: { headline: false } }, passed).rejected).toEqual(["headline"]);
+  // A done run with its headline drawn but a false figure or a visual blocker is not gold (plan U4, R1).
+  it("should reject a done run that is not faithful, with the reason faithful", async () => {
+    expect(goldGates(await storyDir(), { completed: true, faithful: false }, passed).rejected).toEqual(["faithful"]);
   });
 
   it("should reject a run its report shows repaired, with the reason repair", async () => {

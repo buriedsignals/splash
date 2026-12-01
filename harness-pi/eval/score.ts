@@ -8,6 +8,9 @@ import { parseStoryboard } from "../../skills/splash/scripts/gate-contract.mjs";
 import { whereIs } from "../../skills/splash/scripts/where.mjs";
 import { deliveryClosed } from "../../skills/deliver/scripts/another-format.mjs";
 import { svgFacts } from "../src/tools/review.ts";
+import { renderTruthRead } from "../src/figure-attribution.ts";
+import { checkRenderDir } from "./visual-checks.ts";
+import { subjectContextOf } from "./semantic-checks.ts";
 
 /** Tools whose refusal is a gate holding: the journalist-owned records and the delivery steps. */
 const GATE_TOOLS =
@@ -34,8 +37,98 @@ export interface RunScore {
   failures: FailurePoint[];
   /** Wall-clock seconds per owner session, to see where a run's time goes. */
   phaseSeconds: Record<string, number>;
-  /** What the delivered render draws, against what the journalist recorded: done is not enough. */
-  faithful: { headline: boolean; credit: boolean };
+  /** The pre-R1 reading (R2): the first beat draws the journalist's takeaway as its headline, and the credit. */
+  faithfulHeadline: { headline: boolean; credit: boolean };
+  /** R1: headline and credit drawn, every stated figure true to its place and time, no visual blocker, all checked. */
+  faithful: boolean;
+  defects: Defect[];
+  /** Checks that could not run on what the run left, so the run cannot be called faithful. */
+  notRescorable: string[];
+}
+
+export type Defect = { beat: string; kind: string; detail: string; blocking: boolean };
+
+/** The defect kinds that make a run unfaithful (plan U4); any other finding is advisory. */
+export const BLOCKING = new Set([
+  "misattributed",
+  "invented",
+  "collision",
+  "clipped",
+  "empty-frame",
+  "no-render",
+  "accent-off-subject",
+  "gap-drawn",
+  "subject-unmarked",
+]);
+
+/**
+ * Where a run's story files, beats and renders sit. A live run keeps renders inside each beat; a kept run
+ * (run-eval's evaluate()) flattens them to renders/<beat>/ beside beats/<beat>/, story files at its root.
+ */
+export type RunLayout = { storyDir: string; beats: string[]; beatDir: (b: string) => string; rendersDir: (b: string) => string };
+
+const dirsIn = (dir: string) =>
+  existsSync(dir) ? readdirSync(dir).filter((d) => !d.startsWith(".") && statSync(join(dir, d)).isDirectory()) : [];
+
+export function liveLayout(storyDir: string): RunLayout {
+  return {
+    storyDir,
+    beats: dirsIn(join(storyDir, "beats")).sort(),
+    beatDir: (b) => join(storyDir, "beats", b),
+    rendersDir: (b) => join(storyDir, "beats", b, "renders"),
+  };
+}
+
+export function keptLayout(keepDir: string): RunLayout {
+  return {
+    storyDir: keepDir,
+    beats: [...new Set([...dirsIn(join(keepDir, "beats")), ...dirsIn(join(keepDir, "renders"))])].sort(),
+    beatDir: (b) => join(keepDir, "beats", b),
+    rendersDir: (b) => join(keepDir, "renders", b),
+  };
+}
+
+/** Every beat's figures against data.json (U1) and its delivered picture against the story (U2, U3). */
+export async function renderDefects(layout: RunLayout): Promise<{ defects: Defect[]; notRescorable: string[] }> {
+  const defects: Defect[] = [];
+  const notRescorable: string[] = [];
+  for (const beat of layout.beats) {
+    const truth = await renderTruthRead(layout.beatDir(beat));
+    if (truth === null) notRescorable.push(`beat ${beat}: figures unchecked, beat.mjs or data.json missing or unreadable`);
+    for (const t of truth ?? [])
+      defects.push({
+        beat,
+        kind: t.kind,
+        detail: `${t.path} "${t.figure}"${t.place ? ` for ${t.place}` : ""}${t.time ? ` at ${t.time}` : ""}${t.expected?.length ? `, data holds ${t.expected.join(" / ")}` : ""}`,
+        blocking: BLOCKING.has(t.kind),
+      });
+    const subject = subjectContextOf(layout.storyDir, beat);
+    if (!subject) notRescorable.push(`beat ${beat}: subject checks skipped, STORYBOARD.md, PALETTE.md accent or data.json missing`);
+    for (const v of await checkRenderDir(layout.rendersDir(beat), subject ?? undefined))
+      defects.push({ beat, kind: v.kind, detail: `${v.where ? `[${v.where}] ` : ""}${v.detail}`, blocking: BLOCKING.has(v.kind) });
+  }
+  return { defects, notRescorable };
+}
+
+/** R1 over a run's layout; faithfulHeadline keeps the old first-beat reading beside it (R2). */
+export async function runFidelity(
+  layout: RunLayout,
+  journalistTakeaway?: string,
+): Promise<Pick<RunScore, "faithfulHeadline" | "faithful" | "defects" | "notRescorable">> {
+  const faithfulHeadline = fidelity(layout, journalistTakeaway);
+  const credits = layout.beats.map((b) => drawnCredit(layout, b));
+  const { defects, notRescorable } = await renderDefects(layout);
+  return {
+    faithfulHeadline,
+    faithful:
+      faithfulHeadline.headline &&
+      faithfulHeadline.credit &&
+      credits.every(Boolean) &&
+      !defects.some((d) => d.blocking) &&
+      notRescorable.length === 0,
+    defects,
+    notRescorable,
+  };
 }
 
 /**
@@ -43,25 +136,42 @@ export interface RunScore {
  * own takeaway (the sheet's), the recorded one must be it: a yes to the desk's reading recorded as the takeaway and
  * drawn as the headline is faithful to the record, not to the journalist (sealed3-ur-china-india, 12B, 2026-11-27).
  */
-export function fidelity(storyDir: string, journalistTakeaway?: string): { headline: boolean; credit: boolean } {
+export function fidelity(at: string | RunLayout, journalistTakeaway?: string): { headline: boolean; credit: boolean } {
   const none = { headline: false, credit: false };
-  const sb = join(storyDir, "STORYBOARD.md");
-  const beats = join(storyDir, "beats");
-  if (!existsSync(sb) || !existsSync(beats)) return none;
-  const meta = parseStoryboard(readFileSync(sb, "utf8")).meta as unknown as Record<string, string>;
-  const beat = readdirSync(beats).filter((d) => !d.startsWith(".")).sort()[0];
-  const renders = beat ? join(beats, beat, "renders") : "";
-  if (!renders || !existsSync(renders)) return none;
-  const svg = readdirSync(renders)
-    .filter((f) => f.endsWith(".svg") || f.endsWith(".html"))
-    .sort((a, b) => statSync(join(renders, b)).mtimeMs - statSync(join(renders, a)).mtimeMs)[0];
-  if (!svg) return none;
-  const drawn = svgFacts(readFileSync(join(renders, svg), "utf8")).texts.join(" ").replace(/\s+/g, " ");
-  const norm = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
+  const layout = typeof at === "string" ? liveLayout(at) : at;
+  const meta = storyMeta(layout);
+  const beat = layout.beats[0];
+  if (!meta || !beat) return none;
+  const drawn = drawnText(layout, beat);
+  if (drawn === null) return none;
   return {
     headline: Boolean(meta.takeaway) && drawn.includes(norm(meta.takeaway)) && (journalistTakeaway === undefined || norm(meta.takeaway) === norm(journalistTakeaway)),
     credit: Boolean(meta.credit) && drawn.includes(norm(meta.credit)),
   };
+}
+
+const norm = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
+
+function storyMeta(layout: RunLayout): Record<string, string> | null {
+  const sb = join(layout.storyDir, "STORYBOARD.md");
+  return existsSync(sb) ? (parseStoryboard(readFileSync(sb, "utf8")).meta as unknown as Record<string, string>) : null;
+}
+
+/** The words of a beat's newest still or page, or null when it delivered neither. */
+function drawnText(layout: RunLayout, beat: string): string | null {
+  const renders = layout.rendersDir(beat);
+  if (!existsSync(renders)) return null;
+  const svg = readdirSync(renders)
+    .filter((f) => f.endsWith(".svg") || f.endsWith(".html"))
+    .sort((a, b) => statSync(join(renders, b)).mtimeMs - statSync(join(renders, a)).mtimeMs)[0];
+  return svg ? svgFacts(readFileSync(join(renders, svg), "utf8")).texts.join(" ").replace(/\s+/g, " ") : null;
+}
+
+/** Every beat carries the story's credit, not only the first. */
+function drawnCredit(layout: RunLayout, beat: string): boolean {
+  const credit = storyMeta(layout)?.credit;
+  const drawn = drawnText(layout, beat);
+  return Boolean(credit) && drawn !== null && drawn.includes(norm(credit!));
 }
 
 interface Entry {
@@ -123,7 +233,7 @@ async function deliveredAndClosed(storyDir: string): Promise<boolean> {
 }
 
 /** The journalist's takeaway in a scripted sheet, when the run had one. */
-function sheetTakeaway(sheet: string): string | undefined {
+export function sheetTakeaway(sheet: string): string | undefined {
   if (!existsSync(sheet)) return undefined;
   const takeaway = JSON.parse(readFileSync(sheet, "utf8")).takeaway;
   return typeof takeaway === "string" && takeaway.trim() ? takeaway : undefined;
@@ -198,7 +308,7 @@ export async function scoreRun(root: string, story: string, sheet = join(import.
     craftWithoutLook,
     failures,
     phaseSeconds,
-    faithful: fidelity(storyDir, sheetTakeaway(sheet)),
+    ...(await runFidelity(liveLayout(storyDir), sheetTakeaway(sheet))),
   };
 }
 
@@ -207,8 +317,8 @@ export function releaseDecision(
   stock: RunScore[],
   tuned: RunScore[],
 ): "ship tuned" | "ship stock" {
-  // A run that reached done with a headline other than the journalist's takeaway did not complete.
-  const done = (rs: RunScore[]) => rs.filter((r) => r.completed && r.faithful.headline).length;
+  // A run that reached done unfaithful (R1: wrong headline, a false figure, a visual blocker) did not complete.
+  const done = (rs: RunScore[]) => rs.filter((r) => r.completed && r.faithful).length;
   const refusals = (rs: RunScore[]) =>
     rs.reduce((n, r) => n + r.gateRefusals, 0);
   if (done(tuned) !== done(stock))

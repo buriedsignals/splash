@@ -398,4 +398,42 @@ describe("renderTruth", () => {
     );
     expect(await renderTruth(dir)).toHaveLength(1);
   });
+
+  // sealed4-el-world-map (Qwen): "versus 91.9 per cent globally" was read as South Sudan's or Chad's and called invented.
+  const access = yearly({
+    "South Sudan": ["SSD", { 2024: 5.4 }],
+    Chad: ["TCD", { 2024: 13.4 }],
+    World: ["OWID_WRL", { 2024: 91.92648 }],
+  });
+
+  it("should give a figure its own words call global to the world row", async () => {
+    const dir = beat(
+      access,
+      module({
+        title: [
+          "In 2024 South Sudan and Chad had the lowest share of people with access to electricity, 5.4 and 13.4 per cent, while 91.9 per cent of the world's people had it.",
+          "South Sudan and Chad lag behind in electricity access — 5.4 and 13.4 per cent versus 91.9 per cent globally",
+        ],
+        gestures: [
+          { do: "highlight", mark: "SSD", note: "South Sudan, lowest" },
+          { do: "highlight", mark: "TCD", note: "Chad, second lowest" },
+        ],
+      }),
+    );
+    expect(await renderTruth(dir)).toEqual([]);
+  });
+
+  it("should still flag a figure called global that the world row does not hold", async () => {
+    const dir = beat(
+      access,
+      module({
+        title: "South Sudan and Chad lag behind in electricity access — 5.4 and 13.4 per cent versus 72.0 per cent globally",
+        gestures: [
+          { do: "highlight", mark: "SSD", note: "South Sudan, lowest" },
+          { do: "highlight", mark: "TCD", note: "Chad, second lowest" },
+        ],
+      }),
+    );
+    expect((await renderTruth(dir)).map((d) => d.figure)).toEqual(["72.0 per cent"]);
+  });
 });

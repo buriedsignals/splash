@@ -665,6 +665,8 @@ export function truthDefects(
         continue;
       }
       if (derived && derivable()) continue;
+      // "versus 91.9 per cent globally", "91.9 per cent of the world's people": the figure's own words name the world.
+      if (!attached && worldHead && GLOBAL.test(rest.slice(0, 40)) && truthOf(n, worldHead, timeFor(worldHead))) continue;
       if (!attached && bound.length > 1) {
         if (!ownMeasure(n) || bound.some((p) => truthOf(n, p, timeFor(p)))) continue;
         out.push({ kind: "invented", path, text, figure });
@@ -685,8 +687,13 @@ export function truthDefects(
 
 /** Every figure the beat at beatDir prints that is not true for the place and time it is bound to. */
 export async function renderTruth(beatDir: string): Promise<TruthDefect[]> {
+  return (await renderTruthRead(beatDir)) ?? [];
+}
+
+/** As renderTruth, but null when the beat cannot be read (no data.json or beat.mjs, or beat.mjs fails): unchecked, not clean. */
+export async function renderTruthRead(beatDir: string): Promise<TruthDefect[] | null> {
   const read = await readBeat(beatDir);
-  return read ? truthDefects(read.texts, read.table, read.values, read.rows) : [];
+  return read ? truthDefects(read.texts, read.table, read.values, read.rows) : null;
 }
 
 /** The places a text names, each as its table's head spelling ("Soudan du Sud", "SSD" → "South Sudan"). */

@@ -3217,3 +3217,54 @@ for the guard to read each text's font-family.
 Still open:
 - Per-type fallback hex kit holds Europe only.
 - The craft 15-minute cap: each refusal message should be checked for the value that works.
+
+## Re-score under R1 (plan U4, 2026-12-01)
+
+`faithful` used to mean "the first beat draws the takeaway's headline and credit". Under R1 a run is
+faithful only when every beat draws headline and credit, every figure is true for its place and time
+(U1), no frame blocks reading (U2: collision, clipping, empty frame, missing render) and the picture
+says what the story says (U3: accent on the subject, no gap drawn as a value, no unmarked subject).
+The old reading stays in each score as `faithfulHeadline` (R2). Kept runs are re-read in place by
+`bun eval/rescore.ts <tag-prefix>` (37 runs, 3 min, no model call); the counts below take the last
+run of each story × student, as the sealed4 and sealed5 sections above did. "Delivered" is unchanged.
+
+| Set | Student | Delivered | Headline (old) | R1 (new) |
+|---|---|---|---|---|
+| sealed4 | 12B | 7/8 | 7/8 | **6/8** |
+| sealed4 | Qwen | 6/8 | 6/8 | **6/8** |
+| sealed5 | 12B | 8/8 | 8/8 | **1/8** |
+| sealed5 | Qwen | 8/8 | 8/8 | **3/8** |
+
+What R1 now blocks, last run per story (blocking defects, all beats):
+
+| Story | 12B | Qwen |
+|---|---|---|
+| sealed4 el-africa-map | `s` is Sudan's row (66) printed as South Sudan's ×4; Sudan/Chad labels collide; subject at 5–9 % of the band | no render |
+| sealed4 el-world-map | world at "0.0%" ×3; no render | — (not delivered) |
+| sealed5 br-states-map | subject at 5 % of the band (cards 2–3) | Piauí/Alagoas labels collide; subject at 4–12 % |
+| sealed5 cc-asia-map | Laos and East Timor unmarked | alt prints Laos 2 %, East Timor 1 %, North Korea 1 % (10, 19, 22) |
+| sealed5 cc-indonesia-rise | "6%" for Indonesia 2024 (90); accent on World | annotation at x = −684 in shots 4–6; accent on World |
+| sealed5 cc-latam-map | subject at 9 % of the band; figures unchecked (see below) | Haiti "3 %" (6) ×2; "48 %" held by no row |
+| sealed5 cc-oceanie | three labels run past the phone frame | — |
+| sealed5 us-nevada-spike | California "4.7%" (5); October 2025 drawn at 0 for Nevada and California | — |
+| sealed5 us-states-map | DC unmarked; subject at 7 % of the band | DC unmarked; subject at 7 % of the band |
+
+Two corrections came out of reading these:
+
+- **A false "invented".** sealed4 el-world-map (Qwen) wrote "versus 91.9 per cent globally"; the
+  figure was bound to South Sudan and Chad, so neither held it. A figure whose own words call it
+  global (`world's`, `globally`, `mondial`…) is now read against the world row (`src/figure-attribution.ts`,
+  two tests in `test/render-truth.test.ts`, mutation caught). The run is faithful under R1; it was
+  not delivered.
+- **A kept run that cannot be re-read.** sealed5 cc-latam-map (12B, …2224) imports `./countries.mjs`
+  from the kit, and run-eval kept only `beat.mjs`. Its figures stay `notRescorable` (honest, and it
+  blocks R1). From now on run-eval keeps every module a beat imports by a relative path
+  (`localImports`, test + mutation in `test/rescore.test.ts`).
+
+Reading: the old score saw two thirds of what a reader would refuse. On sealed5 the drop is 8 → 1
+(12B) and 8 → 3 (Qwen); the causes split into figures the model wrote wrong (Africa, Indonesia,
+Nevada, Asia Qwen, LatAm Qwen) and frames the kits draw badly whatever the model writes (empty
+frames on regional maps, unmarked small subjects, collisions, a gap drawn at 0, phone clipping).
+The second group is code (P1–P2), the first is what tuning or guards must move. Empty-frame
+blockers on the 12 % floor were set in U2 from these same runs; they are a design threshold,
+not a measurement of a reader.

@@ -9,6 +9,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -54,6 +55,13 @@ export function layIn(seed: string, storyDir: string, from: string) {
     if (existsSync(join(beats, beat, "BRIEF.md"))) cpSync(join(beats, beat, "BRIEF.md"), join(to, "BRIEF.md"));
     else writeFileSync(join(to, "BRIEF.md"), `---\nplanVersion: 1\nfindingIds: [slot-${beat}]\n---\n\n# Beat ${beat}\n`);
   }
+}
+
+/** The sibling modules a beat.mjs imports by a relative path, e.g. `./countries.mjs`. */
+export function localImports(module: string): string[] {
+  if (!existsSync(module)) return [];
+  const text = readFileSync(module, "utf8");
+  return [...new Set([...text.matchAll(/\bfrom\s+["']\.\/([\w.-]+\.m?js)["']/g)].map((m) => m[1]))];
 }
 
 /** A stop to run-eval stops its run: an orphaned cli.ts kept talking to the server, and its turns had the next run's
@@ -125,7 +133,8 @@ export async function evaluate(story: string, arm: string, out: string, variant 
         });
       // What the model wrote and what it read, so a craft can be replayed against a changed kit; gestures.json is
       // what record_gestures wrote, drawn over beat.mjs's own gestures.
-      for (const f of ["beat.mjs", "data.json", "gestures.json", "BRIEF.md", "OUTPUT-REVIEW.json"])
+      // Plus the kit modules beat.mjs imports (countries.mjs): without them a kept beat cannot be re-read (plan U4).
+      for (const f of ["beat.mjs", "data.json", "gestures.json", "BRIEF.md", "OUTPUT-REVIEW.json", ...localImports(join(beats, beat, "beat.mjs"))])
         if (existsSync(join(beats, beat, f))) {
           mkdirSync(join(keep, "beats", beat), { recursive: true });
           cpSync(join(beats, beat, f), join(keep, "beats", beat, f));
@@ -190,7 +199,7 @@ if (import.meta.main) {
     for (const [k, story] of stories.entries()) {
       const r = await evaluate(story, arm, out, variant, seeds[k] ?? "");
       console.log(
-        `${story} ${arm}: ${r.phase} completed=${r.completed} headline=${r.faithful.headline} refusals=${r.gateRefusals} turns=${r.turns} ${r.wallSeconds}s ${JSON.stringify(r.phaseSeconds)}`,
+        `${story} ${arm}: ${r.phase} completed=${r.completed} headline=${r.faithfulHeadline.headline} faithful=${r.faithful} defects=${r.defects.filter((d) => d.blocking).length} refusals=${r.gateRefusals} turns=${r.turns} ${r.wallSeconds}s ${JSON.stringify(r.phaseSeconds)}`,
       );
     }
 }
