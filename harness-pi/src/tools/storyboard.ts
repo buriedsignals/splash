@@ -804,6 +804,11 @@ export function storyboardTools(
       return result;
     } catch (e) {
       if (!(JOURNALIST_SLOT_FIELDS as readonly string[]).includes(args.field)) throw e;
+      // A repeat of the recorded value is no question for the journalist: the refusal already names the open gap, and
+      // handing the field back asked the journalist a recorded intent again (sealed6-pl-mix-change, 12B, 2026-12-02).
+      const stored = currentSlot(args.slot)?.[args.field];
+      const asStored = args.field === "format" ? formatCode(String(args.value ?? "")) : String(args.value ?? "");
+      if (stored !== undefined && String(stored).toLowerCase() === asStored.trim().toLowerCase()) throw e;
       const seen = (slotRefusals.get(key) ?? 0) + 1;
       const question = slotQuestion(args.slot, args.field);
       // An intent no word of the journalist's supports was read off a reference, not heard: only they can answer it, so

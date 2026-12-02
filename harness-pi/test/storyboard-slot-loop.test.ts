@@ -110,6 +110,19 @@ describe("the storyboard's per-slot rule", () => {
     expect(after.includes(SLOT_RULE_MARK)).toBe(false);
   });
 
+  // sealed6-pl-mix-change (12B, 2026-12-02): the intent was recorded, the student repeated it twice, and the rule asked
+  // the journalist the intent question again while the open gap was the treatment pick, until the step stopped.
+  it("should not hand over a field's question when the refusals only repeat its recorded value", async () => {
+    const tools = storyboardTools(bases, dialogue, { slots: ["1", "2"] });
+    await withMedium(tools);
+    dialogue.lastJournalist = "Static.";
+    await call(tools.recordSlot, { slot: "2", field: "format", value: "static" });
+    dialogue.lastJournalist = "Hmm.";
+    await refusal(call(tools.recordSlot, { slot: "2", field: "format", value: "static" }));
+    const second = await refusal(call(tools.recordSlot, { slot: "2", field: "format", value: "static" }));
+    expect([second !== "", second.includes(SLOT_RULE_MARK)]).toEqual([true, false]);
+  });
+
   it("should record the journalist's answer on that slot after the hand-over", async () => {
     const tools = storyboardTools(bases, dialogue, { slots: ["1", "2"] });
     await withMedium(tools);
