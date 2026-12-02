@@ -815,6 +815,15 @@ export function storyboardTools(
       // it is handed over at once (p1-repro-vietnam-clean-cooking, 12B, 2026-12-01: six minutes of the cap).
       const said = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((x) => x.answer)].join(" ");
       const unheard = args.field === "intent" && overlap(String(args.value ?? ""), said) === 0;
+      // The journalist has just answered this very question: asking it again only repeats their answer. The student
+      // recording a translation of it is sent back to their words (sealed6-pl-mix-change run 3, 12B, 2026-12-02).
+      const answered = dialogue.lastJournalist?.trim();
+      if (unheard && question && answered && overlap(question, dialogue.lastProposal ?? "") >= 0.6) {
+        slotRefusals.set(key, seen);
+        throw new Error(
+          `${args.field} is the journalist's own words, in their language — they have just answered it. Record exactly: record_slot ${args.slot} ${args.field} ${JSON.stringify(answered)}`,
+        );
+      }
       if ((seen < SLOT_RULE_AT && !unheard) || !question) {
         slotRefusals.set(key, seen);
         throw e;

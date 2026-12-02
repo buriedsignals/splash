@@ -87,6 +87,21 @@ describe("the storyboard's per-slot rule", () => {
     expect([first !== "", first.includes(SLOT_RULE_MARK)]).toEqual([true, false]);
   });
 
+  // sealed6-pl-mix-change run 3 (12B, 2026-12-02): the journalist had just answered the intent question in Polish, the
+  // student translated it, and the rule asked the journalist the same question again; the step stopped with no record.
+  it("should send the student back to the journalist's own words when they have just answered the intent question", async () => {
+    const tools = storyboardTools(bases, dialogue, { slots: ["1"] });
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    dialogue.lastProposal =
+      "Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?";
+    dialogue.lastJournalist = "Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej.";
+    const first = await refusal(call(tools.recordSlot, { slot: "1", field: "intent", value: "sequence-of-changes" }));
+    expect([first.includes(SLOT_RULE_MARK), first.includes("Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej.")]).toEqual([
+      false,
+      true,
+    ]);
+  });
+
   it("should not hand anything over for refusals on two different slots", async () => {
     const tools = storyboardTools(bases, dialogue, { slots: ["1", "2"] });
     await withMedium(tools);
