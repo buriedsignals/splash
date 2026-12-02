@@ -101,6 +101,28 @@ const SUBJECT_GAP = 'subject is missing — ask the journalist "In this data, wh
 const LIMITS_GAP = 'limits is missing — ask the journalist "What does this data NOT let you conclude?", end your turn, then record_hand limits with their words';
 const LANGUAGE_GAP = 'language is missing — ask the journalist "In which language is this piece published?", end your turn, then call record_language with the two-letter code of their answer (fr, de, en…)';
 
+// sealed6-pl-mix-change run 4 (12B, 2026-12-02): the journalist answered the families question in Polish; the student
+// recommended a chart in prose and never recorded the intent, and the step stopped with no record in 12 turns.
+const INTENT_GAP = 'slot 1: intent is missing — ask the journalist "Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?", then record_slot 1 intent';
+
+describe("an answer to the families question the turn asked", () => {
+  it("should record the journalist's words as the slot's intent, in their language", () => {
+    expect(
+      heardAnswer(
+        [INTENT_GAP],
+        "Should this be a comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?",
+        "Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej.",
+      ),
+    ).toEqual({ tool: "record_slot", args: { slot: "1", field: "intent", value: "Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej." } });
+  });
+
+  it("should leave an intent already recorded", () => {
+    expect(
+      heardAnswer([LIMITS_GAP], "Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?", "Change over time."),
+    ).toBeNull();
+  });
+});
+
 describe("an answer to the hand question the turn asked", () => {
   it("should record the journalist's words under the field asked", () => {
     expect(heardAnswer([SUBJECT_GAP, LIMITS_GAP], "In this data, who is the subject of your piece?", "Vietnam.")).toEqual({

@@ -649,6 +649,10 @@ export function heardAnswer(
     const code = LANGUAGE_CODES[said.toLowerCase().replace(/[.!]+$/, "").trim()];
     return code ? { tool: "record_language", args: { code } } : null;
   }
+  // The families question, answered in the journalist's words: the intent is theirs verbatim, in any language, and the
+  // family is read from it later by show_candidates (sealed6-pl-mix-change run 4, 12B, 2026-12-02).
+  if (overlap(SLOT_QUESTIONS.intent!, asked) >= 0.5 && gaps.some((g) => g.startsWith("slot 1: intent is missing")))
+    return { tool: "record_slot", args: { slot: "1", field: "intent", value: said } };
   const slot = closedSlotAnswer(gaps, said);
   return slot ? { tool: "record_slot", args: { slot: "1", field: slot.field, value: slot.value } } : null;
 }
