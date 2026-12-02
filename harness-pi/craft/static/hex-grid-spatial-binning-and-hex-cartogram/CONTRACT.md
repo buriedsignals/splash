@@ -15,8 +15,8 @@ write this story's from scratch with `write_file`.
 
 ## What data.json must hold
 
-One row per unit, with a column of codes matching the grid (ISO 3166-1 alpha-3 for the built-in
-Europe grid: DEU, FRA, POL…) and a numeric value column. For a rate, also a denominator column
+One row per unit, with a column of codes matching the grid (ISO 3166-1 alpha-3: DEU, BRA, JPN…,
+or ISO 3166-2 for regions) and a numeric value column. For a rate, also a denominator column
 (population…) in the same row.
 
 The built-in grid places 32 cells: ISL NOR SWE FIN IRL DNK EST LVA NLD DEU POL LTU UKR BEL LUX CHE
@@ -37,7 +37,7 @@ the EU, no Türkiye: a story about other units passes its own `grid`.
 | `unmeasured` | Codes the grid places that data.json does not report but that belong on the map: kept, with no fill. `[]` if none. |
 | `unmeasuredNote` | With `unmeasured`: forms, longest first, of the line saying why those cells have no fill. |
 | `drop` | Codes the grid places that are outside the study: removed from the layout. `[]` if none. |
-| `grid` | Optional: your own layout, an array of strings, one per row, codes separated by spaces and `.` for an empty place. Odd rows sit half a cell to the right. Leave it out for the Europe grid. |
+| `grid` | Optional: your own layout, an array of strings, one per row, codes separated by spaces and `.` for an empty place. Odd rows sit half a cell to the right. Leave it out and the kit draws its designed Europe grid when that grid holds every unit, else a grid generated from the units' own places (any region; ISO 3166-1 alpha-3 codes, or ISO 3166-2 for regions). An unknown code is refused with the nearest known codes. |
 | `breaks` | Optional: the class breaks in the measure's units, ascending (4 breaks make 5 classes). Leave it out for quintiles. |
 | `unit` | What the colour measures, printed beside the key ("Ukrainians under protection per 1,000 inhabitants"). |
 | `format(v)` | How a break is printed, in the story's language. |

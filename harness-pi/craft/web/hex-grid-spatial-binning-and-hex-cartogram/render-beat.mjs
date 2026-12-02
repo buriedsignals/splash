@@ -15,7 +15,7 @@
 // model.
 //
 // Usage:  bun <beat>/render-beat.mjs
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,26 +28,20 @@ import { frameProjector, markOccupancy, occupancyLine } from "#shared/map-beat/o
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers } from "./guards.mjs";
 import { liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { waterFieldFromPng } from "./plate-water.mjs";
+import { withRegions } from "./admin1.mjs";
+import { defaultGrid, HEX_GRID, placesCentre } from "./gesture-geo-area-shapes.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-/** The worked example's designed layout of Europe (32 cells). A story about other units passes its own. */
-const EUROPE_GRID = [
-  ".   ISL .   .   NOR SWE FIN .",
-  ".   .   IRL DNK .   EST LVA .",
-  ".   .   NLD DEU POL LTU UKR .",
-  ".   BEL LUX CHE CZE SVK HUN ROU",
-  "PRT ESP FRA LIE AUT SVN HRV BGR",
-  ".   .   MLT ITA .   GRC CYP .",
-];
 const RADIUS = 44;
 const PAD = 3;
 const MAP_STYLE = "dataviz-light";
 /** The stage the map gets at the 1512x860 review window (measured on the validated pattern). */
 const STAGE = { width: 1464, height: 520 };
 const LAND_DOSE = 0.07;
-/** The grid sits over Europe: a SEATING, not a geolocation (the page says so). */
+/** The designed Europe grid sits over Europe: a SEATING, not a geolocation (the page says so). A generated grid
+ *  sits over its own places instead. */
 const ANCHOR = { lon: 14.5, lat: 53.5 };
 const M_PER_UNIT = 8700;
 const EARTH_R = 6378137;
@@ -108,7 +102,12 @@ await refusing(HERE, async () => {
   assertNumbers(hosts.map((c) => [c, rate(c)]));
 
   // ── the layout, checked both ways ─────────────────────────────────────────────────────────────
-  const GRID = beat.grid ?? EUROPE_GRID;
+  // No grid given: the designed Europe grid when it holds every unit, else one generated from the units' places (U17).
+  const unitCodes = hosts.filter((c) => !DROP.has(c));
+  const shapesFile = join(HERE, "shapes.geojson");
+  const shapes = withRegions(existsSync(shapesFile) ? JSON.parse(readFileSync(shapesFile, "utf8")) : null, unitCodes, HERE);
+  const GRID = beat.grid ?? defaultGrid("hex-grid-spatial-binning-and-hex-cartogram", unitCodes, shapes, STAGE.width / STAGE.height);
+  const seating = GRID === HEX_GRID ? ANCHOR : (([lon, lat]) => ({ lon, lat }))(placesCentre(unitCodes, shapes) ?? [ANCHOR.lon, ANCHOR.lat]);
   if (!Array.isArray(GRID) || !GRID.every((r) => typeof r === "string")) throw new Error("grid must be an array of strings, one per row, codes separated by spaces and . for an empty place");
   const seats = [];
   GRID.forEach((row, r) =>
@@ -155,8 +154,8 @@ await refusing(HERE, async () => {
   const mercY = (lat) => EARTH_R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const lonOf = (x) => (x / EARTH_R) * (180 / Math.PI);
   const latOf = (y) => (2 * Math.atan(Math.exp(y / EARTH_R)) - Math.PI / 2) * (180 / Math.PI);
-  const X0 = mercX(ANCHOR.lon) - (gridW / 2) * M_PER_UNIT;
-  const Y0 = mercY(ANCHOR.lat) + (gridH / 2) * M_PER_UNIT;
+  const X0 = mercX(seating.lon) - (gridW / 2) * M_PER_UNIT;
+  const Y0 = mercY(seating.lat) + (gridH / 2) * M_PER_UNIT;
   const geo = (cx, cy) => [Number(lonOf(X0 + cx * M_PER_UNIT).toFixed(6)), Number(latOf(Y0 - cy * M_PER_UNIT).toFixed(6))];
   const STUDY = { west: geo(0, 0)[0], east: geo(gridW, 0)[0], north: geo(0, 0)[1], south: geo(0, gridH)[1] };
   const vertexOf = (cx, cy, i) => {
@@ -298,8 +297,13 @@ await refusing(HERE, async () => {
   });
   const dupes = cells.filter((c, i) => cells.findIndex((o) => o.detail === c.detail) !== i);
   if (dupes.length) throw new Error(`detail() answers ${dupes[0].name} with the same sentence as another cell`);
-  const merc = { north: { name: NAME(northSeat.code), lat: centreLat(northSeat) }, south: { name: NAME(southSeat.code), lat: centreLat(southSeat) }, factor: MERCATOR_COST };
-  const mercator = holdWords("mercator(m)", plain(beat.mercator(merc)), [merc.north.lat, merc.south.lat, MERCATOR_COST], [["m.factor", MERCATOR_COST]]);
+  // A grid seated south of the equator prints its latitudes as degrees S: "-17,3° N" was the only form the reading allowed.
+  const latOfSeat = (seat) => {
+    const lat = centreLat(seat);
+    return { name: NAME(seat.code), lat, degrees: Math.abs(lat), hemisphere: lat < 0 ? "S" : "N" };
+  };
+  const merc = { north: latOfSeat(northSeat), south: latOfSeat(southSeat), factor: MERCATOR_COST };
+  const mercator = holdWords("mercator(m)", plain(beat.mercator(merc)), [merc.north.lat, merc.south.lat, merc.north.degrees, merc.south.degrees, MERCATOR_COST], [["m.factor", MERCATOR_COST]]);
   const caveat = `${plain([beat.limits].flat()[0])} ${mercator}`;
   const claimNumbers = [...hosts.flatMap((c) => [rate(c), numerator[c], denominator[c], byRate.indexOf(c) + 1, byCount.indexOf(c) + 1]), wholeRate, meanOfRates, hosts.length, SCALE, 1];
   const claimNote = holdWords("claimNote(c)", plain(beat.claimNote(claim)), claimNumbers);

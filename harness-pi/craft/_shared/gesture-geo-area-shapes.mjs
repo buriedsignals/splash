@@ -251,6 +251,63 @@ export function generatedGrid(variant, rows, shapes, aspect) {
   return lines.map((l) => Array.from({ length: width }, (_, i) => l[i] ?? sep).join(" "));
 }
 
+/** Edit distance between two codes, for naming the codes a mistyped one was likely meant as. */
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+/** The known codes nearest a code no shape holds: its alias first (UK -> GBR), then the closest spellings. */
+function nearestCodes(code, features) {
+  const alias = codeFor(code, features);
+  const known = [...new Set(features.map((f) => f.properties?.iso).filter((c) => c && c !== "-99"))];
+  const close = known
+    .map((c) => ({ c, d: editDistance(code.toUpperCase(), c) }))
+    .filter((x) => x.d <= 2)
+    .sort((a, b) => a.d - b.d || a.c.localeCompare(b.c))
+    .map((x) => x.c);
+  return [...new Set([alias, ...close].filter(Boolean))].slice(0, 3);
+}
+
+/**
+ * The layout a per-type hex or tile kit draws when its beat gives none (plan U17): the designed Europe grid when it
+ * holds every code, else one generated from the places, as the gesture path does. A code no shape holds is refused
+ * with the codes it was likely meant as, rather than surfacing later as "the layout has no cell for".
+ */
+export function defaultGrid(variant, codes, shapes, aspect) {
+  const hex = variant === "hex-grid-spatial-binning-and-hex-cartogram";
+  const designed = hex ? HEX_GRID : TILE_GRID;
+  const inDesigned = new Set(cellsOfGrid(designed, hex ? "." : "..").map((c) => c.code));
+  if (codes.every((c) => inDesigned.has(c))) return designed;
+  const features = shapes?.features ?? [];
+  const known = new Set(features.map((f) => f.properties?.iso));
+  const unknown = codes.filter((c) => !known.has(c));
+  if (unknown.length)
+    throw new Error(
+      `no map shape holds ${unknown.map((c) => {
+        const near = nearestCodes(c, features);
+        return near.length ? `${c} (did you mean ${near.join(", ")}?)` : c;
+      }).join("; ")}: key the rows on ISO 3166-1 alpha-3 codes (or ISO 3166-2 for regions), or pass a grid that places them`,
+    );
+  return generatedGrid(variant, codes.map((key) => ({ key })), shapes, aspect);
+}
+
+/** Where a set of places sits, [lon, lat]: the mean of their main outlines' centres. Seats a generated grid over them. */
+export function placesCentre(codes, shapes) {
+  const { found } = featuresOf(codes.map((key) => ({ key })), shapes);
+  const centres = found.map((ft) => {
+    const pts = mainRings(ft).flat();
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  });
+  if (!centres.length) return null;
+  return [0, 1].map((i) => centres.reduce((s, c) => s + c[i], 0) / centres.length);
+}
+
 /** The grid a tile or hex layout uses (see gridCodes). */
 function resolveGrid(variant, { rows, grid, shapes, aspect }) {
   if (grid) return grid;

@@ -10,7 +10,7 @@
 // position, and the refusal of a basemap is the worked example's own.
 //
 // Usage:  bun <beat>/render-beat.mjs [--size landscape|square|portrait]
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,8 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedHexGrid } from "./DirectedHexGrid.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { withRegions } from "./admin1.mjs";
+import { defaultGrid } from "./gesture-geo-area-shapes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 applyStoryboard(beat, HERE);
@@ -37,19 +39,10 @@ const missing = REQUIRED.filter((k) => beat[k] === undefined);
 if (missing.length) throw new Error(`beat.mjs is missing ${missing.join(", ")}: give each as a field of the default export (export default { …, ${missing[0]}: … }), not as a separate export (see CONTRACT.md)`);
 const forms = (v) => [v].flat();
 
-/** THE WORKED EXAMPLE'S LAYOUT, DESIGNED NOT DERIVED: Europe and Ukraine, odd rows offset by half a
- *  cell so every neighbour is an edge neighbour. ISO 3166-1 alpha-3 codes. A beat on other units
- *  passes its own `grid` in the same shape. */
-const EUROPE_GRID = [
-  ".   ISL .   .   NOR SWE FIN .",
-  ".   .   IRL DNK .   EST LVA .",
-  ".   .   NLD DEU POL LTU UKR .",
-  ".   BEL LUX CHE CZE SVK HUN ROU",
-  "PRT ESP FRA LIE AUT SVN HRV BGR",
-  ".   .   MLT ITA .   GRC CYP .",
-];
-const GRID = beat.grid ?? EUROPE_GRID;
-if (!Array.isArray(GRID) || !GRID.every((r) => typeof r === "string"))
+/** A beat on its own units may pass its own `grid` (rows of codes, "." for an empty cell, odd rows offset half a
+ *  cell). Without one the kit draws the worked example's designed Europe grid when it holds every unit, else a grid
+ *  generated from the units' own places (plan U17: a LatAm story was refused for want of a cell). */
+if (beat.grid !== undefined && (!Array.isArray(beat.grid) || !beat.grid.every((r) => typeof r === "string")))
   throw new Error(`beat.grid must be an array of strings, one per row, codes separated by spaces and "." for an empty cell`);
 
 // ── the readings, by the columns the beat names ─────────────────────────────
@@ -82,6 +75,17 @@ for (const r of rows) {
 }
 assertNumbers([...reading], PER >= 0 ? `${beat.value} per ${beat.per}` : beat.value);
 if (PER < 0) assertDrawsClaimColumn([...reading.values()], HERE);
+
+const unitCodes = [...reading.keys()].filter((c) => !(beat.drop ?? []).includes(c));
+const shapesFile = join(HERE, "shapes.geojson");
+const GRID =
+  beat.grid ??
+  defaultGrid(
+    "hex-grid-spatial-binning-and-hex-cartogram",
+    unitCodes,
+    withRegions(existsSync(shapesFile) ? JSON.parse(readFileSync(shapesFile, "utf8")) : null, unitCodes, HERE),
+    FRAME.width / FRAME.height,
+  );
 
 /** THE GRID IS CHECKED BOTH WAYS: every reading has a cell, and every cell has a reading — or is
  *  DECLARED as kept without a fill (`unmeasured`, with a note saying why) or as outside the study

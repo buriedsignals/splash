@@ -13,7 +13,7 @@ the grain; at the block grain a heavy line falls wherever two neighbours sit in 
 Hovering a cell answers its three rates at once and its two ranks. You do not change any of that.
 
 This kit draws the hex CARTOGRAM (one cell per unit), not points binned into cells. The cells sit over
-Europe as a SEATING, not a geolocation.
+their own region (Europe for the designed grid) as a SEATING, not a geolocation.
 
 You write ONE file, `beat.mjs`, in the beat folder. It names the columns of `data.json`, the blocks and
 the WORDS of this story's page. `render-beat.mjs` (already in the folder) reads the units, computes
@@ -42,7 +42,7 @@ no Türkiye: a story about other units passes its own `grid`.
 | `per` | The NAME of the denominator column. |
 | `perBase` | Per how many (1000, 100000) — the base that gives readable numbers. |
 | `where` | Optional `{ column: value }` — keep only the rows matching every pair. |
-| `grid` | Optional: your own layout, an array of strings, one per row, codes separated by spaces and `.` for an empty place. Odd rows sit half a cell to the right. Leave it out for the Europe grid. |
+| `grid` | Optional: your own layout, an array of strings, one per row, codes separated by spaces and `.` for an empty place. Odd rows sit half a cell to the right. Leave it out and the kit draws its designed Europe grid when that grid holds every unit, else a grid generated from the units' own places (any region; ISO 3166-1 alpha-3 codes, or ISO 3166-2 for regions). An unknown code is refused with the nearest known codes. |
 | `drop` | Optional: codes the grid places that are outside the study — removed. |
 | `unmeasured` | Optional: codes the grid places that data.json does not report but that belong on the map (an origin country): kept, neutral, in no grain. |
 | `unmeasuredLabel` / `unmeasuredWord` / `unmeasuredDetail(c)` | With `unmeasured`: the key's swatch label ("Ukraine · origin"), the word printed in the cell ("origin"), and its tooltip (`c` = `{ code, name }`). |
@@ -61,7 +61,7 @@ no Türkiye: a story about other units passes its own `grid`.
 | `tableCaption({ cells })` | The table's caption; a number it prints is `cells`. |
 | `columns` | The table's four headings: unit, rate at the chosen grain, count, class. |
 | `claimNote(c)` | The sentence under the map; `c` is the claim reading below. Every number from `c`. |
-| `mercator(m)` | Appended to `limits`: what the flat map costs this grid. `m` = `{ north: { name, lat }, south: { name, lat }, factor }`: the ground under the top cell is drawn `factor` times larger than under the bottom one. Print `m.factor`. |
+| `mercator(m)` | Appended to `limits`: what the flat map costs this grid. `m` = `{ north: { name, lat, degrees, hemisphere }, south: { … }, factor }` (`degrees` is the latitude without its sign, `hemisphere` "N" or "S": print a southern latitude as degrees S, never as a negative north): the ground under the top cell is drawn `factor` times larger than under the bottom one. Print `m.factor`. |
 | `reading(r)` | The reading line; `r` = `{ cells, measured, moved, wholeRate, meanOfRates }`: `wholeRate` = all units pooled, `meanOfRates` = the mean of their rates. |
 | `hint` | One sentence shown once the live map is up: zoom, drag, hover a cell. |
 | `title` | The headline: the journalist's takeaway from STORYBOARD.md, copied word for word as a literal string (the render checks it). |

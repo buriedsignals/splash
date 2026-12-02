@@ -80,8 +80,8 @@ export default {
   },
   mercator: (m) =>
     "Carte MapTiler plate, en Web Mercator : les cases restent rigoureusement égales — elles sont construites en mètres de Mercator, c'est l'achat du type — mais la terre " +
-    `sous elles ne l'est pas. Sous la case la plus au nord (${m.north.name}, ${fr(m.north.lat)}° N) le sol est dessiné ${fr(m.factor)} fois plus grand que sous la plus ` +
-    `au sud (${m.south.name}, ${fr(m.south.lat)}° N). Ce que la planche fixe a dû trancher pour vous est en dessous : à quelle échelle une case met sa valeur en commun.`,
+    `sous elles ne l'est pas. Sous la case la plus au nord (${m.north.name}, ${fr(m.north.degrees)}° ${m.north.hemisphere}) le sol est dessiné ${fr(m.factor)} fois plus grand que sous la plus ` +
+    `au sud (${m.south.name}, ${fr(m.south.degrees)}° ${m.south.hemisphere}). Ce que la planche fixe a dû trancher pour vous est en dessous : à quelle échelle une case met sa valeur en commun.`,
   reading: (r) =>
     `Lecture : changez le grain et les mêmes ${r.cells} cases, aux mêmes ${r.cells} places et sous la même légende, disent autre chose — ${r.moved} sur ${r.measured} changent ` +
     `de classe d'un grain à l'autre. Mise en commun sur toute l'Europe, la protection vaut ${fr(r.wholeRate)} pour 1 000 quand la moyenne des ${r.measured} taux vaut ` +
