@@ -1765,7 +1765,10 @@ export function storyboardTools(
               ? `the recorded intent ${JSON.stringify(current.intent)} names none of the families; ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`
               : `no intent is recorded: ask the journalist "${FAMILY_QUESTION}", record_slot ${slot} intent with their answer, then call show_candidates with need`,
           );
-        const picked = resolveNeed(family, String(need));
+        // A need the data cannot draw is no choice: when the student's words read none and one need is left, code
+        // takes it (sealed6-pl-mix-change run 6, 12B, 2026-12-02: "sequence or flow" without a route).
+        const drawable = needsFor(family).filter(({ need: n }) => !(n.title === "show a geographic journey" && !hasRoute()));
+        const picked = resolveNeed(family, String(need)) ?? (drawable.length === 1 ? drawable[0]!.need : undefined);
         if (!picked)
           throw new Error(
             `need must be one of: ${needMenu(family)} — give ONE number, the need this story's reader must see`,

@@ -1422,6 +1422,14 @@ describe("candidates from the reader's need", () => {
     expect(readFileSync(join(bases.storyDir, "SUBJECTS.md"), "utf8")).toContain("produkcja-z-wegla-vs-slonca");
   });
 
+  // sealed6-pl-mix-change run 6 (12B, 2026-12-02): a need written as a sentence was refused, the student invented its
+  // own menu, and the step stopped. Of "sequence or flow", only one need draws data without a route: code takes it.
+  it("should take the one need the data can draw when the student's need reads none", async () => {
+    const tools = await withIntent("Sequence or flow.");
+    await call(tools.showCandidates, { slot: "1", family: "6", need: "how the components changed over the decade" });
+    expect(meta().slots[0].candidates[0]).toBe("Waterfall (bridge)");
+  });
+
   it("should read the family from the journalist's new answer when it names one", async () => {
     const tools = await withIntent("Comparison between places.");
     await call(tools.showCandidates, { slot: "1", family: "0" }).catch(() => {});
