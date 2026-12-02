@@ -17,7 +17,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/colour.mjs";
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
-import { cellsBox, layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
+import { cellsBox, extentOf, layoutCells, outlinesItself } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 import { smallSubjects } from "./small-subject.mjs";
 
@@ -384,7 +384,8 @@ export function GestureGeoAreaScrolly({
               data-sy={c.seat.y}
               data-sx={grids ? undefined : c.seat.x}
               data-dy={isDots ? -16 : grids ? 15 : outlinesItself(c.size, 9) ? 14 : ringR(c) + 14}
-              data-reach={!isDots && !grids && outlinesItself(c.size, 9) ? reachOf(c) : undefined}
+              data-reach={!isDots && !grids && outlinesItself(c.size, 9) ? extentOf(c).down : undefined}
+              data-reach-sides={!isDots && !grids && outlinesItself(c.size, 9) ? (({ left, right, up }) => `${left} ${right} ${up}`)(extentOf(c)) : undefined}
               data-fs={grids ? 13 : 15}
               x={c.seat.x}
               y={
@@ -392,7 +393,7 @@ export function GestureGeoAreaScrolly({
                   ? c.seat.y - 16
                   : grids
                     ? c.seat.y + 15
-                    : c.seat.y + (outlinesItself(c.size, 9) ? reachOf(c) : ringR(c)) + 14
+                    : c.seat.y + (outlinesItself(c.size, 9) ? extentOf(c).down : ringR(c)) + 14
               }
               textAnchor="middle"
               dominantBaseline="middle"

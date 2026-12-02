@@ -37,14 +37,17 @@ export function segmentCrosses(x1, y1, x2, y2, b) {
  * kind is "seat" (below, above, right, left), "nudged" (one of those moved by at most `tolerance` px), "leader"
  * (farther out, with leader = {x1,y1,x2,y2} from the ring to the label) or "dropped" (no box drawn; `note` says why).
  */
-export function layoutLabel({ x, y, r, w, fontSize, box, placed, tolerance = fontSize * 2, name = "label" }) {
+export function layoutLabel({ x, y, r: reach, w, fontSize, box, placed, tolerance = fontSize * 2, name = "label" }) {
+  // A ring is a radius; a shape that outlines itself reaches a different distance on each side (extentOf).
+  const side = typeof reach === "number" ? { left: reach, right: reach, up: reach, down: reach } : reach;
+  const r = Math.max(side.left, side.right, side.up, side.down);
   const up = fontSize * 0.8;
   const down = fontSize * 0.25;
   const at = (px, py, anchor) => {
     const x0 = anchor === "middle" ? px - w / 2 : anchor === "end" ? px - w : px;
     return { x: px, y: py, anchor, b: { x0: x0 - 2, x1: x0 + w + 2, y0: py - up, y1: py + down } };
   };
-  const ring = { x0: x - r, x1: x + r, y0: y - r, y1: y + r };
+  const ring = { x0: x - side.left, x1: x + side.right, y0: y - side.up, y1: y + side.down };
   const inside = (b) => !box || (b.x0 >= box.x && b.x1 <= box.x + box.width && b.y0 >= box.y && b.y1 <= box.y + box.height);
   const free = (b) => inside(b) && !overlaps(b, ring) && placed.every((p) => !overlaps(b, p));
   const take = (seat, kind, extra = {}) => {
@@ -53,10 +56,10 @@ export function layoutLabel({ x, y, r, w, fontSize, box, placed, tolerance = fon
   };
 
   const seats = [
-    at(x, y + r + fontSize, "middle"),
-    at(x, y - r - fontSize * 0.4, "middle"),
-    at(x + r + 4, y + fontSize * 0.3, "start"),
-    at(x - r - 4, y + fontSize * 0.3, "end"),
+    at(x, y + side.down + fontSize, "middle"),
+    at(x, y - side.up - fontSize * 0.4, "middle"),
+    at(x + side.right + 4, y + fontSize * 0.3, "start"),
+    at(x - side.left - 4, y + fontSize * 0.3, "end"),
   ];
   const seat = seats.find((s) => free(s.b));
   if (seat) return take(seat, "seat");

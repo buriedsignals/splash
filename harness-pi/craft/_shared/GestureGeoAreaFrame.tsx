@@ -12,7 +12,7 @@
  * Every word is measured in Bun (data-width), the title card and the credit are the chart-video ones.
  */
 import type { Ref } from "react";
-import { outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
+import { extentOf, outlinesItself } from "./gesture-geo-area-shapes.mjs";
 import { fieldAt } from "./gesture-video.mjs";
 
 type Register = {
@@ -436,7 +436,7 @@ export function GestureGeoAreaFrame(
                   line={{
                     ...c.named,
                     x: p.x,
-                    y: p.y + (outlined(c) ? reachOf(c) * s : ringR(c)) + r.annot.fontSize + annotBand,
+                    y: p.y + (outlined(c) ? extentOf(c).down * s : ringR(c)) + r.annot.fontSize + annotBand,
                   }}
                   register={r.annot}
                   fill={C.ink}

@@ -628,6 +628,19 @@ export function outlinesItself(size, minRing) {
  * radius from an outlined Germany sat across its southern border, over the outline it was naming.
  * @param {{ d: string, seat: { x: number, y: number } }} c
  */
+/**
+ * How far a drawn shape reaches from its seat on each side, in frame units. A word set beside the shape clears THAT
+ * side's edge: with only the largest reach, « AUS 90 % » sat 62 px past Australia's east coast because the seat is
+ * east of the middle and the west reach is the long one (U18 region stills).
+ */
+export function extentOf(c) {
+  const n = String(c.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (n.length < 2) return { left: 0, right: 0, up: 0, down: 0 };
+  const xs = n.filter((_, i) => i % 2 === 0);
+  const ys = n.filter((_, i) => i % 2 === 1);
+  return { left: c.seat.x - Math.min(...xs), right: Math.max(...xs) - c.seat.x, up: c.seat.y - Math.min(...ys), down: Math.max(...ys) - c.seat.y };
+}
+
 export function reachOf(c) {
   const n = String(c.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
   if (n.length < 2) return 0;

@@ -24,7 +24,7 @@ import {
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
-import { layoutCells, outlinesItself, reachOf, seatsBox } from "./gesture-geo-area-shapes.mjs";
+import { extentOf, layoutCells, outlinesItself, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 import { smallSubjects } from "./small-subject.mjs";
 
@@ -308,7 +308,7 @@ export function GestureGeoAreaWeb({
               ...regs.annot,
               ...toPct(
                 c.seat.x,
-                c.seat.y + (isShapes && outlinesItself(c.size, 9) ? reachOf(c) : ringR(c) * (v.h / H)) + 12 * (v.h / H),
+                c.seat.y + (isShapes && outlinesItself(c.size, 9) ? extentOf(c).down : ringR(c) * (v.h / H)) + 12 * (v.h / H),
               ),
               color: labelInk,
               fontWeight: 700,

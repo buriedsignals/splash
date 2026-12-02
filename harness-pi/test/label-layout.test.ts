@@ -69,3 +69,23 @@ describe("seatName", () => {
     expect(seatName({ ...base, placed }).kind).toBe("dropped");
   });
 });
+
+// U18 (Oceania still): the seat sits east of Australia's middle, and the word was pushed out by the shape's LARGEST
+// reach (west), so « AUS 90 % » printed in the sea 62 px past the east coast. Each side keeps its own reach.
+describe("a name beside a shape that outlines itself", () => {
+  const sides = { left: 120, right: 30, up: 40, down: 50 };
+  const shape = { x: 200, y: 150, r: sides, w: 40, fontSize: 16, box };
+
+  it("should sit just past the shape's own right edge, not its widest reach", () => {
+    const placed: Box[] = [
+      { x0: 0, x1: 400, y0: 150 + 50, y1: 300 },
+      { x0: 0, x1: 400, y0: 0, y1: 150 - 40 },
+    ];
+    const out = layoutLabel({ ...shape, placed });
+    expect(out.x).toBe(200 + 30 + 4);
+  });
+
+  it("should sit just below the shape's own bottom edge", () => {
+    expect(layoutLabel({ ...shape, placed: [] }).y).toBe(150 + 50 + 16);
+  });
+});

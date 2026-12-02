@@ -222,22 +222,25 @@ export function applyGeoAreaState(root, state, context) {
     const dy = Number(el.getAttribute("data-dy")) * scale;
     const fs = Number(el.getAttribute("data-fs")) * scale;
     const ringR = reach + Math.max(0, Number(el.getAttribute("data-dy")) - 14) * scale;
+    // data-reach is the shape's reach below its seat; data-reach-sides its left, right and upward reach (extentOf).
+    const [left, right, upward] = (el.getAttribute("data-reach-sides") ?? "").split(" ").map(Number);
+    const ext = Number.isFinite(upward) ? { l: left, r: right, u: upward } : { l: reach, r: reach, u: reach };
+    const pad = ringR - reach;
     el.setAttribute("text-anchor", "middle");
     el.setAttribute("x", String(sx));
     el.setAttribute("y", String(sy + reach + dy));
     const { width: w, height: h } = el.getBBox();
-    const side = ringR + 6 * scale;
     const seats = [
       [sx, sy + reach + dy, "middle"],
-      [sx, sy - reach - dy, "middle"],
-      [sx + side, sy, "start"],
-      [sx - side, sy, "end"],
+      [sx, sy - ext.u - dy, "middle"],
+      [sx + ext.r + pad + 6 * scale, sy, "start"],
+      [sx - ext.l - pad - 6 * scale, sy, "end"],
     ];
     const boxAt = (x, y, anchor) => {
       const x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
       return { x0, x1: x0 + w, y0: y - h / 2, y1: y + h / 2 };
     };
-    const ring = { x0: sx - ringR, x1: sx + ringR, y0: sy - ringR, y1: sy + ringR };
+    const ring = { x0: sx - ext.l - pad, x1: sx + ext.r + pad, y0: sy - ext.u - pad, y1: sy + ringR };
     const free = (b) => (!view || (b.x0 >= view.x0 && b.x1 <= view.x1 && b.y0 >= view.y0 && b.y1 <= view.y1)) && !hit(b, ring) && taken.every((t) => !hit(b, t));
     let chosen = seats.find(([x, y, a]) => free(boxAt(x, y, a)));
     if (!chosen) {

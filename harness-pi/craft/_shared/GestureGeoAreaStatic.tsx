@@ -32,7 +32,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
-import { layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
+import { extentOf, layoutCells, outlinesItself } from "./gesture-geo-area-shapes.mjs";
 import { smallSubjects } from "./small-subject.mjs";
 import { seatName } from "./geo-label-clear.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
@@ -334,7 +334,7 @@ export function GeoAreaBand({
           if (!c || c.value === null || !isShapes || isDots) return null;
           const text = `${c.name} ${format(c.value)}`;
           const w = measureText(applyCase(text, annot.transform), { fontSize: annot.fontSize, fontWeight: 700, fontFamily: annot.fontFamily });
-          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: outlinesItself(c.size, RING_MIN) ? reachOf(c) : ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed, name: c.name });
+          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: outlinesItself(c.size, RING_MIN) ? extentOf(c) : ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed, name: c.name });
           if (seat.kind === "dropped") {
             console.log(seat.note);
             return null;

@@ -1,0 +1,11 @@
+{
+  "Europe": ["DEU", "FRA", "POL", "ITA", "ESP", "SWE", "NLD"],
+  "Africa": ["NGA", "KEN", "ZAF", "EGY", "ETH", "COD", "SEN", "MAR"],
+  "Asia": ["IND", "CHN", "JPN", "IDN", "THA", "VNM", "PAK"],
+  "Oceania": ["AUS", "NZL", "PNG", "FJI"],
+  "Latin America": ["MEX", "GTM", "HND", "NIC", "CRI", "PAN", "COL", "VEN", "ECU", "PER", "BOL", "BRA", "PRY", "URY", "ARG", "CHL"],
+  "US states": ["US-CA", "US-TX", "US-NY", "US-FL", "US-WA", "US-IL", "US-CO"],
+  "Brazilian states": ["BR-SP", "BR-RJ", "BR-AM", "BR-BA", "BR-RS", "BR-MG"],
+  "Middle East": ["SAU", "IRN", "IRQ", "ISR", "JOR", "ARE", "OMN", "YEM"],
+  "Canadian provinces": ["CA-ON", "CA-QC", "CA-BC", "CA-AB", "CA-SK", "CA-MB"]
+}
