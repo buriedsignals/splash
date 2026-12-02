@@ -16,7 +16,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { measureText } from "#shared/chart-beat/render-still.mjs";
+import { deriveFurniture, measureText } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNumbers } from "./guards.mjs";
 import { lookAt, mapWeb, verifyPage } from "./map-web.mjs";
@@ -325,7 +325,8 @@ await refusing(HERE, async () => {
 
   const { label, direction } = pickDirection(HERE, plainRegisters(textPerRegister), beat.evidenceLevels ?? 3);
   // Whether a cell can hold its own name is a fact about the direction's typeface: measured here.
-  const regs = webRegisters(direction, { ink: { ink: "#000000", muted: "#767676", accent: direction.accent } });
+  const furniture = deriveFurniture(direction.ground);
+  const regs = webRegisters(direction, { ink: { ink: furniture.ink, muted: furniture.muted, accent: direction.accent } });
   const primary = (stack) => String(stack).split(",")[0].replace(/^["']|["']$/g, "").trim();
   const widthOf = (text, style) => measureText(text, { fontSize: style.fontSize, fontWeight: style.fontWeight, fontFamily: primary(style.fontFamily) });
   const restore = {

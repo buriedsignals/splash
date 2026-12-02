@@ -141,7 +141,6 @@ export function GesturePairedWeb({
   grid: string;
   format: (v: number) => string;
 }) {
-  ink = ink ?? "#111111";
   const regs = webRegisters(direction, { ink: { ink, muted, accent } });
   const W = FRAME.width;
   const H = Math.max(keys.length * (PITCH[variant] ?? 30), FRAME.minHeight);
