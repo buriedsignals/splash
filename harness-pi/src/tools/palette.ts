@@ -83,6 +83,15 @@ export function closeDerivedPalette(bases: Bases): {
   return { written: true, reason: decision.reason };
 }
 
+/** The storyboard gap a due palette question leaves open; null when PALETTE.md exists or the harness derives it. */
+export function paletteGap(bases: Bases): string | null {
+  if (existsSync(join(bases.storyDir, "PALETTE.md"))) return null;
+  const decision = decide(bases);
+  return decision.ask || !decision.palette
+    ? "the palette is not recorded (propose_palette, ask the journalist, then record_palette)"
+    : null;
+}
+
 const text = (t: string) => ({
   content: [{ type: "text" as const, text: t }],
   details: {},

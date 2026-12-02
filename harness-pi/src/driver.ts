@@ -41,6 +41,7 @@ import { lookTool } from "./tools/look.ts";
 import {
   closeDerivedPalette,
   type GateState,
+  paletteGap,
   paletteTools,
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
@@ -159,7 +160,8 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     const subjects = existsSync(join(o.storyDir, "SUBJECTS.md"))
       ? []
       : ["the survey of other subjects (record_subject) is not recorded"];
-    return [...gaps, ...subjects];
+    const palette = paletteGap(bases);
+    return [...gaps, ...subjects, ...(palette ? [palette] : [])];
   };
   /** openGaps without its size clean-up, for a check that cannot wait. */
   const gapsNow = (): string[] =>
@@ -167,6 +169,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       ? [
           ...gapsForModel(checkStoryboard(storyboardMeta(o.storyDir))),
           ...(existsSync(join(o.storyDir, "SUBJECTS.md")) ? [] : ["the survey of other subjects (record_subject) is not recorded"]),
+          ...[paletteGap(bases)].filter((g): g is string => g !== null),
         ]
       : [];
   const storyboardGaps = async () => {

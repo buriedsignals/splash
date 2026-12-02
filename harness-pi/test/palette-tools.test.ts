@@ -13,6 +13,7 @@ import type { Bases } from "../src/tools/fs.ts";
 import {
   closeDerivedPalette,
   type GateState,
+  paletteGap,
   paletteTools,
 } from "../src/tools/palette.ts";
 
@@ -125,5 +126,23 @@ describe("propose_palette when no question is due", () => {
     const r = await call(paletteTools(bases, gate).propose, {});
     expect(r.content[0].text).toMatch(/^No question is due/);
     expect(readFileSync(join(bases.storyDir, "PALETTE.md"), "utf8")).toContain("origin: newsroom");
+  });
+});
+
+// sealed6-ca-electricity-mix (12B, 2026-12-02): the storyboard closed Gate 2 with no palette recorded while a
+// convention competed with the house colours, and craft ran with no PALETTE.md to read.
+describe("the palette as an open storyboard gap", () => {
+  it("should be open while a convention competes and nothing is recorded", async () => {
+    bases = await story("coal power");
+    expect(paletteGap(bases)).toContain("record_palette");
+  });
+  it("should not be open when the house colours decide it without a question", async () => {
+    bases = await story("Lisboa, the network the article opens on");
+    expect(paletteGap(bases)).toBeNull();
+  });
+  it("should not be open once PALETTE.md is recorded", async () => {
+    bases = await story("coal power");
+    writeFileSync(join(bases.storyDir, "PALETTE.md"), "---\nground: \"#FFFFFF\"\n---\n");
+    expect(paletteGap(bases)).toBeNull();
   });
 });
