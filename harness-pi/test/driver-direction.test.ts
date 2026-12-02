@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,9 +21,14 @@ const roots: string[] = [];
 async function directionFor(
   typefaces: string | null,
   takeaway = "Coal fell by half in a decade",
+  staged = false,
 ) {
   const root = mkdtempSync(join(tmpdir(), "direction-"));
   roots.push(root);
+  // A run's root holds shared/ and skills/, never harness-pi/ (eval/run-eval.ts stages it that way).
+  if (staged)
+    for (const dir of ["shared", "skills", "node_modules"])
+      symlinkSync(join(REPO, dir), join(root, dir));
   writeFileSync(
     join(root, "NEWSROOM.md"),
     `---\nname: Test\nbrandColor: "#0B7A75"\nground: "#FFFFFF"\n${typefaces === null ? "" : `typefaces: ${typefaces}\n`}---\n`,
@@ -37,7 +43,7 @@ async function directionFor(
   writeFileSync(
     prep,
     directionPrepScript({
-      repo: REPO,
+      repo: staged ? root : REPO,
       storyDir,
       typefaces: newsroomTypefaces(root),
       takeaway,
@@ -68,6 +74,10 @@ describe("the newsroom's typefaces", () => {
   it("should keep the ladder when the newsroom names no typefaces", async () => {
     const md = await directionFor(null);
     expect(md).not.toMatch(/Source Serif 4|Inter \|/);
+  });
+  it("should compose in a run's root, which holds no harness-pi/", async () => {
+    const md = await directionFor("Source Serif 4, Inter", undefined, true);
+    expect(md).toContain("| display | Source Serif 4 |");
   });
   it("should report a face it cannot use as refused, by name", async () => {
     const md = await directionFor("Not A Real Face Anywhere, Inter");

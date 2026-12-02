@@ -32,7 +32,8 @@ export function directionPrepScript(o: {
   // The takeaway is the beat's headline-to-be; every register that sets prose must carry its glyphs.
   const words = o.takeaway;
   const textPerRegister = { display: words, body: words, annot: words };
-  return `import { composeStoryDirection, writeStoryDirection } from ${lit(join(o.repo, "harness-pi/src/direction-candidates.ts"))};
+  // The composer lives with the harness, which a run's staged root does not carry.
+  return `import { composeStoryDirection, writeStoryDirection } from ${lit(join(import.meta.dirname, "direction-candidates.ts"))};
 import { readPalette } from ${lit(join(o.repo, "shared/chart-beat/colour.mjs"))};
 const p = readPalette(${lit(o.storyDir)}, { stopAt: ${lit(o.storyDir)} });
 const typefaces = ${lit(o.typefaces)};
