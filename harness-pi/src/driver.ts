@@ -426,7 +426,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       mkdirSync(join(o.storyDir, ".harness"), { recursive: true });
       writeFileSync(
         prep,
-        directionPrepScript({ repo: o.root, storyDir: o.storyDir, typefaces: newsroomTypefaces(o.root), takeaway: String(meta.takeaway ?? "") }),
+        directionPrepScript({ repo: o.root, storyDir: o.storyDir, typefaces: newsroomTypefaces(o.root), takeaway: String(meta.takeaway ?? ""), subject: String((meta as { subject?: string }).subject ?? meta.takeaway ?? "") }),
       );
       const res = await runCommand(["bun", prep], bases);
       say(`DIRECTION exit ${res.exitCode} ${res.stderr.slice(0, 300)}`);
