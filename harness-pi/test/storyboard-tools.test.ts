@@ -1404,6 +1404,24 @@ describe("candidates from the reader's need", () => {
     await expect(call(tools.showCandidates, { slot: "1", family: "0" })).rejects.toThrow(/closest.*1\. comparison between categories.*0 is no longer/);
   });
 
+  // sealed6-pl-mix-change run 5 (12B, 2026-12-02): the journalist had just answered the families question in Polish;
+  // the first miss asked them the same question again, and the step stopped with no record.
+  it("should ask for the closest family at once when the intent answered the families question", async () => {
+    const tools = await withFormat();
+    dialogue.lastProposal =
+      "Comparison between categories, change over time, distribution, relationship between measures, part-to-whole, sequence or flow, or location?";
+    dialogue.lastJournalist = "Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej.";
+    await call(tools.recordSlot, { slot: "1", field: "intent", value: dialogue.lastJournalist });
+    await expect(call(tools.showCandidates, { slot: "1", family: "0" })).rejects.toThrow(/closest.*0 is no longer/);
+  });
+
+  // sealed6-pl-mix-change run 5 (12B, 2026-12-02): "…-z-węgla-vs-słońca" was refused as no id six times.
+  it("should record a surveyed angle named in Polish under an ASCII id", async () => {
+    const tools = await withFormat();
+    await call(tools.recordSubject, { id: "produkcja-z-węgla-vs-słońca", learns: "The reader would learn how solar output grew while coal output fell over the decade.", medium: "chart", format: "static" });
+    expect(readFileSync(join(bases.storyDir, "SUBJECTS.md"), "utf8")).toContain("produkcja-z-wegla-vs-slonca");
+  });
+
   it("should read the family from the journalist's new answer when it names one", async () => {
     const tools = await withIntent("Comparison between places.");
     await call(tools.showCandidates, { slot: "1", family: "0" }).catch(() => {});

@@ -23,7 +23,7 @@ import {
   typeSurvey,
 } from "../../../skills/storyboard/scripts/propose.mjs";
 import { treatmentNames } from "../../../skills/storyboard/scripts/producer-gate.mjs";
-import { CLOSED_FIELDS, closedCode, isAffirmative, namesCode } from "../closed-answers.ts";
+import { asId, CLOSED_FIELDS, closedCode, isAffirmative, namesCode } from "../closed-answers.ts";
 import {
   checkStoryboard,
   parseStoryboard,
@@ -1724,6 +1724,12 @@ export function storyboardTools(
           familyRead.get(slot) ??
           familyFor(dialogue.lastJournalist ?? "", medium);
         if (!read) {
+          // The intent IS the journalist's answer to the families question: asking it again only repeats it
+          // (sealed6-pl-mix-change run 5, 12B, 2026-12-02).
+          const answeredFamilies = [{ proposal: dialogue.lastProposal, answer: dialogue.lastJournalist }, ...(dialogue.history ?? [])].some(
+            (x) => overlap(FAMILY_QUESTION, x.proposal ?? "") >= 0.5 && String(x.answer ?? "").trim() === String(current.intent).trim(),
+          );
+          if (answeredFamilies && !familyMisses.has(slot)) familyMisses.set(slot, 1);
           // The intent is recorded: sending the student back to record_slot intent was refused as a repeat, and the
           // step stopped (deadlock S, sealed3 world-map and africa-map, both students, 2026-11-27).
           const misses = (familyMisses.get(slot) ?? 0) + 1;
@@ -1990,6 +1996,9 @@ export function storyboardTools(
     async execute(_id, given) {
       const { learn, ...rest } = given;
       const subject = { ...rest, learns: given.learns ?? learn ?? "" };
+      // An angle named in the journalist's language: its id names a beat directory, so the harness spells it in ASCII
+      // (sealed6-pl-mix-change run 5, 12B, 2026-12-02: "…-z-węgla-vs-słońca" refused six times, the step stopped).
+      if (!/^(none|n\/a|-)?$/i.test(String(subject.id ?? "").trim())) subject.id = asId(String(subject.id)) || subject.id;
       // The 12B called this with id "none" three times and the same-failure stop ended the step: the
       // refusal said what a subject is, not where to find one. It now names the data's columns.
       const blank = (f: unknown) =>

@@ -220,3 +220,16 @@ export function isNegative(answer: string): boolean {
   const first = foldWords(answer)[0];
   return first !== undefined && NO.has(first);
 }
+
+const GREEK: Record<string, string> = {
+  α: "a", β: "v", γ: "g", δ: "d", ε: "e", ζ: "z", η: "i", θ: "th", ι: "i", κ: "k", λ: "l", μ: "m", ν: "n", ξ: "x",
+  ο: "o", π: "p", ρ: "r", σ: "s", ς: "s", τ: "t", υ: "y", φ: "f", χ: "ch", ψ: "ps", ω: "o",
+};
+
+/** An id a beat directory can carry: the words folded, Greek spelled in Latin, joined by hyphens. */
+export function asId(text: string): string {
+  return foldWords(text)
+    .map((w) => [...w].map((c) => GREEK[c] ?? c).join("").replace(/[^a-z0-9]/g, ""))
+    .filter(Boolean)
+    .join("-");
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { closedCode, isAffirmative, isNegative, namesCode } from "../src/closed-answers.ts";
+import { asId, closedCode, isAffirmative, isNegative, namesCode } from "../src/closed-answers.ts";
 import { assertJournalistOwns, formatCode } from "../src/tools/storyboard.ts";
 
 // sealed6-pl-mix-change (12B, 2026-12-02): the journalist answered the format "Wideo.", the tool asked for their exact
@@ -72,4 +72,16 @@ describe("a claim shape in the journalist's language", () => {
     it(`should read ${JSON.stringify(answer.slice(0, 24))} as naming ${shape}`, () => {
       expect(namesCode("shape", shape, answer)).toBe(true);
     });
+});
+
+// sealed6-pl-mix-change run 5 (12B, 2026-12-02): record_subject refused "produkcja-energii-z-węgla-vs-słońca" as no
+// id, six times, and the step stopped. An id names a beat directory: its letters are spelled in ASCII by the harness.
+describe("an id in the journalist's language", () => {
+  it("should spell Polish letters in ASCII", () => {
+    expect(asId("produkcja-energii-z-węgla-vs-słońca")).toBe("produkcja-energii-z-wegla-vs-slonca");
+  });
+
+  it("should spell Greek letters in Latin", () => {
+    expect(asId("μέγιστες θερμοκρασίες")).toBe("megistes-thermokrasies");
+  });
 });
