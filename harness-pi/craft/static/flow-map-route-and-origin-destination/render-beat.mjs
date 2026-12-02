@@ -27,6 +27,7 @@ import { DirectedFlowMap } from "./DirectedFlowMap.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
 import { cameraOnCountries, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { localeOf } from "./locale.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 applyStoryboard(beat, HERE, { basemap: "©MapTiler ©OpenStreetMap contributors" });
@@ -265,6 +266,7 @@ for (const { label: id, direction: picked } of chosen) {
     const direction = resolveDirectionFamilies(composed, textPerRegister);
     await renderStill({
       element: createElement(DirectedFlowMap, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: EXPORT_FRAME.width, height: EXPORT_FRAME.height },
         plate: `data:image/png;base64,${(await readFile(join(plateDir(id), "plate.png"))).toString("base64")}`,
         shapes,

@@ -44,6 +44,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
+import { readerString } from "./reader-strings.mjs";
 
 /** 960 x 540 at scale 2 is the `landscape` this beat pins — 1920 x 1080. */
 const FRAME = { width: 960, height: 540 };
@@ -63,6 +64,7 @@ export type Summary = {
 };
 
 export function DirectedBoxplot({
+  locale,
   summaries,
   subject,
   unit,
@@ -90,6 +92,8 @@ export function DirectedBoxplot({
   alt: string;
   eyebrow: string;
   format: (v: number) => string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   /** The frame this render draws at — `sizeFor(size)` halved, so one component
@@ -168,8 +172,7 @@ export function DirectedBoxplot({
   /** The reading line, in the annot register under the standfirst: the three statistics named in
    *  words where nothing can mistake them for data. See the note at `reading` below. */
   const reading = named
-    ? readingLine ?? `Lecture : la boîte contient 50 % des années de la décennie, le trait est la médiane, ` +
-      `les moustaches vont jusqu’à ${whiskerRule} et les points isolés sont les années qui les dépassent.`
+    ? readingLine ?? readerString("boxReading", locale)(whiskerRule)
     : null;
   const nameLead = leadOf(annot);
 

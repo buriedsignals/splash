@@ -18,6 +18,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedTreemap } from "./DirectedTreemap.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 applyStoryboard(beat, HERE);
@@ -110,6 +111,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedTreemap, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         cells: drawnCells,
         unit: beat.unit,

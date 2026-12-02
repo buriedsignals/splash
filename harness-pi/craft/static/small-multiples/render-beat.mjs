@@ -20,6 +20,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedSmallMultiples } from "./DirectedSmallMultiples.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertPanelsAccounted, errorText } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 applyStoryboard(beat, dirname(fileURLToPath(import.meta.url)));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -113,6 +114,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedSmallMultiples, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         panels,
         states: beat.states,

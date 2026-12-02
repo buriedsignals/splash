@@ -8,6 +8,7 @@ import { codeFor, norm, placeNameIn } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
+import { READER_STRINGS } from "./reader-strings.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -212,7 +213,7 @@ export function restateRatios(text) {
   return restated.every((t, i) => t === sentences[i]) ? text : restated.join(" ");
 }
 
-const READING_LABEL = { en: "Reading: ", fr: "Lecture : ", de: "Lesehilfe: ", es: "Lectura: ", it: "Lettura: ", pt: "Leitura: ", nl: "Leeswijzer: " };
+const READING_LABEL = READER_STRINGS.readingLabel;
 const READING_LABELLED = new RegExp(`^\\s*(?:${Object.values(READING_LABEL).map((l) => l.replace(/\s*:\s*$/, "")).join("|")})\\s*:\\s*`, "u");
 
 const PLACE_NOUN = "countries|country|nations|places|territories|states|regions|cities|economies|islands|pays|territoires|régions|villes|états|îles|länder|staaten|países|paesi|regioni|città";

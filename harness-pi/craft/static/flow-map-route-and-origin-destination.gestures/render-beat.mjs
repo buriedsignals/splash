@@ -31,6 +31,7 @@ import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText, importBeat, rowFacts, heldForms, storyLimits } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The format this copy of the runner renders: the web, scrolly and video kits carry the same runner with FORMAT set. */
@@ -351,6 +352,7 @@ for (const { label: id, direction: picked } of chosen) {
     }
     await renderStill({
       element: createElement(GestureGeoPointStatic, {
+        locale: beat.lang ?? localeOf(HERE),
         variant: "flow",
         frame: { width: EXPORT_FRAME.width, height: EXPORT_FRAME.height },
         plate: `data:image/png;base64,${(await readFile(join(plateDir(id), "plate.png"))).toString("base64")}`,

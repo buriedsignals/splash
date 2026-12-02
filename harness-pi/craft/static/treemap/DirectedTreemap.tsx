@@ -43,6 +43,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
+import { readerString } from "./reader-strings.mjs";
 
 /** 960 x 540 at scale 2 is the `landscape` this beat pins — 1920 x 1080. */
 const FRAME = { width: 960, height: 540 };
@@ -120,6 +121,7 @@ function squarify(values: number[], box: Rect): Rect[] {
 }
 
 export function DirectedTreemap({
+  locale,
   cells,
   unit,
   threadNote,
@@ -134,7 +136,7 @@ export function DirectedTreemap({
   treatments,
   onLadder,
   frame,
-  threadRestLabel = "pays basculés",
+  threadRestLabel,
   formatTotal,
   basisOf,
 }: {
@@ -148,6 +150,8 @@ export function DirectedTreemap({
   source: string;
   alt: string;
   eyebrow: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   onLadder?: (note: string) => void;
@@ -390,7 +394,7 @@ export function DirectedTreemap({
     const tailField = tail.filter((c) => !c.tipped);
     const remainders = [
       ...(tailThread.length
-        ? [groupOf(tailThread, threadRestLabel, true)]
+        ? [groupOf(tailThread, threadRestLabel ?? readerString("switchedRest", locale), true)]
         : []),
       ...(tailField.length ? [groupOf(tailField, restLabel, false)] : []),
     ];

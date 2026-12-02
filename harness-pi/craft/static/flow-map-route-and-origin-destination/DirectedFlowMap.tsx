@@ -42,6 +42,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
+import { readerString } from "./reader-strings.mjs";
 
 /** 960 x 540 at scale 2 is the `landscape` this beat pins — 1920 x 1080. */
 const FRAME = { width: 960, height: 540 };
@@ -59,6 +60,7 @@ export type Band = {
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
 export function DirectedFlowMap({
+  locale,
   plate,
   shapes,
   bands,
@@ -99,6 +101,8 @@ export function DirectedFlowMap({
   source: string;
   alt: string;
   eyebrow: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   onLadder?: (note: string) => void;
@@ -246,10 +250,8 @@ export function DirectedFlowMap({
    *  the fact. The one sentence it loses says that the ones inside the frame carry a dot, and the
    *  dots are on the plate for a reader to see. */
   const dottedNoteFor = (count: number, share: string) =>
-    dottedNoteProp ? dottedNoteProp(count, share, SIZE === "landscape") : SIZE === "landscape"
-      ? `Les ${count} autres pays, ${share} % du total : ruban trop fin, ou pays hors cadre. ` +
-        `Ceux qui sont dans le cadre portent un point.`
-      : `Les ${count} autres pays (${share} % du total) : ruban trop fin, ou hors cadre.`;
+    dottedNoteProp ? dottedNoteProp(count, share, SIZE === "landscape")
+      : readerString("offFrameRest", locale)(count, share, SIZE === "landscape");
   const WORST_DOTTED_NOTE = dottedNoteFor(999, "99");
 
   /** THE AIR INSIDE THE COPY BLOCK, TIGHTENED AT A REFLOWED FRAME. Every one of these is a gap

@@ -21,6 +21,7 @@ import { summarizeDecade } from "./DecadeBoxplot.tsx";
 import { DirectedBoxplot } from "./DirectedBoxplot.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 applyStoryboard(beat, dirname(fileURLToPath(import.meta.url)));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -102,6 +103,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedBoxplot, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         summaries,
         subject: beat.subject,

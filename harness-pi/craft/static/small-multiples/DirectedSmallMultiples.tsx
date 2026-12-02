@@ -41,6 +41,7 @@ import {
   leadOf,
   registerOf,
 } from "#shared/design-base/register.mjs";
+import { readerString } from "./reader-strings.mjs";
 
 /** 960 x 540 at scale 2 is the `landscape` this beat pins — 1920 x 1080. */
 const FRAME = { width: 960, height: 540 };
@@ -57,6 +58,7 @@ export type Panel = {
 };
 
 export function DirectedSmallMultiples({
+  locale,
   panels,
   states,
   ceiling,
@@ -73,7 +75,7 @@ export function DirectedSmallMultiples({
   treatments,
   onLadder,
   frame,
-  foldNote = (drawn: number, all: number) => `${drawn} des ${all} pays`,
+  foldNote = readerString("foldNote", locale),
 }: {
   panels: Panel[];
   states: { from: string; to: string };
@@ -87,6 +89,8 @@ export function DirectedSmallMultiples({
   format: (v: number) => string;
   formatDelta: (v: number) => string;
   unit: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   onLadder?: (note: string) => void;
