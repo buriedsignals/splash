@@ -26,6 +26,7 @@ import type { Bases } from "./fs.ts";
 import { datedCredit } from "../../craft/_shared/guards.mjs";
 import { beatDir } from "./run.ts";
 import { assertJournalistOwns, type Dialogue } from "./storyboard.ts";
+import { isNegative } from "../closed-answers.ts";
 
 const NEGATIVE =
   /\b(no|non|nein|not now|no thanks?|pas maintenant|nothing else|that's all|none)\b/i;
@@ -195,7 +196,7 @@ export function deliverTools(bases: Bases, dialogue: Dialogue) {
       value: Type.Optional(Type.String()),
     }),
     async execute(_id, { beat, offer, answer, value }) {
-      if (answer === "declined" && !NEGATIVE.test(dialogue.lastJournalist)) {
+      if (answer === "declined" && !NEGATIVE.test(dialogue.lastJournalist) && !isNegative(dialogue.lastJournalist)) {
         throw new Error(
           `the journalist has not declined: their last message was ${JSON.stringify(dialogue.lastJournalist.slice(0, 160))}. Ask them and end your turn.`,
         );

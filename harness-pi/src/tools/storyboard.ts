@@ -23,6 +23,7 @@ import {
   typeSurvey,
 } from "../../../skills/storyboard/scripts/propose.mjs";
 import { treatmentNames } from "../../../skills/storyboard/scripts/producer-gate.mjs";
+import { CLOSED_FIELDS, closedCode, isAffirmative, namesCode } from "../closed-answers.ts";
 import {
   checkStoryboard,
   parseStoryboard,
@@ -73,6 +74,8 @@ const JOURNALIST_SLOT_FIELDS = [
 const MODEL_SLOT_FIELDS = ["proves"] as const;
 const AFFIRMATIVE =
   /^(yes|yep|ok|okay|sure|fine|agreed|that works|go with (that|it)|oui|d'accord|ça marche|parfait|ja|sì|sim)\b/i;
+/** Assent in the journalist's language: "Yes.", "Oui.", "Tak, zatwierdzone.", "Ναι.". */
+const affirms = (answer: string) => AFFIRMATIVE.test(answer.trim()) || isAffirmative(answer);
 
 /** Each claim shape as a journalist may name it, in the languages a sheet or newsroom has used. */
 const SHAPE_WORDS: Record<string, RegExp> = {
@@ -198,9 +201,12 @@ export function assertJournalistOwns(
   const enough = field === "intent" ? 1 : field === "takeaway" ? 0.9 : 0.6;
   for (const { proposal, answer } of exchanges) {
     if (overlap(value, answer) >= enough) return;
+    // A closed field's code is the journalist's when their words, in any language, name that code ("Wideo." → video).
+    if (CLOSED_FIELDS.includes(field) && closedCode(field, value) && closedCode(field, answer) === closedCode(field, value))
+      return;
     if (
       acceptProposal &&
-      AFFIRMATIVE.test(answer.trim()) &&
+      affirms(answer) &&
       overlap(value, proposal) >= enough
     )
       return;
@@ -669,6 +675,8 @@ export function surveyAsked(said: string, gaps: string[]): string | undefined {
 }
 
 export function formatCode(words: string): string {
+  const coded = closedCode("format", words);
+  if (coded) return coded;
   const w = words.toLowerCase();
   if (/scroll/.test(w)) return "scrolly";
   if (/video|motion|animat|film/.test(w)) return "video";
@@ -1048,7 +1056,7 @@ export function storyboardTools(
       if (
         exchanges.some(
           (e) =>
-            AFFIRMATIVE.test(e.answer.trim()) &&
+            affirms(e.answer.trim()) &&
             overlap(sentence, e.answer) >= 0.6 &&
             !askedTakeaway(e.proposal),
         )
@@ -1280,7 +1288,7 @@ export function storyboardTools(
         const named = candidatesNamed(given, shown);
         const closed = field === "format"
           ? ["static", "web", "video", "scrolly"].includes(formatCode(given))
-          : ["landscape", "square", "portrait"].includes(given.trim().toLowerCase());
+          : ["landscape", "square", "portrait"].includes(given.trim().toLowerCase()) || closedCode("size", given) !== undefined;
         if (named.length === 1 && !closed) {
           field = "chosen";
           given = named[0];
@@ -1302,7 +1310,9 @@ export function storyboardTools(
         value =
           ["landscape", "square", "portrait"].find(
             (s) => s === value.trim().toLowerCase(),
-          ) ?? value;
+          ) ??
+          closedCode("size", value) ??
+          value;
       // A repeat of a recorded value changes nothing; the journalist's last answer belongs to a field still open.
       const stored = currentSlot(slot)?.[field];
       if (
@@ -1329,6 +1339,7 @@ export function storyboardTools(
       if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()])
         value =
           Object.keys(MEDIUM_WORDS).find((k) => MEDIUM_WORDS[k].test(value)) ??
+          closedCode("medium", value) ??
           value;
       if (field === "medium" && !MEDIUM_WORDS[value.toLowerCase()]) {
         const asFormat = formatCode(value);
@@ -1443,7 +1454,7 @@ export function storyboardTools(
       // it; "record their own words" pointed at "Yes.", a value that never works (X, Qwen sealed3, 2026-11-27).
       if (
         field === "chosen" &&
-        AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim())
+        affirms((dialogue.lastJournalist ?? "").trim())
       ) {
         const shown: string[] = Array.isArray(currentSlot(slot)?.candidates)
           ? currentSlot(slot)!.candidates
@@ -1463,7 +1474,7 @@ export function storyboardTools(
       if (
         field === "chosen" &&
         shownIncludes(currentSlot(slot)?.candidates, value) &&
-        AFFIRMATIVE.test((dialogue.lastJournalist ?? "").trim()) &&
+        affirms((dialogue.lastJournalist ?? "").trim()) &&
         candidatesNamed(dialogue.lastProposal ?? "", [value]).length
       ) {
         // The candidate the journalist said yes to.
@@ -1864,11 +1875,12 @@ export function storyboardTools(
         dialogue.lastJournalist,
         ...(dialogue.history ?? []).map((h) => h.answer),
       ];
-      if (!named || !answers.some((a) => named.test(a ?? ""))) {
+      const namesShape = (k: string, a: string) => SHAPE_WORDS[k]!.test(a) || namesCode("shape", k, a);
+      if (!named || !answers.some((a) => namesShape(shape, a ?? ""))) {
         // The answer names exactly one other shape: say which, so the refusal ends the loop instead of re-asking.
         // "None of those: it compares China with the sum…" refuses every shape; its explanation is not a shape.
         const shapes = Object.keys(SHAPE_WORDS).filter((k) =>
-          SHAPE_WORDS[k].test(dialogue.lastJournalist ?? ""),
+          namesShape(k, dialogue.lastJournalist ?? ""),
         );
         const given = shapes.includes("none")
           ? "none"

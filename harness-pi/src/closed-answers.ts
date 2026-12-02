@@ -1,0 +1,222 @@
+// A closed answer (a format, a size, a medium, a producer, a yes or a no) read in the journalist's own language. Every
+// reader was English and French only until sealed6 asked in Polish and Greek: "Wideo." was refused as no format, and the
+// model's "video" as a rewording of it (sealed6-pl-mix-change, 12B, 2026-12-02).
+
+/** Lower case, accents and Polish ł/ß spelled out, so "Wideo", "Vidéo" and "Βίντεο" are read by their letters. */
+export function foldWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/ł/g, "l")
+    .replace(/ß/g, "ss")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+// Word stems a journalist answers with, per code. A word answers a code when it starts with one of its stems.
+const LEXICON: Record<string, Record<string, string[]>> = {
+  format: {
+    scrolly: ["scroll"],
+    video: [
+      "video",
+      "wideo",
+      "βιντεο",
+      "film",
+      "animat",
+      "animac",
+      "motion",
+      "κινουμεν",
+    ],
+    web: [
+      "web",
+      "interact",
+      "interakt",
+      "interatt",
+      "interativ",
+      "online",
+      "page",
+      "html",
+      "διαδραστ",
+      "strona",
+      "sito",
+    ],
+    static: [
+      "static",
+      "statisch",
+      "statico",
+      "statica",
+      "estatic",
+      "statyczn",
+      "στατικ",
+      "still",
+      "image",
+      "png",
+      "print",
+      "picture",
+      "imprim",
+      "druk",
+    ],
+  },
+  size: {
+    landscape: [
+      "landscape",
+      "paysage",
+      "horizontal",
+      "quer",
+      "apaisad",
+      "orizzontal",
+      "poziom",
+      "οριζοντι",
+      "liggend",
+      "wide",
+    ],
+    portrait: [
+      "portrait",
+      "vertical",
+      "verticale",
+      "hochformat",
+      "retrato",
+      "pionow",
+      "κατακορυφ",
+      "πορτρετ",
+      "staand",
+      "tall",
+    ],
+    square: [
+      "square",
+      "carre",
+      "quadrat",
+      "cuadrad",
+      "kwadrat",
+      "τετραγων",
+      "vierkant",
+    ],
+  },
+  medium: {
+    chart: [
+      "chart",
+      "graph",
+      "diagramm",
+      "grafik",
+      "grafic",
+      "wykres",
+      "γραφημα",
+      "διαγραμμα",
+      "grafiek",
+    ],
+    map: ["map", "carte", "karte", "mapa", "mappa", "kaart", "χαρτη"],
+    image: [
+      "image",
+      "photo",
+      "foto",
+      "picture",
+      "bild",
+      "imagen",
+      "immagine",
+      "zdjec",
+      "εικον",
+      "φωτογραφ",
+    ],
+  },
+  producer: {
+    custom: [
+      "custom",
+      "mesure",
+      "miare",
+      "miar",
+      "παραγγελ",
+      "medida",
+      "misura",
+      "massgeschneid",
+      "bespoke",
+      "personnalis",
+      "eigen",
+    ],
+    datawrapper: ["datawrapper"],
+  },
+};
+
+/** The one code a closed field's answer names; undefined when it names none, or more than one. */
+export function closedCode(field: string, answer: string): string | undefined {
+  const lexicon = LEXICON[field];
+  if (!lexicon) return undefined;
+  const words = foldWords(answer);
+  const hits = Object.keys(lexicon).filter((code) =>
+    words.some((w) => lexicon[code]!.some((stem) => w.startsWith(stem))),
+  );
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+/** The closed fields: a code the journalist's words name is theirs, whatever language they named it in. */
+export const CLOSED_FIELDS = Object.keys(LEXICON);
+
+// A claim's shape, beyond the English and Romance words storyboard.ts's SHAPE_WORDS already reads.
+const SHAPES: Record<string, string[]> = {
+  none: ["zadn", "καμι", "κανεν"],
+  maximum: ["maksim", "μεγιστ", "υψηλοτερ", "najwyzsz", "najwieksz"],
+  minimum: ["minim", "ελαχιστ", "χαμηλοτερ", "najnizsz", "najmniejsz"],
+  comparison: ["porown", "συγκρι"],
+  total: ["suma", "συνολ", "lacznie"],
+};
+
+/** Some word of the answer names this code of the field (a shape among an explanation, "Żadna z tych form: …"). */
+export function namesCode(field: string, code: string, answer: string): boolean {
+  const stems = (field === "shape" ? SHAPES : LEXICON[field])?.[code];
+  if (!stems) return false;
+  return foldWords(answer).some((w) => stems.some((stem) => w.startsWith(stem)));
+}
+
+const YES = new Set([
+  "yes",
+  "yep",
+  "yeah",
+  "ok",
+  "okay",
+  "sure",
+  "fine",
+  "agreed",
+  "approved",
+  "oui",
+  "parfait",
+  "ja",
+  "si",
+  "sim",
+  "tak",
+  "ναι",
+  "ενταξει",
+  "dobrze",
+  "zgoda",
+  "claro",
+  "certo",
+  "jawohl",
+  "genau",
+]);
+const NO = new Set([
+  "no",
+  "non",
+  "nein",
+  "nie",
+  "οχι",
+  "nao",
+  "nee",
+  "none",
+  "nothing",
+  "nada",
+  "niente",
+  "rien",
+  "nic",
+  "τιποτα",
+]);
+
+/** The answer opens with assent: "Yes.", "Tak, zatwierdzone.", "Ναι, εγκρίνεται.". */
+export function isAffirmative(answer: string): boolean {
+  const first = foldWords(answer)[0];
+  return first !== undefined && YES.has(first);
+}
+
+/** The answer opens with a refusal: "No, thank you.", "Nie, dziękuję.", "Όχι, ευχαριστώ.". */
+export function isNegative(answer: string): boolean {
+  const first = foldWords(answer)[0];
+  return first !== undefined && NO.has(first);
+}

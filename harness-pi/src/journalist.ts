@@ -5,6 +5,7 @@
 import { createInterface } from "node:readline/promises";
 import { LOCAL_SERVER } from "./pi.ts";
 import { formFields } from "./review-page.ts";
+import { isAffirmative } from "./closed-answers.ts";
 
 export interface Journalist {
   answer(said: string): Promise<string>;
@@ -332,7 +333,7 @@ export function scriptedJournalist(
     // The sheet's journalist reviews like a person: reads the page, then submits its form with the page's own nonce.
     async review(url) {
       const answer = sheet.approval ?? "Yes.";
-      const approve = /^(yes|oui|approved?|ok)\b/i.test(answer.trim());
+      const approve = /^(yes|oui|approved?|ok)\b/i.test(answer.trim()) || isAffirmative(answer);
       const fields = formFields(await (await fetch(url)).text());
       const res = await fetch(new URL("/decide", url), {
         method: "POST",
