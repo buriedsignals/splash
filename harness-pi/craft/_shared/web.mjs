@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
 import { composeDirections, filedDirections, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
-import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
+import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { plainSpaces } from "#shared/design-base/web.mjs";
 import { assertPercentScale, errorText } from "./guards.mjs";

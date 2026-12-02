@@ -14,7 +14,7 @@ import { renderStill } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
 import { beatFacts, applicableTreatments } from "#shared/chart-beat/treatments.mjs";
 import { composeDirections, filedDirections, guardColour, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
-import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
+import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";

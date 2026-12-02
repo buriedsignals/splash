@@ -22,7 +22,7 @@ import { assertNoDoubledBasemap } from "#shared/map-beat/style.mjs";
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
 import { composeDirections, filedDirections, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
-import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
+import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { DirectedChoroplethMap, mapGeometryFor, placementsFor } from "./DirectedChoroplethMap.tsx";
 import { plateIsCurrent } from "./plate-cache.mjs";

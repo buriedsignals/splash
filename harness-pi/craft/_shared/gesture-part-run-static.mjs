@@ -14,7 +14,7 @@ import { createElement } from "react";
 import { renderStill } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
 import { composeDirections, filedDirections, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
-import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
+import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
 import { partMarks, validatePart, SEP } from "./gesture-family-part.mjs";

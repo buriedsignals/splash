@@ -20,7 +20,7 @@ import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { plateWasPaintedWith } from "#shared/map-beat/plate-cache.mjs";
 import { markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
 import { composeDirection, composeDirections, filedDirections, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
-import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
+import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { plateWaterField } from "./plate-water.mjs";
 import { DirectedFlowMap } from "./DirectedFlowMap.tsx";

@@ -217,7 +217,7 @@ export async function runStatic(here, variant) {
   const { renderStill } = await import("#shared/chart-beat/render-still.mjs");
   const { readPalette } = await import("#shared/chart-beat/colour.mjs");
   const { composeDirections, filedDirections, report: composeReport, resolveDirectionFamilies } = await import("#shared/design-base/index.mjs");
-  const { directionReachable, readRunDirection } = await import("#shared/design-base/run-direction.mjs");
+  const { directionReachable, readRunDirection } = await import("./run-direction-house.mjs");
   const { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } = await import("#shared/chart-beat/directed-size.mjs");
   const { composeCellStatic } = await import("./gesture-cell-static.mjs");
   const { GestureCellStatic } = await import("./GestureCellStatic.tsx");
