@@ -67,8 +67,36 @@ function entities(table: Table) {
     const names = row.filter((v): v is string => typeof v === "string" && v.trim() !== "");
     if (names.some((n) => AGGREGATE.test(n.trim()) || /^(OWID_|WB_)/.test(n))) for (const n of names) aggregate.add(n);
   }
-  return { byName, key, aggregate };
+  return { byName, key, aggregate, shares: sharesOf(rows) };
 }
+
+// What each name's rows make of the whole, per numeric column, in per cent: the whole is every row sharing the row's
+// other numbers (its year). "Hydro produced 52.8 per cent" is Hydro's share of 2025, not any row's reading.
+function sharesOf(rows: unknown[][]) {
+  const shares = new Map<string, number[]>();
+  const width = Math.max(0, ...rows.map((r) => r.length));
+  for (let c = 0; c < width; c++) {
+    const wholes = new Map<string, { total: number; count: number; byName: Map<string, number> }>();
+    for (const row of rows) {
+      const v = row[c];
+      if (typeof v !== "number" || !Number.isFinite(v) || v < 0) continue;
+      const at = JSON.stringify(row.filter((x, i) => i !== c && typeof x === "number"));
+      const whole = wholes.get(at) ?? { total: 0, count: 0, byName: new Map() };
+      whole.total += v;
+      whole.count += 1;
+      for (const cell of row)
+        if (typeof cell === "string" && cell.trim()) whole.byName.set(cell, (whole.byName.get(cell) ?? 0) + v);
+      wholes.set(at, whole);
+    }
+    for (const { total, count, byName } of wholes.values())
+      if (count > 1 && total > 0)
+        for (const [name, part] of byName) shares.set(name, [...(shares.get(name) ?? []), (part / total) * 100]);
+  }
+  return shares;
+}
+
+const isShare = (n: ReturnType<typeof figuresIn>[number], shares: number[]) =>
+  shares.some((x) => Math.abs(n.value - x) <= 0.5 * 10 ** -n.decimals + 1e-9);
 
 function spans(text: string, names: string[]) {
   const hay = foldKeep(text);
@@ -143,7 +171,7 @@ export function misattributedFigure(
   texts: { path: string; text: string }[],
   table: Table,
 ): Misattribution | null {
-  const { byName, key, aggregate } = entities(table);
+  const { byName, key, aggregate, shares } = entities(table);
   // A code is no name in prose ("PER", "EST", "AND" in a capitalised title); it only refers as a whole string (a mark).
   const names = [...byName.keys()].filter((n) => !CODE.test(n) && !aggregate.has(n));
   // The table the beat hands its kit is no prose and refers to every place at once.
@@ -182,6 +210,8 @@ export function misattributedFigure(
         // A whole number without a unit is a count or a rank more often than a reading: "Rwanda reserves 24 seats".
         if (!(n.decimals > 0 || n.percent)) continue;
         if (POINTS.test(window.slice(n.index)) || holds(n, own)) continue;
+        const ownShares = names.filter((o) => (key.get(o) ?? o) === place).flatMap((o) => shares.get(o) ?? []);
+        if (n.percent && isShare(n, ownShares)) continue;
         const next = found[i + 1];
         if (next && LEADS_TO_NEXT.test(text.slice(s.end + n.index + n.raw.length, next.start))) continue;
         const owner = names.find(

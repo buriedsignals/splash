@@ -143,3 +143,38 @@ describe("placesNamed", () => {
     expect(placesNamed("Laos and East Timor", coded)).toEqual(["East Timor"]);
   });
 });
+
+// sealed6-ca-electricity-mix (12B, 2026-12-02): "hydro produced 52.8 per cent" is Hydro's share of 2025's total, and
+// Coal's 52.8 TWh in another year matched it by chance; six attempts were refused over a true title.
+describe("a share a place's own values make of the whole", () => {
+  const mix = {
+    columns: [
+      { name: "source", type: "text" },
+      { name: "group", type: "text" },
+      { name: "year", type: "number" },
+      { name: "twh", type: "number" },
+    ],
+    rows: [
+      ["Coal", "fossil", 2000, 70.5],
+      ["Coal", "fossil", 2010, 51.9],
+      ["Coal", "fossil", 2025, 20.0],
+      ["Hydro", "renewable", 2025, 105.6],
+      ["Wind", "renewable", 2025, 38.0],
+      ["Nuclear", "nuclear", 2025, 40.0],
+    ],
+  };
+  const total = 20 + 105.6 + 38 + 40;
+  const title = (text: string) => misattributedFigure([{ path: "title[0]", text }], mix);
+  it("should not refuse a place's share of its year's total", () => {
+    // 105.6 of 203.6 is 51.9 %, the very figure Coal holds for 2010.
+    const share = ((105.6 / total) * 100).toFixed(1);
+    expect(title(`In 2025 hydro produced ${share} per cent of the electricity, coal far less`)).toBeNull();
+  });
+  it("should not refuse a group's share of its year's total", () => {
+    const share = (((105.6 + 38) / total) * 100).toFixed(1);
+    expect(title(`Renewable sources made ${share} per cent in 2025, and coal fell`)).toBeNull();
+  });
+  it("should still refuse another place's raw value printed as a place's", () => {
+    expect(title("In 2010 hydro produced 51.9 TWh, as coal did")?.owner).toBe("Coal");
+  });
+});
