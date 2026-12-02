@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { proseSpelling } from "../craft/_shared/place-labels.mjs";
 import { copyFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 // gx-locator scrolly (Gemma 12B, mvg93/mvg94, 2026-11-18): the seed's data.json has no `generation_twh`
 // column and no "country" rows, but the worked example read that column unconditionally (col() throws)
@@ -15,6 +15,7 @@ const SEED = join(import.meta.dirname, "../eval/seeds/gx-locator.scrolly/beats/1
 async function load(data?: object) {
   const dir = mkdtempSync(join(tmpdir(), "locator-example-"));
   copyFileSync(EXAMPLE, join(dir, "beat.mjs"));
+  copyFileSync(join(dirname(EXAMPLE), "..", "..", "_shared", "locale.mjs"), join(dir, "locale.mjs"));
   if (data) writeFileSync(join(dir, "data.json"), JSON.stringify(data));
   else copyFileSync(SEED, join(dir, "data.json"));
   return (await import(join(dir, "beat.mjs"))).default;

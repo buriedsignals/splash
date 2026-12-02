@@ -3,6 +3,10 @@
 // each source's SHARE of the country's own 2024 generation.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -20,7 +24,7 @@ const rows = data.rows
   .sort((a, b) => b.values[0] - b.values[1] - (a.values[0] - a.values[1]));
 const reversals = rows.filter((r) => r.values[1] > r.values[0]);
 const swiss = rows.find((r) => r.name === "Suisse");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   eyebrow: "Énergie · Europe",

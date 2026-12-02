@@ -192,6 +192,7 @@ await refusing(HERE, async () => {
         lang,
         component: DirectedDivergingBarWeb,
         props: {
+          locale: lang,
           rows: shaped,
           subject: subject.key,
           xTicks,

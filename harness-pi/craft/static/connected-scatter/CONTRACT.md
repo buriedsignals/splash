@@ -64,7 +64,7 @@ worked example does — never read a column that is not in `data.json`.
 - Every number in a sentence is computed from `data.json`, never typed — except the title's first form, which is the journalist's own sentence, copied as written.
 - The title says the confirmed takeaway; do not invent a different claim.
 - Write in the storyboard's `language`. Never put a data column's name in a sentence.
-- `toLocaleString("fr-FR")` (and some other locales) prints narrow no-break spaces no typeface covers: replace `   ` with a plain space.
+- `toLocaleString(LOCALE)` (and some other locales) prints narrow no-break spaces no typeface covers: replace `   ` with a plain space.
 - After `write_file`, call `render_beat` with format `static`, then `look` at the PNG. If the render
   refuses, read its message and fix `beat.mjs`. If the picture is wrong (wrong entity in the accent,
   names unreadable, wrong number), fix `beat.mjs` with a small `edit_file`, render and look again. "No

@@ -3,6 +3,10 @@
 // from data.json; the title's first form is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -26,7 +30,7 @@ const least = ranked[ranked.length - 1];
 const article = (key) => NAMES[key][1];
 
 const plain = (t) => t.replace(/[  ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Santé · Europe et Japon",
@@ -38,7 +42,7 @@ export default {
   fromName: String(FROM),
   toName: String(TO),
   unit: "ans",
-  format: (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })),
+  format: (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 })),
   gainLabel: (row) => `${row.gain < 0 ? "−" : "+"}${one(Math.abs(row.gain))}`,
   title: [
     "La Pologne a gagné 5,0 ans d’espérance de vie depuis 2000, les États-Unis 2,5",

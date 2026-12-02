@@ -3,6 +3,10 @@
 // starts, the step back, the gains and the orders come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -36,7 +40,7 @@ const rows = Object.keys(COUNTRIES).map((entity) => ({ key: entity, label: COUNT
 const the = (row) => COUNTRIES[row.key][1];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // Rounded to tenths first, the way the page writes a value on the stage.
-const one = (v) => (Math.round(v * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => (Math.round(v * 10) / 10).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const signed = (v) => `${v < 0 ? "−" : "+"}${one(Math.abs(v))}`;
 
 export default {

@@ -120,6 +120,7 @@ export type Plate = {
 const pct = (value: number, extent: number) => (value / extent) * 100;
 
 export function DirectedSwarmWeb({
+  locale,
   plates,
   weigh,
   centreLabel,
@@ -158,6 +159,8 @@ export function DirectedSwarmWeb({
   unit: string;
   reading: string;
   notes: { key: string; text: string }[];
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   ground: string;
   accent: string;
@@ -256,7 +259,7 @@ export function DirectedSwarmWeb({
   const annotReg = registerOf(direction, "annot", { family: "chart" });
   const annotStyle = regs.annot as Record<string, unknown>;
   const widthOf = (text: string) => {
-    const shown = annotStyle.textTransform === "uppercase" ? text.toLocaleUpperCase("fr-FR") : text;
+    const shown = annotStyle.textTransform === "uppercase" ? text.toLocaleUpperCase(locale) : text;
     return (
       measureText(shown, {
         fontSize: annotReg.fontSize,

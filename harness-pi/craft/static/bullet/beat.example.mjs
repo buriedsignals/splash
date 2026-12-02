@@ -3,6 +3,10 @@
 // the plate is COMPUTED from data.json; the share is computed from the source columns.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -44,7 +48,7 @@ const alreadyHigh = rows.filter((r) => r.marker >= SATURATED);
 
 const SPELLED = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six"];
 const plain = (t) => t.replace(/[   ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Énergie · Europe",
@@ -54,7 +58,7 @@ export default {
   markerName: String(BEFORE),
   measureName: String(AFTER),
   unit: "%",
-  format: (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })),
+  format: (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 })),
   // The value printed at the end of each row: its change.
   verdict: (row) => `+${one(row.measure - row.marker)} pts`,
   title: [

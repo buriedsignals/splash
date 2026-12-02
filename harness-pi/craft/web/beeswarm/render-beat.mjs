@@ -253,6 +253,7 @@ await refusing(HERE, async () => {
         lang,
         component: DirectedSwarmWeb,
         props: {
+          locale: lang,
           plates,
           weigh,
           centreLabel,

@@ -5,6 +5,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { iso3Of } from "./countries.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -48,7 +52,7 @@ const codes = new Map(iso3Of(countries, import.meta.dirname).map((code, i) => [c
 // One symbol per station, named by its country (names may repeat: the kit keys each circle by its rank).
 const symbols = inFrame.map((s) => ({ iso: codes.get(s.country), name: NAMES[s.country] ?? s.country, value: s.mw, lon: s.lon, lat: s.lat, fuel: s.fuel }));
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const mw = (v) => `${fr(v, 0)} MW`;
 const ranked = [...symbols].sort((a, b) => b.value - a.value);
 const total = ranked.reduce((s, r) => s + r.value, 0);

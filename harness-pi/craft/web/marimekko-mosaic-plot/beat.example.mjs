@@ -4,6 +4,10 @@
 // comparison between the two compared coal tiles and hands it to the hold words, check() and alt().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -33,7 +37,7 @@ const coal = columns.reduce((s, c) => s + c.values.Coal, 0);
 const holders = [...columns].sort((a, b) => b.values.Coal - a.values.Coal);
 const twoShare = ((holders[0].values.Coal + holders[1].values.Coal) / coal) * 100;
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const totalOf = (c) => bandOrder.reduce((t, b) => t + c.values[b.key], 0);
 const widest = [...columns].sort((a, b) => totalOf(b) - totalOf(a));
 

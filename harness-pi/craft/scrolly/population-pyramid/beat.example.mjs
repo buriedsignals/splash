@@ -4,6 +4,10 @@
 // WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -16,8 +20,8 @@ const bands = data.rows
   .filter((r) => readingOf(r[at("year")]) === YEAR)
   .map((r) => ({ band: String(r[at("age_band")]), left: readingOf(r[at("male")]), right: readingOf(r[at("female")]) }));
 
-const whole = (v) => Math.round(v).toLocaleString("fr-FR");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const whole = (v) => Math.round(v).toLocaleString(LOCALE);
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   lang: "fr",

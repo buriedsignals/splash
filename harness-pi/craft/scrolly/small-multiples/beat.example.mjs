@@ -3,6 +3,10 @@
 // the correlation and the extremes of the gain come from render-beat.mjs as `r` and are only WORDED
 // here; the shares themselves are computed below from the generation columns.
 import { members, readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -33,8 +37,8 @@ const DETERMINED = {
 };
 const det = (name) => DETERMINED[name] ?? name;
 
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const signedR = (v) => `−${Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const signedR = (v) => `−${Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export default {

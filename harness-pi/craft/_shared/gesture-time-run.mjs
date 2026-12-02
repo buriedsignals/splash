@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { niceTicks, readPoints, timeModel, undrawnCountry } from "./gesture-family-time.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNamedAggregatesDrawn, assertNoAggregates, assertNumbers, errorText, evenDecimals, importBeat, legibleFormat, rowFacts, runCheck, titleDecimals, titleScale } from "./guards.mjs";
+import { formatNumber } from "./locale.mjs";
 
 /** STORYBOARD.md's front matter, one field at a time. */
 export function frontOf(here) {
@@ -95,7 +96,7 @@ export function refuseRewrittenSeries(points, here) {
     if (wrong.length > paired.length / 2) {
       const { p, held } = wrong[0];
       const value = held.filter((h) => h !== p.t).at(-1) ?? held.at(-1);
-      throw new Error(`points: ${name} is a row of data.json, but its readings are not that row's (at ${p.key} it draws ${p.value.toLocaleString("en-US")}, data.json holds ${value.toLocaleString("en-US")}): read ${name}'s rows as data.json holds them, never summed or recomputed from other rows`);
+      throw new Error(`points: ${name} is a row of data.json, but its readings are not that row's (at ${p.key} it draws ${formatNumber(null, p.value)}, data.json holds ${formatNumber(null, value)}): read ${name}'s rows as data.json holds them, never summed or recomputed from other rows`);
     }
   }
 }
@@ -165,7 +166,7 @@ export function refuseDoubleCount(points, here, stacked) {
     const largest = Math.max(0, ...at.filter((r) => !iso(r[code])).map((r) => Number(r[value])));
     ceiling.set(t, Math.max(countries, largest));
   }
-  const fmt = (v) => Math.round(v).toLocaleString("en-US");
+  const fmt = (v) => formatNumber(null, Math.round(v));
   const entities = new Set(rows.flatMap((r) => r.filter((cell) => typeof cell === "string")));
   for (const p of points) {
     const top = ceiling.get(p.t);

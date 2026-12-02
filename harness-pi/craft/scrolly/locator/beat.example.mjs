@@ -6,6 +6,10 @@
 // the subject come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -37,7 +41,7 @@ const unreported = TWH < 0 ? [] : rows.filter((r) => r.kind === "country" && !(r
 // Card 2's claim, only when the file shows it: the subject's country is the one with no reported generation.
 const onlyUnreported = unreported.length === 1 && unreported[0].name === "Ukraine";
 
-const n0 = (v) => Math.round(v).toLocaleString("fr-FR");
+const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
 const format = (v) => `${n0(v)} MW`;
 
 export default {

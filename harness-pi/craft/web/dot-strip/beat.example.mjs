@@ -4,6 +4,10 @@
 // computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -61,7 +65,7 @@ const subject = before.floor.name;
 const falls = names.map((n) => ({ name: n, fall: share(0, n, TO) - share(3, n, TO) })).sort((a, b) => b.fall - a.fall);
 const faller = falls[0].name;
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 const announce = (o) => `${o.label} — écart ${fr(o.from.span)} points en ${FROM}, ${fr(o.to.span)} en ${TO}`;
 

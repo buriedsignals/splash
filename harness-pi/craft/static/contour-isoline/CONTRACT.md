@@ -70,5 +70,5 @@ explicitly; a name that maps to nothing must throw, never be skipped.
 
 - Every number in a sentence is computed from `field`, never typed — except the title's first form, which is the journalist's own sentence, copied as written.
 - The title says the confirmed takeaway; do not invent a different claim.
-- Write in the storyboard's `language`. Never put a data column's name in a sentence. Write thousands with an ordinary space, not `toLocaleString("fr-FR")` (its narrow space is in no face).
+- Write in the storyboard's `language`. Never put a data column's name in a sentence. Write thousands with an ordinary space, not `toLocaleString(LOCALE)` (its narrow space is in no face).
 - After `write_file`, call `render_beat` with format `static`, then `look` at the PNG. The first render bakes the basemap (MapTiler, a few seconds). If the render refuses, read its message and fix `beat.mjs`. If the picture is wrong, fix `beat.mjs` with a small `edit_file`, render and look again.

@@ -56,11 +56,12 @@ type RegisterName = "display" | "eyebrow" | "body" | "axis" | "annot" | "value";
  *  which is what a tick is for. It read `124 pays sous $30k` under a headline reading `Au-delà de
  *  30 000 $`, two spellings of one threshold on one plate. */
 const dollarTick = (v: number) => (v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${v}`);
-const money = (v: number) => `${v.toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0")} $`;
+const money = (v: number, locale?: string) => `${v.toLocaleString(locale).replace(/\u202f/g, "\u00a0")} $`;
 /** The worked example's log-x ticks; a kit beat may pass its own. */
 const LOG_TICKS = [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
 
 export function DirectedScatter({
+  locale,
   pairs,
   breakAt,
   spread,
@@ -110,6 +111,8 @@ export function DirectedScatter({
   source: string;
   alt: string;
   eyebrow: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   /** Every rung the ladder spends is a decision, so it is reported rather than taken quietly. */
@@ -307,7 +310,7 @@ export function DirectedScatter({
     TEXT_CONTRAST_MIN,
   );
 
-  const belowNoteText = belowNote ?? (spread ? `${spread.below.count} pays sous ${money(breakAt)} \u00b7 ${spread.below.range.toFixed(0)} ans d\u2019écart` : "");
+  const belowNoteText = belowNote ?? (spread ? `${spread.below.count} pays sous ${money(breakAt, locale)} \u00b7 ${spread.below.range.toFixed(0)} ans d\u2019écart` : "");
   const aboveNoteText = aboveNote ?? (spread ? `${spread.above.count} au-dessus \u00b7 ${spread.above.range.toFixed(0)} ans` : "");
   const belowText = drawBreak
     ? set(

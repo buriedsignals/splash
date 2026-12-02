@@ -3,6 +3,10 @@
 // Every number on the plate is COMPUTED from data.json; the break is the journalist's, the spreads are arithmetic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "en" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "en");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -31,7 +35,7 @@ const spread = (keep) => {
 const below = spread((r) => r.x < BREAK);
 const above = spread((r) => r.x >= BREAK);
 const ratio = below.range / above.range;
-const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
+const usd = (v) => `$${Math.round(v).toLocaleString(LOCALE)}`;
 
 export default {
   eyebrow: "Health · World",

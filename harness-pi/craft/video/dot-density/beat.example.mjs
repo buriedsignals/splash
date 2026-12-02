@@ -3,6 +3,10 @@
 // number the video draws is COMPUTED from data.json; the arrival order, the shares and the growth are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -19,8 +23,8 @@ const dots = table.rows.map((r) => ({ lon: readingOf(r[LON]), lat: readingOf(r[L
 
 // The video is in French; the counts are set with non-breaking spaces, as the proof sets them.
 const NB = " ";
-const n0 = (v) => Math.round(v).toLocaleString("fr-FR");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   lang: "fr",

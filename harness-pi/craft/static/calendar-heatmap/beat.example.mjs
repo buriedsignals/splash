@@ -4,6 +4,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { toDays, longestRun, monthlyMeans } from "./calendar.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -35,7 +39,7 @@ const warmest = means.reduce((a, b) => (b.mean > a.mean ? b : a));
 const july = means[6];
 
 const plain = (t) => t.replace(/[   ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const asDay = (d) => `${d.day} ${MONTHS[d.month].toLowerCase()}`;
 
 export default {
@@ -47,7 +51,7 @@ export default {
   unit: UNIT,
   keyLabel: `moyenne du jour, en ${UNIT}`,
   missingLabel: "date qui n’existe pas",
-  format: (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })),
+  format: (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 })),
   title: [
     `Genève a tenu ${best.length} jours d’affilée au-dessus de ${THRESHOLD} ${UNIT} en ${year}`,
     `${best.length} jours d’affilée au-dessus de ${THRESHOLD} ${UNIT} à Genève`,

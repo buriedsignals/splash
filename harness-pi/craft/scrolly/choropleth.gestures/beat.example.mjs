@@ -3,6 +3,10 @@
 // the kit's; the staging is the `gestures` list. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -39,7 +43,7 @@ const FLOOR = 94;
 const withValue = rows.filter((r) => r.value !== null).sort((a, b) => b.value - a.value);
 const above = withValue.filter((r) => r.value >= FLOOR);
 const albania = rows.find((r) => r.key === "ALB");
-const fr1 = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
+const fr1 = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
 
 export default {
   eyebrow: "Énergie · Europe",

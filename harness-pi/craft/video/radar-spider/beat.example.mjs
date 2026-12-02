@@ -3,6 +3,10 @@
 // spoke's shares of its item's own whole are computed by render-beat.mjs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -38,7 +42,7 @@ const spokes = SPOKES.map((s) => ({ ...s, values: ITEMS.map((it) => Number(rowOf
 
 const totals = ITEMS.map((_, i) => spokes.reduce((t, s) => t + s.values[i], 0));
 const share = (i, ...keys) => (keys.reduce((t, k) => t + spokes.find((s) => s.key === k).values[i], 0) / totals[i]) * 100;
-const fr = (v, digits = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/[   ]/g, " ");
+const fr = (v, digits = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/[   ]/g, " ");
 
 export default {
   lang: "fr",

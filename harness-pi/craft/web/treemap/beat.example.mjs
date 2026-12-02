@@ -4,6 +4,10 @@
 // each group's leader are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -68,8 +72,8 @@ const tippedShare = (tipped.reduce((s, c) => s + total(c), 0) / whole) * 100;
 const tippedShareIn = (key) => (tipped.reduce((s, c) => s + (c.parts[key] ?? 0), 0) / cells.reduce((s, c) => s + (c.parts[key] ?? 0), 0)) * 100;
 const stations = cells.reduce((s, c) => s + Object.values(c.counts).reduce((t, n) => t + n, 0), 0);
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const count = (n) => n.toLocaleString("fr-FR");
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const count = (n) => n.toLocaleString(LOCALE);
 
 export default {
   lang: "fr",

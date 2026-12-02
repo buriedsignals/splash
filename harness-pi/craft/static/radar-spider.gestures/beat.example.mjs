@@ -3,6 +3,10 @@
 // spoke is a share of the country's own production; every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -28,7 +32,7 @@ const entities = ITEMS.map(([entity, name]) => {
   return { name, total, values: Object.fromEntries(SPOKES.map(([, label], i) => [label, (values[i] / total) * 100])) };
 });
 const [fr, de] = entities;
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
 
 export default {
   eyebrow: "Énergie · Europe",

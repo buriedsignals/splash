@@ -163,7 +163,7 @@ scratch story.
   the frame's `withUnit` (`NB + "Gt"`), the names table in `subject.mjs`, refusal messages ("the five's
   bracket"). Grep the frame and scene for literals before declaring a kit generic.
 - **`plain()` for video is narrower than web's**: the proofs deliberately put U+00A0 between a count and
-  its unit and the faces carry Latin-1, so only U+202F (what `toLocaleString("fr-FR")` emits) is replaced.
+  its unit and the faces carry Latin-1, so only U+202F (what `toLocaleString(LOCALE)` emits) is replaced.
 - **Not every harness path knows video yet.** `src/driver.ts` copies the kit and `craft/_shared/` only:
   `render_beat` already routes a zoned beat to `render-beat.mjs` in any format, but its description
   names only static/web, its 5-minute timeout kills `bun` and not the Remotion child, and it lists only

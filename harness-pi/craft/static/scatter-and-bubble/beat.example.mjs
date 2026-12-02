@@ -3,6 +3,10 @@
 // data.json; the break is declared (editorial), the spreads on each side are arithmetic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -33,7 +37,7 @@ const above = side((p) => p.x >= breakAt);
 const ratio = below.range / above.range;
 
 // A plain space as thousands separator: the glyph guard refuses U+00A0 / U+202F on the serif ladder.
-const money = (v) => `${v.toLocaleString("fr-FR").replace(/[  ]/g, " ")} $`;
+const money = (v) => `${v.toLocaleString(LOCALE).replace(/[  ]/g, " ")} $`;
 
 export default {
   eyebrow: "Santé · Monde",

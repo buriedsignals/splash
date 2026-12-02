@@ -4,6 +4,10 @@
 // same run for its sentences.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -48,7 +52,7 @@ const warmest = Array.from({ length: 12 }, (_, m) => m).reduce((a, b) => (meanOf
 const hottest = days.filter((d) => monthOf(d) === warmest).reduce((a, b) => (b.value > a.value ? b : a));
 
 const plain = (t) => t.replace(/[   ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const asDay = (d) => `${dayOf(d)} ${MONTHS[monthOf(d)].toLowerCase()}`;
 
 export default {
@@ -59,7 +63,7 @@ export default {
   unit: UNIT,
   keyLabel: `moyenne du jour, en ${UNIT}`,
   missingLabel: "date inexistante ou sans relevé",
-  format: (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })),
+  format: (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 })),
   // The staging, in story order — a video takes exactly three gestures (reveal, subject, conclusion): the run outlined, the warmest month in the accent, its hottest day named.
   gestures: [
     { do: "trace", value: THRESHOLD, note: `${best.length} jours d’affilée au-dessus de ${THRESHOLD} ${UNIT}, du ${asDay(best[0])} au ${asDay(best.at(-1))}` },

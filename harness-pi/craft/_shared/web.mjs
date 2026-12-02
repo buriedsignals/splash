@@ -28,13 +28,7 @@ export const plain = (text) => {
   return plainSpaces(String(text));
 };
 
-/** STORYBOARD.md's `language:` (the page's <html lang>), or null when the storyboard is absent. */
-export function storyLanguage(here) {
-  const storyboard = join(here, "..", "..", "STORYBOARD.md");
-  if (!existsSync(storyboard)) return null;
-  const front = readFileSync(storyboard, "utf8").split("---")[1] ?? "";
-  return front.match(/^language:\s*"?([A-Za-z-]+)"?\s*$/m)?.[1] ?? null;
-}
+export { storyLanguage } from "./locale.mjs";
 
 const labelOf = (id) => String(id).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

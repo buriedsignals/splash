@@ -3,6 +3,10 @@
 // form is the takeaway, copied as a literal string, and check() holds it to the data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -51,8 +55,8 @@ const holder = flows.filter((f) => f.from === biggest.key).sort((a, b) => b.valu
 const share = holder.value / biggest.total;
 
 const plain = (t) => t.replace(/[  ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-const whole = (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const whole = (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 }));
 
 export default {
   eyebrow: "Énergie · Europe",

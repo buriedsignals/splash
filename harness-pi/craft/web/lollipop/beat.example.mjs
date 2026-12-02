@@ -4,6 +4,10 @@
 // are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -47,7 +51,7 @@ const usa = pairs.find((p) => p.key === "USA");
 const ratioBefore = usa.before / subject.before;
 const ratioAfter = usa.after / subject.after;
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const ordinal = (n) => (n === 1 ? "1er" : `${n}e`);
 const listOf = (names) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`);
 const head = (p) => `${ordinal(p.beforeRank)} niveau sur ${p.count} en ${FROM}, ${ordinal(p.afterRank)} en ${TO}`;

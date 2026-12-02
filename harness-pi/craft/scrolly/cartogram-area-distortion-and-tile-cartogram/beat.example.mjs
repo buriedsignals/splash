@@ -4,6 +4,10 @@
 // production ranking come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -38,9 +42,9 @@ const article = (iso) => {
   return NAMES[iso][1];
 };
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const number = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const number = (v, d) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const one = (v) => number(v, 1);
-const twh = (v) => Math.round(v).toLocaleString("fr-FR");
+const twh = (v) => Math.round(v).toLocaleString(LOCALE);
 
 export default {
   lang: "fr",

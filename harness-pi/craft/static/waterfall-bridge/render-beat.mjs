@@ -18,6 +18,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedWaterfall } from "./DirectedWaterfall.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, errorText, assertTicksSayTheirValue } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 applyStoryboard(beat, HERE);
@@ -117,6 +118,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedWaterfall, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         steps: steps.map(({ label, value, kind }) => ({ label, value, kind })),
         title,

@@ -4,6 +4,10 @@
 // render-beat.mjs as `r` and are only WORDED here. The break is declared (editorial).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -28,8 +32,8 @@ const YEAR = data.rows[0][YEAR_COL];
 if (points.some((p) => p.y < 35)) throw new Error("a reading under 35 years is the 2022 data artefact this beat refuses");
 const breakAt = 30000;
 
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const money = (v) => `${v.toLocaleString("fr-FR")} $`;
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const money = (v) => `${v.toLocaleString(LOCALE)} $`;
 /** "3" when the ratio rounds to a whole number within 0.15, else one decimal ("2,6"). */
 const times = (r) => (Math.abs(r - Math.round(r)) < 0.15 ? String(Math.round(r)) : r.toFixed(1).replace(".", ","));
 // The French preposition before each extreme's name.
@@ -48,7 +52,7 @@ export default {
   linearQualifier: "(échelle linéaire)",
   xQualifier: "(échelle logarithmique)",
   yName: "espérance de vie à la naissance, en années",
-  xTick: (v) => (v >= 1000 ? `${(v / 1000).toLocaleString("fr-FR")} k` : String(v)),
+  xTick: (v) => (v >= 1000 ? `${(v / 1000).toLocaleString(LOCALE)} k` : String(v)),
   format: one,
   // One sentence (or paragraphs) per card; the picture under each is already choreographed.
   cards: {

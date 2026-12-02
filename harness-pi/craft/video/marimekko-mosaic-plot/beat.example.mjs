@@ -3,6 +3,10 @@
 // band's total, share and holders are computed by render-beat.mjs and handed to check().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -46,7 +50,7 @@ export default {
   when: "2024",
   unit: "TWh",
   // A column's total under its brace, and the whole's: whole TWh, French grouping.
-  format: (v) => Math.round(v).toLocaleString("fr-FR").replace(/[\s\u202F]/g, "\u00A0"),
+  format: (v) => Math.round(v).toLocaleString(LOCALE).replace(/[\s\u202F]/g, "\u00A0"),
   // The title card in forms, longest first: the first is the journalist's takeaway, copied as written.
   title: [
     "Le charbon, 12\u00A0% de l’électricité de six pays, tient dans deux colonnes",

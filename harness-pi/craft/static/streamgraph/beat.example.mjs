@@ -2,6 +2,10 @@
 // est devenu la troisième source d'électricité suisse". Every number on the plate is COMPUTED from
 // data.json; the rank, the year it is reached and its holding are recomputed by render-beat.mjs.
 import { readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 const FIRST = 2000;
@@ -30,7 +34,7 @@ const last = readings[readings.length - 1];
 const total = (r) => keys.reduce((s, k) => s + r[k], 0);
 
 const plain = (t) => t.replace(/[  ]/g, " ");
-const fr = (v, d) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const fr = (v, d) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
 const format = (v) => (v < 1 ? fr(v, 2) : fr(v, 1));
 
 export default {

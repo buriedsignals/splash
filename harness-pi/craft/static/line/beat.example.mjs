@@ -2,6 +2,10 @@
 // territory than in 1967". Every number on the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -23,7 +27,7 @@ const data = table.rows
 
 const reference = data.find((d) => d.year === 1967).value;
 const last = data[data.length - 1];
-const fr = (v, decimals = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const fr = (v, decimals = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 export default {
   eyebrow: "Climat · Suisse",

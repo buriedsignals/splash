@@ -4,6 +4,10 @@
 // come from render-beat.mjs as `r` and are only WORDED here. One item per power station.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -30,8 +34,8 @@ const items = data.rows.map((r) => {
   return { member: NAMES[r[COUNTRY]], category: r[FUEL], value: readingOf(r[MW]) / 1000 };
 });
 
-const n0 = (v) => Math.round(v).toLocaleString("fr-FR");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pct = (v) => `${Math.round(v)} %`;
 /** A cell's power: in GW from 1 GW up, in MW below. */
 const power = (gw) => (gw >= 1 ? `${one(gw)} GW` : `${n0(gw * 1000)} MW`);

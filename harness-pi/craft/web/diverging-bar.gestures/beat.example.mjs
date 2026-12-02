@@ -2,6 +2,10 @@
 // émettre plus de CO2 par personne qu’en 1990" — written for the paired gesture kit (one signed value per key).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -25,7 +29,7 @@ const rows = [...new Set(table.rows.map((r) => r[ENTITY]))]
   .sort((a, b) => b.value - a.value);
 const rose = rows.filter((r) => r.value > 0);
 const subject = rose[0];
-const two = (v) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const two = (v) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default {
   eyebrow: "Climat · Union européenne",

@@ -18,6 +18,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedDivergingBar } from "./DirectedDivergingBar.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 applyStoryboard(beat, dirname(fileURLToPath(import.meta.url)));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -80,6 +81,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedDivergingBar, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         rows,
         subject: String(beat.subject),

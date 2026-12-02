@@ -16,6 +16,7 @@ import { withRegions } from "./admin1.mjs";
 import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { formatNumber } from "./locale.mjs";
 
 export const AREA_VARIANTS = ["choropleth", "cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram", "dot-density"];
 
@@ -399,7 +400,7 @@ export function limitsCounted(texts, raw, held, rows) {
 }
 
 export function rowCountSaid(texts, raw, drawn) {
-  const grouped = raw.toLocaleString("en-US");
+  const grouped = formatNumber(null, raw);
   const forms = [...new Set([String(raw), grouped, grouped.replace(/,/g, " "), grouped.replace(/,/g, "\u202f"), grouped.replace(/,/g, "\u00a0")])];
   const said = new RegExp(`(?<![\\d.,])(?:${forms.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=\\s+(?:${PLACES})\\b)`, "giu");
   return raw === drawn ? texts : texts.map((t) => (typeof t === "string" ? t.replace(said, String(drawn)) : t));

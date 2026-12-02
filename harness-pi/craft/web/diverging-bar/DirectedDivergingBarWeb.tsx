@@ -205,6 +205,7 @@ export type Row = {
 const pct = (value: number, extent: number) => (value / extent) * 100;
 
 export function DirectedDivergingBarWeb({
+  locale,
   rows,
   measure,
   subject,
@@ -248,6 +249,8 @@ export function DirectedDivergingBarWeb({
   reading: string;
   sideLabels: { left: string; right: string };
   subjectNote: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   /** HARNESS ADDITION: lower the pointer's dose until it speaks under the two fills' distance (see doseFor). */
   fitPointerStep?: boolean;
@@ -823,7 +826,7 @@ export function DirectedDivergingBarWeb({
               className="axis-label x"
               style={{ ...regs.axis, left: `${pct(centre + (t / span) * centre, FRAME.width)}%` }}
             >
-              {t === 0 ? "0" : `${t > 0 ? "+" : "−"}${Math.abs(t).toLocaleString("fr-FR")}`}
+              {t === 0 ? "0" : `${t > 0 ? "+" : "−"}${Math.abs(t).toLocaleString(locale)}`}
             </span>
           ))}
         </div>

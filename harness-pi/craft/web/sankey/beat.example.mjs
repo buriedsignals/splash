@@ -4,6 +4,10 @@
 // COMPUTED by render-beat.mjs and only WORDED here; every other number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -37,7 +41,7 @@ const biggest = SOURCES.map(([k]) => k).reduce((a, b) => (total(b) > total(a) ? 
 const holderFlow = flows.filter((f) => f.from === biggest).reduce((a, b) => (b.value > a.value ? b : a));
 const holderShare = (holderFlow.value / total(biggest)) * 100;
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const list = (names) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`);
 const capital = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
 

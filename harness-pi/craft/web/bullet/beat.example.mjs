@@ -4,6 +4,10 @@
 // it, are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -38,7 +42,7 @@ const mover = byChange[0];
 const under = rows.filter((r) => r.after < THRESHOLD);
 const leader = rows.reduce((a, b) => (b.after > a.after ? b : a));
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const pts = (v) => `${v >= 0 ? "+" : "−"}${fr(Math.abs(v))} pts`;
 
 export default {

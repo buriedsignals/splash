@@ -4,13 +4,17 @@
 // a word function receives. The fan, the three measures, the camera and the colours are the kit's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const MONTH = table.rows[0][table.columns.findIndex((c) => c.name === "month")];
 
-// The page is French; fr-FR's narrow no-break spaces are replaced by the render (plain()).
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const n0 = (v) => Math.round(v).toLocaleString("fr-FR");
+// The narrow no-break spaces some languages print (French, Polish…) are replaced by the render (plain()).
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
 
 export default {
   lang: "fr",

@@ -2,6 +2,10 @@
 // centrales bas-carbone — et un tiers de la puissance". One dot per station, at its own coordinates;
 // the nuclear stations are the subject, ringed. Every number on the plate is COMPUTED from data.json.
 import { readPoints, readTable } from "./points.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 // The join of a dot map is its coordinates: which columns hold them, and which value marks the subject.
 const LON = "lon";
@@ -24,10 +28,10 @@ for (const p of points) {
 }
 const densest = Object.entries(byFuel).sort((a, b) => b[1].mw / b[1].n - a[1].mw / a[1].n)[0][0];
 
-// toLocaleString("fr-FR") emits narrow no-break spaces no face covers: replace them with a plain space.
+// toLocaleString(LOCALE) in French or Polish emits narrow no-break spaces no face covers: replace them with a plain space.
 const plain = (s) => s.replace(/[   ]/g, " ");
-const n0 = (v) => plain(Math.round(v).toLocaleString("fr-FR"));
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const n0 = (v) => plain(Math.round(v).toLocaleString(LOCALE));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Énergie · Europe",

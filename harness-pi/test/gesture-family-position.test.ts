@@ -38,6 +38,8 @@ async function example(slug: string, format = "static") {
     join(HARNESS, "craft", format, `${slug}.gestures`, "beat.example.mjs"),
     join(dir, "beat.mjs"),
   );
+  // The harness copies craft/_shared flat into every beat; the example imports ./locale.mjs.
+  copyFileSync(join(HARNESS, "craft", "_shared", "locale.mjs"), join(dir, "locale.mjs"));
   const { default: beat } = await import(join(dir, "beat.mjs"));
   const front = (
     await Bun.file(

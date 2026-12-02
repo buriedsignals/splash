@@ -3,6 +3,10 @@
 // Every number on the plate is COMPUTED from data.json; only the title is typed (the takeaway).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -27,7 +31,7 @@ const step = (name, cols) => ({ name, value: sum(last, cols) - sum(first, cols) 
 const steps = [step("Renouvelables", RENEWABLE), step("Nucléaire", ["Nuclear"]), step("Fossile", FOSSIL)];
 const opening = sum(first, ALL);
 const closing = sum(last, ALL);
-const fr = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fr = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const [renew, nuclear, fossil] = steps;
 
 export default {

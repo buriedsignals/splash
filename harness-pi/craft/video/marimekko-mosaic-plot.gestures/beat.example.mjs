@@ -4,6 +4,10 @@
 // is its TWh. Every number on the plate is COMPUTED from data.json; only the title's first form is typed.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "en" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "en");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -28,7 +32,7 @@ const coalSum = coal.reduce((s, r) => s + r.value, 0);
 const two = coal.filter((r) => r.column === "Germany" || r.column === "Poland");
 const twoShare = (two.reduce((s, r) => s + r.value, 0) / coalSum) * 100;
 const others = coal.filter((r) => !two.includes(r)).map((r) => `${r.column} · Coal`);
-const one = (v) => v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   eyebrow: "Electricity · Europe",

@@ -3,12 +3,16 @@
 // the years it took, the growth rate's peak and last value come from render-beat.mjs as `r` and are
 // only WORDED here.
 import { readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 // The one series, in billions (the drive's level scale runs 0 to 9 units, every whole unit a milestone).
 const data = series(table, { x: "Year", y: "Population" }).map((d) => ({ year: d.year, value: d.value / 1e9 }));
 
-const fr = (v, digits) => v.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fr = (v, digits) => v.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const format = (v) => fr(v, 2);
 const formatRate = (v) => fr(v, 1);
 const listOf = (xs) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`);

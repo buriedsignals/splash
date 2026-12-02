@@ -3,6 +3,10 @@
 // zero, wind full and solar pale; one card per gesture. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -19,7 +23,7 @@ const groups = data.rows
   .sort((a, b) => b.wind - b.solar - (a.wind - a.solar));
 const lead = groups.filter((g) => g.wind > g.solar).length;
 const swiss = groups.find((g) => g.name === "Suisse");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   eyebrow: "Énergie · Europe",

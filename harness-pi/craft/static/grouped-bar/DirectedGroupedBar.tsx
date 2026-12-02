@@ -56,13 +56,14 @@ export type Group = { name: string; first: number; second: number };
 
 type RegisterName = "display" | "eyebrow" | "body" | "axis" | "annot" | "value";
 
-const oneDecimal = (v: number) =>
-  v.toLocaleString("fr-FR", {
+const oneDecimal = (v: number, locale?: string) =>
+  v.toLocaleString(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
 
 export function DirectedGroupedBar({
+  locale,
   groups,
   firstName,
   secondName,
@@ -73,7 +74,7 @@ export function DirectedGroupedBar({
   source,
   alt,
   eyebrow,
-  format = oneDecimal,
+  format = (v: number) => oneDecimal(v, locale),
   direction,
   treatments,
   frame,
@@ -91,6 +92,8 @@ export function DirectedGroupedBar({
   /** How a bar's value is printed — the worked example's French one-decimal by default, a prop so a
    *  plate in another language or unit prints its own. */
   format?: (v: number) => string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   /** The frame this render draws at — `sizeFor(size)` halved, so one component

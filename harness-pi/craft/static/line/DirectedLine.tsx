@@ -22,7 +22,7 @@ import { tickStep } from "d3-array";
 import { area, line } from "d3-shape";
 import {
   crossingGeometry,
-  fr,
+  formatValue,
   yTickValues,
   type Reading,
 } from "./crossing-geometry";
@@ -62,7 +62,7 @@ export function DirectedLine({
   direction,
   treatments,
   unit = DEFAULT_UNIT,
-  format = fr,
+  format = (v: number) => formatValue(v),
   eras = [],
   frame,
 }: {

@@ -17,6 +17,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { DirectedGroupedBar } from "./DirectedGroupedBar.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, errorText } from "./guards.mjs";
+import { localeOf } from "./locale.mjs";
 applyStoryboard(beat, dirname(fileURLToPath(import.meta.url)));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -92,6 +93,7 @@ for (const { label: id, direction: chosenDirection } of chosen) {
   try {
     await renderStill({
       element: createElement(DirectedGroupedBar, {
+        locale: beat.lang ?? localeOf(HERE),
         frame: { width: FRAME.width, height: FRAME.height },
         groups: groups.map((g) => ({ name: g.name, first: g.first, second: g.second })),
         firstName: beat.firstName,

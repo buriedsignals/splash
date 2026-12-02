@@ -3,6 +3,10 @@
 // data.json; the title's first form is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -28,7 +32,7 @@ const rows = data.rows
 const subject = rows.reduce((a, b) => (b.centre.value > a.centre.value ? b : a));
 const mostLeft = rows[0];
 const mostRight = rows.reduce((a, b) => (b.rightTotal > a.rightTotal ? b : a));
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
 
 export default {
   eyebrow: "Énergie · Europe",

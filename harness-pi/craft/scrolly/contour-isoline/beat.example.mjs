@@ -4,6 +4,10 @@
 // median, the shares and the farthest point come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const CODE = table.columns.findIndex((c) => c.name === "code");
@@ -11,7 +15,7 @@ if (CODE < 0) throw new Error("data.json has no column code");
 // Russia is cut by the frame at 45° E: drawn as land outside the measure, never measured.
 const study = table.rows.map((r) => r[CODE]).filter((c) => c && c !== "RUS");
 
-const n0 = (v) => Math.round(v).toLocaleString("fr-FR");
+const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
 const format = (km) => `${n0(km)} km`;
 const percent = (v) => `${Math.round(v)} %`;
 const ISLANDS = { 1: "un seul îlot", 2: "deux îlots", 3: "trois îlots" };

@@ -30,13 +30,7 @@ const labelOf = (id) => String(id).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
 /** U+202F (what toLocaleString("fr-FR") puts between thousands) is outside the Latin-1 the faces are cut for. */
 export const plain = (text) => String(text).replace(/ /g, " ");
 
-/** STORYBOARD.md's `language:`, or null when the storyboard is absent. */
-export function storyLanguage(here) {
-  const storyboard = join(here, "..", "..", "STORYBOARD.md");
-  if (!existsSync(storyboard)) return null;
-  const front = readFileSync(storyboard, "utf8").split("---")[1] ?? "";
-  return front.match(/^language:\s*"?([A-Za-z-]+)"?\s*$/m)?.[1] ?? null;
-}
+export { storyLanguage } from "./locale.mjs";
 
 /**
  * The ONE direction this beat renders in, as the static and web kits choose it — the run's DIRECTION.md when it is

@@ -3,6 +3,10 @@
 // to 100 %, 2015 thick and pale, 2024 thin and full; one card per gesture. Every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -30,7 +34,7 @@ const rows = [...new Set(table.rows.map((r) => r[ENTITY]))]
 const poland = rows.find((r) => r.name === "Pologne");
 // The nearest of the others in 2024: what "the only one under half" is measured against.
 const next = rows.filter((r) => r !== poland).sort((a, b) => a.after - b.after)[0];
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export default {
   eyebrow: "Énergie · Europe",
@@ -39,7 +43,7 @@ export default {
   rows: rows.map((r) => ({ name: r.name, values: [r.before, r.after] })),
   unit: "% bas-carbone",
   ceiling: 100,
-  format: (v) => v.toLocaleString("fr-FR", { maximumFractionDigits: 0 }),
+  format: (v) => v.toLocaleString(LOCALE, { maximumFractionDigits: 0 }),
   gestures: [
     { do: "highlight", mark: "Pologne", card: `La Pologne passe de ${one(poland.before)} % à ${one(poland.after)} % d’électricité bas-carbone.` },
     { do: "annotate", mark: "Pologne", note: `+${one(poland.after - poland.before)} pts`, card: `+${one(poland.after - poland.before)} points : le plus fort gain des six.` },

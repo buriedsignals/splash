@@ -4,6 +4,10 @@
 // only WORDS each reading.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -42,7 +46,7 @@ const byDisplay = Object.fromEntries(Object.keys(NAMES).map((code) => [NAMES[cod
 const the = (name) => byDisplay[name] ?? name;
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 2) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const ord = (n) => (n === 1 ? "1er" : `${n}e`);
 
 // The subject's rank at the first and last year, and the countries it passed (for check()).

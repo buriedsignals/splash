@@ -3,6 +3,10 @@
 // data.json; the title's first form is the takeaway, copied as a literal string, and check() holds it to the data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -30,7 +34,7 @@ const nuclear = total("from", "Nucléaire");
 const french = flows.find((f) => f.from === "Nucléaire" && f.to === "France").value;
 const share = (french / nuclear) * 100;
 const others = flows.filter((f) => f.from === "Nucléaire" && f.to !== "France" && f.value > 0).map((f) => `${f.from} – ${f.to}`);
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
 
 export default {
   eyebrow: "Énergie · Europe",

@@ -59,7 +59,7 @@ story's language (the render prints a NOTE when it is not French).
 | `rows` | THE JOIN. One `{ iso, name, value, weight }` per country: `iso` an ISO alpha-3 code of the grid; `name` its name in the story's language; `value` the share the means average (a percent), or `null` when the source does not report it (a hollow tile); `weight` what card 4 sizes the tile by — the total the share is a share of (e.g. the country's production), 0 when it has none. |
 | `breaks` | 2 to 5 rising numbers, the class limits of the map's and the tiles' shading. |
 | `format(b)` | How a class limit is printed in the key ("94 %"). |
-| `number(v, d)` | How a number is printed with `d` decimals in the story's language (`v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d })`). The means are checked in this format. |
+| `number(v, d)` | How a number is printed with `d` decimals in the story's language (`v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d })`). The means are checked in this format. |
 | `unit` | What the colour is, beside the key. |
 | `missingLabel` | The key's word for a country with no value. |
 | `counters` | `{ area, country, weight }` — the three short counters, each holding `{n}` once ("by km²: {n} %"). |

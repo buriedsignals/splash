@@ -3,6 +3,10 @@
 // "the only" is the fragile kind of claim, so check() asserts it.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 // A column by its name; an index already looked up passes through ([col("a"), col("b")].map(col) is harmless).
@@ -31,7 +35,7 @@ const changes = [...new Set(table.rows.map((r) => r[ENTITY]))]
 const rose = changes.filter((d) => d.change > 0);
 const subject = rose[0];
 const plain = (s) => s.replace(/[  ]/g, " ");
-const two = (v) => plain(Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const two = (v) => plain(Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const signed = (v) => `${v > 0 ? "+" : "−"}${two(v)}`;
 
 export default {

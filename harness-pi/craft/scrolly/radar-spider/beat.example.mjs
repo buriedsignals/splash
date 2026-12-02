@@ -4,6 +4,10 @@
 // `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -39,7 +43,7 @@ const rows = ITEMS.map((item) => {
 });
 const spokes = SPOKES.map((sp, i) => ({ key: sp.column, label: sp.label, family: sp.family, shares: rows.map((r) => r.shares[i]) }));
 
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const [FR, DE] = [0, 1];
 const sum = (r, k, ...keys) => keys.reduce((s, key) => s + r.shares[key][k], 0);
 

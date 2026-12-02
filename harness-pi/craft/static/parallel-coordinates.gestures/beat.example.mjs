@@ -3,6 +3,10 @@
 // list. Each country is a line across seven axes, each axis its own scale; every number is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -34,7 +38,7 @@ const entities = data.rows
   });
 const both = entities.filter((e) => e.values["Nucléaire"] >= 25 && e.values["Éolien"] >= 20);
 const france = entities.find((e) => e.name === "France");
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, " ");
 
 export default {
   eyebrow: "Énergie · Europe",

@@ -4,6 +4,10 @@
 // check() tests the claim on the same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -35,7 +39,7 @@ const shareOf = (entity, year) => {
 const lines = [...new Set(data.rows.map((r) => r[ENTITY]))].sort().map((entity) => ({ key: entity, label: FRENCH[entity] ?? entity, from: shareOf(entity, FROM), to: shareOf(entity, TO) }));
 
 const NB = " ";
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const france = lines.find((d) => d.key === "France");
 const passers = lines.filter((d) => d !== france && d.from < france.from && d.to > france.to);
 

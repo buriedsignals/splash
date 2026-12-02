@@ -4,6 +4,10 @@
 // as `r` and are only WORDED here; the shares themselves are computed below from the generation columns.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -43,7 +47,7 @@ const lines = entities.map((entity) => {
 });
 const NAME = Object.fromEntries(entities.map((e) => [FRENCH[e][0], FRENCH[e]]));
 
-const one = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const one = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const signed = (v) => `${v >= 0 ? "+" : "−"}${one(Math.abs(v))}`;
 const listOf = (xs) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);

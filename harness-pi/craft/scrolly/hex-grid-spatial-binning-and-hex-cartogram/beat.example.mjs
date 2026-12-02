@@ -4,6 +4,10 @@
 // is COMPUTED: the rates and the ranks come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -39,7 +43,7 @@ const rows = table.rows
   .filter((r) => r[CODE] !== ORIGIN)
   .map((r) => ({ iso: r[CODE], name: named(r[CODE])[0], count: readingOf(r[PEOPLE]), population: readingOf(r[POPULATION]) }));
 
-const number = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const number = (v, d) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const n0 = (v) => number(v, 0);
 const one = (v) => number(v, 1);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);

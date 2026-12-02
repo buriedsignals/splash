@@ -3,13 +3,17 @@
 // decade's box, the outlier, the highest year and the widest decade come from render-beat.mjs as
 // `r` and are only WORDED here.
 import { readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 // The one series, tonnes per person, every year from 1950.
 const data = series(table, { x: "Year", y: "CO₂ emissions per capita", from: 1950 });
 
 /** One decimal for a year's value, two for a median (the render asks for each). */
-const format = (v, decimals = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const format = (v, decimals = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 export default {
   lang: "fr",

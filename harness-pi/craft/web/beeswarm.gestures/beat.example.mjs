@@ -3,6 +3,10 @@
 // COMPUTED from data.json; the title's first form is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -23,7 +27,7 @@ const people = rows.reduce((s, m) => s + m.size, 0);
 const above = rows.filter((m) => m.value > HIGH);
 const aboveShare = (above.reduce((s, m) => s + m.size, 0) / people) * 100;
 const plain = (s) => s.replace(/[  ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Climat · Monde",

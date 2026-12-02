@@ -3,6 +3,10 @@
 // page is COMPUTED from data.json; the crossings the carry control reveals (who crosses whom, the
 // longest run, each panel's verdict) are computed by render-beat.mjs and only WORDED here.
 import { members, readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 
@@ -42,7 +46,7 @@ const ceiling = Math.ceil(Math.max(...panels.flatMap((p) => p.series.map((s) => 
 const deu = panels.find((p) => p.name === "Allemagne");
 const deuTurns = deu.series.filter((s, i) => i > 0 && (s.value > highest.series[i].value) !== (deu.series[i - 1].value > highest.series[i - 1].value)).map((s) => s.year);
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 /** 1re, 2e — never the superscript forms, which no house face carries. */
 const rank = (n) => (n === 1 ? "1re" : `${n}e`);
 const det = (name) => ARTICLE[name]?.[0] ?? name;

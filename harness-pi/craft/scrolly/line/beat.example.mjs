@@ -3,14 +3,18 @@
 // reference, the peak, the plateau's floor, the crossing and the gaps come from render-beat.mjs as
 // `r` and are only WORDED here.
 import { readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 // The one series, in million tonnes, from 1950: every year present.
 const data = series(table, { x: "Year", y: "Annual CO₂ emissions", from: 1950 }).map((d) => ({ year: d.year, value: d.value / 1e6 }));
 
 // Rounded to tenths first, so every sentence and every label round a reading the same way.
-const format = (v) => (Math.round(v * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const two = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const format = (v) => (Math.round(v * 10) / 10).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const two = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mt = (v) => `${format(v)} Mt`;
 const SPELLED = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 

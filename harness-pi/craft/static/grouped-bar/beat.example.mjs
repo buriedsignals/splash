@@ -3,6 +3,10 @@
 // title is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -30,7 +34,7 @@ export default {
   subject: "Suisse",
   // The annotation over the subject's pair.
   callout: "Solaire devant éolien",
-  format: (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  format: (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
   title: "Dans 5 de ces 6 pays l’éolien devance le solaire — la Suisse est l’exception",
   limits: "Part de la production électrique nationale en 2024. Les pays sont classés par l’écart entre les deux, pas par ordre alphabétique.",
   source: "Source : Ember, Energy Institute — Statistical Review of World Energy (2025), via Our World in Data",

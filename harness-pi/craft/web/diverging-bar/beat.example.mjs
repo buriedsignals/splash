@@ -4,6 +4,10 @@
 // bar's value under each reference are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -41,7 +45,7 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
 const [medFrom, medTo] = [median(rows.map((r) => r.from)), median(rows.map((r) => r.to))];
 const span = Math.ceil(Math.max(...rows.flatMap((r) => [Math.abs(r.to - r.from), Math.abs(r.to - medFrom), Math.abs(r.to - medTo)])));
 
-const fr = (v, d = 2) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 2) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const signed = (v, d = 2) => `${v >= 0 ? "+" : "−"}${fr(Math.abs(v), d)}`;
 
 export default {

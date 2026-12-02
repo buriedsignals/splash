@@ -2,6 +2,10 @@
 // hommes à partir de 60-64 ans". Every number on the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -22,7 +26,7 @@ const bands = table.rows.map((r) => ({ band: String(r[BAND]), left: readingOf(r[
 const crossing = bands.find((b) => b.right > b.left)?.band ?? null;
 const totalLeft = bands.reduce((t, b) => t + b.left, 0);
 const totalRight = bands.reduce((t, b) => t + b.right, 0);
-const ch = (v) => v.toLocaleString("fr-CH");
+const ch = (v) => v.toLocaleString(LOCALE);
 
 export default {
   eyebrow: "Démographie · Suisse",

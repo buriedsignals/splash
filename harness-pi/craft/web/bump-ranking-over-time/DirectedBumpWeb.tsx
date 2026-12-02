@@ -77,6 +77,7 @@ export type Crossing = { year: number; rank: number; text: string };
 const pct = (value: number, extent: number) => (value / extent) * 100;
 
 export function DirectedBumpWeb({
+  locale,
   lines,
   years,
   marks,
@@ -110,6 +111,8 @@ export function DirectedBumpWeb({
   source: string;
   alt: string;
   reading: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   ground: string;
   accent: string;
@@ -251,7 +254,7 @@ export function DirectedBumpWeb({
   const annotUpper = annotStyle.textTransform === "uppercase";
   const annotTrack = Number(annotReg.letterSpacing ?? 0);
   const captionW = (text: string) => {
-    const shown = annotUpper ? text.toLocaleUpperCase("fr-FR") : text;
+    const shown = annotUpper ? text.toLocaleUpperCase(locale) : text;
     return (
       measureText(shown, {
         fontSize: annotReg.fontSize,

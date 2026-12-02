@@ -7,6 +7,10 @@
 // PARTIAL (65 TWh against 79 in 2024) — drawn, it reads as a collapse. The static sibling leaves it
 // out and says so; so does this beat, and the title's last figure is 2024's.
 import { readTable, series } from "./series.mjs";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = readTable(import.meta.dirname);
 const FIRST = 2000;
@@ -31,7 +35,7 @@ const reachedIn = readings.find((r) => rankIn(r) <= RANK).year;
 const first = readings[0];
 const last = readings[readings.length - 1];
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 /** "le solaire", "l'hydraulique" — the article the sentences need. */
 const article = (name) => (/^[aeiouéèêh]/i.test(name) ? `l'${name}` : `le ${name}`);
 

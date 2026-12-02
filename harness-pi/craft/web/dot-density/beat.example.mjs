@@ -3,9 +3,13 @@
 // story's; every number in a sentence is taken from the reading the render hands a word function.
 // The dot values, the scatter, the camera and the colours are the kit's.
 
-// The page is French; fr-FR's narrow no-break spaces are replaced by the render (plain()).
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const count = (n) => n.toLocaleString("fr-FR");
+// The narrow no-break spaces some languages print (French, Polish…) are replaced by the render (plain()).
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const count = (n) => n.toLocaleString(LOCALE);
 
 export default {
   lang: "fr",

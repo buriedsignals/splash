@@ -3,6 +3,10 @@
 // from data.json; each group's ranks and ratio are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const at = (name) => data.columns.findIndex((c) => c.name === name);
@@ -30,7 +34,7 @@ const groups = data.rows
 const reversals = groups.filter((g) => g.second > g.first);
 const subject = reversals[0];
 
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const ratioPhrase = (g) =>
   g.ratio >= 1 ? `son solaire vaut ${fr(g.ratio, 1)} fois son éolien` : `son solaire vaut ${fr(g.ratio * 100, 0)} % de son éolien`;
 

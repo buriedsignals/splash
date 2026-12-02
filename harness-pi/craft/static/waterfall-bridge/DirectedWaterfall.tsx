@@ -77,8 +77,8 @@ type RegisterName = "display" | "eyebrow" | "body" | "axis" | "annot" | "value";
  *  French decimal comma the rest of this plate's copy is written in. It read `639.2` under a
  *  headline reading `L'Allemagne a produit 143 TWh d'électricité de moins`, which is the plate
  *  speaking two languages about the same number. */
-const oneDecimal = (v: number) =>
-  v.toLocaleString("fr-FR", {
+const oneDecimal = (v: number, locale?: string) =>
+  v.toLocaleString(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -129,6 +129,7 @@ export function bridgeGeometry(
 }
 
 export function DirectedWaterfall({
+  locale,
   steps,
   title,
   limits,
@@ -138,7 +139,7 @@ export function DirectedWaterfall({
   direction,
   treatments,
   frame,
-  format = oneDecimal,
+  format = (v: number) => oneDecimal(v, locale),
   unit = "TWh",
   tickFormat = String,
 }: {
@@ -148,6 +149,8 @@ export function DirectedWaterfall({
   source: string;
   alt: string;
   eyebrow: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   /** The ids `applicableTreatments` returned for this beat's data shape. A treatment absent from
    *  this list is not drawn — the data decides, never the component. */

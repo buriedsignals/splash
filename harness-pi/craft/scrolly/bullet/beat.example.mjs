@@ -4,6 +4,10 @@
 // render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -27,7 +31,7 @@ const ARTICLED = { France: "la France", Germany: "l’Allemagne", Norway: "la No
 const entities = [...new Set(data.rows.map((r) => r[ENTITY]))];
 const rows = entities.map((e) => ({ name: e, label: FRENCH[e] ?? e, marker: shareOf(e, BEFORE), measure: shareOf(e, AFTER) }));
 
-const format = (v, decimals = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const format = (v, decimals = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 const SPELLED = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 const articled = (row) => {
   if (!ARTICLED[row.name]) throw new Error(`no French article recorded for ${row.name}`);

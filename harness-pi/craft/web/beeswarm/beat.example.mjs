@@ -4,6 +4,10 @@
 // every mark's reading under each weighting are computed by render-beat.mjs and only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -36,8 +40,8 @@ const biggest = marks.reduce((a, b) => (b.size > a.size ? b : a));
 const FR = { India: "l'Inde", Qatar: "le Qatar", China: "la Chine", "United States": "les États-Unis" };
 const frName = (name) => FR[name] ?? name;
 const capitalise = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const int = (v) => Math.round(v).toLocaleString("fr-FR");
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = (v) => Math.round(v).toLocaleString(LOCALE);
 const inhabitants = (v) =>
   v >= 1e9 ? `${fr(v / 1e9)} milliard${v >= 2e9 ? "s" : ""} d'habitants`
   : v >= 1e6 ? `${fr(v / 1e6)} million${v >= 2e6 ? "s" : ""} d'habitants`

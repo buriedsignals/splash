@@ -93,7 +93,7 @@ What `_shared/web.mjs` does for you, so no kit repeats it:
   `renders/` emptied, exit 1, but `shots/` kept and its desktop frame printed as `look at:` so the
   model can see what failed.
 - `chartWeb(here, …parts)` finds the chart-web skill wherever the root put it; `plain(s)` replaces
-  U+202F/U+00A0 (what `toLocaleString("fr-FR")` emits), which otherwise refuse every face;
+  U+202F/U+00A0 (what `toLocaleString(LOCALE)` emits), which otherwise refuse every face;
   `storyLanguage(here)` reads `language:` from STORYBOARD.md.
 
 What the runner must still do itself (same list as the static kits, `craft/README.md`):

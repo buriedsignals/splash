@@ -62,8 +62,8 @@ const FRAME = { width: 960, height: 540 };
 // (which gives back 5 and 25 on the worked example's own series).
 const DEFAULT_VALUE_UNIT = "Mt";
 const plain = (s: string) => s.replace(/[\u202F\u00A0\u2009]/g, " ");
-const fr = (v: number, decimals = 1) =>
-  plain(v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+const decimalsIn = (v: number, decimals = 1, locale?: string) =>
+  plain(v.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
 /** Half a power of ten under half the top: 5 for a top of 46, 0.05 for a top of 0.8. */
 const valueStepFor = (top: number) => Math.pow(10, Math.floor(Math.log10(top / 2))) / 2;
 /** The smallest round year step that leaves at most about seven ticks over the span. */
@@ -76,6 +76,7 @@ export type Reading = { year: number; mt: number };
 export type Half = { from: number; to: number; share: number; years: number };
 
 export function DirectedArea({
+  locale,
   readings,
   halves,
   midpoint,
@@ -83,7 +84,7 @@ export function DirectedArea({
   last,
   unit,
   valueUnit = DEFAULT_VALUE_UNIT,
-  format = fr,
+  format = (v: number, decimals?: number) => decimalsIn(v, decimals, locale),
   tickStep,
   yearStep,
   title,
@@ -117,6 +118,8 @@ export function DirectedArea({
   source: string;
   alt: string;
   eyebrow: string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   onLadder?: (note: string) => void;

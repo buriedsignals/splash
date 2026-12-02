@@ -3,6 +3,10 @@
 // COMPUTED from data.json; the title's first form is the journalist's takeaway, copied as written.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const rowsOf = table.rows.map((r) => Object.fromEntries(table.columns.map((c, i) => [c.name, r[i]])));
@@ -29,7 +33,7 @@ const passed = all.filter((d) => d !== held && d.from < held.from && d.to > held
 const rows = [climber, held, ...all.filter((d) => d !== climber && d !== held).sort((a, b) => b.total - a.total).slice(0, 4)].map(({ name, from, to }) => ({ name, from, to }));
 
 const plain = (s) => s.replace(/[  ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Énergie · Europe",

@@ -3,6 +3,10 @@
 // column's total, the whole, and the tracked band's total and holders, and passes them to check().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -41,8 +45,8 @@ const columns = data.rows
   }));
 
 const plain = (s) => s.replace(/[   ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-const whole = (v) => plain(v.toLocaleString("fr-FR", { maximumFractionDigits: 0 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const whole = (v) => plain(v.toLocaleString(LOCALE, { maximumFractionDigits: 0 }));
 
 // The figures the standfirst states, computed the same way render-beat.mjs computes them.
 const totalOf = (c) => bandOrder.reduce((s, b) => s + c.values[b.key], 0);
@@ -60,7 +64,7 @@ export default {
   unit: "TWh",
   widthName: "Largeur : production totale, en TWh",
   format: whole,
-  percent: (share) => (share >= 0.095 ? `${Math.round(share * 100)} %` : share >= 0.005 ? `${plain((share * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 }))} %` : ""),
+  percent: (share) => (share >= 0.095 ? `${Math.round(share * 100)} %` : share >= 0.005 ? `${plain((share * 100).toLocaleString(LOCALE, { maximumFractionDigits: 1 }))} %` : ""),
   title: [
     "Le charbon fait 12 % de l’électricité de ces six pays, et il tient dans deux colonnes",
     "Le charbon de ces six pays tient dans deux colonnes",

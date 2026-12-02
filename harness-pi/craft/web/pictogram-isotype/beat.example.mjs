@@ -5,6 +5,10 @@
 // WORDED here; every other number is computed from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -48,8 +52,8 @@ for (const r of data.rows) {
 const HIGH = 75;
 const MID = 60;
 const YEAR = 2024;
-const fr = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const int = (v) => Math.round(v).toLocaleString("fr-FR");
+const fr = (v, d = 1) => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = (v) => Math.round(v).toLocaleString(LOCALE);
 const pc = (v, d = 1) => `${fr(v, d)} %`;
 const squares = (n) => `${fr(n)} ${n >= 2 ? "carrés" : "carré"}`;
 const nHigh = units.filter((u) => u.value >= HIGH).length;

@@ -120,7 +120,7 @@ await refusing(HERE, async () => {
   const figure = (v) => plain(beat.figure(v));
   if (threshold > 0) {
     if (!/[1-9]/.test(figure(threshold)))
-      throw new Error(`figure() prints the cut's threshold ${threshold} as "${figure(threshold)}": print small values in a unit that shows them (a value that works: figure: (v) => \`\${Math.round(v).toLocaleString("fr-FR")} MW\`)`);
+      throw new Error(`figure() prints the cut's threshold ${threshold} as "${figure(threshold)}": print small values in a unit that shows them (a value that works: figure: (v) => \`\${Math.round(v).toLocaleString(LOCALE)} MW\`)`);
     if (!limitsText.includes(figure(threshold)))
       throw new Error(`the map draws the ${cut.drawn} largest of ${cut.total} symbols, those at or above ${figure(threshold)}; limits must say so and print figure(cut.threshold) ("${figure(threshold)}") — a value that works: limits: (cut) => \`… Sous \${figure(cut.threshold)}, non dessiné : \${cut.total - cut.drawn} sur \${cut.total}.\``);
   }

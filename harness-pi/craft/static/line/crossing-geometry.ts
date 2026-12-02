@@ -17,9 +17,9 @@ import { scaleLinear } from "d3-scale";
 
 export type Reading = { year: number; mt: number };
 
-/** French: comma decimal, thin space for thousands. The furniture speaks the journalist's language. */
-export function fr(value: number, decimals = 1): string {
-  return new Intl.NumberFormat("fr-FR", {
+/** The furniture speaks the journalist's language: `locale` is the story's (locale.mjs's localeOf). */
+export function formatValue(value: number, decimals = 1, locale?: string): string {
+  return new Intl.NumberFormat(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(value);

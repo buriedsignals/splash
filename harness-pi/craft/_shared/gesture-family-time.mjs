@@ -19,6 +19,7 @@
 import { applyFix, figuresIn, formatLike, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { FAMILIES, VOCABULARY, WEB_RESTING } from "./gesture-registry.mjs";
 import { regionOf, regionsNamedIn } from "./country-names.mjs";
+import { formatNumber } from "./locale.mjs";
 
 /** The gestures this family draws in all four formats (zoom is dropped from the still by the registry). */
 export const TIME_GESTURES = ["highlight", "name", "annotate", "reference", "compare", "filter", "zoom", "trace", "reveal", "pull-back", "bracket"];
@@ -653,7 +654,7 @@ export function timeHooks(model, subject, format) {
     const value = rest.slice(beside.length).startsWith(String(m.key))
       ? g.note.slice(0, word.index) + rest.slice(beside.length)
       : g.note.slice(0, word.index) + m.key + rest;
-    throw new GestureRefusal(`gestures[${i}].note`, `says "${word[0]}" on ${m.name}, but ${m.series} is highest at ${top.key} (${top.value.toLocaleString("en-US")}), not ${m.key}: write "${value}", or name "${top.name}"`, { set: { index: i, field: "note", value } });
+    throw new GestureRefusal(`gestures[${i}].note`, `says "${word[0]}" on ${m.name}, but ${m.series} is highest at ${top.key} (${formatNumber(null, top.value)}), not ${m.key}: write "${value}", or name "${top.name}"`, { set: { index: i, field: "note", value } });
   }
 
   function refuseShape(g, { marks, index: i }) {

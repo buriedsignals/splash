@@ -2,6 +2,10 @@
 // of CO2 per person hold under 1 % of humanity". Every number on the plate is COMPUTED from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -30,10 +34,10 @@ const median = ranked[Math.floor(ranked.length / 2)].value;
 const biggest = marks.reduce((a, b) => (b.size > a.size ? b : a));
 const farthest = marks.reduce((a, b) => (b.value > a.value ? b : a));
 
-// toLocaleString("fr-FR") emits narrow spaces no typeface covers: replace them with plain spaces.
+// toLocaleString(LOCALE) in French or Polish emits narrow spaces no typeface covers: replace them with plain spaces.
 const plain = (s) => s.replace(/[   ]/g, " ");
-const n0 = (v) => plain(Math.round(v).toLocaleString("fr-FR"));
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const n0 = (v) => plain(Math.round(v).toLocaleString(LOCALE));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const FRENCH = { India: "Inde" };
 
 export default {

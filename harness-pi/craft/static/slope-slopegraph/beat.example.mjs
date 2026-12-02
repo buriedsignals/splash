@@ -3,6 +3,10 @@
 // plate is COMPUTED from data.json; every claim the title makes is checked against all sixteen.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { localeOf } from "./locale.mjs";
+
+// The story's language (STORYBOARD.md); "fr" only for this example read in place.
+const LOCALE = localeOf(import.meta.dirname, "fr");
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, "data.json"), "utf8"));
 const rows = table.rows.map((r) => Object.fromEntries(table.columns.map((c, i) => [c.name, r[i]])));
@@ -41,7 +45,7 @@ const lines = [...pair, ...all.filter((d) => !pair.includes(d)).sort((a, b) => b
 const biggest = lines.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a));
 
 const plain = (s) => s.replace(/[   ]/g, " ");
-const one = (v) => plain(v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const one = (v) => plain(v.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export default {
   eyebrow: "Énergie · Europe",

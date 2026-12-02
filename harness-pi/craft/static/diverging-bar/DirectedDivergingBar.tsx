@@ -69,16 +69,17 @@ type RegisterName = "display" | "eyebrow" | "body" | "axis" | "annot" | "value";
 // the falls; the harness copy takes both as props, with the old values as defaults. It also gave
 // the accent to "the one row that rises" because its subject was that row; the harness copy gives
 // it to the SUBJECT row, which draws the worked example identically.
-const signed = (v: number) =>
-  `${v > 0 ? "+" : "−"}${Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const signed = (v: number, locale?: string) =>
+  `${v > 0 ? "+" : "−"}${Math.abs(v).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function DirectedDivergingBar({
+  locale,
   rows,
   subject,
   subjectNote,
   averageOfFalls,
   note: noteProp,
-  format = signed,
+  format = (v: number) => signed(v, locale),
   title,
   limits,
   source,
@@ -113,6 +114,8 @@ export function DirectedDivergingBar({
   /** R8's OWN SENTENCE, called with the count the ladder ACTUALLY took — never a typed number. It
    *  heads the standfirst, so it survives every rung that shortens what follows it. */
   scope?: (drawn: number, all: number) => string;
+  /** The story's language (locale.mjs's localeOf), from the render. */
+  locale?: string;
   direction: any;
   treatments: string[];
   /** The frame this render draws at — `sizeFor(size)` halved, so one component

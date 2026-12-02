@@ -199,7 +199,7 @@ await refusing(HERE, async () => {
       const result = await renderWeb({
         lang,
         component: DirectedBumpWeb,
-        props: { lines, years, marks, follow, interaction, subject: subjectKey, maxRank: MAX_RANK, crossings, title, eyebrow, caveat, source, reading, alt, direction, ground: direction.ground, accent: direction.accent },
+        props: { locale: lang, lines, years, marks, follow, interaction, subject: subjectKey, maxRank: MAX_RANK, crossings, title, eyebrow, caveat, source, reading, alt, direction, ground: direction.ground, accent: direction.accent },
         outDir,
         name,
       });
