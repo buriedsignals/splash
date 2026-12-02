@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The water convention.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Portrait.",
+ "placement": "The map opens the piece.",
+ "credit": "World Bank, World Development Indicators, ER.H2O.FWST.ZS, from FAO AQUASTAT; updated 11 November 2026.",
+ "medium": "A map.",
+ "publication": "Static.",
+ "intent": "Comparison between places.",
+ "restitution": "Yes, that is the piece: how far each Middle Eastern country draws beyond its renewable freshwater, in 2022.",
+ "takeaway": "In 2022 Kuwait withdrew 3,850.5 per cent of its renewable freshwater, the highest water stress in the Middle East, ahead of the United Arab Emirates at 1,509.9 per cent.",
+ "claim": "It is a maximum, about the column water_stress_pct in 2022: Kuwait.",
+ "subject": "Kuwait's water stress.",
+ "comparison": "Every other Middle Eastern country on the same class scale.",
+ "limits": "Withdrawal as a share of renewable freshwater after environmental flows; desalinated water lets a country exceed 100 per cent. Israel and West Bank and Gaza stop in 2021."
+}

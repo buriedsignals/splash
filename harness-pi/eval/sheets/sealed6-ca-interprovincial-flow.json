@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The newsroom's house colours.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Square.",
+ "placement": "The video opens the piece.",
+ "credit": "Statistics Canada, Table 17-10-0045-01, Estimates of interprovincial migrants by province or territory of origin and destination, quarterly (2026).",
+ "medium": "A map.",
+ "publication": "Video.",
+ "intent": "Movement between places.",
+ "restitution": "Yes, that is the piece: who moved from one province to another in 2025, and where they went.",
+ "takeaway": "In 2025 the largest move between provinces was from Ontario to Alberta, 27,623 people; Alberta gained 21,387 people from the rest of Canada.",
+ "claim": "It is a maximum, about the column people in 2025: Ontario to Alberta.",
+ "subject": "Ontario and Alberta.",
+ "comparison": "Every other pair of provinces and territories.",
+ "limits": "Quarterly estimates summed by calendar year; recent quarters are preliminary and revised."
+}

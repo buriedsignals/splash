@@ -1,0 +1,1717 @@
+origin,origin_code,destination,destination_code,year,people
+Alberta,CA-AB,British Columbia,CA-BC,2015,31432
+Ontario,CA-ON,Alberta,CA-AB,2015,24159
+British Columbia,CA-BC,Alberta,CA-AB,2015,22484
+Quebec,CA-QC,Ontario,CA-ON,2015,20527
+Ontario,CA-ON,British Columbia,CA-BC,2015,19049
+Alberta,CA-AB,Ontario,CA-ON,2015,18494
+British Columbia,CA-BC,Ontario,CA-ON,2015,13073
+Ontario,CA-ON,Quebec,CA-QC,2015,11948
+Saskatchewan,CA-SK,Alberta,CA-AB,2015,10847
+Alberta,CA-AB,Saskatchewan,CA-SK,2015,8041
+Quebec,CA-QC,Alberta,CA-AB,2015,6138
+Nova Scotia,CA-NS,Ontario,CA-ON,2015,5674
+Manitoba,CA-MB,Alberta,CA-AB,2015,5625
+Ontario,CA-ON,Nova Scotia,CA-NS,2015,5467
+Manitoba,CA-MB,Ontario,CA-ON,2015,5130
+Saskatchewan,CA-SK,British Columbia,CA-BC,2015,4934
+Nova Scotia,CA-NS,Alberta,CA-AB,2015,4786
+Manitoba,CA-MB,British Columbia,CA-BC,2015,4313
+Ontario,CA-ON,Manitoba,CA-MB,2015,4123
+Saskatchewan,CA-SK,Ontario,CA-ON,2015,4111
+Ontario,CA-ON,Saskatchewan,CA-SK,2015,3945
+Quebec,CA-QC,British Columbia,CA-BC,2015,3785
+Alberta,CA-AB,Nova Scotia,CA-NS,2015,3583
+New Brunswick,CA-NB,Ontario,CA-ON,2015,3497
+New Brunswick,CA-NB,Alberta,CA-AB,2015,3194
+Ontario,CA-ON,New Brunswick,CA-NB,2015,3194
+Alberta,CA-AB,Manitoba,CA-MB,2015,3179
+Alberta,CA-AB,Quebec,CA-QC,2015,2946
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2015,2708
+British Columbia,CA-BC,Saskatchewan,CA-SK,2015,2688
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2015,2589
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2015,2582
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2015,2552
+Alberta,CA-AB,New Brunswick,CA-NB,2015,2384
+Manitoba,CA-MB,Saskatchewan,CA-SK,2015,2273
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2015,2176
+British Columbia,CA-BC,Manitoba,CA-MB,2015,2160
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2015,2141
+Saskatchewan,CA-SK,Manitoba,CA-MB,2015,1937
+British Columbia,CA-BC,Quebec,CA-QC,2015,1821
+Nova Scotia,CA-NS,British Columbia,CA-BC,2015,1685
+British Columbia,CA-BC,Nova Scotia,CA-NS,2015,1431
+New Brunswick,CA-NB,Quebec,CA-QC,2015,1408
+Quebec,CA-QC,New Brunswick,CA-NB,2015,1385
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2015,1200
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2015,1063
+New Brunswick,CA-NB,British Columbia,CA-BC,2015,982
+Northwest Territories,CA-NT,Alberta,CA-AB,2015,926
+Prince Edward Island,CA-PE,Ontario,CA-ON,2015,888
+Ontario,CA-ON,Prince Edward Island,CA-PE,2015,863
+Quebec,CA-QC,Nova Scotia,CA-NS,2015,812
+Prince Edward Island,CA-PE,Alberta,CA-AB,2015,806
+Nova Scotia,CA-NS,Quebec,CA-QC,2015,689
+Yukon,CA-YT,British Columbia,CA-BC,2015,676
+Alberta,CA-AB,Prince Edward Island,CA-PE,2015,664
+Alberta,CA-AB,Northwest Territories,CA-NT,2015,661
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2015,623
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2015,559
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2015,545
+British Columbia,CA-BC,Yukon,CA-YT,2015,533
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2015,527
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2015,496
+Quebec,CA-QC,Manitoba,CA-MB,2015,490
+Quebec,CA-QC,Saskatchewan,CA-SK,2015,470
+Ontario,CA-ON,Northwest Territories,CA-NT,2015,463
+Northwest Territories,CA-NT,British Columbia,CA-BC,2015,463
+Nova Scotia,CA-NS,Manitoba,CA-MB,2015,449
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2015,438
+Nunavut,CA-NU,Ontario,CA-ON,2015,438
+British Columbia,CA-BC,New Brunswick,CA-NB,2015,428
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2015,398
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2015,390
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2015,388
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2015,378
+Manitoba,CA-MB,Quebec,CA-QC,2015,374
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2015,362
+Saskatchewan,CA-SK,Quebec,CA-QC,2015,355
+Manitoba,CA-MB,Nova Scotia,CA-NS,2015,334
+Ontario,CA-ON,Nunavut,CA-NU,2015,333
+Alberta,CA-AB,Yukon,CA-YT,2015,320
+Yukon,CA-YT,Alberta,CA-AB,2015,308
+Northwest Territories,CA-NT,Ontario,CA-ON,2015,269
+Ontario,CA-ON,Yukon,CA-YT,2015,241
+British Columbia,CA-BC,Northwest Territories,CA-NT,2015,229
+New Brunswick,CA-NB,Manitoba,CA-MB,2015,212
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2015,203
+Manitoba,CA-MB,New Brunswick,CA-NB,2015,201
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2015,195
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2015,193
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2015,177
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2015,175
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2015,162
+Yukon,CA-YT,Ontario,CA-ON,2015,159
+Quebec,CA-QC,Nunavut,CA-NU,2015,154
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2015,149
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2015,144
+Quebec,CA-QC,Prince Edward Island,CA-PE,2015,132
+Northwest Territories,CA-NT,Yukon,CA-YT,2015,132
+Nunavut,CA-NU,Nova Scotia,CA-NS,2015,118
+Quebec,CA-QC,Northwest Territories,CA-NT,2015,111
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2015,109
+Nunavut,CA-NU,Quebec,CA-QC,2015,109
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2015,106
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2015,105
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2015,103
+Prince Edward Island,CA-PE,Quebec,CA-QC,2015,96
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2015,91
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2015,84
+Saskatchewan,CA-SK,Yukon,CA-YT,2015,84
+Nunavut,CA-NU,Northwest Territories,CA-NT,2015,80
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2015,78
+Nunavut,CA-NU,Alberta,CA-AB,2015,77
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2015,75
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2015,73
+Nova Scotia,CA-NS,Nunavut,CA-NU,2015,71
+Quebec,CA-QC,Yukon,CA-YT,2015,71
+Northwest Territories,CA-NT,Quebec,CA-QC,2015,71
+British Columbia,CA-BC,Nunavut,CA-NU,2015,69
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2015,67
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2015,67
+Manitoba,CA-MB,Northwest Territories,CA-NT,2015,66
+Alberta,CA-AB,Nunavut,CA-NU,2015,66
+Yukon,CA-YT,Northwest Territories,CA-NT,2015,62
+Manitoba,CA-MB,Nunavut,CA-NU,2015,61
+Nunavut,CA-NU,British Columbia,CA-BC,2015,55
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2015,52
+Nunavut,CA-NU,Manitoba,CA-MB,2015,48
+Yukon,CA-YT,Nova Scotia,CA-NS,2015,47
+Northwest Territories,CA-NT,Manitoba,CA-MB,2015,47
+Saskatchewan,CA-SK,Nunavut,CA-NU,2015,46
+Manitoba,CA-MB,Yukon,CA-YT,2015,43
+Nunavut,CA-NU,New Brunswick,CA-NB,2015,43
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2015,41
+Yukon,CA-YT,Quebec,CA-QC,2015,38
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2015,36
+Northwest Territories,CA-NT,Nunavut,CA-NU,2015,35
+Yukon,CA-YT,Manitoba,CA-MB,2015,34
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2015,32
+Nunavut,CA-NU,Saskatchewan,CA-SK,2015,29
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2015,28
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2015,25
+Yukon,CA-YT,Saskatchewan,CA-SK,2015,22
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2015,20
+Nova Scotia,CA-NS,Yukon,CA-YT,2015,19
+Nunavut,CA-NU,Yukon,CA-YT,2015,17
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2015,16
+Yukon,CA-YT,New Brunswick,CA-NB,2015,11
+Prince Edward Island,CA-PE,Yukon,CA-YT,2015,10
+New Brunswick,CA-NB,Nunavut,CA-NU,2015,10
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2015,8
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2015,7
+New Brunswick,CA-NB,Yukon,CA-YT,2015,6
+Yukon,CA-YT,Nunavut,CA-NU,2015,6
+Yukon,CA-YT,Prince Edward Island,CA-PE,2015,5
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2015,3
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2015,0
+Alberta,CA-AB,British Columbia,CA-BC,2016,30786
+Alberta,CA-AB,Ontario,CA-ON,2016,22112
+Quebec,CA-QC,Ontario,CA-ON,2016,20607
+British Columbia,CA-BC,Alberta,CA-AB,2016,18079
+Ontario,CA-ON,British Columbia,CA-BC,2016,17752
+Ontario,CA-ON,Alberta,CA-AB,2016,15923
+British Columbia,CA-BC,Ontario,CA-ON,2016,13842
+Ontario,CA-ON,Quebec,CA-QC,2016,11549
+Saskatchewan,CA-SK,Alberta,CA-AB,2016,9539
+Alberta,CA-AB,Saskatchewan,CA-SK,2016,8187
+Nova Scotia,CA-NS,Ontario,CA-ON,2016,5755
+Ontario,CA-ON,Nova Scotia,CA-NS,2016,5447
+Manitoba,CA-MB,Ontario,CA-ON,2016,5441
+Saskatchewan,CA-SK,British Columbia,CA-BC,2016,4432
+Saskatchewan,CA-SK,Ontario,CA-ON,2016,4363
+Manitoba,CA-MB,British Columbia,CA-BC,2016,4250
+Manitoba,CA-MB,Alberta,CA-AB,2016,4032
+Ontario,CA-ON,Manitoba,CA-MB,2016,3804
+Alberta,CA-AB,Nova Scotia,CA-NS,2016,3728
+Quebec,CA-QC,British Columbia,CA-BC,2016,3725
+New Brunswick,CA-NB,Ontario,CA-ON,2016,3584
+Quebec,CA-QC,Alberta,CA-AB,2016,3443
+Alberta,CA-AB,Quebec,CA-QC,2016,3412
+Alberta,CA-AB,Manitoba,CA-MB,2016,3190
+Nova Scotia,CA-NS,Alberta,CA-AB,2016,2974
+Ontario,CA-ON,New Brunswick,CA-NB,2016,2811
+Ontario,CA-ON,Saskatchewan,CA-SK,2016,2700
+Alberta,CA-AB,New Brunswick,CA-NB,2016,2553
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2016,2425
+British Columbia,CA-BC,Quebec,CA-QC,2016,2332
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2016,2257
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2016,2189
+British Columbia,CA-BC,Saskatchewan,CA-SK,2016,2178
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2016,2161
+New Brunswick,CA-NB,Alberta,CA-AB,2016,2106
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2016,1995
+Manitoba,CA-MB,Saskatchewan,CA-SK,2016,1897
+Saskatchewan,CA-SK,Manitoba,CA-MB,2016,1820
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2016,1808
+Nova Scotia,CA-NS,British Columbia,CA-BC,2016,1723
+British Columbia,CA-BC,Manitoba,CA-MB,2016,1662
+Quebec,CA-QC,New Brunswick,CA-NB,2016,1593
+New Brunswick,CA-NB,Quebec,CA-QC,2016,1530
+British Columbia,CA-BC,Nova Scotia,CA-NS,2016,1330
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2016,1131
+Ontario,CA-ON,Prince Edward Island,CA-PE,2016,1085
+Prince Edward Island,CA-PE,Ontario,CA-ON,2016,971
+Northwest Territories,CA-NT,Alberta,CA-AB,2016,855
+New Brunswick,CA-NB,British Columbia,CA-BC,2016,847
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2016,838
+British Columbia,CA-BC,New Brunswick,CA-NB,2016,741
+Quebec,CA-QC,Nova Scotia,CA-NS,2016,739
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2016,666
+Nova Scotia,CA-NS,Quebec,CA-QC,2016,649
+Alberta,CA-AB,Prince Edward Island,CA-PE,2016,611
+British Columbia,CA-BC,Yukon,CA-YT,2016,608
+Alberta,CA-AB,Northwest Territories,CA-NT,2016,591
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2016,583
+Prince Edward Island,CA-PE,Alberta,CA-AB,2016,562
+Quebec,CA-QC,Manitoba,CA-MB,2016,532
+Manitoba,CA-MB,Quebec,CA-QC,2016,521
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2016,498
+Yukon,CA-YT,British Columbia,CA-BC,2016,485
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2016,479
+Northwest Territories,CA-NT,British Columbia,CA-BC,2016,467
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2016,427
+Manitoba,CA-MB,Nova Scotia,CA-NS,2016,424
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2016,404
+Ontario,CA-ON,Northwest Territories,CA-NT,2016,399
+Nunavut,CA-NU,Ontario,CA-ON,2016,391
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2016,385
+Saskatchewan,CA-SK,Quebec,CA-QC,2016,361
+Ontario,CA-ON,Yukon,CA-YT,2016,352
+Northwest Territories,CA-NT,Ontario,CA-ON,2016,333
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2016,323
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2016,318
+Yukon,CA-YT,Alberta,CA-AB,2016,312
+Nova Scotia,CA-NS,Manitoba,CA-MB,2016,278
+Manitoba,CA-MB,New Brunswick,CA-NB,2016,274
+Alberta,CA-AB,Yukon,CA-YT,2016,274
+British Columbia,CA-BC,Northwest Territories,CA-NT,2016,272
+Quebec,CA-QC,Saskatchewan,CA-SK,2016,268
+Ontario,CA-ON,Nunavut,CA-NU,2016,268
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2016,265
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2016,256
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2016,243
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2016,209
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2016,205
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2016,191
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2016,183
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2016,179
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2016,173
+Yukon,CA-YT,Ontario,CA-ON,2016,167
+New Brunswick,CA-NB,Manitoba,CA-MB,2016,153
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2016,149
+Northwest Territories,CA-NT,Yukon,CA-YT,2016,145
+Quebec,CA-QC,Prince Edward Island,CA-PE,2016,131
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2016,123
+Nunavut,CA-NU,Quebec,CA-QC,2016,116
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2016,115
+Nova Scotia,CA-NS,Nunavut,CA-NU,2016,114
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2016,112
+Quebec,CA-QC,Northwest Territories,CA-NT,2016,107
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2016,103
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2016,101
+British Columbia,CA-BC,Nunavut,CA-NU,2016,101
+New Brunswick,CA-NB,Nunavut,CA-NU,2016,98
+Saskatchewan,CA-SK,Yukon,CA-YT,2016,97
+Nova Scotia,CA-NS,Yukon,CA-YT,2016,95
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2016,94
+Nunavut,CA-NU,Nova Scotia,CA-NS,2016,87
+Nunavut,CA-NU,Manitoba,CA-MB,2016,84
+Prince Edward Island,CA-PE,Quebec,CA-QC,2016,83
+Manitoba,CA-MB,Yukon,CA-YT,2016,80
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2016,78
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2016,77
+Yukon,CA-YT,Saskatchewan,CA-SK,2016,76
+Nunavut,CA-NU,Northwest Territories,CA-NT,2016,73
+Nunavut,CA-NU,New Brunswick,CA-NB,2016,70
+Nunavut,CA-NU,British Columbia,CA-BC,2016,69
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2016,65
+Quebec,CA-QC,Nunavut,CA-NU,2016,65
+Northwest Territories,CA-NT,Quebec,CA-QC,2016,65
+Manitoba,CA-MB,Northwest Territories,CA-NT,2016,64
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2016,64
+Alberta,CA-AB,Nunavut,CA-NU,2016,62
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2016,60
+Manitoba,CA-MB,Nunavut,CA-NU,2016,50
+Northwest Territories,CA-NT,Nunavut,CA-NU,2016,50
+Nunavut,CA-NU,Saskatchewan,CA-SK,2016,47
+Nunavut,CA-NU,Alberta,CA-AB,2016,45
+Quebec,CA-QC,Yukon,CA-YT,2016,41
+Northwest Territories,CA-NT,Manitoba,CA-MB,2016,41
+Yukon,CA-YT,Nova Scotia,CA-NS,2016,38
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2016,35
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2016,32
+Yukon,CA-YT,Quebec,CA-QC,2016,29
+Yukon,CA-YT,Manitoba,CA-MB,2016,29
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2016,25
+Yukon,CA-YT,Northwest Territories,CA-NT,2016,25
+Yukon,CA-YT,New Brunswick,CA-NB,2016,23
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2016,22
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2016,21
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2016,21
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2016,21
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2016,18
+New Brunswick,CA-NB,Yukon,CA-YT,2016,15
+Saskatchewan,CA-SK,Nunavut,CA-NU,2016,13
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2016,12
+Yukon,CA-YT,Prince Edward Island,CA-PE,2016,12
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2016,11
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2016,7
+Yukon,CA-YT,Nunavut,CA-NU,2016,7
+Nunavut,CA-NU,Yukon,CA-YT,2016,6
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2016,3
+Prince Edward Island,CA-PE,Yukon,CA-YT,2016,2
+Alberta,CA-AB,British Columbia,CA-BC,2017,28237
+Alberta,CA-AB,Ontario,CA-ON,2017,19576
+British Columbia,CA-BC,Alberta,CA-AB,2017,19359
+Quebec,CA-QC,Ontario,CA-ON,2017,18347
+Ontario,CA-ON,British Columbia,CA-BC,2017,16356
+Ontario,CA-ON,Alberta,CA-AB,2017,15129
+British Columbia,CA-BC,Ontario,CA-ON,2017,14397
+Ontario,CA-ON,Quebec,CA-QC,2017,12784
+Saskatchewan,CA-SK,Alberta,CA-AB,2017,8970
+Alberta,CA-AB,Saskatchewan,CA-SK,2017,6692
+Ontario,CA-ON,Nova Scotia,CA-NS,2017,6339
+Manitoba,CA-MB,Ontario,CA-ON,2017,5643
+Nova Scotia,CA-NS,Ontario,CA-ON,2017,5050
+Saskatchewan,CA-SK,Ontario,CA-ON,2017,4810
+Saskatchewan,CA-SK,British Columbia,CA-BC,2017,4246
+Manitoba,CA-MB,Alberta,CA-AB,2017,4221
+Manitoba,CA-MB,British Columbia,CA-BC,2017,3878
+Ontario,CA-ON,Manitoba,CA-MB,2017,3659
+Quebec,CA-QC,British Columbia,CA-BC,2017,3440
+Ontario,CA-ON,New Brunswick,CA-NB,2017,3363
+New Brunswick,CA-NB,Ontario,CA-ON,2017,3326
+Alberta,CA-AB,Nova Scotia,CA-NS,2017,3267
+Alberta,CA-AB,Quebec,CA-QC,2017,3038
+Nova Scotia,CA-NS,Alberta,CA-AB,2017,2916
+Ontario,CA-ON,Saskatchewan,CA-SK,2017,2894
+Alberta,CA-AB,Manitoba,CA-MB,2017,2835
+British Columbia,CA-BC,Quebec,CA-QC,2017,2777
+Quebec,CA-QC,Alberta,CA-AB,2017,2716
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2017,2599
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2017,2345
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2017,2165
+Alberta,CA-AB,New Brunswick,CA-NB,2017,2131
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2017,2106
+British Columbia,CA-BC,Saskatchewan,CA-SK,2017,2021
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2017,1989
+Saskatchewan,CA-SK,Manitoba,CA-MB,2017,1820
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2017,1812
+British Columbia,CA-BC,Manitoba,CA-MB,2017,1801
+British Columbia,CA-BC,Nova Scotia,CA-NS,2017,1741
+Manitoba,CA-MB,Saskatchewan,CA-SK,2017,1670
+New Brunswick,CA-NB,Alberta,CA-AB,2017,1645
+Quebec,CA-QC,New Brunswick,CA-NB,2017,1528
+New Brunswick,CA-NB,Quebec,CA-QC,2017,1364
+Ontario,CA-ON,Prince Edward Island,CA-PE,2017,1330
+Prince Edward Island,CA-PE,Ontario,CA-ON,2017,1254
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2017,1218
+Nova Scotia,CA-NS,British Columbia,CA-BC,2017,1196
+Northwest Territories,CA-NT,Alberta,CA-AB,2017,891
+Quebec,CA-QC,Nova Scotia,CA-NS,2017,858
+British Columbia,CA-BC,New Brunswick,CA-NB,2017,792
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2017,702
+Nova Scotia,CA-NS,Quebec,CA-QC,2017,696
+New Brunswick,CA-NB,British Columbia,CA-BC,2017,678
+Alberta,CA-AB,Northwest Territories,CA-NT,2017,641
+Manitoba,CA-MB,Quebec,CA-QC,2017,594
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2017,575
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2017,573
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2017,527
+Alberta,CA-AB,Yukon,CA-YT,2017,470
+Quebec,CA-QC,Manitoba,CA-MB,2017,440
+Prince Edward Island,CA-PE,Alberta,CA-AB,2017,435
+Saskatchewan,CA-SK,Quebec,CA-QC,2017,431
+British Columbia,CA-BC,Yukon,CA-YT,2017,431
+Alberta,CA-AB,Prince Edward Island,CA-PE,2017,428
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2017,427
+Yukon,CA-YT,British Columbia,CA-BC,2017,390
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2017,377
+Nunavut,CA-NU,Ontario,CA-ON,2017,375
+Ontario,CA-ON,Northwest Territories,CA-NT,2017,358
+British Columbia,CA-BC,Northwest Territories,CA-NT,2017,357
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2017,356
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2017,352
+Northwest Territories,CA-NT,British Columbia,CA-BC,2017,350
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2017,349
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2017,324
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2017,324
+Ontario,CA-ON,Yukon,CA-YT,2017,305
+Northwest Territories,CA-NT,Ontario,CA-ON,2017,305
+Manitoba,CA-MB,Nova Scotia,CA-NS,2017,298
+Quebec,CA-QC,Saskatchewan,CA-SK,2017,296
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2017,288
+Yukon,CA-YT,Alberta,CA-AB,2017,285
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2017,277
+Ontario,CA-ON,Nunavut,CA-NU,2017,269
+Manitoba,CA-MB,New Brunswick,CA-NB,2017,244
+New Brunswick,CA-NB,Manitoba,CA-MB,2017,229
+Nova Scotia,CA-NS,Manitoba,CA-MB,2017,217
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2017,210
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2017,208
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2017,205
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2017,195
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2017,185
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2017,182
+Yukon,CA-YT,Ontario,CA-ON,2017,168
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2017,155
+Quebec,CA-QC,Prince Edward Island,CA-PE,2017,155
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2017,136
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2017,128
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2017,118
+Prince Edward Island,CA-PE,Quebec,CA-QC,2017,113
+Alberta,CA-AB,Nunavut,CA-NU,2017,112
+Nunavut,CA-NU,Nova Scotia,CA-NS,2017,110
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2017,104
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2017,103
+Nunavut,CA-NU,Manitoba,CA-MB,2017,103
+Quebec,CA-QC,Yukon,CA-YT,2017,100
+Quebec,CA-QC,Northwest Territories,CA-NT,2017,100
+Northwest Territories,CA-NT,Yukon,CA-YT,2017,100
+Nunavut,CA-NU,Quebec,CA-QC,2017,97
+Quebec,CA-QC,Nunavut,CA-NU,2017,96
+Manitoba,CA-MB,Northwest Territories,CA-NT,2017,96
+Nunavut,CA-NU,Alberta,CA-AB,2017,90
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2017,88
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2017,87
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2017,87
+Manitoba,CA-MB,Nunavut,CA-NU,2017,84
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2017,84
+Nunavut,CA-NU,Northwest Territories,CA-NT,2017,82
+Northwest Territories,CA-NT,Quebec,CA-QC,2017,80
+Northwest Territories,CA-NT,Manitoba,CA-MB,2017,79
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2017,71
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2017,68
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2017,64
+Nunavut,CA-NU,British Columbia,CA-BC,2017,64
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2017,63
+Yukon,CA-YT,Nova Scotia,CA-NS,2017,63
+British Columbia,CA-BC,Nunavut,CA-NU,2017,61
+Nova Scotia,CA-NS,Nunavut,CA-NU,2017,56
+Yukon,CA-YT,Saskatchewan,CA-SK,2017,54
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2017,52
+Saskatchewan,CA-SK,Yukon,CA-YT,2017,49
+Yukon,CA-YT,Northwest Territories,CA-NT,2017,42
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2017,40
+New Brunswick,CA-NB,Yukon,CA-YT,2017,39
+Northwest Territories,CA-NT,Nunavut,CA-NU,2017,38
+Nunavut,CA-NU,Saskatchewan,CA-SK,2017,36
+Yukon,CA-YT,Manitoba,CA-MB,2017,34
+Saskatchewan,CA-SK,Nunavut,CA-NU,2017,28
+Nunavut,CA-NU,New Brunswick,CA-NB,2017,26
+Nova Scotia,CA-NS,Yukon,CA-YT,2017,23
+Yukon,CA-YT,Quebec,CA-QC,2017,20
+Manitoba,CA-MB,Yukon,CA-YT,2017,18
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2017,18
+Nunavut,CA-NU,Yukon,CA-YT,2017,17
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2017,16
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2017,16
+Prince Edward Island,CA-PE,Yukon,CA-YT,2017,15
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2017,15
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2017,14
+Yukon,CA-YT,New Brunswick,CA-NB,2017,14
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2017,7
+New Brunswick,CA-NB,Nunavut,CA-NU,2017,7
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2017,7
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2017,4
+Yukon,CA-YT,Prince Edward Island,CA-PE,2017,2
+Yukon,CA-YT,Nunavut,CA-NU,2017,2
+Alberta,CA-AB,British Columbia,CA-BC,2018,26038
+British Columbia,CA-BC,Alberta,CA-AB,2018,20248
+Quebec,CA-QC,Ontario,CA-ON,2018,19577
+Alberta,CA-AB,Ontario,CA-ON,2018,17271
+Ontario,CA-ON,British Columbia,CA-BC,2018,17171
+Ontario,CA-ON,Alberta,CA-AB,2018,15176
+British Columbia,CA-BC,Ontario,CA-ON,2018,14900
+Ontario,CA-ON,Quebec,CA-QC,2018,13510
+Saskatchewan,CA-SK,Alberta,CA-AB,2018,10134
+Manitoba,CA-MB,Ontario,CA-ON,2018,6398
+Ontario,CA-ON,Nova Scotia,CA-NS,2018,6230
+Alberta,CA-AB,Saskatchewan,CA-SK,2018,5896
+Nova Scotia,CA-NS,Ontario,CA-ON,2018,5043
+Saskatchewan,CA-SK,Ontario,CA-ON,2018,4876
+Saskatchewan,CA-SK,British Columbia,CA-BC,2018,4506
+Manitoba,CA-MB,Alberta,CA-AB,2018,4468
+Ontario,CA-ON,New Brunswick,CA-NB,2018,4464
+Manitoba,CA-MB,British Columbia,CA-BC,2018,3872
+New Brunswick,CA-NB,Ontario,CA-ON,2018,3667
+Ontario,CA-ON,Manitoba,CA-MB,2018,3460
+Quebec,CA-QC,British Columbia,CA-BC,2018,3446
+British Columbia,CA-BC,Quebec,CA-QC,2018,2930
+Quebec,CA-QC,Alberta,CA-AB,2018,2861
+Alberta,CA-AB,Nova Scotia,CA-NS,2018,2846
+Alberta,CA-AB,Quebec,CA-QC,2018,2801
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2018,2715
+Alberta,CA-AB,Manitoba,CA-MB,2018,2668
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2018,2639
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2018,2410
+Nova Scotia,CA-NS,Alberta,CA-AB,2018,2398
+Ontario,CA-ON,Saskatchewan,CA-SK,2018,2308
+British Columbia,CA-BC,Saskatchewan,CA-SK,2018,2138
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2018,2047
+British Columbia,CA-BC,Manitoba,CA-MB,2018,2028
+Manitoba,CA-MB,Saskatchewan,CA-SK,2018,1965
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2018,1947
+Alberta,CA-AB,New Brunswick,CA-NB,2018,1924
+New Brunswick,CA-NB,Alberta,CA-AB,2018,1799
+Ontario,CA-ON,Prince Edward Island,CA-PE,2018,1783
+British Columbia,CA-BC,Nova Scotia,CA-NS,2018,1767
+New Brunswick,CA-NB,Quebec,CA-QC,2018,1630
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2018,1628
+Saskatchewan,CA-SK,Manitoba,CA-MB,2018,1557
+Quebec,CA-QC,New Brunswick,CA-NB,2018,1534
+Prince Edward Island,CA-PE,Ontario,CA-ON,2018,1443
+Nova Scotia,CA-NS,British Columbia,CA-BC,2018,1327
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2018,1164
+British Columbia,CA-BC,New Brunswick,CA-NB,2018,923
+Northwest Territories,CA-NT,Alberta,CA-AB,2018,917
+New Brunswick,CA-NB,British Columbia,CA-BC,2018,905
+Nova Scotia,CA-NS,Quebec,CA-QC,2018,880
+Alberta,CA-AB,Northwest Territories,CA-NT,2018,703
+Quebec,CA-QC,Nova Scotia,CA-NS,2018,676
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2018,646
+Manitoba,CA-MB,Quebec,CA-QC,2018,585
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2018,573
+Yukon,CA-YT,British Columbia,CA-BC,2018,543
+British Columbia,CA-BC,Yukon,CA-YT,2018,531
+Alberta,CA-AB,Prince Edward Island,CA-PE,2018,522
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2018,488
+Northwest Territories,CA-NT,Ontario,CA-ON,2018,469
+Prince Edward Island,CA-PE,Alberta,CA-AB,2018,459
+Manitoba,CA-MB,Nova Scotia,CA-NS,2018,449
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2018,445
+Northwest Territories,CA-NT,British Columbia,CA-BC,2018,445
+Nunavut,CA-NU,Ontario,CA-ON,2018,430
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2018,428
+Ontario,CA-ON,Northwest Territories,CA-NT,2018,425
+Saskatchewan,CA-SK,Quebec,CA-QC,2018,415
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2018,406
+Quebec,CA-QC,Manitoba,CA-MB,2018,396
+Ontario,CA-ON,Nunavut,CA-NU,2018,396
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2018,390
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2018,383
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2018,360
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2018,341
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2018,338
+Yukon,CA-YT,Alberta,CA-AB,2018,328
+Quebec,CA-QC,Saskatchewan,CA-SK,2018,327
+Ontario,CA-ON,Yukon,CA-YT,2018,327
+Alberta,CA-AB,Yukon,CA-YT,2018,321
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2018,315
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2018,269
+British Columbia,CA-BC,Northwest Territories,CA-NT,2018,250
+Nova Scotia,CA-NS,Manitoba,CA-MB,2018,237
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2018,211
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2018,207
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2018,203
+Yukon,CA-YT,Ontario,CA-ON,2018,201
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2018,193
+New Brunswick,CA-NB,Manitoba,CA-MB,2018,188
+Manitoba,CA-MB,New Brunswick,CA-NB,2018,171
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2018,164
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2018,140
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2018,140
+Quebec,CA-QC,Nunavut,CA-NU,2018,137
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2018,130
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2018,128
+Quebec,CA-QC,Yukon,CA-YT,2018,126
+Prince Edward Island,CA-PE,Quebec,CA-QC,2018,122
+Nunavut,CA-NU,Nova Scotia,CA-NS,2018,117
+Alberta,CA-AB,Nunavut,CA-NU,2018,113
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2018,110
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2018,108
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2018,101
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2018,99
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2018,95
+Manitoba,CA-MB,Northwest Territories,CA-NT,2018,94
+Northwest Territories,CA-NT,Yukon,CA-YT,2018,94
+Quebec,CA-QC,Northwest Territories,CA-NT,2018,93
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2018,90
+Nunavut,CA-NU,Quebec,CA-QC,2018,85
+Nunavut,CA-NU,Alberta,CA-AB,2018,83
+Nova Scotia,CA-NS,Yukon,CA-YT,2018,81
+Manitoba,CA-MB,Nunavut,CA-NU,2018,81
+Nunavut,CA-NU,Northwest Territories,CA-NT,2018,81
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2018,80
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2018,79
+Quebec,CA-QC,Prince Edward Island,CA-PE,2018,77
+Yukon,CA-YT,Saskatchewan,CA-SK,2018,77
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2018,75
+British Columbia,CA-BC,Nunavut,CA-NU,2018,74
+Nunavut,CA-NU,Manitoba,CA-MB,2018,68
+Northwest Territories,CA-NT,Manitoba,CA-MB,2018,67
+Saskatchewan,CA-SK,Nunavut,CA-NU,2018,62
+Manitoba,CA-MB,Yukon,CA-YT,2018,61
+Nunavut,CA-NU,British Columbia,CA-BC,2018,61
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2018,59
+Saskatchewan,CA-SK,Yukon,CA-YT,2018,57
+Nunavut,CA-NU,Saskatchewan,CA-SK,2018,55
+Yukon,CA-YT,Nova Scotia,CA-NS,2018,52
+Northwest Territories,CA-NT,Quebec,CA-QC,2018,49
+Nunavut,CA-NU,New Brunswick,CA-NB,2018,49
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2018,47
+New Brunswick,CA-NB,Nunavut,CA-NU,2018,45
+Nova Scotia,CA-NS,Nunavut,CA-NU,2018,43
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2018,42
+Northwest Territories,CA-NT,Nunavut,CA-NU,2018,40
+Yukon,CA-YT,Northwest Territories,CA-NT,2018,39
+Nunavut,CA-NU,Yukon,CA-YT,2018,36
+Yukon,CA-YT,Quebec,CA-QC,2018,35
+Yukon,CA-YT,New Brunswick,CA-NB,2018,34
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2018,32
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2018,30
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2018,29
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2018,25
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2018,21
+Yukon,CA-YT,Prince Edward Island,CA-PE,2018,14
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2018,14
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2018,13
+Yukon,CA-YT,Manitoba,CA-MB,2018,13
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2018,12
+Yukon,CA-YT,Nunavut,CA-NU,2018,9
+New Brunswick,CA-NB,Yukon,CA-YT,2018,7
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2018,6
+Prince Edward Island,CA-PE,Yukon,CA-YT,2018,4
+Alberta,CA-AB,British Columbia,CA-BC,2019,25030
+Quebec,CA-QC,Ontario,CA-ON,2019,19783
+British Columbia,CA-BC,Alberta,CA-AB,2019,19118
+Ontario,CA-ON,British Columbia,CA-BC,2019,18203
+Alberta,CA-AB,Ontario,CA-ON,2019,17370
+Ontario,CA-ON,Alberta,CA-AB,2019,15945
+Ontario,CA-ON,Quebec,CA-QC,2019,15882
+British Columbia,CA-BC,Ontario,CA-ON,2019,15170
+Saskatchewan,CA-SK,Alberta,CA-AB,2019,10471
+Ontario,CA-ON,Nova Scotia,CA-NS,2019,7391
+Manitoba,CA-MB,Ontario,CA-ON,2019,6740
+Alberta,CA-AB,Saskatchewan,CA-SK,2019,6284
+Saskatchewan,CA-SK,Ontario,CA-ON,2019,5727
+Nova Scotia,CA-NS,Ontario,CA-ON,2019,5444
+Manitoba,CA-MB,Alberta,CA-AB,2019,4790
+Saskatchewan,CA-SK,British Columbia,CA-BC,2019,4726
+Ontario,CA-ON,New Brunswick,CA-NB,2019,4499
+Manitoba,CA-MB,British Columbia,CA-BC,2019,4436
+Quebec,CA-QC,British Columbia,CA-BC,2019,3590
+Ontario,CA-ON,Manitoba,CA-MB,2019,3547
+New Brunswick,CA-NB,Ontario,CA-ON,2019,3377
+Alberta,CA-AB,Quebec,CA-QC,2019,3309
+British Columbia,CA-BC,Quebec,CA-QC,2019,3281
+Quebec,CA-QC,Alberta,CA-AB,2019,2830
+Alberta,CA-AB,Nova Scotia,CA-NS,2019,2803
+Ontario,CA-ON,Saskatchewan,CA-SK,2019,2686
+Alberta,CA-AB,Manitoba,CA-MB,2019,2647
+Nova Scotia,CA-NS,Alberta,CA-AB,2019,2612
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2019,2431
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2019,2422
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2019,2415
+British Columbia,CA-BC,Nova Scotia,CA-NS,2019,2217
+Ontario,CA-ON,Prince Edward Island,CA-PE,2019,2196
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2019,2195
+British Columbia,CA-BC,Saskatchewan,CA-SK,2019,2126
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2019,2066
+Alberta,CA-AB,New Brunswick,CA-NB,2019,1800
+British Columbia,CA-BC,Manitoba,CA-MB,2019,1768
+New Brunswick,CA-NB,Quebec,CA-QC,2019,1692
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2019,1599
+New Brunswick,CA-NB,Alberta,CA-AB,2019,1586
+Saskatchewan,CA-SK,Manitoba,CA-MB,2019,1569
+Quebec,CA-QC,New Brunswick,CA-NB,2019,1531
+Nova Scotia,CA-NS,British Columbia,CA-BC,2019,1516
+Manitoba,CA-MB,Saskatchewan,CA-SK,2019,1499
+Prince Edward Island,CA-PE,Ontario,CA-ON,2019,1404
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2019,1275
+British Columbia,CA-BC,New Brunswick,CA-NB,2019,1041
+Quebec,CA-QC,Nova Scotia,CA-NS,2019,1023
+Northwest Territories,CA-NT,Alberta,CA-AB,2019,823
+Manitoba,CA-MB,Quebec,CA-QC,2019,793
+Nova Scotia,CA-NS,Quebec,CA-QC,2019,787
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2019,733
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2019,717
+Yukon,CA-YT,British Columbia,CA-BC,2019,618
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2019,613
+New Brunswick,CA-NB,British Columbia,CA-BC,2019,574
+Saskatchewan,CA-SK,Quebec,CA-QC,2019,527
+Alberta,CA-AB,Prince Edward Island,CA-PE,2019,524
+Alberta,CA-AB,Northwest Territories,CA-NT,2019,506
+Manitoba,CA-MB,Nova Scotia,CA-NS,2019,494
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2019,467
+British Columbia,CA-BC,Yukon,CA-YT,2019,448
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2019,430
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2019,423
+Quebec,CA-QC,Manitoba,CA-MB,2019,421
+Alberta,CA-AB,Yukon,CA-YT,2019,418
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2019,405
+Nunavut,CA-NU,Ontario,CA-ON,2019,395
+Northwest Territories,CA-NT,British Columbia,CA-BC,2019,385
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2019,364
+Prince Edward Island,CA-PE,Alberta,CA-AB,2019,355
+Ontario,CA-ON,Northwest Territories,CA-NT,2019,341
+Northwest Territories,CA-NT,Ontario,CA-ON,2019,336
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2019,326
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2019,325
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2019,318
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2019,302
+Yukon,CA-YT,Alberta,CA-AB,2019,296
+Nova Scotia,CA-NS,Manitoba,CA-MB,2019,289
+Ontario,CA-ON,Nunavut,CA-NU,2019,280
+Ontario,CA-ON,Yukon,CA-YT,2019,272
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2019,266
+Manitoba,CA-MB,New Brunswick,CA-NB,2019,262
+Quebec,CA-QC,Saskatchewan,CA-SK,2019,249
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2019,221
+New Brunswick,CA-NB,Manitoba,CA-MB,2019,219
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2019,206
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2019,204
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2019,190
+Yukon,CA-YT,Ontario,CA-ON,2019,188
+Nunavut,CA-NU,Quebec,CA-QC,2019,176
+Prince Edward Island,CA-PE,Quebec,CA-QC,2019,169
+Northwest Territories,CA-NT,Yukon,CA-YT,2019,169
+British Columbia,CA-BC,Northwest Territories,CA-NT,2019,168
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2019,152
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2019,151
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2019,149
+Nunavut,CA-NU,Nova Scotia,CA-NS,2019,148
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2019,133
+Nova Scotia,CA-NS,Nunavut,CA-NU,2019,133
+Quebec,CA-QC,Prince Edward Island,CA-PE,2019,131
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2019,126
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2019,122
+Alberta,CA-AB,Nunavut,CA-NU,2019,118
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2019,117
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2019,105
+Nunavut,CA-NU,British Columbia,CA-BC,2019,103
+Nunavut,CA-NU,Northwest Territories,CA-NT,2019,101
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2019,93
+British Columbia,CA-BC,Nunavut,CA-NU,2019,91
+Quebec,CA-QC,Nunavut,CA-NU,2019,89
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2019,88
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2019,85
+Quebec,CA-QC,Northwest Territories,CA-NT,2019,81
+Nunavut,CA-NU,Alberta,CA-AB,2019,81
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2019,80
+Manitoba,CA-MB,Yukon,CA-YT,2019,77
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2019,77
+Manitoba,CA-MB,Northwest Territories,CA-NT,2019,69
+Manitoba,CA-MB,Nunavut,CA-NU,2019,67
+Northwest Territories,CA-NT,Manitoba,CA-MB,2019,65
+Northwest Territories,CA-NT,Quebec,CA-QC,2019,64
+Northwest Territories,CA-NT,Nunavut,CA-NU,2019,64
+Nunavut,CA-NU,New Brunswick,CA-NB,2019,61
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2019,57
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2019,55
+Nunavut,CA-NU,Manitoba,CA-MB,2019,55
+Yukon,CA-YT,Quebec,CA-QC,2019,48
+Quebec,CA-QC,Yukon,CA-YT,2019,45
+Saskatchewan,CA-SK,Yukon,CA-YT,2019,42
+Nunavut,CA-NU,Saskatchewan,CA-SK,2019,40
+Yukon,CA-YT,Nova Scotia,CA-NS,2019,39
+Nova Scotia,CA-NS,Yukon,CA-YT,2019,38
+Yukon,CA-YT,Northwest Territories,CA-NT,2019,35
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2019,34
+Yukon,CA-YT,Saskatchewan,CA-SK,2019,34
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2019,29
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2019,27
+New Brunswick,CA-NB,Yukon,CA-YT,2019,26
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2019,23
+New Brunswick,CA-NB,Nunavut,CA-NU,2019,23
+Yukon,CA-YT,New Brunswick,CA-NB,2019,23
+Yukon,CA-YT,Nunavut,CA-NU,2019,23
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2019,22
+Saskatchewan,CA-SK,Nunavut,CA-NU,2019,21
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2019,21
+Nunavut,CA-NU,Yukon,CA-YT,2019,20
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2019,17
+Yukon,CA-YT,Manitoba,CA-MB,2019,15
+Yukon,CA-YT,Prince Edward Island,CA-PE,2019,13
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2019,8
+Prince Edward Island,CA-PE,Yukon,CA-YT,2019,7
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2019,3
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2019,3
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2019,2
+Alberta,CA-AB,British Columbia,CA-BC,2020,24862
+Quebec,CA-QC,Ontario,CA-ON,2020,17867
+Ontario,CA-ON,British Columbia,CA-BC,2020,17841
+British Columbia,CA-BC,Alberta,CA-AB,2020,16302
+Alberta,CA-AB,Ontario,CA-ON,2020,15118
+Ontario,CA-ON,Quebec,CA-QC,2020,14479
+Ontario,CA-ON,Alberta,CA-AB,2020,13531
+British Columbia,CA-BC,Ontario,CA-ON,2020,12157
+Saskatchewan,CA-SK,Alberta,CA-AB,2020,9070
+Ontario,CA-ON,Nova Scotia,CA-NS,2020,8043
+Manitoba,CA-MB,Ontario,CA-ON,2020,5594
+Alberta,CA-AB,Saskatchewan,CA-SK,2020,5303
+Saskatchewan,CA-SK,Ontario,CA-ON,2020,5204
+Nova Scotia,CA-NS,Ontario,CA-ON,2020,4685
+Saskatchewan,CA-SK,British Columbia,CA-BC,2020,4581
+Ontario,CA-ON,Manitoba,CA-MB,2020,4393
+Ontario,CA-ON,New Brunswick,CA-NB,2020,4101
+Manitoba,CA-MB,Alberta,CA-AB,2020,4087
+Quebec,CA-QC,British Columbia,CA-BC,2020,4011
+Manitoba,CA-MB,British Columbia,CA-BC,2020,3877
+Ontario,CA-ON,Saskatchewan,CA-SK,2020,2825
+Alberta,CA-AB,Quebec,CA-QC,2020,2616
+New Brunswick,CA-NB,Ontario,CA-ON,2020,2567
+British Columbia,CA-BC,Quebec,CA-QC,2020,2457
+Alberta,CA-AB,Nova Scotia,CA-NS,2020,2296
+British Columbia,CA-BC,Manitoba,CA-MB,2020,2296
+Alberta,CA-AB,Manitoba,CA-MB,2020,2200
+Quebec,CA-QC,Alberta,CA-AB,2020,2173
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2020,2117
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2020,2099
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2020,2073
+British Columbia,CA-BC,Saskatchewan,CA-SK,2020,2029
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2020,1935
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2020,1933
+British Columbia,CA-BC,Nova Scotia,CA-NS,2020,1933
+Ontario,CA-ON,Prince Edward Island,CA-PE,2020,1932
+Nova Scotia,CA-NS,Alberta,CA-AB,2020,1881
+Alberta,CA-AB,New Brunswick,CA-NB,2020,1735
+Saskatchewan,CA-SK,Manitoba,CA-MB,2020,1611
+New Brunswick,CA-NB,Quebec,CA-QC,2020,1548
+Quebec,CA-QC,New Brunswick,CA-NB,2020,1531
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2020,1409
+Prince Edward Island,CA-PE,Ontario,CA-ON,2020,1408
+Nova Scotia,CA-NS,British Columbia,CA-BC,2020,1372
+Manitoba,CA-MB,Saskatchewan,CA-SK,2020,1367
+New Brunswick,CA-NB,Alberta,CA-AB,2020,1308
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2020,1079
+Quebec,CA-QC,Nova Scotia,CA-NS,2020,959
+British Columbia,CA-BC,New Brunswick,CA-NB,2020,914
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2020,695
+Nova Scotia,CA-NS,Quebec,CA-QC,2020,691
+Northwest Territories,CA-NT,Alberta,CA-AB,2020,683
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2020,667
+New Brunswick,CA-NB,British Columbia,CA-BC,2020,664
+Manitoba,CA-MB,Quebec,CA-QC,2020,664
+Quebec,CA-QC,Manitoba,CA-MB,2020,632
+Alberta,CA-AB,Northwest Territories,CA-NT,2020,629
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2020,601
+British Columbia,CA-BC,Yukon,CA-YT,2020,600
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2020,534
+Yukon,CA-YT,British Columbia,CA-BC,2020,491
+Ontario,CA-ON,Yukon,CA-YT,2020,470
+Saskatchewan,CA-SK,Quebec,CA-QC,2020,463
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2020,432
+Alberta,CA-AB,Prince Edward Island,CA-PE,2020,424
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2020,381
+Alberta,CA-AB,Yukon,CA-YT,2020,365
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2020,345
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2020,332
+Manitoba,CA-MB,Nova Scotia,CA-NS,2020,328
+Quebec,CA-QC,Saskatchewan,CA-SK,2020,325
+Northwest Territories,CA-NT,Ontario,CA-ON,2020,321
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2020,318
+Nunavut,CA-NU,Ontario,CA-ON,2020,308
+Prince Edward Island,CA-PE,Alberta,CA-AB,2020,298
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2020,293
+Ontario,CA-ON,Northwest Territories,CA-NT,2020,292
+Yukon,CA-YT,Alberta,CA-AB,2020,291
+Northwest Territories,CA-NT,British Columbia,CA-BC,2020,289
+Ontario,CA-ON,Nunavut,CA-NU,2020,284
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2020,268
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2020,265
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2020,262
+Nova Scotia,CA-NS,Manitoba,CA-MB,2020,245
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2020,237
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2020,210
+Quebec,CA-QC,Prince Edward Island,CA-PE,2020,197
+Manitoba,CA-MB,New Brunswick,CA-NB,2020,196
+British Columbia,CA-BC,Northwest Territories,CA-NT,2020,185
+Yukon,CA-YT,Ontario,CA-ON,2020,174
+Nunavut,CA-NU,Nova Scotia,CA-NS,2020,159
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2020,152
+New Brunswick,CA-NB,Manitoba,CA-MB,2020,136
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2020,132
+Prince Edward Island,CA-PE,Quebec,CA-QC,2020,119
+Nunavut,CA-NU,Alberta,CA-AB,2020,111
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2020,110
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2020,110
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2020,101
+Saskatchewan,CA-SK,Yukon,CA-YT,2020,99
+Quebec,CA-QC,Nunavut,CA-NU,2020,97
+Quebec,CA-QC,Yukon,CA-YT,2020,96
+Alberta,CA-AB,Nunavut,CA-NU,2020,96
+Nunavut,CA-NU,Quebec,CA-QC,2020,96
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2020,92
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2020,91
+Northwest Territories,CA-NT,Nunavut,CA-NU,2020,86
+Yukon,CA-YT,Quebec,CA-QC,2020,84
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2020,82
+Nova Scotia,CA-NS,Nunavut,CA-NU,2020,81
+Quebec,CA-QC,Northwest Territories,CA-NT,2020,80
+Yukon,CA-YT,Northwest Territories,CA-NT,2020,79
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2020,78
+Nunavut,CA-NU,Northwest Territories,CA-NT,2020,78
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2020,77
+Northwest Territories,CA-NT,Yukon,CA-YT,2020,77
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2020,73
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2020,70
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2020,65
+Nunavut,CA-NU,Manitoba,CA-MB,2020,65
+Yukon,CA-YT,Nova Scotia,CA-NS,2020,59
+Manitoba,CA-MB,Nunavut,CA-NU,2020,58
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2020,57
+British Columbia,CA-BC,Nunavut,CA-NU,2020,56
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2020,55
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2020,54
+Nunavut,CA-NU,British Columbia,CA-BC,2020,44
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2020,41
+Manitoba,CA-MB,Northwest Territories,CA-NT,2020,40
+Nova Scotia,CA-NS,Yukon,CA-YT,2020,38
+Saskatchewan,CA-SK,Nunavut,CA-NU,2020,38
+Yukon,CA-YT,Saskatchewan,CA-SK,2020,38
+Northwest Territories,CA-NT,Quebec,CA-QC,2020,38
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2020,37
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2020,35
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2020,35
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2020,32
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2020,27
+Nunavut,CA-NU,New Brunswick,CA-NB,2020,27
+Northwest Territories,CA-NT,Manitoba,CA-MB,2020,26
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2020,21
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2020,20
+New Brunswick,CA-NB,Nunavut,CA-NU,2020,20
+Nunavut,CA-NU,Yukon,CA-YT,2020,18
+Manitoba,CA-MB,Yukon,CA-YT,2020,16
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2020,15
+Yukon,CA-YT,New Brunswick,CA-NB,2020,15
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2020,12
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2020,11
+Prince Edward Island,CA-PE,Yukon,CA-YT,2020,7
+Yukon,CA-YT,Manitoba,CA-MB,2020,7
+Yukon,CA-YT,Prince Edward Island,CA-PE,2020,3
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2020,3
+New Brunswick,CA-NB,Yukon,CA-YT,2020,0
+Yukon,CA-YT,Nunavut,CA-NU,2020,0
+Nunavut,CA-NU,Saskatchewan,CA-SK,2020,0
+Alberta,CA-AB,British Columbia,CA-BC,2021,32631
+Ontario,CA-ON,British Columbia,CA-BC,2021,24354
+Quebec,CA-QC,Ontario,CA-ON,2021,20285
+British Columbia,CA-BC,Alberta,CA-AB,2021,19587
+Ontario,CA-ON,Alberta,CA-AB,2021,18790
+Ontario,CA-ON,Quebec,CA-QC,2021,18444
+Alberta,CA-AB,Ontario,CA-ON,2021,16515
+British Columbia,CA-BC,Ontario,CA-ON,2021,13630
+Ontario,CA-ON,Nova Scotia,CA-NS,2021,12857
+Saskatchewan,CA-SK,Alberta,CA-AB,2021,10201
+Ontario,CA-ON,New Brunswick,CA-NB,2021,7993
+Ontario,CA-ON,Manitoba,CA-MB,2021,7473
+Manitoba,CA-MB,Ontario,CA-ON,2021,6991
+Alberta,CA-AB,Saskatchewan,CA-SK,2021,6170
+Manitoba,CA-MB,British Columbia,CA-BC,2021,5724
+Manitoba,CA-MB,Alberta,CA-AB,2021,5485
+Saskatchewan,CA-SK,Ontario,CA-ON,2021,5379
+Saskatchewan,CA-SK,British Columbia,CA-BC,2021,5365
+Quebec,CA-QC,British Columbia,CA-BC,2021,4795
+Nova Scotia,CA-NS,Ontario,CA-ON,2021,4693
+Alberta,CA-AB,Nova Scotia,CA-NS,2021,3370
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2021,3334
+Ontario,CA-ON,Saskatchewan,CA-SK,2021,3253
+Alberta,CA-AB,Quebec,CA-QC,2021,3036
+New Brunswick,CA-NB,Ontario,CA-ON,2021,2872
+British Columbia,CA-BC,Quebec,CA-QC,2021,2709
+Quebec,CA-QC,Alberta,CA-AB,2021,2706
+British Columbia,CA-BC,Manitoba,CA-MB,2021,2676
+British Columbia,CA-BC,Saskatchewan,CA-SK,2021,2651
+Alberta,CA-AB,Manitoba,CA-MB,2021,2576
+Ontario,CA-ON,Prince Edward Island,CA-PE,2021,2520
+British Columbia,CA-BC,Nova Scotia,CA-NS,2021,2207
+Nova Scotia,CA-NS,Alberta,CA-AB,2021,2161
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2021,2128
+Alberta,CA-AB,New Brunswick,CA-NB,2021,2116
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2021,1974
+Quebec,CA-QC,New Brunswick,CA-NB,2021,1949
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2021,1906
+New Brunswick,CA-NB,Quebec,CA-QC,2021,1743
+Manitoba,CA-MB,Saskatchewan,CA-SK,2021,1641
+Nova Scotia,CA-NS,British Columbia,CA-BC,2021,1598
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2021,1563
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2021,1501
+Prince Edward Island,CA-PE,Ontario,CA-ON,2021,1481
+Quebec,CA-QC,Nova Scotia,CA-NS,2021,1428
+Saskatchewan,CA-SK,Manitoba,CA-MB,2021,1419
+New Brunswick,CA-NB,Alberta,CA-AB,2021,1272
+Manitoba,CA-MB,Quebec,CA-QC,2021,981
+Nova Scotia,CA-NS,Quebec,CA-QC,2021,964
+British Columbia,CA-BC,New Brunswick,CA-NB,2021,922
+New Brunswick,CA-NB,British Columbia,CA-BC,2021,904
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2021,847
+Quebec,CA-QC,Manitoba,CA-MB,2021,837
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2021,830
+Northwest Territories,CA-NT,Alberta,CA-AB,2021,816
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2021,707
+Alberta,CA-AB,Northwest Territories,CA-NT,2021,680
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2021,587
+Alberta,CA-AB,Prince Edward Island,CA-PE,2021,559
+Yukon,CA-YT,British Columbia,CA-BC,2021,532
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2021,531
+Ontario,CA-ON,Northwest Territories,CA-NT,2021,526
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2021,521
+Saskatchewan,CA-SK,Quebec,CA-QC,2021,511
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2021,480
+Manitoba,CA-MB,Nova Scotia,CA-NS,2021,460
+British Columbia,CA-BC,Yukon,CA-YT,2021,433
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2021,428
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2021,416
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2021,404
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2021,402
+Prince Edward Island,CA-PE,Alberta,CA-AB,2021,392
+Quebec,CA-QC,Saskatchewan,CA-SK,2021,391
+Quebec,CA-QC,Prince Edward Island,CA-PE,2021,388
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2021,385
+Ontario,CA-ON,Yukon,CA-YT,2021,333
+Northwest Territories,CA-NT,British Columbia,CA-BC,2021,323
+Manitoba,CA-MB,New Brunswick,CA-NB,2021,312
+British Columbia,CA-BC,Northwest Territories,CA-NT,2021,312
+Alberta,CA-AB,Yukon,CA-YT,2021,303
+Nunavut,CA-NU,Ontario,CA-ON,2021,282
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2021,271
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2021,262
+Northwest Territories,CA-NT,Ontario,CA-ON,2021,250
+Nova Scotia,CA-NS,Manitoba,CA-MB,2021,248
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2021,248
+Ontario,CA-ON,Nunavut,CA-NU,2021,248
+Yukon,CA-YT,Ontario,CA-ON,2021,241
+Yukon,CA-YT,Alberta,CA-AB,2021,222
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2021,178
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2021,148
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2021,146
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2021,138
+Quebec,CA-QC,Nunavut,CA-NU,2021,132
+Northwest Territories,CA-NT,Yukon,CA-YT,2021,126
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2021,120
+New Brunswick,CA-NB,Manitoba,CA-MB,2021,118
+Quebec,CA-QC,Yukon,CA-YT,2021,114
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2021,110
+Nova Scotia,CA-NS,Nunavut,CA-NU,2021,109
+Alberta,CA-AB,Nunavut,CA-NU,2021,107
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2021,106
+Nunavut,CA-NU,Northwest Territories,CA-NT,2021,100
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2021,97
+Nunavut,CA-NU,Nova Scotia,CA-NS,2021,94
+Northwest Territories,CA-NT,Quebec,CA-QC,2021,92
+Nunavut,CA-NU,Alberta,CA-AB,2021,92
+Prince Edward Island,CA-PE,Quebec,CA-QC,2021,89
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2021,87
+Nunavut,CA-NU,Quebec,CA-QC,2021,85
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2021,83
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2021,77
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2021,77
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2021,74
+Manitoba,CA-MB,Northwest Territories,CA-NT,2021,74
+Nunavut,CA-NU,British Columbia,CA-BC,2021,74
+Saskatchewan,CA-SK,Yukon,CA-YT,2021,73
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2021,71
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2021,68
+Yukon,CA-YT,Nova Scotia,CA-NS,2021,68
+Nunavut,CA-NU,Manitoba,CA-MB,2021,68
+Yukon,CA-YT,Quebec,CA-QC,2021,63
+Manitoba,CA-MB,Nunavut,CA-NU,2021,61
+British Columbia,CA-BC,Nunavut,CA-NU,2021,58
+Northwest Territories,CA-NT,Nunavut,CA-NU,2021,57
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2021,56
+Nova Scotia,CA-NS,Yukon,CA-YT,2021,55
+Yukon,CA-YT,New Brunswick,CA-NB,2021,48
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2021,46
+Quebec,CA-QC,Northwest Territories,CA-NT,2021,45
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2021,43
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2021,41
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2021,40
+Northwest Territories,CA-NT,Manitoba,CA-MB,2021,40
+Nunavut,CA-NU,Yukon,CA-YT,2021,39
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2021,38
+Nunavut,CA-NU,Saskatchewan,CA-SK,2021,38
+Nunavut,CA-NU,New Brunswick,CA-NB,2021,35
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2021,34
+Manitoba,CA-MB,Yukon,CA-YT,2021,34
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2021,33
+Yukon,CA-YT,Northwest Territories,CA-NT,2021,33
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2021,31
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2021,24
+New Brunswick,CA-NB,Nunavut,CA-NU,2021,24
+Yukon,CA-YT,Manitoba,CA-MB,2021,22
+New Brunswick,CA-NB,Yukon,CA-YT,2021,21
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2021,21
+Prince Edward Island,CA-PE,Yukon,CA-YT,2021,16
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2021,15
+Yukon,CA-YT,Prince Edward Island,CA-PE,2021,13
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2021,11
+Yukon,CA-YT,Saskatchewan,CA-SK,2021,11
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2021,9
+Saskatchewan,CA-SK,Nunavut,CA-NU,2021,6
+Yukon,CA-YT,Nunavut,CA-NU,2021,6
+British Columbia,CA-BC,Alberta,CA-AB,2022,32968
+Ontario,CA-ON,Alberta,CA-AB,2022,31266
+Alberta,CA-AB,British Columbia,CA-BC,2022,30659
+Ontario,CA-ON,British Columbia,CA-BC,2022,25355
+Quebec,CA-QC,Ontario,CA-ON,2022,24237
+Ontario,CA-ON,Quebec,CA-QC,2022,20029
+Alberta,CA-AB,Ontario,CA-ON,2022,17731
+British Columbia,CA-BC,Ontario,CA-ON,2022,16236
+Ontario,CA-ON,Nova Scotia,CA-NS,2022,13978
+Saskatchewan,CA-SK,Alberta,CA-AB,2022,10737
+Ontario,CA-ON,New Brunswick,CA-NB,2022,10601
+Manitoba,CA-MB,Ontario,CA-ON,2022,7936
+Ontario,CA-ON,Manitoba,CA-MB,2022,7225
+Manitoba,CA-MB,Alberta,CA-AB,2022,7158
+Nova Scotia,CA-NS,Ontario,CA-ON,2022,6960
+Alberta,CA-AB,Saskatchewan,CA-SK,2022,6804
+Manitoba,CA-MB,British Columbia,CA-BC,2022,5768
+Saskatchewan,CA-SK,Ontario,CA-ON,2022,5590
+Saskatchewan,CA-SK,British Columbia,CA-BC,2022,5288
+Quebec,CA-QC,British Columbia,CA-BC,2022,4820
+Quebec,CA-QC,Alberta,CA-AB,2022,4486
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2022,4281
+New Brunswick,CA-NB,Ontario,CA-ON,2022,4202
+Ontario,CA-ON,Saskatchewan,CA-SK,2022,4182
+British Columbia,CA-BC,Saskatchewan,CA-SK,2022,3492
+Alberta,CA-AB,Nova Scotia,CA-NS,2022,3387
+British Columbia,CA-BC,Quebec,CA-QC,2022,3378
+British Columbia,CA-BC,Manitoba,CA-MB,2022,3198
+Alberta,CA-AB,Quebec,CA-QC,2022,3131
+Ontario,CA-ON,Prince Edward Island,CA-PE,2022,2964
+Alberta,CA-AB,Manitoba,CA-MB,2022,2922
+Nova Scotia,CA-NS,Alberta,CA-AB,2022,2912
+British Columbia,CA-BC,Nova Scotia,CA-NS,2022,2734
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2022,2466
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2022,2242
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2022,2239
+Quebec,CA-QC,New Brunswick,CA-NB,2022,2157
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2022,2138
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2022,2040
+Manitoba,CA-MB,Saskatchewan,CA-SK,2022,1912
+New Brunswick,CA-NB,Alberta,CA-AB,2022,1882
+New Brunswick,CA-NB,Quebec,CA-QC,2022,1865
+Alberta,CA-AB,New Brunswick,CA-NB,2022,1809
+Prince Edward Island,CA-PE,Ontario,CA-ON,2022,1651
+Nova Scotia,CA-NS,British Columbia,CA-BC,2022,1557
+Quebec,CA-QC,Manitoba,CA-MB,2022,1516
+Saskatchewan,CA-SK,Manitoba,CA-MB,2022,1421
+Quebec,CA-QC,Nova Scotia,CA-NS,2022,1270
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2022,1251
+British Columbia,CA-BC,New Brunswick,CA-NB,2022,1241
+Northwest Territories,CA-NT,Alberta,CA-AB,2022,1027
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2022,977
+Nova Scotia,CA-NS,Quebec,CA-QC,2022,974
+Manitoba,CA-MB,Quebec,CA-QC,2022,909
+New Brunswick,CA-NB,British Columbia,CA-BC,2022,899
+Quebec,CA-QC,Saskatchewan,CA-SK,2022,666
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2022,652
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2022,651
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2022,649
+Prince Edward Island,CA-PE,Alberta,CA-AB,2022,586
+Alberta,CA-AB,Northwest Territories,CA-NT,2022,581
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2022,560
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2022,550
+British Columbia,CA-BC,Yukon,CA-YT,2022,542
+Ontario,CA-ON,Yukon,CA-YT,2022,529
+Yukon,CA-YT,British Columbia,CA-BC,2022,522
+Alberta,CA-AB,Prince Edward Island,CA-PE,2022,521
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2022,482
+Northwest Territories,CA-NT,British Columbia,CA-BC,2022,467
+Nunavut,CA-NU,Ontario,CA-ON,2022,440
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2022,422
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2022,405
+Yukon,CA-YT,Alberta,CA-AB,2022,405
+Saskatchewan,CA-SK,Quebec,CA-QC,2022,387
+Manitoba,CA-MB,Nova Scotia,CA-NS,2022,381
+Alberta,CA-AB,Yukon,CA-YT,2022,380
+Northwest Territories,CA-NT,Ontario,CA-ON,2022,374
+Quebec,CA-QC,Prince Edward Island,CA-PE,2022,373
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2022,373
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2022,356
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2022,356
+Ontario,CA-ON,Northwest Territories,CA-NT,2022,338
+Ontario,CA-ON,Nunavut,CA-NU,2022,305
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2022,279
+Manitoba,CA-MB,New Brunswick,CA-NB,2022,274
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2022,265
+British Columbia,CA-BC,Northwest Territories,CA-NT,2022,265
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2022,254
+Nova Scotia,CA-NS,Manitoba,CA-MB,2022,243
+New Brunswick,CA-NB,Manitoba,CA-MB,2022,242
+Prince Edward Island,CA-PE,Quebec,CA-QC,2022,229
+Yukon,CA-YT,Ontario,CA-ON,2022,167
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2022,161
+Quebec,CA-QC,Yukon,CA-YT,2022,151
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2022,142
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2022,139
+Yukon,CA-YT,Saskatchewan,CA-SK,2022,136
+Northwest Territories,CA-NT,Yukon,CA-YT,2022,130
+Quebec,CA-QC,Northwest Territories,CA-NT,2022,128
+Alberta,CA-AB,Nunavut,CA-NU,2022,126
+Nunavut,CA-NU,Nova Scotia,CA-NS,2022,123
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2022,116
+Nunavut,CA-NU,Alberta,CA-AB,2022,113
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2022,111
+Nunavut,CA-NU,Quebec,CA-QC,2022,111
+Northwest Territories,CA-NT,Quebec,CA-QC,2022,100
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2022,91
+Saskatchewan,CA-SK,Yukon,CA-YT,2022,87
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2022,84
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2022,83
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2022,82
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2022,73
+British Columbia,CA-BC,Nunavut,CA-NU,2022,72
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2022,70
+Northwest Territories,CA-NT,Manitoba,CA-MB,2022,69
+Nunavut,CA-NU,Northwest Territories,CA-NT,2022,68
+Quebec,CA-QC,Nunavut,CA-NU,2022,64
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2022,63
+Nunavut,CA-NU,Manitoba,CA-MB,2022,63
+Nova Scotia,CA-NS,Nunavut,CA-NU,2022,61
+Nova Scotia,CA-NS,Yukon,CA-YT,2022,54
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2022,54
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2022,53
+Manitoba,CA-MB,Nunavut,CA-NU,2022,49
+Yukon,CA-YT,Nova Scotia,CA-NS,2022,49
+Yukon,CA-YT,Northwest Territories,CA-NT,2022,49
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2022,48
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2022,47
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2022,47
+Manitoba,CA-MB,Northwest Territories,CA-NT,2022,47
+Northwest Territories,CA-NT,Nunavut,CA-NU,2022,44
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2022,44
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2022,43
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2022,42
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2022,38
+Yukon,CA-YT,Quebec,CA-QC,2022,37
+Saskatchewan,CA-SK,Nunavut,CA-NU,2022,36
+Yukon,CA-YT,Manitoba,CA-MB,2022,36
+New Brunswick,CA-NB,Nunavut,CA-NU,2022,33
+Nunavut,CA-NU,British Columbia,CA-BC,2022,32
+New Brunswick,CA-NB,Yukon,CA-YT,2022,29
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2022,27
+Nunavut,CA-NU,New Brunswick,CA-NB,2022,25
+Manitoba,CA-MB,Yukon,CA-YT,2022,24
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2022,24
+Nunavut,CA-NU,Yukon,CA-YT,2022,24
+Yukon,CA-YT,Prince Edward Island,CA-PE,2022,15
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2022,14
+Nunavut,CA-NU,Saskatchewan,CA-SK,2022,10
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2022,9
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2022,8
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2022,4
+Prince Edward Island,CA-PE,Yukon,CA-YT,2022,4
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2022,4
+Yukon,CA-YT,New Brunswick,CA-NB,2022,3
+Yukon,CA-YT,Nunavut,CA-NU,2022,0
+Ontario,CA-ON,Alberta,CA-AB,2023,36123
+British Columbia,CA-BC,Alberta,CA-AB,2023,33495
+Alberta,CA-AB,British Columbia,CA-BC,2023,24564
+Ontario,CA-ON,British Columbia,CA-BC,2023,21592
+Quebec,CA-QC,Ontario,CA-ON,2023,21159
+Ontario,CA-ON,Quebec,CA-QC,2023,17703
+British Columbia,CA-BC,Ontario,CA-ON,2023,16243
+Alberta,CA-AB,Ontario,CA-ON,2023,15812
+Ontario,CA-ON,Nova Scotia,CA-NS,2023,12897
+Saskatchewan,CA-SK,Alberta,CA-AB,2023,10876
+Ontario,CA-ON,New Brunswick,CA-NB,2023,9128
+Manitoba,CA-MB,Alberta,CA-AB,2023,7804
+Manitoba,CA-MB,Ontario,CA-ON,2023,7293
+Nova Scotia,CA-NS,Ontario,CA-ON,2023,6796
+Ontario,CA-ON,Manitoba,CA-MB,2023,5971
+Alberta,CA-AB,Saskatchewan,CA-SK,2023,5774
+Ontario,CA-ON,Saskatchewan,CA-SK,2023,5634
+Manitoba,CA-MB,British Columbia,CA-BC,2023,5395
+Saskatchewan,CA-SK,British Columbia,CA-BC,2023,5195
+Saskatchewan,CA-SK,Ontario,CA-ON,2023,5173
+Quebec,CA-QC,British Columbia,CA-BC,2023,4656
+Quebec,CA-QC,Alberta,CA-AB,2023,4477
+New Brunswick,CA-NB,Ontario,CA-ON,2023,4026
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2023,3586
+British Columbia,CA-BC,Saskatchewan,CA-SK,2023,3466
+British Columbia,CA-BC,Quebec,CA-QC,2023,3048
+Nova Scotia,CA-NS,Alberta,CA-AB,2023,2920
+Ontario,CA-ON,Prince Edward Island,CA-PE,2023,2791
+British Columbia,CA-BC,Nova Scotia,CA-NS,2023,2661
+Alberta,CA-AB,Quebec,CA-QC,2023,2616
+British Columbia,CA-BC,Manitoba,CA-MB,2023,2569
+New Brunswick,CA-NB,Quebec,CA-QC,2023,2471
+Alberta,CA-AB,Nova Scotia,CA-NS,2023,2437
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2023,2308
+Quebec,CA-QC,New Brunswick,CA-NB,2023,2298
+Alberta,CA-AB,Manitoba,CA-MB,2023,2219
+Quebec,CA-QC,Nova Scotia,CA-NS,2023,2213
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2023,2196
+New Brunswick,CA-NB,Alberta,CA-AB,2023,2128
+Prince Edward Island,CA-PE,Ontario,CA-ON,2023,2061
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2023,2059
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2023,2049
+Nova Scotia,CA-NS,British Columbia,CA-BC,2023,1742
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2023,1651
+Manitoba,CA-MB,Saskatchewan,CA-SK,2023,1582
+Saskatchewan,CA-SK,Manitoba,CA-MB,2023,1468
+Alberta,CA-AB,New Brunswick,CA-NB,2023,1416
+British Columbia,CA-BC,New Brunswick,CA-NB,2023,1319
+Nova Scotia,CA-NS,Quebec,CA-QC,2023,1119
+Quebec,CA-QC,Manitoba,CA-MB,2023,1097
+Northwest Territories,CA-NT,Alberta,CA-AB,2023,1068
+Manitoba,CA-MB,Quebec,CA-QC,2023,988
+Quebec,CA-QC,Prince Edward Island,CA-PE,2023,919
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2023,851
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2023,830
+British Columbia,CA-BC,Yukon,CA-YT,2023,796
+New Brunswick,CA-NB,British Columbia,CA-BC,2023,763
+Quebec,CA-QC,Saskatchewan,CA-SK,2023,726
+Prince Edward Island,CA-PE,Alberta,CA-AB,2023,715
+Manitoba,CA-MB,Nova Scotia,CA-NS,2023,652
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2023,598
+Yukon,CA-YT,British Columbia,CA-BC,2023,589
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2023,588
+Alberta,CA-AB,Northwest Territories,CA-NT,2023,538
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2023,517
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2023,510
+Saskatchewan,CA-SK,Quebec,CA-QC,2023,481
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2023,471
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2023,449
+Ontario,CA-ON,Northwest Territories,CA-NT,2023,438
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2023,435
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2023,431
+Yukon,CA-YT,Alberta,CA-AB,2023,393
+Alberta,CA-AB,Prince Edward Island,CA-PE,2023,386
+Ontario,CA-ON,Yukon,CA-YT,2023,364
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2023,337
+Ontario,CA-ON,Nunavut,CA-NU,2023,335
+Nunavut,CA-NU,Ontario,CA-ON,2023,331
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2023,322
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2023,319
+Alberta,CA-AB,Yukon,CA-YT,2023,304
+Nova Scotia,CA-NS,Manitoba,CA-MB,2023,299
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2023,296
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2023,293
+British Columbia,CA-BC,Northwest Territories,CA-NT,2023,290
+Northwest Territories,CA-NT,British Columbia,CA-BC,2023,285
+Manitoba,CA-MB,New Brunswick,CA-NB,2023,281
+Yukon,CA-YT,Ontario,CA-ON,2023,257
+Northwest Territories,CA-NT,Ontario,CA-ON,2023,257
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2023,245
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2023,230
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2023,193
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2023,175
+Prince Edward Island,CA-PE,Quebec,CA-QC,2023,174
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2023,171
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2023,169
+Nunavut,CA-NU,Quebec,CA-QC,2023,169
+New Brunswick,CA-NB,Manitoba,CA-MB,2023,153
+Northwest Territories,CA-NT,Yukon,CA-YT,2023,149
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2023,121
+Nunavut,CA-NU,Nova Scotia,CA-NS,2023,117
+Nunavut,CA-NU,Manitoba,CA-MB,2023,115
+Quebec,CA-QC,Nunavut,CA-NU,2023,112
+Quebec,CA-QC,Northwest Territories,CA-NT,2023,108
+Nunavut,CA-NU,Alberta,CA-AB,2023,107
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2023,105
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2023,104
+Northwest Territories,CA-NT,Quebec,CA-QC,2023,101
+Northwest Territories,CA-NT,Manitoba,CA-MB,2023,101
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2023,97
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2023,92
+Nunavut,CA-NU,Northwest Territories,CA-NT,2023,92
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2023,89
+Yukon,CA-YT,Nova Scotia,CA-NS,2023,85
+Nunavut,CA-NU,British Columbia,CA-BC,2023,83
+Yukon,CA-YT,Northwest Territories,CA-NT,2023,82
+Nova Scotia,CA-NS,Yukon,CA-YT,2023,77
+Quebec,CA-QC,Yukon,CA-YT,2023,76
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2023,76
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2023,76
+Alberta,CA-AB,Nunavut,CA-NU,2023,75
+Yukon,CA-YT,Quebec,CA-QC,2023,73
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2023,70
+Manitoba,CA-MB,Yukon,CA-YT,2023,66
+Nunavut,CA-NU,New Brunswick,CA-NB,2023,65
+Nova Scotia,CA-NS,Nunavut,CA-NU,2023,64
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2023,63
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2023,59
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2023,57
+British Columbia,CA-BC,Nunavut,CA-NU,2023,53
+Nunavut,CA-NU,Saskatchewan,CA-SK,2023,53
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2023,52
+Manitoba,CA-MB,Northwest Territories,CA-NT,2023,47
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2023,47
+Northwest Territories,CA-NT,Nunavut,CA-NU,2023,47
+Yukon,CA-YT,Manitoba,CA-MB,2023,46
+Saskatchewan,CA-SK,Yukon,CA-YT,2023,44
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2023,41
+Yukon,CA-YT,Saskatchewan,CA-SK,2023,40
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2023,33
+Nunavut,CA-NU,Yukon,CA-YT,2023,32
+Manitoba,CA-MB,Nunavut,CA-NU,2023,30
+New Brunswick,CA-NB,Nunavut,CA-NU,2023,29
+Saskatchewan,CA-SK,Nunavut,CA-NU,2023,22
+Yukon,CA-YT,New Brunswick,CA-NB,2023,21
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2023,19
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2023,16
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2023,12
+Yukon,CA-YT,Prince Edward Island,CA-PE,2023,10
+Yukon,CA-YT,Nunavut,CA-NU,2023,10
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2023,9
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2023,9
+New Brunswick,CA-NB,Yukon,CA-YT,2023,6
+Prince Edward Island,CA-PE,Yukon,CA-YT,2023,2
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2023,0
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2023,0
+Ontario,CA-ON,Alberta,CA-AB,2024,34672
+British Columbia,CA-BC,Alberta,CA-AB,2024,30187
+Alberta,CA-AB,British Columbia,CA-BC,2024,22424
+Ontario,CA-ON,British Columbia,CA-BC,2024,22299
+Quebec,CA-QC,Ontario,CA-ON,2024,20830
+Ontario,CA-ON,Quebec,CA-QC,2024,17728
+British Columbia,CA-BC,Ontario,CA-ON,2024,16519
+Alberta,CA-AB,Ontario,CA-ON,2024,15451
+Ontario,CA-ON,Nova Scotia,CA-NS,2024,13885
+Ontario,CA-ON,New Brunswick,CA-NB,2024,9133
+Saskatchewan,CA-SK,Alberta,CA-AB,2024,9122
+Nova Scotia,CA-NS,Ontario,CA-ON,2024,6841
+Manitoba,CA-MB,Alberta,CA-AB,2024,5787
+Manitoba,CA-MB,Ontario,CA-ON,2024,5647
+Ontario,CA-ON,Manitoba,CA-MB,2024,5644
+Ontario,CA-ON,Saskatchewan,CA-SK,2024,5590
+Alberta,CA-AB,Saskatchewan,CA-SK,2024,5540
+Saskatchewan,CA-SK,Ontario,CA-ON,2024,4830
+Manitoba,CA-MB,British Columbia,CA-BC,2024,4404
+Saskatchewan,CA-SK,British Columbia,CA-BC,2024,4281
+Quebec,CA-QC,Alberta,CA-AB,2024,3970
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2024,3965
+Quebec,CA-QC,British Columbia,CA-BC,2024,3766
+British Columbia,CA-BC,Saskatchewan,CA-SK,2024,3760
+New Brunswick,CA-NB,Ontario,CA-ON,2024,3661
+Nova Scotia,CA-NS,Alberta,CA-AB,2024,3246
+British Columbia,CA-BC,Quebec,CA-QC,2024,3104
+Alberta,CA-AB,Quebec,CA-QC,2024,3037
+British Columbia,CA-BC,Nova Scotia,CA-NS,2024,2804
+British Columbia,CA-BC,Manitoba,CA-MB,2024,2637
+New Brunswick,CA-NB,Quebec,CA-QC,2024,2530
+Alberta,CA-AB,Nova Scotia,CA-NS,2024,2391
+Alberta,CA-AB,Manitoba,CA-MB,2024,2388
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2024,2233
+Ontario,CA-ON,Prince Edward Island,CA-PE,2024,2174
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2024,2028
+Quebec,CA-QC,New Brunswick,CA-NB,2024,2019
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2024,1989
+New Brunswick,CA-NB,Alberta,CA-AB,2024,1889
+Nova Scotia,CA-NS,British Columbia,CA-BC,2024,1831
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2024,1782
+Manitoba,CA-MB,Saskatchewan,CA-SK,2024,1630
+Quebec,CA-QC,Nova Scotia,CA-NS,2024,1491
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2024,1479
+Saskatchewan,CA-SK,Manitoba,CA-MB,2024,1388
+Prince Edward Island,CA-PE,Ontario,CA-ON,2024,1370
+British Columbia,CA-BC,New Brunswick,CA-NB,2024,1313
+Alberta,CA-AB,New Brunswick,CA-NB,2024,1310
+Nova Scotia,CA-NS,Quebec,CA-QC,2024,1104
+New Brunswick,CA-NB,British Columbia,CA-BC,2024,1051
+Quebec,CA-QC,Manitoba,CA-MB,2024,995
+Manitoba,CA-MB,Quebec,CA-QC,2024,932
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2024,904
+Northwest Territories,CA-NT,Alberta,CA-AB,2024,860
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2024,686
+Prince Edward Island,CA-PE,Alberta,CA-AB,2024,669
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2024,664
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2024,662
+British Columbia,CA-BC,Yukon,CA-YT,2024,606
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2024,595
+Ontario,CA-ON,Northwest Territories,CA-NT,2024,574
+Quebec,CA-QC,Saskatchewan,CA-SK,2024,571
+Alberta,CA-AB,Northwest Territories,CA-NT,2024,559
+Ontario,CA-ON,Yukon,CA-YT,2024,539
+Yukon,CA-YT,British Columbia,CA-BC,2024,487
+Alberta,CA-AB,Prince Edward Island,CA-PE,2024,475
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2024,470
+British Columbia,CA-BC,Northwest Territories,CA-NT,2024,449
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2024,425
+Manitoba,CA-MB,Nova Scotia,CA-NS,2024,423
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2024,370
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2024,369
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2024,368
+Ontario,CA-ON,Nunavut,CA-NU,2024,368
+Saskatchewan,CA-SK,Quebec,CA-QC,2024,355
+Alberta,CA-AB,Yukon,CA-YT,2024,351
+Nunavut,CA-NU,Ontario,CA-ON,2024,346
+Quebec,CA-QC,Prince Edward Island,CA-PE,2024,331
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2024,331
+Prince Edward Island,CA-PE,Quebec,CA-QC,2024,326
+Northwest Territories,CA-NT,British Columbia,CA-BC,2024,322
+Nova Scotia,CA-NS,Manitoba,CA-MB,2024,319
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2024,319
+Yukon,CA-YT,Alberta,CA-AB,2024,316
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2024,305
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2024,292
+Northwest Territories,CA-NT,Ontario,CA-ON,2024,272
+Manitoba,CA-MB,New Brunswick,CA-NB,2024,261
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2024,259
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2024,233
+Yukon,CA-YT,Ontario,CA-ON,2024,193
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2024,179
+New Brunswick,CA-NB,Manitoba,CA-MB,2024,163
+Quebec,CA-QC,Yukon,CA-YT,2024,144
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2024,130
+Alberta,CA-AB,Nunavut,CA-NU,2024,130
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2024,125
+Quebec,CA-QC,Nunavut,CA-NU,2024,125
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2024,121
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2024,115
+Nunavut,CA-NU,Quebec,CA-QC,2024,112
+Nunavut,CA-NU,Manitoba,CA-MB,2024,109
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2024,105
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2024,96
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2024,88
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2024,85
+Manitoba,CA-MB,Nunavut,CA-NU,2024,80
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2024,79
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2024,78
+Nunavut,CA-NU,Nova Scotia,CA-NS,2024,78
+Nunavut,CA-NU,Alberta,CA-AB,2024,78
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2024,76
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2024,74
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2024,71
+Quebec,CA-QC,Northwest Territories,CA-NT,2024,68
+Saskatchewan,CA-SK,Nunavut,CA-NU,2024,67
+Northwest Territories,CA-NT,Yukon,CA-YT,2024,67
+Nunavut,CA-NU,British Columbia,CA-BC,2024,60
+Nova Scotia,CA-NS,Nunavut,CA-NU,2024,57
+Saskatchewan,CA-SK,Yukon,CA-YT,2024,57
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2024,55
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2024,54
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2024,54
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2024,54
+Nunavut,CA-NU,Northwest Territories,CA-NT,2024,54
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2024,50
+Yukon,CA-YT,Nova Scotia,CA-NS,2024,48
+Northwest Territories,CA-NT,Quebec,CA-QC,2024,48
+Northwest Territories,CA-NT,Nunavut,CA-NU,2024,48
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2024,45
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2024,44
+Manitoba,CA-MB,Northwest Territories,CA-NT,2024,44
+British Columbia,CA-BC,Nunavut,CA-NU,2024,44
+Yukon,CA-YT,Saskatchewan,CA-SK,2024,38
+New Brunswick,CA-NB,Nunavut,CA-NU,2024,36
+Yukon,CA-YT,Quebec,CA-QC,2024,36
+Yukon,CA-YT,New Brunswick,CA-NB,2024,33
+Yukon,CA-YT,Northwest Territories,CA-NT,2024,33
+Nunavut,CA-NU,New Brunswick,CA-NB,2024,32
+Nunavut,CA-NU,Saskatchewan,CA-SK,2024,31
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2024,25
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2024,24
+Nunavut,CA-NU,Yukon,CA-YT,2024,24
+Manitoba,CA-MB,Yukon,CA-YT,2024,23
+Nova Scotia,CA-NS,Yukon,CA-YT,2024,19
+Northwest Territories,CA-NT,Manitoba,CA-MB,2024,19
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2024,16
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2024,16
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2024,15
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2024,15
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2024,12
+New Brunswick,CA-NB,Yukon,CA-YT,2024,10
+Yukon,CA-YT,Manitoba,CA-MB,2024,10
+Prince Edward Island,CA-PE,Yukon,CA-YT,2024,7
+Yukon,CA-YT,Nunavut,CA-NU,2024,3
+Yukon,CA-YT,Prince Edward Island,CA-PE,2024,0
+Ontario,CA-ON,Alberta,CA-AB,2025,27623
+British Columbia,CA-BC,Alberta,CA-AB,2025,24247
+Alberta,CA-AB,British Columbia,CA-BC,2025,23069
+Quebec,CA-QC,Ontario,CA-ON,2025,22154
+Ontario,CA-ON,British Columbia,CA-BC,2025,21772
+Ontario,CA-ON,Quebec,CA-QC,2025,16950
+British Columbia,CA-BC,Ontario,CA-ON,2025,16534
+Alberta,CA-AB,Ontario,CA-ON,2025,16266
+Ontario,CA-ON,Nova Scotia,CA-NS,2025,11166
+Saskatchewan,CA-SK,Alberta,CA-AB,2025,8882
+Ontario,CA-ON,New Brunswick,CA-NB,2025,7412
+Nova Scotia,CA-NS,Ontario,CA-ON,2025,7032
+Ontario,CA-ON,Manitoba,CA-MB,2025,6095
+Ontario,CA-ON,Saskatchewan,CA-SK,2025,5741
+Manitoba,CA-MB,Ontario,CA-ON,2025,5492
+Alberta,CA-AB,Saskatchewan,CA-SK,2025,5416
+Manitoba,CA-MB,Alberta,CA-AB,2025,5322
+Saskatchewan,CA-SK,Ontario,CA-ON,2025,4969
+Quebec,CA-QC,British Columbia,CA-BC,2025,4209
+New Brunswick,CA-NB,Ontario,CA-ON,2025,4081
+Quebec,CA-QC,Alberta,CA-AB,2025,4071
+Saskatchewan,CA-SK,British Columbia,CA-BC,2025,3673
+Manitoba,CA-MB,British Columbia,CA-BC,2025,3471
+Ontario,CA-ON,Newfoundland and Labrador,CA-NL,2025,3318
+British Columbia,CA-BC,Saskatchewan,CA-SK,2025,3151
+British Columbia,CA-BC,Quebec,CA-QC,2025,2871
+Alberta,CA-AB,Manitoba,CA-MB,2025,2727
+British Columbia,CA-BC,Manitoba,CA-MB,2025,2520
+Quebec,CA-QC,New Brunswick,CA-NB,2025,2456
+New Brunswick,CA-NB,Quebec,CA-QC,2025,2419
+Nova Scotia,CA-NS,Alberta,CA-AB,2025,2403
+Alberta,CA-AB,Nova Scotia,CA-NS,2025,2392
+Alberta,CA-AB,Quebec,CA-QC,2025,2377
+British Columbia,CA-BC,Nova Scotia,CA-NS,2025,2346
+Ontario,CA-ON,Prince Edward Island,CA-PE,2025,2230
+New Brunswick,CA-NB,Nova Scotia,CA-NS,2025,2223
+New Brunswick,CA-NB,Alberta,CA-AB,2025,1928
+Nova Scotia,CA-NS,New Brunswick,CA-NB,2025,1858
+Newfoundland and Labrador,CA-NL,Ontario,CA-ON,2025,1826
+Nova Scotia,CA-NS,British Columbia,CA-BC,2025,1658
+Manitoba,CA-MB,Saskatchewan,CA-SK,2025,1519
+Alberta,CA-AB,New Brunswick,CA-NB,2025,1505
+Saskatchewan,CA-SK,Manitoba,CA-MB,2025,1416
+Newfoundland and Labrador,CA-NL,Alberta,CA-AB,2025,1414
+Prince Edward Island,CA-PE,Ontario,CA-ON,2025,1343
+Alberta,CA-AB,Newfoundland and Labrador,CA-NL,2025,1267
+Quebec,CA-QC,Nova Scotia,CA-NS,2025,1218
+British Columbia,CA-BC,New Brunswick,CA-NB,2025,1013
+New Brunswick,CA-NB,British Columbia,CA-BC,2025,987
+Manitoba,CA-MB,Quebec,CA-QC,2025,829
+Quebec,CA-QC,Manitoba,CA-MB,2025,796
+Northwest Territories,CA-NT,Alberta,CA-AB,2025,795
+British Columbia,CA-BC,Newfoundland and Labrador,CA-NL,2025,734
+Nova Scotia,CA-NS,Quebec,CA-QC,2025,725
+Newfoundland and Labrador,CA-NL,British Columbia,CA-BC,2025,680
+Newfoundland and Labrador,CA-NL,Nova Scotia,CA-NS,2025,667
+Nova Scotia,CA-NS,Newfoundland and Labrador,CA-NL,2025,638
+Prince Edward Island,CA-PE,Nova Scotia,CA-NS,2025,615
+Prince Edward Island,CA-PE,Alberta,CA-AB,2025,607
+Yukon,CA-YT,British Columbia,CA-BC,2025,605
+Quebec,CA-QC,Saskatchewan,CA-SK,2025,599
+Nova Scotia,CA-NS,Prince Edward Island,CA-PE,2025,570
+Alberta,CA-AB,Northwest Territories,CA-NT,2025,544
+British Columbia,CA-BC,Prince Edward Island,CA-PE,2025,531
+Ontario,CA-ON,Yukon,CA-YT,2025,492
+Quebec,CA-QC,Prince Edward Island,CA-PE,2025,448
+Saskatchewan,CA-SK,Quebec,CA-QC,2025,430
+Newfoundland and Labrador,CA-NL,New Brunswick,CA-NB,2025,421
+Alberta,CA-AB,Prince Edward Island,CA-PE,2025,401
+British Columbia,CA-BC,Yukon,CA-YT,2025,397
+Manitoba,CA-MB,Nova Scotia,CA-NS,2025,393
+Ontario,CA-ON,Northwest Territories,CA-NT,2025,390
+Northwest Territories,CA-NT,British Columbia,CA-BC,2025,387
+Yukon,CA-YT,Alberta,CA-AB,2025,373
+Manitoba,CA-MB,New Brunswick,CA-NB,2025,372
+Nunavut,CA-NU,Ontario,CA-ON,2025,364
+Saskatchewan,CA-SK,Nova Scotia,CA-NS,2025,348
+Alberta,CA-AB,Yukon,CA-YT,2025,346
+New Brunswick,CA-NB,Prince Edward Island,CA-PE,2025,336
+Prince Edward Island,CA-PE,New Brunswick,CA-NB,2025,326
+Prince Edward Island,CA-PE,British Columbia,CA-BC,2025,326
+Newfoundland and Labrador,CA-NL,Quebec,CA-QC,2025,316
+New Brunswick,CA-NB,Newfoundland and Labrador,CA-NL,2025,299
+Prince Edward Island,CA-PE,Quebec,CA-QC,2025,277
+Nova Scotia,CA-NS,Manitoba,CA-MB,2025,266
+Manitoba,CA-MB,Newfoundland and Labrador,CA-NL,2025,256
+Northwest Territories,CA-NT,Ontario,CA-ON,2025,255
+Quebec,CA-QC,Newfoundland and Labrador,CA-NL,2025,254
+Yukon,CA-YT,Ontario,CA-ON,2025,252
+Ontario,CA-ON,Nunavut,CA-NU,2025,250
+British Columbia,CA-BC,Northwest Territories,CA-NT,2025,244
+New Brunswick,CA-NB,Manitoba,CA-MB,2025,242
+Saskatchewan,CA-SK,New Brunswick,CA-NB,2025,228
+Nova Scotia,CA-NS,Saskatchewan,CA-SK,2025,211
+Nunavut,CA-NU,Alberta,CA-AB,2025,172
+New Brunswick,CA-NB,Saskatchewan,CA-SK,2025,161
+Quebec,CA-QC,Yukon,CA-YT,2025,154
+Saskatchewan,CA-SK,Newfoundland and Labrador,CA-NL,2025,140
+Alberta,CA-AB,Nunavut,CA-NU,2025,140
+Nunavut,CA-NU,Manitoba,CA-MB,2025,132
+Northwest Territories,CA-NT,Quebec,CA-QC,2025,124
+Newfoundland and Labrador,CA-NL,Manitoba,CA-MB,2025,120
+Newfoundland and Labrador,CA-NL,Prince Edward Island,CA-PE,2025,99
+Northwest Territories,CA-NT,Yukon,CA-YT,2025,97
+Newfoundland and Labrador,CA-NL,Saskatchewan,CA-SK,2025,96
+Nova Scotia,CA-NS,Northwest Territories,CA-NT,2025,91
+Quebec,CA-QC,Northwest Territories,CA-NT,2025,90
+Northwest Territories,CA-NT,Newfoundland and Labrador,CA-NL,2025,86
+Prince Edward Island,CA-PE,Newfoundland and Labrador,CA-NL,2025,85
+Nunavut,CA-NU,Quebec,CA-QC,2025,83
+Prince Edward Island,CA-PE,Manitoba,CA-MB,2025,79
+Northwest Territories,CA-NT,Nova Scotia,CA-NS,2025,79
+Manitoba,CA-MB,Prince Edward Island,CA-PE,2025,77
+Manitoba,CA-MB,Nunavut,CA-NU,2025,76
+Northwest Territories,CA-NT,Manitoba,CA-MB,2025,71
+Quebec,CA-QC,Nunavut,CA-NU,2025,70
+Manitoba,CA-MB,Northwest Territories,CA-NT,2025,61
+Manitoba,CA-MB,Yukon,CA-YT,2025,60
+Saskatchewan,CA-SK,Yukon,CA-YT,2025,56
+Northwest Territories,CA-NT,Saskatchewan,CA-SK,2025,56
+Nova Scotia,CA-NS,Nunavut,CA-NU,2025,55
+Newfoundland and Labrador,CA-NL,Northwest Territories,CA-NT,2025,49
+Yukon,CA-YT,Northwest Territories,CA-NT,2025,46
+Saskatchewan,CA-SK,Prince Edward Island,CA-PE,2025,43
+Nova Scotia,CA-NS,Yukon,CA-YT,2025,41
+Yukon,CA-YT,Newfoundland and Labrador,CA-NL,2025,38
+Yukon,CA-YT,Quebec,CA-QC,2025,35
+Nunavut,CA-NU,Northwest Territories,CA-NT,2025,34
+Nunavut,CA-NU,Newfoundland and Labrador,CA-NL,2025,33
+Yukon,CA-YT,New Brunswick,CA-NB,2025,32
+Yukon,CA-YT,Saskatchewan,CA-SK,2025,32
+New Brunswick,CA-NB,Nunavut,CA-NU,2025,30
+Newfoundland and Labrador,CA-NL,Nunavut,CA-NU,2025,29
+Northwest Territories,CA-NT,Nunavut,CA-NU,2025,29
+British Columbia,CA-BC,Nunavut,CA-NU,2025,27
+Newfoundland and Labrador,CA-NL,Yukon,CA-YT,2025,25
+Nunavut,CA-NU,Yukon,CA-YT,2025,25
+New Brunswick,CA-NB,Northwest Territories,CA-NT,2025,24
+Nunavut,CA-NU,New Brunswick,CA-NB,2025,24
+Nunavut,CA-NU,British Columbia,CA-BC,2025,22
+Prince Edward Island,CA-PE,Saskatchewan,CA-SK,2025,20
+New Brunswick,CA-NB,Yukon,CA-YT,2025,19
+Saskatchewan,CA-SK,Nunavut,CA-NU,2025,19
+Yukon,CA-YT,Nova Scotia,CA-NS,2025,18
+Nunavut,CA-NU,Nova Scotia,CA-NS,2025,18
+Saskatchewan,CA-SK,Northwest Territories,CA-NT,2025,17
+Northwest Territories,CA-NT,New Brunswick,CA-NB,2025,17
+Nunavut,CA-NU,Saskatchewan,CA-SK,2025,13
+Yukon,CA-YT,Manitoba,CA-MB,2025,12
+Prince Edward Island,CA-PE,Yukon,CA-YT,2025,11
+Yukon,CA-YT,Prince Edward Island,CA-PE,2025,11
+Prince Edward Island,CA-PE,Nunavut,CA-NU,2025,10
+Yukon,CA-YT,Nunavut,CA-NU,2025,8
+Prince Edward Island,CA-PE,Northwest Territories,CA-NT,2025,6
+Nunavut,CA-NU,Prince Edward Island,CA-PE,2025,4
+Northwest Territories,CA-NT,Prince Edward Island,CA-PE,2025,1

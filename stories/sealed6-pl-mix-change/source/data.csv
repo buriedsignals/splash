@@ -1,0 +1,235 @@
+source,group,year,generation_twh
+Coal,fossil,2000,135.89
+Gas,fossil,2000,0.93
+Other fossil,fossil,2000,4.03
+Nuclear,nuclear,2000,0
+Bioenergy,renewable,2000,0.22
+Hydro,renewable,2000,2.11
+Other renewables,renewable,2000,0
+Solar,renewable,2000,0
+Wind,renewable,2000,0
+Coal,fossil,2001,134.97
+Gas,fossil,2001,1.36
+Other fossil,fossil,2001,4.61
+Nuclear,nuclear,2001,0
+Bioenergy,renewable,2001,0.44
+Hydro,renewable,2001,2.33
+Other renewables,renewable,2001,0
+Solar,renewable,2001,0
+Wind,renewable,2001,0.01
+Coal,fossil,2002,132.94
+Gas,fossil,2002,2.2
+Other fossil,fossil,2002,4.58
+Nuclear,nuclear,2002,0
+Bioenergy,renewable,2002,0.43
+Hydro,renewable,2002,2.28
+Other renewables,renewable,2002,0
+Solar,renewable,2002,0
+Wind,renewable,2002,0.06
+Coal,fossil,2003,140.66
+Gas,fossil,2003,2.42
+Other fossil,fossil,2003,4.68
+Nuclear,nuclear,2003,0
+Bioenergy,renewable,2003,0.46
+Hydro,renewable,2003,1.67
+Other renewables,renewable,2003,0
+Solar,renewable,2003,0
+Wind,renewable,2003,0.12
+Coal,fossil,2004,141.12
+Gas,fossil,2004,3.22
+Other fossil,fossil,2004,5
+Nuclear,nuclear,2004,0
+Bioenergy,renewable,2004,0.98
+Hydro,renewable,2004,2.08
+Other renewables,renewable,2004,0
+Solar,renewable,2004,0
+Wind,renewable,2004,0.14
+Coal,fossil,2005,141.88
+Gas,fossil,2005,5.16
+Other fossil,fossil,2005,4.4
+Nuclear,nuclear,2005,0
+Bioenergy,renewable,2005,1.51
+Hydro,renewable,2005,2.2
+Other renewables,renewable,2005,0
+Solar,renewable,2005,0
+Wind,renewable,2005,0.14
+Coal,fossil,2006,147.01
+Gas,fossil,2006,4.58
+Other fossil,fossil,2006,4.82
+Nuclear,nuclear,2006,0
+Bioenergy,renewable,2006,1.99
+Hydro,renewable,2006,2.04
+Other renewables,renewable,2006,0
+Solar,renewable,2006,0
+Wind,renewable,2006,0.26
+Coal,fossil,2007,144.01
+Gas,fossil,2007,4.48
+Other fossil,fossil,2007,4.6
+Nuclear,nuclear,2007,0
+Bioenergy,renewable,2007,2.56
+Hydro,renewable,2007,2.35
+Other renewables,renewable,2007,0
+Solar,renewable,2007,0
+Wind,renewable,2007,0.52
+Coal,fossil,2008,138.89
+Gas,fossil,2008,4.68
+Other fossil,fossil,2008,4.32
+Nuclear,nuclear,2008,0
+Bioenergy,renewable,2008,3.62
+Hydro,renewable,2008,2.15
+Other renewables,renewable,2008,0
+Solar,renewable,2008,0
+Wind,renewable,2008,0.84
+Coal,fossil,2009,133.38
+Gas,fossil,2009,4.79
+Other fossil,fossil,2009,4
+Nuclear,nuclear,2009,0
+Bioenergy,renewable,2009,5.23
+Hydro,renewable,2009,2.38
+Other renewables,renewable,2009,0
+Solar,renewable,2009,0
+Wind,renewable,2009,1.08
+Coal,fossil,2010,136.51
+Gas,fossil,2010,4.8
+Other fossil,fossil,2010,4.58
+Nuclear,nuclear,2010,0
+Bioenergy,renewable,2010,6.3
+Hydro,renewable,2010,2.92
+Other renewables,renewable,2010,0
+Solar,renewable,2010,0
+Wind,renewable,2010,1.66
+Coal,fossil,2011,139.76
+Gas,fossil,2011,5.82
+Other fossil,fossil,2011,4.16
+Nuclear,nuclear,2011,0
+Bioenergy,renewable,2011,7.6
+Hydro,renewable,2011,2.33
+Other renewables,renewable,2011,0
+Solar,renewable,2011,0
+Wind,renewable,2011,3.2
+Coal,fossil,2012,134.57
+Gas,fossil,2012,6.26
+Other fossil,fossil,2012,3.77
+Nuclear,nuclear,2012,0
+Bioenergy,renewable,2012,10.09
+Hydro,renewable,2012,2.04
+Other renewables,renewable,2012,0
+Solar,renewable,2012,0
+Wind,renewable,2012,4.75
+Coal,fossil,2013,137.72
+Gas,fossil,2013,5.27
+Other fossil,fossil,2013,3.73
+Nuclear,nuclear,2013,0
+Bioenergy,renewable,2013,8.62
+Hydro,renewable,2013,2.44
+Other renewables,renewable,2013,0
+Solar,renewable,2013,0
+Wind,renewable,2013,6
+Coal,fossil,2014,129.52
+Gas,fossil,2014,5.33
+Other fossil,fossil,2014,3.65
+Nuclear,nuclear,2014,0
+Bioenergy,renewable,2014,9.98
+Hydro,renewable,2014,2.18
+Other renewables,renewable,2014,0
+Solar,renewable,2014,0.01
+Wind,renewable,2014,7.68
+Coal,fossil,2015,130.52
+Gas,fossil,2015,6.39
+Other fossil,fossil,2015,4.7
+Nuclear,nuclear,2015,0
+Bioenergy,renewable,2015,9.94
+Hydro,renewable,2015,1.83
+Other renewables,renewable,2015,0
+Solar,renewable,2015,0.06
+Wind,renewable,2015,10.86
+Coal,fossil,2016,130.32
+Gas,fossil,2016,7.83
+Other fossil,fossil,2016,5.04
+Nuclear,nuclear,2016,0
+Bioenergy,renewable,2016,7.96
+Hydro,renewable,2016,2.14
+Other renewables,renewable,2016,0
+Solar,renewable,2016,0.12
+Wind,renewable,2016,12.59
+Coal,fossil,2017,131.16
+Gas,fossil,2017,10.03
+Other fossil,fossil,2017,4.59
+Nuclear,nuclear,2017,0
+Bioenergy,renewable,2017,6.49
+Hydro,renewable,2017,2.56
+Other renewables,renewable,2017,0
+Solar,renewable,2017,0.17
+Wind,renewable,2017,14.91
+Coal,fossil,2018,130.56
+Gas,fossil,2018,12.63
+Other fossil,fossil,2018,4.62
+Nuclear,nuclear,2018,0
+Bioenergy,renewable,2018,6.55
+Hydro,renewable,2018,1.97
+Other renewables,renewable,2018,0
+Solar,renewable,2018,0.3
+Wind,renewable,2018,12.8
+Coal,fossil,2019,118.14
+Gas,fossil,2019,14.8
+Other fossil,fossil,2019,4.82
+Nuclear,nuclear,2019,0
+Bioenergy,renewable,2019,7.68
+Hydro,renewable,2019,1.96
+Other renewables,renewable,2019,0
+Solar,renewable,2019,0.71
+Wind,renewable,2019,15.11
+Coal,fossil,2020,107.4
+Gas,fossil,2020,17.29
+Other fossil,fossil,2020,4.23
+Nuclear,nuclear,2020,0
+Bioenergy,renewable,2020,8.35
+Hydro,renewable,2020,2.12
+Other renewables,renewable,2020,0
+Solar,renewable,2020,1.96
+Wind,renewable,2020,15.8
+Coal,fossil,2021,127.57
+Gas,fossil,2021,15.82
+Other fossil,fossil,2021,4.84
+Nuclear,nuclear,2021,0
+Bioenergy,renewable,2021,8.06
+Hydro,renewable,2021,2.34
+Other renewables,renewable,2021,0
+Solar,renewable,2021,3.93
+Wind,renewable,2021,16.23
+Coal,fossil,2022,124.73
+Gas,fossil,2022,11.36
+Other fossil,fossil,2022,4.82
+Nuclear,nuclear,2022,0
+Bioenergy,renewable,2022,7.63
+Hydro,renewable,2022,1.97
+Other renewables,renewable,2022,0
+Solar,renewable,2022,8.31
+Wind,renewable,2022,19.78
+Coal,fossil,2023,98.85
+Gas,fossil,2023,16.49
+Other fossil,fossil,2023,4.32
+Nuclear,nuclear,2023,0
+Bioenergy,renewable,2023,8.16
+Hydro,renewable,2023,2.41
+Other renewables,renewable,2023,0
+Solar,renewable,2023,11.11
+Wind,renewable,2023,24.18
+Coal,fossil,2024,93.5
+Gas,fossil,2024,20.46
+Other fossil,fossil,2024,4.55
+Nuclear,nuclear,2024,0
+Bioenergy,renewable,2024,7.95
+Hydro,renewable,2024,2.11
+Other renewables,renewable,2024,0
+Solar,renewable,2024,17.66
+Wind,renewable,2024,25.864
+Coal,fossil,2025,87.334
+Gas,fossil,2025,24.795
+Other fossil,fossil,2025,6.684
+Nuclear,nuclear,2025,0
+Bioenergy,renewable,2025,8.455
+Hydro,renewable,2025,1.703
+Other renewables,renewable,2025,0.277
+Solar,renewable,2025,19.543
+Wind,renewable,2025,23.958

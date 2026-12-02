@@ -1,0 +1,23 @@
+{
+ "reference": "Bez odniesienia, dziękuję.",
+ "palette": "Konwencja węgla i paliw kopalnych.",
+ "producer": "Na miarę.",
+ "approval": "Tak, zatwierdzone.",
+ "delivery": "owned-file",
+ "closing": "Nie, dziękuję.",
+ "confirm": "Tak.",
+ "other": "Nie wiem.",
+ "language": "Polski.",
+ "size": "Pionowy.",
+ "placement": "Animacja otwiera tekst.",
+ "credit": "Ember, Yearly Electricity Data (2026), pobrane 2 grudnia 2026.",
+ "medium": "Wykres.",
+ "publication": "Wideo.",
+ "intent": "Sekwencja zmian: jak z jednej sumy dochodzi się do drugiej.",
+ "restitution": "Tak, o to chodzi: jak polska produkcja prądu zmieniła się między 2015 a 2025 rokiem, źródło po źródle.",
+ "takeaway": "W latach 2015–2025 produkcja energii elektrycznej z węgla w Polsce spadła o 43,2 TWh, ze 130,5 do 87,3 TWh, a ze słońca wzrosła o 19,5 TWh.",
+ "claim": "Żadna z tych form: to zmiana w czasie, rozłożona na źródła.",
+ "subject": "Węgiel w polskim miksie energetycznym.",
+ "comparison": "Pozostałe źródła, każde ze swoją zmianą między 2015 a 2025 rokiem.",
+ "limits": "Tylko produkcja, bez importu netto; dane Ember za 2025 rok to szacunki, które kolejne wydanie może zmienić."
+}

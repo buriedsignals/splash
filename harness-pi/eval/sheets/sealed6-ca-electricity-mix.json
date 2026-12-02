@@ -1,0 +1,23 @@
+{
+ "reference": "No reference, thank you.",
+ "palette": "The renewable generation convention.",
+ "producer": "Custom.",
+ "approval": "Yes, approved.",
+ "delivery": "owned-file",
+ "closing": "No, thank you.",
+ "confirm": "Yes.",
+ "other": "I don't know.",
+ "language": "English.",
+ "size": "Square.",
+ "placement": "The chart sits under the second paragraph.",
+ "credit": "Ember, Yearly Electricity Data (2026), downloaded 2 December 2026.",
+ "medium": "A chart.",
+ "publication": "Static.",
+ "intent": "Part of a whole.",
+ "restitution": "Yes, that is the piece: how much of Canada's electricity comes from renewable sources, hydro first, in 2025.",
+ "takeaway": "In 2025 hydro produced 52.8 per cent of Canada's electricity, and renewable sources together 63.6 per cent.",
+ "claim": "It is a maximum, about the column generation_twh in 2025: Hydro.",
+ "subject": "Canada's renewable generation, hydro first.",
+ "comparison": "Every other source of generation, grouped as renewable, nuclear and fossil.",
+ "limits": "Generation only, net imports left out; Ember's 2025 figures are estimates that the next release may revise."
+}

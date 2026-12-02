@@ -1,0 +1,228 @@
+partner,code,year,exports_usd,partner_group
+Germany,DEU,2024,102929212719,EU
+Czechia,CZE,2024,23189556981,EU
+France,FRA,2024,23130626768,EU
+United Kingdom,GBR,2024,20077867963,outside the EU
+Netherlands,NLD,2024,17552308340,EU
+Italy,ITA,2024,17292957923,EU
+Ukraine,UKR,2024,14233118648,outside the EU
+USA,USA,2024,12587332418,outside the EU
+Spain,ESP,2024,11022472498,EU
+Slovakia,SVK,2024,10146168030,EU
+Hungary,HUN,2024,9520509753,EU
+Sweden,SWE,2024,9096344000,EU
+Romania,ROU,2024,8558611836,EU
+Belgium,BEL,2024,8452120064,EU
+Austria,AUT,2024,7749229523,EU
+Lithuania,LTU,2024,6432406772,EU
+Denmark,DNK,2024,6307820855,EU
+Türkiye,TUR,2024,5271991227,outside the EU
+Switzerland,CHE,2024,4643181051,outside the EU
+China,CHN,2024,3584888550,outside the EU
+Norway,NOR,2024,3182140725,outside the EU
+Russian Federation,RUS,2024,2958843377,outside the EU
+Finland,FIN,2024,2952523102,EU
+Latvia,LVA,2024,2580800889,EU
+Bulgaria,BGR,2024,2391388947,EU
+Belarus,BLR,2024,2358255904,outside the EU
+Canada,CAN,2024,2258522504,outside the EU
+Portugal,PRT,2024,2056049117,EU
+Greece,GRC,2024,1977994871,EU
+Croatia,HRV,2024,1816779563,EU
+Mexico,MEX,2024,1785228573,outside the EU
+Estonia,EST,2024,1734150303,EU
+Ireland,IRL,2024,1733224533,EU
+Serbia,SRB,2024,1665271456,outside the EU
+Slovenia,SVN,2024,1474154444,EU
+India,IND,2024,1447106170,outside the EU
+United Arab Emirates,ARE,2024,1093136701,outside the EU
+Israel,ISR,2024,1080185847,outside the EU
+"Areas, nes",_X,2024,1071772837,unallocated
+Australia,AUS,2024,1033504253,outside the EU
+Kazakhstan,KAZ,2024,1023240959,outside the EU
+Brazil,BRA,2024,949260633,outside the EU
+Morocco,MAR,2024,925938781,outside the EU
+Japan,JPN,2024,912958740,outside the EU
+Rep. of Korea,KOR,2024,866318655,outside the EU
+Saudi Arabia,SAU,2024,805995631,outside the EU
+South Africa,ZAF,2024,750626973,outside the EU
+Algeria,DZA,2024,693851641,outside the EU
+Luxembourg,LUX,2024,611811956,EU
+Bunkers,X1,2024,524852501,unallocated
+Bosnia Herzegovina,BIH,2024,443801995,outside the EU
+Viet Nam,VNM,2024,439641316,outside the EU
+Malaysia,MYS,2024,436550016,outside the EU
+Rep. of Moldova,MDA,2024,428524801,outside the EU
+Singapore,SGP,2024,408550041,outside the EU
+Egypt,EGY,2024,401754830,outside the EU
+Thailand,THA,2024,386140572,outside the EU
+"China, Hong Kong SAR",HKG,2024,383856515,outside the EU
+Philippines,PHL,2024,367114953,outside the EU
+Uzbekistan,UZB,2024,341840982,outside the EU
+"Other Asia, nes",S19,2024,337379594,unallocated
+Kyrgyzstan,KGZ,2024,314432967,outside the EU
+Georgia,GEO,2024,301783110,outside the EU
+Nigeria,NGA,2024,294494694,outside the EU
+Iraq,IRQ,2024,262678079,outside the EU
+North Macedonia,MKD,2024,258307149,outside the EU
+Cyprus,CYP,2024,251042113,EU
+Chile,CHL,2024,244120228,outside the EU
+Tunisia,TUN,2024,242786361,outside the EU
+Iceland,ISL,2024,225167443,outside the EU
+New Zealand,NZL,2024,217761609,outside the EU
+Senegal,SEN,2024,189161856,outside the EU
+Indonesia,IDN,2024,187480759,outside the EU
+Albania,ALB,2024,180566614,outside the EU
+Colombia,COL,2024,165478952,outside the EU
+Armenia,ARM,2024,140865445,outside the EU
+Ghana,GHA,2024,140718574,outside the EU
+Azerbaijan,AZE,2024,138606236,outside the EU
+Kuwait,KWT,2024,135889755,outside the EU
+Malta,MLT,2024,135624518,EU
+Dem. Rep. of the Congo,COD,2024,134165656,outside the EU
+Libya,LBY,2024,133027941,outside the EU
+Bahamas,BHS,2024,127034516,outside the EU
+Qatar,QAT,2024,123317836,outside the EU
+Guinea,GIN,2024,122095855,outside the EU
+Montenegro,MNE,2024,119234734,outside the EU
+Jordan,JOR,2024,108230732,outside the EU
+Côte d'Ivoire,CIV,2024,106549284,outside the EU
+Angola,AGO,2024,104579705,outside the EU
+Pakistan,PAK,2024,103160214,outside the EU
+Lebanon,LBN,2024,95987954,outside the EU
+Argentina,ARG,2024,93120183,outside the EU
+Mongolia,MNG,2024,89320859,outside the EU
+Antigua and Barbuda,ATG,2024,86141430,outside the EU
+Peru,PER,2024,85364844,outside the EU
+Oman,OMN,2024,85134073,outside the EU
+Cameroon,CMR,2024,72888840,outside the EU
+Liberia,LBR,2024,69200570,outside the EU
+Uruguay,URY,2024,63161215,outside the EU
+Bahrain,BHR,2024,58491784,outside the EU
+Ecuador,ECU,2024,57810730,outside the EU
+Mauritania,MRT,2024,57349640,outside the EU
+Togo,TGO,2024,53856594,outside the EU
+Sri Lanka,LKA,2024,52369352,outside the EU
+Faroe Isds,FRO,2024,51151764,outside the EU
+Bangladesh,BGD,2024,48417274,outside the EU
+Costa Rica,CRI,2024,46319094,outside the EU
+Dominican Rep.,DOM,2024,45585431,outside the EU
+Mali,MLI,2024,42124615,outside the EU
+Benin,BEN,2024,41684423,outside the EU
+Congo,COG,2024,36975264,outside the EU
+Cuba,CUB,2024,36214349,outside the EU
+Iran,IRN,2024,34283371,outside the EU
+Uganda,UGA,2024,30469423,outside the EU
+Marshall Isds,MHL,2024,29697093,outside the EU
+United Rep. of Tanzania,TZA,2024,28845206,outside the EU
+Burkina Faso,BFA,2024,28086986,outside the EU
+San Marino,SMR,2024,27928073,outside the EU
+Turkmenistan,TKM,2024,27369646,outside the EU
+Panama,PAN,2024,26455443,outside the EU
+Cayman Isds,CYM,2024,26130917,outside the EU
+Tajikistan,TJK,2024,25797615,outside the EU
+State of Palestine,PSE,2024,24826289,outside the EU
+Kenya,KEN,2024,23400681,outside the EU
+Gabon,GAB,2024,22867522,outside the EU
+Jamaica,JAM,2024,22672654,outside the EU
+Mozambique,MOZ,2024,21495171,outside the EU
+Chad,TCD,2024,21095684,outside the EU
+Turks and Caicos Isds,TCA,2024,20353875,outside the EU
+Cambodia,KHM,2024,19041921,outside the EU
+Mauritius,MUS,2024,18832719,outside the EU
+Guatemala,GTM,2024,17844440,outside the EU
+Guyana,GUY,2024,17740800,outside the EU
+Rwanda,RWA,2024,17249529,outside the EU
+Paraguay,PRY,2024,16421049,outside the EU
+Sierra Leone,SLE,2024,15790009,outside the EU
+Equatorial Guinea,GNQ,2024,15493821,outside the EU
+Gibraltar,GIB,2024,15175538,outside the EU
+Barbados,BRB,2024,13783602,outside the EU
+Ethiopia,ETH,2024,13398783,outside the EU
+Namibia,NAM,2024,13082372,outside the EU
+Gambia,GMB,2024,11839843,outside the EU
+Yemen,YEM,2024,11792888,outside the EU
+Madagascar,MDG,2024,10569068,outside the EU
+Myanmar,MMR,2024,10516047,outside the EU
+Maldives,MDV,2024,10476272,outside the EU
+Comoros,COM,2024,10076669,outside the EU
+Afghanistan,AFG,2024,9532721,outside the EU
+Djibouti,DJI,2024,8723829,outside the EU
+Venezuela,VEN,2024,8652925,outside the EU
+Andorra,AND,2024,8485349,outside the EU
+Suriname,SUR,2024,8251197,outside the EU
+Zambia,ZMB,2024,7914308,outside the EU
+"Other Europe, nes",E19,2024,7416007,unallocated
+Central African Rep.,CAF,2024,7227014,outside the EU
+Br. Virgin Isds,VGB,2024,7072319,outside the EU
+Niger,NER,2024,6015451,outside the EU
+Curaçao,CUW,2024,5641942,outside the EU
+Bolivia (Plurinational State of),BOL,2024,5598123,outside the EU
+Syria,SYR,2024,5589825,outside the EU
+El Salvador,SLV,2024,5554404,outside the EU
+Lao People's Dem. Rep.,LAO,2024,5183429,outside the EU
+New Caledonia,NCL,2024,4822662,outside the EU
+Somalia,SOM,2024,4820248,outside the EU
+Saint Maarten,SXM,2024,4424110,outside the EU
+Honduras,HND,2024,3875468,outside the EU
+Zimbabwe,ZWE,2024,3815294,outside the EU
+Guinea-Bissau,GNB,2024,3782078,outside the EU
+Seychelles,SYC,2024,3665884,outside the EU
+Saint Kitts and Nevis,KNA,2024,3578818,outside the EU
+Burundi,BDI,2024,3559382,outside the EU
+Trinidad and Tobago,TTO,2024,3361230,outside the EU
+Nicaragua,NIC,2024,3353017,outside the EU
+Haiti,HTI,2024,3281482,outside the EU
+French Polynesia,PYF,2024,3174114,outside the EU
+Nepal,NPL,2024,3072929,outside the EU
+Cabo Verde,CPV,2024,2582522,outside the EU
+Fr. South Antarctic Terr.,ATF,2024,2545020,outside the EU
+"China, Macao SAR",MAC,2024,2404359,outside the EU
+South Sudan,SSD,2024,1949195,outside the EU
+Dominica,DMA,2024,1655443,outside the EU
+Sudan,SDN,2024,1636718,outside the EU
+Guam,GUM,2024,1419904,outside the EU
+Aruba,ABW,2024,1371032,outside the EU
+Malawi,MWI,2024,1236489,outside the EU
+Saint Lucia,LCA,2024,998499,outside the EU
+Antarctica,ATA,2024,926312,outside the EU
+Papua New Guinea,PNG,2024,813273,outside the EU
+Greenland,GRL,2024,652292,outside the EU
+Vanuatu,VUT,2024,607382,outside the EU
+Brunei Darussalam,BRN,2024,422023,outside the EU
+Samoa,WSM,2024,410498,outside the EU
+Fiji,FJI,2024,409525,outside the EU
+N. Mariana Isds,MNP,2024,370384,outside the EU
+Kiribati,KIR,2024,367856,outside the EU
+Dem. People's Rep. of Korea,PRK,2024,360889,outside the EU
+American Samoa,ASM,2024,359341,outside the EU
+Botswana,BWA,2024,323670,outside the EU
+"Other Africa, nes",F19,2024,291483,unallocated
+Bermuda,BMU,2024,274152,outside the EU
+Belize,BLZ,2024,251906,outside the EU
+United States Minor Outlying Islands,UMI,2024,193480,outside the EU
+Holy See (Vatican City State),VAT,2024,154025,outside the EU
+Bonaire,BES,2024,128081,outside the EU
+Falkland Isds (Malvinas),FLK,2024,116892,outside the EU
+Grenada,GRD,2024,116542,outside the EU
+Saint Pierre and Miquelon,SPM,2024,102282,outside the EU
+Eswatini,SWZ,2024,99698,outside the EU
+Bhutan,BTN,2024,94021,outside the EU
+Saint Barthélemy,BLM,2024,81692,outside the EU
+Saint Vincent and the Grenadines,VCT,2024,76876,outside the EU
+Timor-Leste,TLS,2024,56326,outside the EU
+Sao Tome and Principe,STP,2024,49584,outside the EU
+Cook Isds,COK,2024,46158,outside the EU
+Anguilla,AIA,2024,21260,outside the EU
+Wallis and Futuna Isds,WLF,2024,20682,outside the EU
+Lesotho,LSO,2024,8086,outside the EU
+Special Categories,XX,2024,8006,unallocated
+Tuvalu,TUV,2024,6786,outside the EU
+Tonga,TON,2024,4444,outside the EU
+Br. Indian Ocean Terr.,IOT,2024,3855,outside the EU
+Tokelau,TKL,2024,3318,outside the EU
+Palau,PLW,2024,1573,outside the EU
+Naoero,NRU,2024,1100,outside the EU
+Saint Helena,SHN,2024,166,outside the EU
+Eritrea,ERI,2024,105,outside the EU
+South Georgia and the South Sandwich Islands,SGS,2024,41,outside the EU
