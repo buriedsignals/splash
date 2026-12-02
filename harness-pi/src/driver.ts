@@ -45,6 +45,7 @@ import {
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
 import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
+import { directionPrepScript, newsroomTypefaces } from "./direction-prep.ts";
 import {
   askedAgain,
   type Dialogue,
@@ -425,12 +426,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       mkdirSync(join(o.storyDir, ".harness"), { recursive: true });
       writeFileSync(
         prep,
-        `import { composeRunDirection, writeRunDirection } from "${join(o.root, "shared/design-base/run-direction.mjs")}";
-import { filedDirections } from "${join(o.root, "shared/design-base/index.mjs")}";
-import { readPalette } from "${join(o.root, "shared/chart-beat/colour.mjs")}";
-const p = readPalette(${JSON.stringify(o.storyDir)}, { stopAt: ${JSON.stringify(o.storyDir)} });
-const { chosen } = composeRunDirection({ newsroom: { ground: p.ground, accent: p.accent, origin: p.origin }, filed: filedDirections(), subject: ${JSON.stringify(String(meta.takeaway ?? ""))} });
-writeRunDirection(${JSON.stringify(o.storyDir)}, chosen);\n`,
+        directionPrepScript({ repo: o.root, storyDir: o.storyDir, typefaces: newsroomTypefaces(o.root), takeaway: String(meta.takeaway ?? "") }),
       );
       const res = await runCommand(["bun", prep], bases);
       say(`DIRECTION exit ${res.exitCode} ${res.stderr.slice(0, 300)}`);
