@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { ALIASES, distance, norm } from "./country-names.mjs";
 import { regionCodesOf } from "./admin1.mjs";
+import { LANGUAGES } from "./reader-strings.mjs";
 
 // A country written in the page's language ("Royaume-Uni") → its English name, by Intl's region names: a French beat
 // refused every "Royaume-Uni" (closest: romania) through three passes (Qwen3.5-9B, gx-proportional-symbol web, 2026-11-13).
@@ -15,7 +16,7 @@ function ENGLISH() {
   if (english) return english;
   english = new Map();
   const en = new Intl.DisplayNames(["en"], { type: "region" });
-  const others = ["fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+  const others = LANGUAGES.filter((l) => l !== "en").map((l) => new Intl.DisplayNames([l], { type: "region" }));
   const A = 65;
   for (let i = 0; i < 26; i++)
     for (let j = 0; j < 26; j++) {

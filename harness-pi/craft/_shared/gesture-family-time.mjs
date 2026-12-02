@@ -20,6 +20,7 @@ import { applyFix, figuresIn, formatLike, GestureRefusal, validateGestures } fro
 import { FAMILIES, VOCABULARY, WEB_RESTING } from "./gesture-registry.mjs";
 import { regionOf, regionsNamedIn } from "./country-names.mjs";
 import { formatNumber } from "./locale.mjs";
+import { READER_STRINGS } from "./reader-strings.mjs";
 
 /** The gestures this family draws in all four formats (zoom is dropped from the still by the registry). */
 export const TIME_GESTURES = ["highlight", "name", "annotate", "reference", "compare", "filter", "zoom", "trace", "reveal", "pull-back", "bracket"];
@@ -133,8 +134,9 @@ export function readPoints(points, { fallbackSeries = "—", columns = /** @type
   return out;
 }
 
-const labelFor = (lang) =>
-  ({ fr: "pas de données", de: "keine Daten", pl: "brak danych", pt: "sem dados", es: "sin datos", it: "nessun dato" })[String(lang ?? "en").slice(0, 2)] ?? "no data";
+/** A gap's label in the story's language; English for a language the table does not carry. */
+export const gapLabelFor = (lang) => READER_STRINGS.noData[String(lang ?? "en").toLowerCase().slice(0, 2)] ?? READER_STRINGS.noData.en;
+const labelFor = gapLabelFor;
 
 /**
  * The family's model of one beat: series, times, the marks it draws, the gaps, and every series' geometry in the

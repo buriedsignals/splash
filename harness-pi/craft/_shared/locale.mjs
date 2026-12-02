@@ -38,8 +38,18 @@ export const formatNumber = (here, value, opts) => Number(value).toLocaleString(
 
 export const formatDate = (here, date, opts) => new Intl.DateTimeFormat(localeOf(here), opts).format(date);
 
-/** A country's name from its two-letter code, in the beat's language. */
-export const countryName = (here, alpha2) => new Intl.DisplayNames([localeOf(here)], { type: "region" }).of(alpha2);
+/** Press forms that win over Intl's own region names ("Congo - Kinshasa" is no headline's word). */
+export const PRESS_NAMES = {
+  en: { CD: "DR Congo", CG: "Republic of the Congo", MM: "Myanmar", BA: "Bosnia and Herzegovina", PS: "Palestine" },
+  fr: { CD: "RD Congo", CG: "Congo", MM: "Birmanie", PS: "Palestine" },
+  de: { CD: "DR Kongo", CG: "Republik Kongo", PS: "Palästina" },
+};
+
+/** A country's name from its two-letter code, in the beat's language: the press form, else Intl's. */
+export const countryName = (here, alpha2) => {
+  const locale = localeOf(here);
+  return PRESS_NAMES[locale.toLowerCase().split(/[-_]/)[0]]?.[alpha2] ?? new Intl.DisplayNames([locale], { type: "region" }).of(alpha2);
+};
 
 /** The month's name, `month` counted from 0 (January) as Date counts it. */
 export const monthName = (here, month, style = "long") =>

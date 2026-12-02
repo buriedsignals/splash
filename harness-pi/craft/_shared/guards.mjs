@@ -8,7 +8,7 @@ import { codeFor, norm, placeNameIn } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
-import { READER_STRINGS } from "./reader-strings.mjs";
+import { LANGUAGES, READER_STRINGS } from "./reader-strings.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -62,8 +62,14 @@ const carriesDate = (credit, date) => {
   if (!y || !m || !d) return false;
   const text = String(credit).toLowerCase();
   if (!new RegExp(`(?<!\\d)${y}(?!\\d)`).test(text) || !new RegExp(`(?<!\\d)0?${d}(?!\\d)`).test(text)) return false;
-  const months = ["en", "fr", "de", "es", "it", "pt", "nl"].flatMap((l) =>
-    ["long", "short"].map((month) => new Date(Date.UTC(y, m - 1, 15)).toLocaleString(l, { month, timeZone: "UTC" }).toLowerCase().replace(/\.$/, "")),
+  // A month alone is said in the nominative ("marzec", "Μάρτιος"); inside a date, Polish and Greek decline it
+  // ("5 marca", "5 Μαρτίου") — both forms count.
+  const at = new Date(Date.UTC(y, m - 1, 15));
+  const months = LANGUAGES.flatMap((l) =>
+    ["long", "short"].flatMap((month) => [
+      at.toLocaleString(l, { month, timeZone: "UTC" }),
+      new Intl.DateTimeFormat(l, { day: "numeric", month, timeZone: "UTC" }).formatToParts(at).find((p) => p.type === "month")?.value ?? "",
+    ]).map((n) => n.toLowerCase().replace(/\.$/, "")),
   );
   return months.some((n) => n.length > 2 && text.includes(n)) || new RegExp(`(?<!\\d)0?${d}[./-]0?${m}[./-]${y}|${y}-0?${m}-0?${d}`).test(text);
 };
@@ -2557,7 +2563,7 @@ const twoOf = new Map(); // ISO-3 -> ISO-2, for the name a sentence in the story
 function spokenNames(features) {
   if (spoken) return spoken;
   spoken = new Map();
-  const langs = ["en", "fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+  const langs = LANGUAGES.map((l) => new Intl.DisplayNames([l], { type: "region" }));
   for (let i = 0; i < 26; i++)
     for (let j = 0; j < 26; j++) {
       const two = String.fromCharCode(65 + i, 65 + j);

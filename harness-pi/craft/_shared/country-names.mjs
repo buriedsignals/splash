@@ -1,6 +1,7 @@
 // Country names to ISO alpha-3, with no file access: the usual aliases, a name's normal form and an edit distance,
 // shared by countries.mjs (Node, reads shapes.geojson) and the browser-safe shape layout.
 import { WORLD_ALIASES } from "./world-names.mjs";
+import { LANGUAGES } from "./reader-strings.mjs";
 
 export const ALIASES = {
   ...WORLD_ALIASES,
@@ -68,7 +69,7 @@ export function localNames(name) {
   if (!locals) {
     locals = new Map();
     const en = new Intl.DisplayNames(["en"], { type: "region" });
-    const others = ["fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    const others = LANGUAGES.filter((l) => l !== "en").map((l) => new Intl.DisplayNames([l], { type: "region" }));
     for (let i = 0; i < 26; i++)
       for (let j = 0; j < 26; j++) {
         const code = String.fromCharCode(65 + i, 65 + j);
@@ -91,7 +92,7 @@ let regionNames;
 function regions() {
   if (!regionNames) {
     regionNames = new Map();
-    const shown = ["en", "fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    const shown = LANGUAGES.map((l) => new Intl.DisplayNames([l], { type: "region" }));
     for (let i = 0; i < 26; i++)
       for (let j = 0; j < 26; j++) {
         const code = String.fromCharCode(65 + i, 65 + j);
@@ -147,11 +148,11 @@ export function placeNamesOf(name) {
   return namesOf.get(code);
 }
 
-const PAGE_LANGUAGES = ["en", "fr", "de", "es", "it", "pt", "nl"];
+const PAGE_LANGUAGES = LANGUAGES;
 function placeCode(name) {
   if (!places) {
     places = new Map();
-    const shown = ["en", "fr", "de", "es", "it", "pt", "nl"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+    const shown = LANGUAGES.map((l) => new Intl.DisplayNames([l], { type: "region" }));
     const codes = [...M49];
     for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) codes.push(String.fromCharCode(65 + i, 65 + j));
     for (const code of codes) {
