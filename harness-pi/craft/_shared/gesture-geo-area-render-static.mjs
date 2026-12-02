@@ -11,7 +11,7 @@ import { composeDirections, filedDirections, report as composeReport, resolveDir
 import { directionReachable, readRunDirection } from "#shared/design-base/run-direction.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { GestureGeoAreaStatic } from "./GestureGeoAreaStatic.tsx";
-import { composeGeoStatic, stageGeo } from "./gesture-geo-area-static.mjs";
+import { composeGeoStatic, stageGeo, takeawayPlaces } from "./gesture-geo-area-static.mjs";
 import { readGeoBeat, readShapes, REPAIR, refusingGeo } from "./gesture-geo-area-run.mjs";
 
 const labelOf = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -35,7 +35,7 @@ export async function renderGeoAreaStatic(here, variant) {
     assertBeatMayEnter(here, SIZE, { what: basename(here) });
     const { beat, rows, points, geo, claim, titles, limits, reading } = await readGeoBeat(here, variant);
     const format = beat.format;
-    const staged = stageGeo({ gestures: beat.gestures, geo, format: "static", claim, repair: REPAIR(), stage: (valid) => composeGeoStatic({ valid, geo, format }) });
+    const staged = stageGeo({ gestures: beat.gestures, geo, format: "static", claim, repair: REPAIR(), stage: (valid) => composeGeoStatic({ valid, geo, format, subjects: takeawayPlaces(claim, geo) }) });
     for (const r of staged.repairs) console.log(`REPAIRED gestures: ${r}`);
     const plate = staged.staged;
     const textPerRegister = {

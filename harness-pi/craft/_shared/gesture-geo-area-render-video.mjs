@@ -16,6 +16,7 @@ import { scheduleGeoVideo, tileRegister, videoClassKey, videoGroupKey } from "./
 import { layoutCells, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { assertZoomFactors, readGeoBeat, readShapes, REPAIR } from "./gesture-geo-area-run.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
+import { smallSubjects } from "./small-subject.mjs";
 import { assertEventFramesReadable, pickDirection, plain, refusing, renderBeatVideo } from "./video.mjs";
 
 const REGISTER_NAMES = ["display", "eyebrow", "body", "annot", "value", "axis"];
@@ -179,11 +180,13 @@ export async function renderGeoAreaVideo(here, variant, { composition, timing })
           width: widthOf,
         })
       : null;
+    const small = new Set(grids ? [] : smallSubjects(layout.cells, layout.cells.filter((c) => c.value !== null).map((c) => c.key)));
+    if (small.size) console.log(`  dotted when named (too small to see): ${[...small].join(", ")}`);
     const cells = layout.cells.map((c) => {
       const i = c.value === null ? null : classIndex(c.value, geo.breaks);
       const named = c.value === null ? null : grids ? measured(format(c.value), tile) : measured(`${c.name} ${format(c.value)}`, annot);
       const code = grids ? measured(c.key, tile) : null;
-      return { key: c.key, d: c.d, seat: c.seat, size: c.size, klass: i, codeInk: i === null ? labelInk : legibleOn(classFill[i]), backInk: i === null ? labelInk : legibleOn(mix(classFill[i], direction.ground, 0.72)), code, named };
+      return { key: c.key, d: c.d, seat: c.seat, size: c.size, klass: i, codeInk: i === null ? labelInk : legibleOn(classFill[i]), backInk: i === null ? labelInk : legibleOn(mix(classFill[i], direction.ground, 0.72)), code, named, small: small.has(c.key) };
     });
 
     const props = {

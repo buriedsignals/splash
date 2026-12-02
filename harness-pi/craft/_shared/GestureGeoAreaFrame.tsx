@@ -57,6 +57,8 @@ export type GestureGeoAreaFrameProps = {
     backInk: string;
     code: Word | null;
     named: Word | null;
+    /** Too small to see at rest: a dot marks it whenever its name shows (plan U16). */
+    small?: boolean;
   }>;
   land: string[];
   dots: Array<{ x: number; y: number; key: string }>;
@@ -415,7 +417,20 @@ export function GestureGeoAreaFrame(
               const o = f(`n:${c.key}`);
               if (!c.named || o <= 0.01) return null;
               const p = at(c.seat);
-              return (
+              return [
+                c.small ? (
+                  <circle
+                    key={`s${c.key}`}
+                    data-geo-small={c.key}
+                    cx={p.x}
+                    cy={p.y}
+                    r={r.annot.fontSize * 0.18}
+                    fill={C.ink}
+                    stroke={C.ground}
+                    strokeWidth={props.halo * 0.5}
+                    opacity={o}
+                  />
+                ) : null,
                 <Text
                   key={`n${c.key}`}
                   line={{
@@ -428,8 +443,8 @@ export function GestureGeoAreaFrame(
                   opacity={o}
                   anchor="middle"
                   halo={{ colour: C.ground, width: props.halo }}
-                />
-              );
+                />,
+              ];
             })}
         </g>
         {/* Each gesture's note over the map, one at a time: the later one replaces the earlier. */}

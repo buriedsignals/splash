@@ -1,0 +1,6 @@
+{
+ "gestures": [
+  { "do": "highlight", "mark": "PRK" },
+  { "do": "highlight", "mark": "IND" }
+ ]
+}

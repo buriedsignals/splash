@@ -140,6 +140,7 @@ export function applyGeoAreaState(root, state, context) {
       dots: [...svg.querySelectorAll("[data-geo-dot]")],
       rings: [...svg.querySelectorAll("[data-geo-ring]")],
       names: [...svg.querySelectorAll("[data-geo-name]")],
+      smalls: [...svg.querySelectorAll("[data-geo-small]")],
       floors: [...svg.querySelectorAll("[data-geo-floor]")],
     };
   }
@@ -171,6 +172,7 @@ export function applyGeoAreaState(root, state, context) {
     el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`${kind}:${key}`)))));
   }
   for (const el of g.names) el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`n:${el.getAttribute("data-geo-name")}`)))));
+  for (const el of g.smalls) el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`n:${el.getAttribute("data-geo-small")}`)))));
   for (const el of g.floors) el.setAttribute("opacity", String(Math.max(0, Math.min(1, num(`f:${el.getAttribute("data-geo-floor")}`)))));
   // The camera at the stage's own ratio: the state's view grown on its short side, centred, so a 3:2 frame never
   // letterboxes in a wide window or on a phone (plan U15). The land is drawn a whole frame beyond each edge.

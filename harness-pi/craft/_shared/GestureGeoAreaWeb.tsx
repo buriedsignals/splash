@@ -26,6 +26,7 @@ import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
 import { layoutCells, outlinesItself, reachOf, seatsBox } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
+import { smallSubjects } from "./small-subject.mjs";
 
 const { controlChromeCss } = await import(
   skillScriptFrom(
@@ -470,6 +471,25 @@ export function GestureGeoAreaWeb({
                 {colour === accentInk && shape(ground, w + rule * 2.4, `h${k}`)}
                 {shape(colour, w, `r${k}`)}
               </g>
+            );
+          })}
+        {/* A named place too small to see gets a dot under its name (plan U16). */}
+        {isShapes &&
+          !isDots &&
+          smallSubjects(layout.cells, [state.accent, ...state.named]).map((k: string) => {
+            const c = cellOf(k);
+            return (
+              <circle
+                key={`s${k}`}
+                data-geo-small={k}
+                cx={c.seat.x}
+                cy={c.seat.y}
+                r={2.6 * (v.h / H)}
+                fill={k === state.accent ? accentInk : labelInk}
+                stroke={ground}
+                strokeWidth={1.2}
+                vectorEffect="non-scaling-stroke"
+              />
             );
           })}
         {layout.cells

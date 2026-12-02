@@ -19,6 +19,7 @@ import {
 import { geoPalette } from "./GestureGeoAreaStatic.tsx";
 import { cellsBox, layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
+import { smallSubjects } from "./small-subject.mjs";
 
 export const SCROLLY_FRAME = { width: 900, height: 600 };
 
@@ -352,6 +353,27 @@ export function GestureGeoAreaScrolly({
                   shape(labelInk, rule * 1.2, "ink", `r${c.key}`),
                 ];
               })}
+        {/* A place too small to see gets a dot under its name, shown whenever its name is (plan U16). */}
+        {!isDots &&
+          !grids &&
+          smallSubjects(layout.cells, layout.cells.filter((c: any) => c.value !== null).map((c: any) => c.key)).map((k: string) => {
+            const c = layout.cells.find((x: any) => x.key === k);
+            return (
+              <circle
+                key={`s${k}`}
+                data-geo-small={k}
+                cx={c.seat.x}
+                cy={c.seat.y}
+                r={2.6}
+                data-r0={2.6}
+                fill={labelInk}
+                stroke={ground}
+                strokeWidth={1.2}
+                vectorEffect="non-scaling-stroke"
+                opacity={at(`n:${k}`)}
+              />
+            );
+          })}
         {/* Named places: name and value (grids: the value under the code), faded in by n:. */}
         {layout.cells
           .filter((c: any) => c.value !== null && !isDots)

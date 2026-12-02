@@ -33,6 +33,7 @@ import {
   registerOf,
 } from "#shared/design-base/register.mjs";
 import { layoutCells, outlinesItself, reachOf } from "./gesture-geo-area-shapes.mjs";
+import { smallSubjects } from "./small-subject.mjs";
 import { seatName } from "./geo-label-clear.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
@@ -43,6 +44,7 @@ export type GeoState = {
   accent: string | null;
   rings: string[];
   named: string[];
+  subjects?: string[];
   stepBack: string[];
   floor: number | null;
   notes: Array<{ key?: string; keys?: string[]; text: string; kind: string }>;
@@ -171,6 +173,9 @@ export function GeoAreaBand({
     ...(state.accent ? [{ k: state.accent, colour: accentInk }] : []),
   ];
   const cellOf = (k: string) => layout.cells.find((c) => c.key === k);
+  // A subject drawn too small to find gets a locator dot and its name (small-subject.mjs); a grid cell never is.
+  const tiny = isShapes && !isDots ? new Set(smallSubjects(layout.cells, [state.accent, ...state.rings, ...state.named, ...(state.subjects ?? [])])) : new Set<string>();
+  const named = [...new Set([...state.named, ...tiny])];
   // A grid cell holds its value under its code only when it is tall enough for two lines.
   const valued = (c: { key: string; value: number | null; size: number }) => state.named.includes(c.key) && c.value !== null && c.size >= band.ascent * 3.4;
 
@@ -313,11 +318,18 @@ export function GeoAreaBand({
             </g>
           );
         })}
+      {[...tiny].map((k) => {
+        const c = cellOf(k)!;
+        const colour = k === state.accent ? accentInk : ink;
+        return (
+          <circle key={`s${k}`} data-geo-small={k} cx={c.seat.x} cy={c.seat.y} r={2.6} fill={colour} stroke={direction.ground} strokeWidth={1.2} paintOrder="stroke" />
+        );
+      })}
       {/* Named places: the name and the value at the seat, haloed in the ground. Grids already print the code. */}
       {(() => {
         // Each name takes the first clear seat around its ring inside the band (seatName). Grids already print the code.
         const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
-        return state.named.map((k) => {
+        return named.map((k) => {
           const c = cellOf(k);
           if (!c || c.value === null || !isShapes || isDots) return null;
           const text = `${c.name} ${format(c.value)}`;

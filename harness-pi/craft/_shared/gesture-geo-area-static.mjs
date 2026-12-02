@@ -100,7 +100,18 @@ export function accentKey(geo, valid) {
  * @param geo    createGeo(...)
  * @returns      the plate: { state, accent, rings, named, kept, stepBack, floor, notes, keep } — keys throughout
  */
-export function composeGeoStatic({ valid, geo, format = String }) {
+/** The places a takeaway names, as keys: each is a subject a reader must find on the map, gestured or not. */
+export function takeawayPlaces(claim, geo) {
+  return rowsNamedIn(claim?.takeaway ?? "", geo.marks).flatMap((name) => {
+    try {
+      return [geo.resolve(name)];
+    } catch {
+      return [];
+    }
+  });
+}
+
+export function composeGeoStatic({ valid, geo, format = String, subjects = [] }) {
   const states = [];
   let state = geo.rest();
   const accent = accentKey(geo, valid);
@@ -141,6 +152,7 @@ export function composeGeoStatic({ valid, geo, format = String }) {
     floor: state.floor,
     floorValue: state.floor === null ? null : geo.breaks[state.floor - 1] ?? null,
     notes,
+    subjects,
     // Every place a gesture acts on stays drawn and named whatever the ladder drops.
     keep: [...new Set([state.accent, ...state.rings, ...state.named, ...(state.kept ?? [])].filter(Boolean))],
   };
