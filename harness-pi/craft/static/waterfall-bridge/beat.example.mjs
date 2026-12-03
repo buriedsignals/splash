@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
+import { readingsOf } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -18,15 +19,14 @@ const col = (name) => {
   if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${table.columns.map((c) => c.name).join(", ")}`);
   return i;
 };
-const row = (year) => table.rows.find((r) => readingOf(r[col("Year")]) === year);
-const sum = (r, names) => names.reduce((t, n) => t + readingOf(r[col(n)] ?? 0), 0);
+// A year's readings, whichever way data.json lays them out — a column per source, or a row per source (readings.mjs).
+const { sum } = readingsOf(table);
 
 const RENEWABLE = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower"];
 const FOSSIL = ["Gas", "Oil", "Coal"];
 const ALL = [...RENEWABLE, "Nuclear", ...FOSSIL];
 const [FIRST, LAST] = [2015, 2024];
-const first = row(FIRST);
-const last = row(LAST);
+const [first, last] = [FIRST, LAST];
 
 // The two levels and the steps between them: each step is (later minus earlier) of the same
 // columns the totals add up, so opening + steps = closing exactly.

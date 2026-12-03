@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
+import { readingsOf } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -29,14 +30,9 @@ const FOSSIL = [
   { column: "Oil", label: "pétrole", short: "pétr." },
 ];
 const ALL = [...RENEWABLE, ...FOSSIL.map((f) => f.column), "Nuclear"];
-const at = (year) => {
-  const row = data.rows.find((r) => readingOf(r[col("Year")]) === year);
-  if (!row) throw new Error(`the bridge reads ${year} and data.json has no row for it`);
-  return row;
-};
-const value = (row, k) => Number(row[col(k)] ?? 0);
-const sum = (row, keys) => keys.reduce((t, k) => t + value(row, k), 0);
-const [first, last] = [at(FIRST), at(LAST)];
+// A year's readings, whichever way data.json lays them out — a column per source, or a row per source (readings.mjs).
+const { sum } = readingsOf(data);
+const [first, last] = [FIRST, LAST];
 const change = (keys) => sum(last, keys) - sum(first, keys);
 
 const one = (v) => Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });

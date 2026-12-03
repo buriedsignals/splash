@@ -4,6 +4,7 @@
 // same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { readingsOf } from "./readings.mjs";
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -23,9 +24,9 @@ const GROUPS = [
   { name: "Nucléaire", columns: ["Nuclear"] },
   { name: "Fossile", columns: ["Gas", "Oil", "Coal"] },
 ];
-const rowOf = (year) => data.rows.find((r) => readingOf(r[col("Year")]) === year);
-const sum = (row, columns) => columns.reduce((t, c) => t + Number(row[col(c)]), 0);
-const members = GROUPS.map((g) => ({ name: g.name, from: sum(rowOf(FROM), g.columns), to: sum(rowOf(TO), g.columns) }));
+// A year's readings, whichever way data.json lays them out — a column per source, or a row per source (readings.mjs).
+const { sum } = readingsOf(data);
+const members = GROUPS.map((g) => ({ name: g.name, from: sum(FROM, g.columns), to: sum(TO, g.columns) }));
 const net = members.reduce((t, m) => t + m.to - m.from, 0);
 
 const NB = " ";

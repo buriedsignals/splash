@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
+import { readingsOf } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -21,8 +22,8 @@ const col = (name) => {
 };
 const FROM = 2015;
 const TO = 2024;
-const row = (year) => table.rows.find((r) => r[col("Code")] === "DEU" && readingOf(r[col("Year")]) === year);
-const sum = (r, columns) => columns.reduce((s, c) => s + readingOf(r[col(c)]), 0);
+// A year's readings, whichever way data.json lays them out — a column per source, or a row per source (readings.mjs).
+const { sum } = readingsOf(table, { Code: "DEU" });
 
 // The groups of sources, each with the words its sentences need — French agreement is not a string
 // operation: "les renouvelables restent dessinées", "le fossile reste dessiné".
@@ -33,7 +34,7 @@ const GROUPS = [
 ];
 const words = new Map(GROUPS.map((g) => [g.name, g]));
 const ALL = GROUPS.flatMap((g) => g.columns);
-const [before, after] = [row(FROM), row(TO)];
+const [before, after] = [FROM, TO];
 const opening = sum(before, ALL);
 const closing = sum(after, ALL);
 
