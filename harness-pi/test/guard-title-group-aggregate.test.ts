@@ -61,3 +61,14 @@ describe("a figure a group aggregate explains, near the marks' mean", () => {
     );
   });
 });
+
+// Run 5 (12B, 2026-12-03): the hint named Kalamata's maximum and Larissa's median, then said "draw one mark per entity,
+// each its aggregate": one mark cannot be both, and the 12B drew Kalamata's maximum beside the others' medians, a
+// measure no reader can name. Two kinds of aggregate are drawn as the readings themselves, each group's in its row.
+describe("figures that are aggregates of two kinds", () => {
+  it("should ask for every reading of the year, by entity", () => {
+    expect(() => assertHeadlineNumbersDrawn(TITLE, [34.0, 38.0, 30.2], "marks", dataPath)).toThrow(
+      /two kinds of aggregate \(maximum, median\): draw every reading of 2024 as its own mark, in its entity's row/,
+    );
+  });
+});

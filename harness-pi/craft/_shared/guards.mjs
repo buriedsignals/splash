@@ -1250,6 +1250,7 @@ function groupAggregateHint(missing, dataPath, headline) {
   const decimals = (n) => String(n).split(".")[1]?.length ?? 0;
   const g = groups[0];
   const found = [];
+  const kinds = new Set();
   for (const n of missing) {
     let hit;
     for (const subset of subsets) {
@@ -1260,14 +1261,20 @@ function groupAggregateHint(missing, dataPath, headline) {
           const mid = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
           const aggregates = { maximum: xs.at(-1), minimum: xs[0], median: mid, mean: xs.reduce((a, b) => a + b, 0) / xs.length, total: xs.reduce((a, b) => a + b, 0) };
           for (const [kind, v] of Object.entries(aggregates))
-            if (!hit && Math.abs(v - n) <= 0.5 * 10 ** -decimals(n) + 1e-9)
+            if (!hit && Math.abs(v - n) <= 0.5 * 10 ** -decimals(n) + 1e-9) {
+              kinds.add(kind);
               hit = `${n} is the ${kind} of "${columns[j].name}" over the ${xs.length} rows where ${columns[g].name} = ${JSON.stringify(value)}${subset.label}`;
+            }
         }
       if (hit) break;
     }
     if (hit) found.push(hit);
   }
   if (!found.length) return undefined;
+  // One mark per group cannot be a maximum and a median at once: run 5 drew Kalamata's maximum beside the others'
+  // medians. The readings themselves hold both, each group's in its own row.
+  if (kinds.size > 1)
+    return `${found.join("; ")}. These are two kinds of aggregate (${[...kinds].join(", ")}): draw every reading${years.length ? ` of ${years.join(", ")}` : ""} as its own mark, in its ${columns[g].name}'s row, so the ${[...kinds].join(" and the ")} are both drawn; never one mark per ${columns[g].name} that mixes them. The title stays word for word`;
   return `${found.join("; ")}: draw one mark per ${columns[g].name}, each its aggregate over its own rows${years.length ? ` of ${years.join(", ")}` : ""} (computed in beat.mjs), not one row of data.json. The title stays word for word`;
 }
 
