@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
-import { readingsOf } from "./readings.mjs";
+import { readingsOf, storyYears } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -25,7 +25,7 @@ const { sum } = readingsOf(table);
 const RENEWABLE = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower"];
 const FOSSIL = ["Gas", "Oil", "Coal"];
 const ALL = [...RENEWABLE, "Nuclear", ...FOSSIL];
-const [FIRST, LAST] = [2015, 2024];
+const [FIRST, LAST] = storyYears(import.meta.dirname, [2015, 2024]);
 const [first, last] = [FIRST, LAST];
 
 // The two levels and the steps between them: each step is (later minus earlier) of the same

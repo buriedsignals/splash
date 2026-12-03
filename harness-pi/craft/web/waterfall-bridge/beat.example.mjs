@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
-import { readingsOf } from "./readings.mjs";
+import { readingsOf, storyYears } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -20,8 +20,7 @@ const col = (name) => {
   if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${table.columns.map((c) => c.name).join(", ")}`);
   return i;
 };
-const FROM = 2015;
-const TO = 2024;
+const [FROM, TO] = storyYears(import.meta.dirname, [2015, 2024]);
 // A year's readings, whichever way data.json lays them out — a column per source, or a row per source (readings.mjs).
 const { sum } = readingsOf(table, { Code: "DEU" });
 

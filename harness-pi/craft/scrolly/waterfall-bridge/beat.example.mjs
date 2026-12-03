@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
-import { readingsOf } from "./readings.mjs";
+import { readingsOf, storyYears } from "./readings.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -20,8 +20,7 @@ const col = (name) => {
   if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${data.columns.map((c) => c.name).join(", ")}`);
   return i;
 };
-const FIRST = 2015;
-const LAST = 2024;
+const [FIRST, LAST] = storyYears(import.meta.dirname, [2015, 2024]);
 const RENEWABLE = ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower"];
 /** Ordered as the fossil step unfolds: the largest change first. */
 const FOSSIL = [

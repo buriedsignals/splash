@@ -4,7 +4,7 @@
 // same data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readingsOf } from "./readings.mjs";
+import { readingsOf, storyYears } from "./readings.mjs";
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
 const readingOf = (v) => (v === null || v === undefined || v === "" || v === "-" ? NaN : Number(v));
 
@@ -16,8 +16,7 @@ const col = (name) => {
   if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${data.columns.map((c) => c.name).join(", ")}`);
   return i;
 };
-const FROM = 2015;
-const TO = 2024;
+const [FROM, TO] = storyYears(import.meta.dirname, [2015, 2024]);
 // The groups, in the order the bridge walks them.
 const GROUPS = [
   { name: "Renouvelables", columns: ["Other renewables", "Bioenergy", "Solar", "Wind", "Hydropower"] },

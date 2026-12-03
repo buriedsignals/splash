@@ -2,6 +2,8 @@
 // a row per thing with its name in a text column and its reading in the one number column (long). A waterfall example
 // read only the first, and a 12B copying it on a long table wrote `col("Coal")` three craft rounds running
 // (sealed6-pl-mix-change, 2026-12-02).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const YEAR = /^(year|years|yr|rok|έτος|annee|année|an|jahr|año|ano|anno|jaar|ano)$/i;
 // A cell with no reading (null, empty, "-") is a gap, NaN, never a 0: Number(null) and Number("") are 0.
@@ -41,4 +43,21 @@ export function readingsOf(table, where = {}, value) {
     return readingOf(hit[valueAt]);
   };
   return { at, sum: (year, list) => list.reduce((t, n) => t + at(year, n), 0) };
+}
+
+/**
+ * The first and last years the story's takeaway names (STORYBOARD.md two folders up), or the example's own where no
+ * story is around it. A 12B kept a worked example's 2024 under a takeaway of 2015–2025 twice, and coal's fall read
+ * −37.0 for −43.2 (sealed6-pl-mix-change, 2026-12-02/03).
+ */
+export function storyYears(here, fallback) {
+  let front = "";
+  try {
+    front = readFileSync(join(here, "..", "..", "STORYBOARD.md"), "utf8").split("---")[1] ?? "";
+  } catch {
+    return fallback;
+  }
+  const takeaway = front.match(/^takeaway:\s*(.*)$/m)?.[1] ?? "";
+  const years = [...takeaway.matchAll(/(?<!\d)(1[7-9]\d\d|20\d\d|2100)(?!\d)/g)].map((m) => Number(m[1]));
+  return new Set(years).size >= 2 ? [Math.min(...years), Math.max(...years)] : fallback;
 }

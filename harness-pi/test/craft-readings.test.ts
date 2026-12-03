@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readingsOf } from "../craft/_shared/readings.mjs";
+import { readingsOf, storyYears } from "../craft/_shared/readings.mjs";
 
 // sealed6-pl-mix-change run 7 (12B, 2026-12-02): every waterfall example read one column per source ("Coal", "Gas"),
 // and the story's data held one ROW per source and year (source, group, year, generation_twh). The 12B copied the
@@ -67,5 +67,29 @@ describe("every waterfall example", () => {
         return JSON.stringify((await import(join(dir, "beat.example.mjs"))).default);
       };
       expect(await beatOf(long)).toBe(await beatOf(wide));
+    });
+});
+
+// Runs 7 and 10 (12B, 2026-12-02/03): the example's years (2015, 2024) stayed in the beat under a takeaway of
+// 2015–2025, and coal's fall read −37.0 for −43.2 until the craft rounds ran out. The years are the takeaway's.
+describe("the years a waterfall reads", () => {
+  const storyAt = (takeaway: string) => {
+    const root = mkdtempSync(join(tmpdir(), "story-years-"));
+    roots.push(root);
+    const beat = join(root, "beats", "1");
+    mkdirSync(beat, { recursive: true });
+    writeFileSync(join(root, "STORYBOARD.md"), `---\ntakeaway: "${takeaway}"\nlanguage: pl\n---\n`);
+    return beat;
+  };
+  it("should be the first and last years the takeaway names", () => {
+    expect(storyYears(storyAt("W latach 2015–2025 produkcja spadła o 43,2 TWh."), [2015, 2024])).toEqual([2015, 2025]);
+  });
+  it("should keep the example's years where no story is around it", () => {
+    expect(storyYears(mkdtempSync(join(tmpdir(), "no-story-")), [2015, 2024])).toEqual([2015, 2024]);
+  });
+  for (const kit of KITS)
+    it(`should read the takeaway's years in ${kit}`, () => {
+      const text = readFileSync(join(import.meta.dirname, "..", "craft", kit, "beat.example.mjs"), "utf8");
+      expect(text).toMatch(/storyYears\(import\.meta\.dirname, \[2015, 2024\]\)/);
     });
 });
