@@ -50,3 +50,14 @@ describe("a figure two groups share as their median", () => {
   });
 });
 
+
+// Run 4 (12B, 2026-12-03): the bars drew each station's maximum over every summer (44.4, 44, 43, 42.2, 40.4, 40), whose
+// mean, 42.33, sits within 2 % of the title's 42.6. The refusal said to check "the columns each mark sums or divides
+// by": a mean the title never meant. 42.6 is Kalamata's 2024 maximum, and the hint says so.
+describe("a figure a group aggregate explains, near the marks' mean", () => {
+  it("should name the aggregate, not the mean", () => {
+    expect(() => assertHeadlineNumbersDrawn(TITLE, [44.4, 44, 43, 42.2, 40.4, 40], "bars", dataPath)).toThrow(
+      /42\.6 is the maximum of "tmax_c" over the 3 rows where entity = "Kalamata" in 2024/,
+    );
+  });
+});

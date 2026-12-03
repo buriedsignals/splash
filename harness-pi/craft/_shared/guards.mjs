@@ -1149,7 +1149,9 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const shorter = kept.length && kept.length < clauses.length ? ` — or drop the claim; a ${field} that works: "${kept.join(" ; ")}"` : "";
   // A mean just off the stated figure is the takeaway's measure computed differently: Qwen3.5-9B summed five of six
   // low-carbon columns and averaged 65,0 under a title of 65,1 (tile cartogram, 2026-11-15).
-  const close = missing.find((n) => Number.isFinite(mean) && Math.abs(mean - n) <= Math.abs(n) * 0.02);
+  // A figure one group's aggregate holds is that aggregate, not a mean computed differently: the bars of every summer's
+  // maxima averaged 42.33 under Kalamata's 2024 maximum of 42.6 (sealed6-gr-summer-maxima run 4, 2026-12-03).
+  const close = missing.find((n) => Number.isFinite(mean) && Math.abs(mean - n) <= Math.abs(n) * 0.02 && !groupAggregateHint([n], dataPath, headline));
   if (close !== undefined)
     throw new Error(`the ${field} states ${close}; the drawn ${label} average ${mean.toFixed(2)}, close to it but not it: each mark's measure differs from the one the takeaway counts. Check the columns each mark sums or divides by (one left out, or one too many) until the ${label} average ${close}. The title stays word for word`);
   // A whole number above the places drawn counts rows the plate leaves out (every row of data.json, not the map's).
