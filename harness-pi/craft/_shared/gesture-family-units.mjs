@@ -479,7 +479,10 @@ export function runUnitsCheck(beat, partition) {
  */
 export function headlineFigures(partition) {
   const { groups, total } = partition;
-  const out = [total, ...groups.map((g) => g.count), ...partition.edges];
+  // Each unit's reading is drawn in its group: a title stating one (Kalamata's 42.6 over a histogram of summer readings)
+  // was refused whatever the chart drew (sealed6-gr-summer-maxima run 7, 2026-12-03).
+  const readings = groups.flatMap((g) => (g.units ?? []).map((u) => Number(u.value))).filter(Number.isFinite);
+  const out = [total, ...groups.map((g) => g.count), ...partition.edges, ...readings];
   for (let i = 0; i < groups.length; i++)
     for (let j = i, run = 0; j < groups.length; j++) {
       run += groups[j].count;
