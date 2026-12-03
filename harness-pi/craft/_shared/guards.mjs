@@ -51,13 +51,16 @@ const asOfIn = (language, date) => {
   // A year alone (the journalist credited "(2025)") is "données de 2025", not "données au 2025".
   const yearOnly = /^\d{4}$/.test(String(date));
   const said = yearOnly
-    ? { fr: `données de ${date}`, de: `Stand: ${date}`, es: `datos de ${date}`, pt: `dados de ${date}`, it: `dati del ${date}` }
-    : { fr: `données au ${dmy}`, de: `Stand: ${d && m ? `${d}.${m}.${y}` : date}`, es: `datos a ${dmy}`, pt: `dados de ${dmy}`, it: `dati al ${dmy}` };
+    ? { fr: `données de ${date}`, de: `Stand: ${date}`, es: `datos de ${date}`, pt: `dados de ${date}`, it: `dati del ${date}`, pl: `stan na ${date}`, el: `στοιχεία του ${date}` }
+    : { fr: `données au ${dmy}`, de: `Stand: ${d && m ? `${d}.${m}.${y}` : date}`, es: `datos a ${dmy}`, pt: `dados de ${dmy}`, it: `dati al ${dmy}`, pl: `stan na ${d && m ? `${d}.${m}.${y}` : date}`, el: `στοιχεία ${dmy}` };
   return said[language.toLowerCase().slice(0, 2)] ?? `as of ${date}`;
 };
 
 /** Whether the credit already writes this full date, in words or figures, in any of the stories' languages. */
 const carriesDate = (credit, date) => {
+  // A year alone is carried by any credit that writes that year ("(2026)", "pobrane 2 grudnia 2026"): sealed6-pl-mix-change
+  // printed "· as of 2026" after both (12B, 2026-12-03).
+  if (/^\d{4}$/.test(String(date))) return new RegExp(`(?<!\\d)${date}(?!\\d)`).test(String(credit));
   const [y, m, d] = String(date).split("-").map(Number);
   if (!y || !m || !d) return false;
   const text = String(credit).toLowerCase();
@@ -76,7 +79,7 @@ const carriesDate = (credit, date) => {
 
 /** The credit with its as-of date in the story's language, unless the credit already carries one. */
 export const datedCredit = (credit, date, language = "") =>
-  credit && date && !carriesDate(credit, date) && !/\bas of\b|\bdonnées au\b|\bdonnées de \d{4}\b|\bStand\b|\bdatos a\b|\bdatos de \d{4}\b|\bdados de\b|\bdati al\b|\bdati del \d{4}\b/i.test(credit)
+  credit && date && !carriesDate(credit, date) && !/\bas of\b|\bdonnées au\b|\bdonnées de \d{4}\b|\bStand\b|\bdatos a\b|\bdatos de \d{4}\b|\bdados de\b|\bdati al\b|\bdati del \d{4}\b|\bstan na\b|στοιχεία/iu.test(credit)
     ? `${credit} · ${asOfIn(String(language ?? ""), date)}`
     : credit || (date ? asOfIn(String(language ?? ""), date) : "");
 

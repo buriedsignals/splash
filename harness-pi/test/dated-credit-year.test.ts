@@ -37,3 +37,19 @@ describe("a credit that already carries its full date", () => {
     expect(datedCredit("V-Dem (2026)", "2026-03-17", "en")).toBe("V-Dem (2026) · as of 2026-03-17");
   });
 });
+
+// sealed6-pl-mix-change video (12B, 2026-12-03): "Ember, Yearly Electricity Data (2026), pobrane 2 grudnia 2026. · as
+// of 2026" closed a Polish plate: the year the credit already wrote, a second time, and in English.
+describe("a credit in the stories' other languages", () => {
+  it("should not add a year the credit already writes", () => {
+    expect(datedCredit("Ember, Yearly Electricity Data (2026), pobrane 2 grudnia 2026.", "2026", "pl")).toBe(
+      "Ember, Yearly Electricity Data (2026), pobrane 2 grudnia 2026.",
+    );
+  });
+  it("should date a Polish credit in Polish", () => {
+    expect(datedCredit("Ember", "2026-03-17", "pl")).toBe("Ember · stan na 17.03.2026");
+  });
+  it("should date a Greek credit in Greek", () => {
+    expect(datedCredit("ΕΛΣΤΑΤ", "2025", "el")).toBe("ΕΛΣΤΑΤ · στοιχεία του 2025");
+  });
+});
