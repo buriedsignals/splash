@@ -1154,7 +1154,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   if (over)
     throw new Error(`the ${field} states ${over}: ${over} counts more ${label} than the ${drawnCount} the map draws — count the ${label} it draws, a value that works: ${drawnCount}`);
   if (missing.length)
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? changeHint(missing, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
 }
 
 const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -1211,6 +1211,30 @@ function levelOfStep(n, headline, dataPath, near, drawn) {
       return rows.some((other) => other !== row && key(other) === key(row) && yearOf(other) !== yearOf(row) && yearNamed(other) && Number.isFinite(cellNumber(other[i])) && gapDrawn(Math.abs(cellNumber(v) - cellNumber(other[i]))));
     });
   });
+}
+
+/**
+ * Whose change a missing figure is: one thing's readings in two years the title names, apart by that figure. Told only
+ * that 43.2 "is computed", the 12B kept drawing a fossil step labelled "Węgiel" for three rounds while coal's own
+ * 2015→2025 fall was the figure (sealed6-pl-mix-change, 2026-12-03).
+ */
+function changeHint(missing, dataPath, headline) {
+  const rows = rowsOf(dataPath).filter(Array.isArray);
+  const said = fold(headline);
+  const named = (y) => new RegExp(`(?<!\\d)${y}(?!\\d)`).test(said);
+  const yearOf = (row) => cellNumber(row.find((v) => isYear(v)));
+  const names = (row) => row.filter((v) => typeof v === "string" && Number.isNaN(cellNumber(v)));
+  for (const n of missing)
+    for (const a of rows) {
+      if (!named(yearOf(a))) continue;
+      for (const b of rows) {
+        if (yearOf(b) <= yearOf(a) || !named(yearOf(b)) || JSON.stringify(names(a)) !== JSON.stringify(names(b))) continue;
+        const i = a.findIndex((v, k) => !isYear(v) && Number.isFinite(cellNumber(v)) && Number.isFinite(cellNumber(b[k])) && Math.abs(Math.abs(cellNumber(b[k]) - cellNumber(v)) - n) <= Math.max(0.05, n * 0.005));
+        if (i >= 0 && names(a).length)
+          return `${n} is ${names(a)[0]}'s change from ${yearOf(a)} to ${yearOf(b)} (${cellNumber(a[i])} to ${cellNumber(b[i])}): draw ${names(a)[0]} as a mark of its own — its own step, or the move between its two marks — so that mark carries ${n}. The title stays word for word`;
+      }
+    }
+  return undefined;
 }
 
 /**

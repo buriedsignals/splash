@@ -43,3 +43,14 @@ describe("the two levels of a step the title states", () => {
     ).toThrow(/93.5/);
   });
 });
+
+// Run 10 (12B, 2026-12-03): the steps were fossil, nuclear and renewable, the fossil one labelled "Węgiel". Told only
+// that 43.2 "is computed", the 12B kept its groups for three rounds. The refusal now names whose change it is.
+describe("a change the steps do not draw", () => {
+  it("should name the thing and the years whose change the title states", () => {
+    expect(() => assertHeadlineNumbersDrawn(TITLE, [164.9, -24.3, 0, 19.9, 160.5], "steps", dataPath)).toThrow(
+      /43\.2 is Coal's change from 2015 to 2025/,
+    );
+  });
+});
+
