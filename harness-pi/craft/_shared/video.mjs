@@ -20,6 +20,7 @@ import { directionReachable, readRunDirection } from "./run-direction-house.mjs"
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
 import { assertPercentScale, errorText } from "./guards.mjs";
+import { chromeFamilies } from "./chrome-families.mjs";
 import { remotionFailure } from "./remotion-failure.mjs";
 
 /** A Remotion process that runs longer than this is killed and the beat refused (the target Mac pays every second). */
@@ -113,7 +114,7 @@ function remotion(root, args, what) {
   if (run.error?.code === "ETIMEDOUT" || run.signal === "SIGKILL") throw new Error(`remotion ${what} ran past ${RENDER_TIMEOUT_MS / 60000} minutes and was stopped`);
   if (run.status !== 0) {
     const tail = remotionFailure(`${run.stdout ?? ""}${run.stderr ?? ""}`);
-    throw new Error(`remotion ${what} exited with ${run.status}:\n${tail}`);
+    throw new Error(`remotion ${what} exited with ${run.status}: ${tail}`);
   }
   return seconds;
 }
@@ -144,7 +145,7 @@ export async function renderBeatVideo({ here, label, composition, size, props, w
   let propsPath;
   try {
     const audit = join(scratch, `${label}-props.json`);
-    propsPath = await writeRenderProps({ props, wanted, auditPath: audit });
+    propsPath = await writeRenderProps({ props: chromeFamilies(props), wanted, auditPath: audit });
     // AN EMPTY --env-file ON EVERY remotion SPAWN: the root's .env holds keys the composition must never see.
     const envFile = join(scratch, "empty.env");
     writeFileSync(envFile, "");

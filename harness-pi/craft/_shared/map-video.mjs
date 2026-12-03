@@ -28,6 +28,7 @@ import { EVENT_ORDER, endOf } from "#shared/chart-video/timing.ts";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashEnvPath, splashRoot } from "#shared/design-base/splash-root.mjs";
 import { remotionFailure } from "./remotion-failure.mjs";
+import { chromeFamilies } from "./chrome-families.mjs";
 
 /** A Remotion process that runs longer than this is killed and the beat refused. */
 export const MAP_RENDER_TIMEOUT_MS = 8 * 60_000;
@@ -163,7 +164,7 @@ export async function renderMapVideo({ here, label, composition, size, props, wa
   let propsPath;
   try {
     const audit = join(scratch, `${label}-props.json`);
-    propsPath = await writeRenderProps({ props: { ...props, mapPlanProxied: throughProxy(props.mapPlan, proxy.origin) }, wanted, auditPath: join(scratch, "proxied-audit.json") });
+    propsPath = await writeRenderProps({ props: chromeFamilies({ ...props, mapPlanProxied: throughProxy(props.mapPlan, proxy.origin) }), wanted, auditPath: join(scratch, "proxied-audit.json") });
     // The audit copy is the props as built — the plan with its placeholder, no proxy origin, no faces' bytes.
     const auditOnly = await writeRenderProps({ props, wanted, auditPath: audit });
     rmSync(dirname(auditOnly), { recursive: true, force: true });

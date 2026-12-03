@@ -184,7 +184,7 @@
  "craft/_shared/video.mjs at the end of X (frame X) the frame draws X word(s) Bun did not measure: X",
  "craft/_shared/video.mjs ffprobe could not read X: X",
  "craft/_shared/video.mjs no composed direction holds up for this beat:\\nX",
- "craft/_shared/video.mjs remotion X exited with X:\\nX",
+ "craft/_shared/video.mjs remotion X exited with X: X",
  "craft/_shared/video.mjs remotion X ran past X minutes and was stopped",
  "craft/_shared/web.mjs no composed direction holds up for this beat:\\nX",
  "src/budget.ts X: instruction file X is missing",
