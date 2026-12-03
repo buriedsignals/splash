@@ -45,7 +45,7 @@ import {
   paletteTools,
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
-import { hungRender, outsideBeat, refusalHint, runCommand, runTools } from "./tools/run.ts";
+import { hungRender, outsideBeat, refusalHint, runCommand, runTools, sameNameHint } from "./tools/run.ts";
 import { directionPrepScript, newsroomTypefaces } from "./direction-prep.ts";
 import {
   askedAgain,
@@ -586,7 +586,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       const lines = output.split("\n");
       const at = lines.findIndex((l) => /^\s*(error|REFUSED)/i.test(l));
       const reason = at >= 0 ? lines.slice(at, at + 6).map((l) => l.trim()).filter(Boolean).join(" ").slice(0, 900) : final.stderr.slice(-400);
-      prompt = `[harness] The beat does not render yet: ${reason}${refusalHint(output)} Fix beats/${beat}/beat.mjs with small edit_file calls, render it, look at the PNG, and reply DONE only when the render succeeds.`;
+      prompt = `[harness] The beat does not render yet: ${reason}${refusalHint(output)}${sameNameHint(beatDir, output)} Fix beats/${beat}/beat.mjs with small edit_file calls, render it, look at the PNG, and reply DONE only when the render succeeds.`;
     }
     sess.dispose();
     // The gesture kit never fails on its staging: when the 12B's attempts end on a refused gesture list, the kit

@@ -244,6 +244,38 @@ export function unknownColumnHint(dir: string): string {
   return `\n${missing.map((n) => JSON.stringify(n)).join(", ")} ${missing.length > 1 ? "are not columns" : "is not a column"} of data.json, so its lookup gives -1 and every value read through it is undefined: its columns are ${columns.map((c) => JSON.stringify(c)).join(", ")} — read each by exactly that name`;
 }
 
+/**
+ * A name held twice over a table of many rows per thing (a station's daily readings): filtering to one year still
+ * leaves many rows a name, so each row of the chart is the thing's aggregate over its rows. Three refusals said
+ * "filter data.json to one year" to sealed6-gr-summer-maxima run 8 (12B, 2026-12-03).
+ */
+export function sameNameHint(dir: string, output: string): string {
+  if (!/holds the same name twice/.test(output)) return "";
+  let table: { columns?: { name: string }[]; rows?: unknown[][] };
+  try {
+    table = JSON.parse(readFileSync(join(dir, "data.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  const columns = (table.columns ?? []).map((c) => c.name);
+  const rows = (table.rows ?? []).filter(Array.isArray);
+  const isDate = (k: number) => rows.every((r) => typeof r[k] === "string" && /^\d{4}-\d{2}/.test(r[k] as string));
+  const distinct = (k: number) => new Set(rows.map((r) => r[k])).size;
+  const groups = columns
+    .map((_, k) => k)
+    .filter((k) => !isDate(k) && rows.every((r) => typeof r[k] === "string" && Number.isNaN(Number(r[k]))) && distinct(k) > 1 && distinct(k) * 2 <= rows.length)
+    .sort((a, b) => distinct(a) - distinct(b));
+  if (!groups.length) return "";
+  const g = groups[0]!;
+  const per = Math.round(rows.length / distinct(g));
+  let takeaway = "";
+  try {
+    takeaway = readFileSync(join(dir, "..", "..", "STORYBOARD.md"), "utf8").match(/^takeaway:\s*"?(.*?)"?\s*$/m)?.[1] ?? "";
+  } catch {}
+  const years = columns.some((_, k) => isDate(k)) ? [...new Set(takeaway.match(/(?<!\d)(?:1[7-9]|20)\d\d(?!\d)/g) ?? [])] : [];
+  return `\nhint: data.json holds ${per} rows per ${columns[g]}: each row of the chart is one ${columns[g]}'s aggregate over its rows${years.length ? ` of ${years.join(", ")}` : ""} — the maximum, median, mean or total the takeaway names — computed in beat.mjs (sort the values before taking a maximum or a median), not one row of data.json.`;
+}
+
 export function rowByNameHint(dir: string): string {
   const beat = join(dir, "beat.mjs");
   const data = join(dir, "data.json");
@@ -714,7 +746,8 @@ export function runTools(bases: Bases) {
         (zoned && failed
           ? unknownColumnHint(beatDir(bases, beat)) +
             rowByNameHint(beatDir(bases, beat)) +
-            quotedTemplateHint(beatDir(bases, beat))
+            quotedTemplateHint(beatDir(bases, beat)) +
+            sameNameHint(beatDir(bases, beat), result.content[0].text)
           : "");
       const renders = join(beatDir(bases, beat), "renders");
       if (existsSync(renders))
