@@ -60,6 +60,7 @@ import {
 export { adapterFor } from "./adapters.ts";
 import { deliverTools } from "./tools/deliver.ts";
 import { craftSettle } from "./craft-settle.ts";
+import { withoutStrayQuoteLine } from "./stray-quote.ts";
 
 const CHECKOUT = join(import.meta.dirname, "..", "..");
 /** The craft skills whereIs names per medium and format (where.mjs CRAFT_SKILLS); each runs through a zone kit. */
@@ -554,8 +555,14 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       say(`CRAFT stop: ${res.stop}`);
       // The delivered render is the render of the beat.mjs on disk: the 12B once fixed beat.mjs after
       // its last render and shipped the stale, wrong picture.
-      if (existsSync(join(beatDir, "beat.mjs")))
+      if (existsSync(join(beatDir, "beat.mjs"))) {
+        const stray = withoutStrayQuoteLine(readFileSync(join(beatDir, "beat.mjs"), "utf8"));
+        if (stray) {
+          writeFileSync(join(beatDir, "beat.mjs"), stray.source);
+          say(`CRAFT repaired beat.mjs: dropped line ${stray.line}, a lone quote that kept the module from parsing`);
+        }
         final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, {}, renderMinutes * 60_000);
+      }
       // A render whose words give a place another place's figure goes back to the 12B while another attempt
       // remains; on the last one it is delivered with the refusal logged, never failed (the never-fail rule).
       if (final.exitCode === 0) {
