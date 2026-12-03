@@ -344,6 +344,16 @@ describe("scripted journalist, a numbered menu and the type the desk then recomm
   it("should accept the type the desk recommends when the sheet leaves the type to the desk", async () => {
     expect(await journalist({}).answer(recommendation)).toBe("Yes.");
   });
+  // sealed6-gr-summer-maxima run 6 (12B, 2026-12-03): "προτείνω το **Box plot**" (I recommend the box plot) drew
+  // "Δεν ξέρω." three times: the recommendation was read in English words only.
+  it("should accept a type the desk recommends in Greek", async () => {
+    const greek = "Εφόσον δεν έχετε προτίμηση, προτείνω το **Box plot**. Δείχνει τη διάμεσο κάθε σταθμού. Συμφωνείτε;";
+    expect(await journalist({ confirm: "Ναι.", other: "Δεν ξέρω." }).answer(greek)).toBe("Ναι.");
+  });
+  it("should accept a type the desk recommends in Polish", async () => {
+    const polish = "Skoro nie ma Pan preferencji, polecam **Box plot**. Pokazuje medianę każdej stacji. Zgoda?";
+    expect(await journalist({ confirm: "Tak.", other: "Nie wiem." }).answer(polish)).toBe("Tak.");
+  });
   it("should answer a recommended type with its own treatment when the sheet has one", async () => {
     expect(
       await journalist({ treatment: "Bar and column." }).answer(recommendation),

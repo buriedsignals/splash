@@ -1180,3 +1180,40 @@ describe("converse with a menu the harness recorded", () => {
     expect(asked[0]).toBe(`The candidates, as recorded:\n${MENU}\n\nWhich one?`);
   });
 });
+
+// sealed6-gr-summer-maxima run 6 (12B, 2026-12-03): "Δεν ξέρω." (I don't know) given twice was taken for an answer to
+// record, and the model was told to record it as the chart type: the exemption read "I don't know" in English only.
+describe("converse when the journalist says they don't know, twice, in Greek", () => {
+  const unsure = async (answer: string) => {
+    const prompts: string[] = [];
+    let turn = 0;
+    const session = {
+      subscribe: () => () => {},
+      prompt: async (text: string) => void (prompts.push(text), turn++),
+      getLastAssistantText: () => `Ποιο προτιμάτε: **Box plot** ή **Dot strip**; (${turn})`,
+      abort: async () => {},
+      getActiveToolNames: () => ["read_file", "record_slot"],
+      setActiveToolsByName: () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Start.",
+      journalist: { answer: async () => answer },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "slot 1: no treatment chosen",
+      limits: { rounds: 5 },
+      log: [],
+      recordTools: ["record_slot"],
+    });
+    return prompts;
+  };
+
+  it("should not tell the model to record it", async () => {
+    expect((await unsure("Δεν ξέρω.")).filter((p) => p.includes("twice and nothing was recorded"))).toEqual([]);
+  });
+  it("should still tell the model to record a real answer given twice", async () => {
+    expect((await unsure("Box plot.")).some((p) => p.includes("twice and nothing was recorded"))).toBe(true);
+  });
+});

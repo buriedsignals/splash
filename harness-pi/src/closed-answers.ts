@@ -209,6 +209,23 @@ const NO = new Set([
   "τιποτα",
 ]);
 
+// "I don't know" in the stories' languages, folded: the answer leaves the question to the desk.
+const UNSURE = [
+  /^i don'?t know(?!\p{L})|^not sure(?!\p{L})|^no idea(?!\p{L})/u,
+  /^je ne sais pas(?!\p{L})|^aucune idee(?!\p{L})/u,
+  /^nie wiem(?!\p{L})/u,
+  /^δεν ξερω(?!\p{L})/u,
+  /^no se(?!\p{L})|^nao sei(?!\p{L})|^non so(?!\p{L})/u,
+  /^ich weiss nicht(?!\p{L})|^weiss nicht(?!\p{L})|^keine ahnung(?!\p{L})/u,
+  /^لا ادري(?!\p{L})|^لا اعرف(?!\p{L})|^لا أعرف(?!\p{L})/u,
+];
+
+/** The answer leaves the question open: "I don't know.", "Nie wiem.", "Δεν ξέρω.". */
+export function isUnsure(answer: string): boolean {
+  const folded = String(answer).trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss").replace(/[’]/g, "'");
+  return UNSURE.some((r) => r.test(folded));
+}
+
 /** The answer opens with assent: "Yes.", "Tak, zatwierdzone.", "Ναι, εγκρίνεται.". */
 export function isAffirmative(answer: string): boolean {
   const first = foldWords(answer)[0];

@@ -224,7 +224,10 @@ export function scriptedJournalist(
       const recommendsType =
         !recommends &&
         !formatOffer &&
-        /\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*|\brecommendation:?\**:?\s*(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-900));
+        (/\b(?:recommend|suggest|propose)\s+(?:going with\s+|using\s+)?(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*|\brecommendation:?\**:?\s*(?:the\s+|a\s+|an\s+)?\*\*[^*\n]+\*\*/i.test(tail.slice(-900)) ||
+          // In the stories' other languages: "προτείνω το **Box plot**" drew "Δεν ξέρω." three times (sealed6-gr-summer-
+          // maxima run 6, 12B, 2026-12-03). A verb of recommending, at most two words, then the bold type.
+          /(?:^|[^\p{L}])(?:recommande|propose|suggère|conseille|polecam|proponuję|sugeruję|rekomenduję|προτείνω|συνιστώ|recomiendo|sugiero|propongo|consiglio|recomendo|sugiro|empfehle|schlage|أقترح|أوصي|أنصح)(?:\s+[^\s*]+){0,2}\s+\*\*[^*\n]+\*\*/iu.test(tail.slice(-900)));
       // The intent question names its options; a format note just before it drew "Static." (sealed2-fr-europe-lowest
       // run 8, Qwen, 2026-11-25).
       const intentAsked = /\bchange over time\b[^?]*\b(?:part-to-whole|distribution|location)\b/i.test(asked);

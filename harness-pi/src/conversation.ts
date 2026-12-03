@@ -7,6 +7,7 @@ import type { Journalist } from "./journalist.ts";
 import { type Dialogue, SLOT_RULE_MARK } from "./tools/storyboard.ts";
 import type { GateState } from "./tools/palette.ts";
 import { thinkingLevel } from "./sessions.ts";
+import { isAffirmative, isNegative, isUnsure } from "./closed-answers.ts";
 
 export interface ConverseOptions {
   session: AgentSession;
@@ -593,7 +594,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         prompt = `${answer}\n\n[harness] ${auto}`;
         o.log.push(`HARNESS: ${auto}`);
         silent = 0;
-      } else if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim())) {
+      } else if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim()) && !isAffirmative(answer) && !isNegative(answer) && !isUnsure(answer)) {
         prompt = `[harness] The journalist answered ${JSON.stringify(answer)} twice and nothing was recorded. ${await o.gaps()} Record ${JSON.stringify(answer)} with its record_ tool now, in their words: do not tell them it is unavailable — the tool refuses with the reason if it cannot be recorded.`;
         o.log.push(`HARNESS: ${prompt}`);
         narrow = true;

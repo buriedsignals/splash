@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { asId, closedCode, isAffirmative, isNegative, namesCode } from "../src/closed-answers.ts";
+import { isUnsure } from "../src/closed-answers.ts";
 import { assertJournalistOwns, formatCode } from "../src/tools/storyboard.ts";
 
 // sealed6-pl-mix-change (12B, 2026-12-02): the journalist answered the format "Wideo.", the tool asked for their exact
@@ -85,3 +86,15 @@ describe("an id in the journalist's language", () => {
     expect(asId("μέγιστες θερμοκρασίες")).toBe("megistes-thermokrasies");
   });
 });
+
+// sealed6-gr-summer-maxima run 6 (12B, 2026-12-03): "Δεν ξέρω." given twice was taken for an answer to record, and the
+// harness told the model to record it as the chart type: the "I don't know" exemption read English only.
+describe("an answer that leaves the question open", () => {
+  it("should read I don't know in the stories' languages", () => {
+    expect(["I don't know.", "Je ne sais pas.", "Nie wiem.", "Δεν ξέρω.", "No sé.", "Não sei.", "Ich weiß nicht.", "لا أعرف."].filter((a) => !isUnsure(a))).toEqual([]);
+  });
+  it("should not read a chosen type as unsure", () => {
+    expect(isUnsure("Box plot.")).toBe(false);
+  });
+});
+
