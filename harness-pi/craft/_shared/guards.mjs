@@ -1157,7 +1157,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   if (over)
     throw new Error(`the ${field} states ${over}: ${over} counts more ${label} than the ${drawnCount} the map draws — count the ${label} it draws, a value that works: ${drawnCount}`);
   if (missing.length)
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${locateStated(missing, stated, dataPath, headline) ?? changeHint(missing, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${changeHint(missing, dataPath, headline) ?? groupAggregateHint(missing, dataPath, headline) ?? locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
 }
 
 const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -1214,6 +1214,50 @@ function levelOfStep(n, headline, dataPath, near, drawn) {
       return rows.some((other) => other !== row && key(other) === key(row) && yearOf(other) !== yearOf(row) && yearNamed(other) && Number.isFinite(cellNumber(other[i])) && gapDrawn(Math.abs(cellNumber(v) - cellNumber(other[i]))));
     });
   });
+}
+
+/**
+ * Which group's aggregate a missing figure is, where data.json holds many rows per group (a station's daily readings):
+ * "42.6 is the maximum of tmax_c over Kalamata's rows". Located as one row instead, the refusal sent the 12B to draw
+ * 18 July alone (sealed6-gr-summer-maxima web, 2026-12-03).
+ */
+function groupAggregateHint(missing, dataPath, headline) {
+  const rows = rowsOf(dataPath).filter(Array.isArray);
+  let columns = [];
+  try {
+    columns = JSON.parse(readFileSync(dataPath, "utf8")).columns ?? [];
+  } catch {
+    return undefined;
+  }
+  if (rows.length < 4) return undefined;
+  // A table by year holds each year's level in a row of its own: a figure there is a row, not an aggregate (coal's
+  // 130.5 of 2015 read as "the maximum of Coal's rows", sealed6-pl-mix-change).
+  if (columns.some((_, k) => rows.every((r) => isYear(r[k])))) return undefined;
+  const said = fold(headline);
+  const text = (k) => rows.every((r) => typeof r[k] === "string" && Number.isNaN(cellNumber(r[k])));
+  const groups = columns.map((_, k) => k).filter((k) => text(k) && new Set(rows.map((r) => r[k])).size > 1 && new Set(rows.map((r) => r[k])).size <= rows.length / 2);
+  const numbers = columns.map((_, k) => k).filter((k) => rows.every((r) => Number.isFinite(cellNumber(r[k])) && !isYear(r[k])));
+  const decimals = (n) => String(n).split(".")[1]?.length ?? 0;
+  const said_ = [];
+  for (const n of missing) {
+    let best;
+    for (const g of groups)
+      for (const value of new Set(rows.map((r) => r[g])))
+        for (const j of numbers) {
+          const xs = rows.filter((r) => r[g] === value).map((r) => cellNumber(r[j])).sort((a, b) => a - b);
+          if (xs.length < 2) continue;
+          const mid = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
+          const aggregates = { maximum: xs.at(-1), minimum: xs[0], median: mid, mean: xs.reduce((a, b) => a + b, 0) / xs.length, total: xs.reduce((a, b) => a + b, 0) };
+          for (const [kind, v] of Object.entries(aggregates))
+            if (Math.abs(v - n) <= 0.5 * 10 ** -decimals(n) + 1e-9) {
+              const hit = { kind, value, g, j, count: xs.length, named: said.includes(fold(value)) };
+              if (!best || (hit.named && !best.named)) best = hit;
+            }
+        }
+    if (best) said_.push(`${n} is the ${best.kind} of "${columns[best.j].name}" over the ${best.count} rows where ${columns[best.g].name} = ${JSON.stringify(best.value)}`);
+  }
+  if (!said_.length) return undefined;
+  return `${said_.join("; ")}: draw one mark per ${columns[groups[0]].name}, each its aggregate over its own rows (computed in beat.mjs), not one row of data.json. The title stays word for word`;
 }
 
 /**
