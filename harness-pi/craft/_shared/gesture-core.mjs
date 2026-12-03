@@ -1111,6 +1111,15 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           set: { index: i, field: "note", value: fixed },
         }, { safe: true });
       }
+      // A sign written twice before its figure ("−−43.186": a typed sign, then a signed format) is one sign too many,
+      // not a hole: the hole read "−43 −43.186" (sealed6-pl-mix-change video, 12B, 2026-12-03). The figure's own stays.
+      const doubled = /[−+\-–]\s*([−+\-–])(?=\s*\d)/gu;
+      if (!coded && doubled.test(note)) {
+        const fixed = note.replace(doubled, "$1");
+        throw new GestureRefusal(`gestures[${i}].note`, `"${g.note}" has its sign written twice before its figure: write "${fixed}"`, {
+          set: { index: i, field: "note", value: fixed },
+        }, { safe: true });
+      }
       let holes = noteHoles(note);
       // Code with no sign or unit around it leaves no hole: its own place takes the figure.
       if (!holes.length && coded) holes = [...marked.matchAll(/\u0000/g)].map((m, k) => ({ at: m.index - k, pad: "" }));

@@ -152,6 +152,16 @@ describe("a note with a hole where its figure was", () => {
     expect(gestures[0].note).toBe("La France, 483 TWh : la plus haute");
   });
 
+  // sealed6-pl-mix-change video (12B, 2026-12-03): a signed format after a typed sign gave "Węgiel: −−43.186"; the
+  // first sign was taken for a hole and the value that works read "Węgiel: −43 −43.186" — a figure printed twice.
+  it("should repair a sign written twice to one sign", () => {
+    const { gestures } = repairGestures({
+      ...LEVEL,
+      gestures: [{ do: "annotate", mark: "Espagne", note: "Espagne : ++96,7 TWh" }],
+    });
+    expect(gestures[0].note).toBe("Espagne : +96,7 TWh");
+  });
+
   it("should pass a note whose unit is named, not counted", () => {
     expect(() =>
       validateGestures({
