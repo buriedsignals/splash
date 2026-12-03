@@ -297,6 +297,17 @@ describe("storyboard tools", () => {
     );
   });
 
+  // sealed6-gr-summer-maxima (12B, 2026-12-03): "Ένα γράφημα." (a chart) was answered twice, and record_slot medium
+  // chart was refused twice as a medium the journalist never named: the check read English words only.
+  it("should record a medium the journalist named in Greek", async () => {
+    const tools = storyboardTools(bases, {
+      lastJournalist: "Ένα γράφημα.",
+      history: [{ said: "Γράφημα, χάρτης ή εικόνα;", answer: "Ένα γράφημα." }],
+    } as never);
+    await call(tools.recordSlot, { slot: "1", field: "medium", value: "chart" });
+    expect(meta().slots[0].medium).toBe("chart");
+  });
+
   it("should drop a size recorded for a format that takes none", async () => {
     const tools = storyboardTools(bases, dialogue);
     dialogue.lastJournalist = "A chart.";

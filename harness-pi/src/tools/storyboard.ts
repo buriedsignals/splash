@@ -1374,7 +1374,11 @@ export function storyboardTools(
           dialogue.lastJournalist,
           ...(dialogue.history ?? []).map((h) => h.answer),
         ].join(" ");
-        if (!MEDIUM_WORDS[value.toLowerCase()].test(said))
+        // In any language the closed-answer lexicon reads: "Ένα γράφημα." named a chart (sealed6-gr-summer-maxima, 2026-12-03).
+        const named = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].some(
+          (a) => namesCode("medium", value.toLowerCase(), String(a ?? "")),
+        );
+        if (!MEDIUM_WORDS[value.toLowerCase()].test(said) && !named)
           throw new Error(
             `the journalist has not named a medium (their last words: ${JSON.stringify(dialogue.lastJournalist)}). Ask them whether this slot is a chart, a map or an image, and end your turn; record the medium they then name.`,
           );
