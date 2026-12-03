@@ -1138,7 +1138,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   // A bound holds when a drawn mark sits past it ("all under 0.75" over bars of 0.66 to 0.97: sealed2-fr-korea-lowest).
   const bounded = (n) => (bounds.get(n) === "below" && Math.min(...signed) < n) || (bounds.get(n) === "above" && Math.max(...signed) > n);
   const derivable = (n) =>
-    allowed.some((v) => near(v, n)) || near(mean, n) || (pairsMean && pairs(n)) || counted(n) || bounded(n) || namedDatum(n, headline, dataPath, near);
+    allowed.some((v) => near(v, n)) || near(mean, n) || (pairsMean && pairs(n)) || counted(n) || bounded(n) || namedDatum(n, headline, dataPath, near) || levelOfStep(n, headline, dataPath, near, allowed);
   const missing = stated.filter((n) => !derivable(n));
   // The value that works: the title without the clauses that state the missing figures, when any clause is left.
   const clauses = String(headline).split(/\s*;\s*/u);
@@ -1173,7 +1173,7 @@ const tables = new Map();
  * Whether data.json holds the figure for a row whose place and year the title both name: "South Korea's was 4.46 in
  * 1970" over bars of 2023 is a datum the title says, not one the bars must draw (sealed2-fr-korea-lowest, 2026-11-24).
  */
-function namedDatum(n, headline, dataPath, near) {
+function rowsOf(dataPath) {
   if (!tables.has(dataPath)) {
     try {
       tables.set(dataPath, JSON.parse(readFileSync(dataPath, "utf8")).rows ?? []);
@@ -1181,10 +1181,35 @@ function namedDatum(n, headline, dataPath, near) {
       tables.set(dataPath, []);
     }
   }
-  return tables.get(dataPath).some((row) => {
+  return tables.get(dataPath);
+}
+function namedDatum(n, headline, dataPath, near) {
+  return rowsOf(dataPath).some((row) => {
     if (!Array.isArray(row) || !row.some((v) => !isYear(v) && Number.isFinite(cellNumber(v)) && near(Math.abs(cellNumber(v)), n))) return false;
     const { place, year } = rowNamed(row, headline);
     return place && year;
+  });
+}
+
+/**
+ * Whether the figure is one end of a change a mark draws: the same row's thing holds it in one year the title names
+ * and, in another it names, a reading whose gap from it is drawn. "spadła o 43,2 TWh, ze 130,5 do 87,3" over a
+ * waterfall drawing coal's −43.2 states coal's two levels, and the title names coal in Polish where data.json says
+ * "Coal", so no row is named by its words (sealed6-pl-mix-change, 12B, 2026-12-03).
+ */
+function levelOfStep(n, headline, dataPath, near, drawn) {
+  const rows = rowsOf(dataPath).filter(Array.isArray);
+  const said = fold(headline);
+  const yearNamed = (row) => row.some((v) => isYear(v) && new RegExp(`(?<!\\d)${cellNumber(v)}(?!\\d)`).test(said));
+  const key = (row) => JSON.stringify(row.filter((v) => typeof v === "string" && Number.isNaN(cellNumber(v))));
+  const yearOf = (row) => row.find((v) => isYear(v));
+  const gapDrawn = (g) => drawn.some((v) => Math.abs(v - g) <= Math.max(0.05, g * 0.005));
+  return rows.some((row) => {
+    if (!yearNamed(row)) return false;
+    return row.some((v, i) => {
+      if (isYear(v) || !Number.isFinite(cellNumber(v)) || !near(Math.abs(cellNumber(v)), n)) return false;
+      return rows.some((other) => other !== row && key(other) === key(row) && yearOf(other) !== yearOf(row) && yearNamed(other) && Number.isFinite(cellNumber(other[i])) && gapDrawn(Math.abs(cellNumber(v) - cellNumber(other[i]))));
+    });
   });
 }
 

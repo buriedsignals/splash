@@ -16,28 +16,28 @@ export function readingsOf(table, where = {}, value) {
   const listed = names.join(", ");
   const index = (name) => {
     const i = names.indexOf(name);
-    if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${listed}`);
+    if (i < 0) throw new Error(`data.json has no column ${JSON.stringify(name)}; its columns are ${listed}: use one of them, as written`);
     return i;
   };
   const yearAt = names.findIndex((n) => YEAR.test(n.trim()));
-  if (yearAt < 0) throw new Error(`data.json has no year column; its columns are ${listed}`);
+  if (yearAt < 0) throw new Error(`data.json has no year column; its columns are ${listed}: pass the rows of one year instead`);
   const kept = table.rows.filter((r) => Object.entries(where).every(([k, v]) => r[index(k)] === v));
   const rowsOf = (year) => {
     const rows = kept.filter((r) => readingOf(r[yearAt]) === Number(year));
-    if (!rows.length) throw new Error(`data.json has no row for ${year}${Object.keys(where).length ? ` where ${JSON.stringify(where)}` : ""}`);
+    if (!rows.length) throw new Error(`data.json has no row for ${year}${Object.keys(where).length ? ` where ${JSON.stringify(where)}` : ""}: use a year data.json holds`);
     return rows;
   };
   const at = (year, name) => {
     const rows = rowsOf(year);
     if (names.includes(name)) return readingOf(rows[0][names.indexOf(name)]);
     const key = names.findIndex((_, i) => i !== yearAt && kept.some((r) => r[i] === name));
-    if (key < 0) throw new Error(`data.json has no column ${JSON.stringify(name)} and no row names it; its columns are ${listed}`);
+    if (key < 0) throw new Error(`data.json has no column ${JSON.stringify(name)} and no row names it; its columns are ${listed}: name a column, or a thing a row names, as data.json writes it`);
     const numbers = names.filter((n, i) => i !== yearAt && table.columns[i].type === "number");
     const valueAt = value === undefined ? (numbers.length === 1 ? names.indexOf(numbers[0]) : -1) : index(value);
     if (valueAt < 0)
       throw new Error(`data.json names ${JSON.stringify(name)} in column ${names[key]} and has ${numbers.length} number columns (${numbers.join(", ")}): name the reading, readingsOf(table, where, "<column>")`);
     const hit = rows.find((r) => r[key] === name);
-    if (!hit) throw new Error(`data.json has no ${names[key]} ${JSON.stringify(name)} for ${year}`);
+    if (!hit) throw new Error(`data.json has no ${names[key]} ${JSON.stringify(name)} for ${year}: use a year that row holds`);
     return readingOf(hit[valueAt]);
   };
   return { at, sum: (year, list) => list.reduce((t, n) => t + at(year, n), 0) };
