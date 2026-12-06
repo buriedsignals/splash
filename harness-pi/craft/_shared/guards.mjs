@@ -1160,7 +1160,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   if (over)
     throw new Error(`the ${field} states ${over}: ${over} counts more ${label} than the ${drawnCount} the map draws — count the ${label} it draws, a value that works: ${drawnCount}`);
   if (missing.length)
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${changeHint(missing, dataPath, headline) ?? groupAggregateHint(missing, dataPath, headline) ?? locateStated(missing, stated, dataPath, headline) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${changeHint(missing, dataPath, headline) ?? groupAggregateHint(missing, dataPath, headline) ?? locateStated(missing, stated, dataPath, headline) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
 }
 
 const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -1301,6 +1301,44 @@ function changeHint(missing, dataPath, headline) {
       }
     }
   return undefined;
+}
+
+/**
+ * A title figure that is a cell of data.json, or a numeric column's total, written at another power of ten: "102,9 mld
+ * USD" over Comtrade's 102929212719 dollars, which the 12B drew divided by a thousand and was then told was "computed
+ * (a share, a ratio)" (sealed6-pl-exports-partners run 3, 2026-12-06).
+ */
+export function scaleHint(missing, dataPath) {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(dataPath, "utf8"));
+  } catch {
+    return undefined;
+  }
+  const { columns = [], rows = [] } = data;
+  if (!rows.length || !Array.isArray(rows[0])) return undefined;
+  const numeric = columns.map((_, j) => j).filter((j) => rows.every((r) => Number.isFinite(cellNumber(r[j])) || r[j] === null) && !rows.every((r) => isYear(r[j])));
+  const said = [];
+  for (const n of missing) {
+    const tol = 0.5 * 10 ** -((String(n).split(".")[1] ?? "").length) + 1e-9;
+    for (const k of [3, 6, 9, 12]) {
+      const p = 10 ** k;
+      const j = numeric.find((c) => rows.some((r) => Math.abs(cellNumber(r[c]) / p - n) <= tol));
+      if (j !== undefined) {
+        said.push(`${n} is a row's "${columns[j].name}" / 1e${k}`);
+        break;
+      }
+      const t = numeric.find((c) => Math.abs(rows.reduce((s, r) => s + (cellNumber(r[c]) || 0), 0) / p - n) <= tol);
+      if (t !== undefined) {
+        said.push(`${n} is the total of "${columns[t].name}" over every row / 1e${k}`);
+        break;
+      }
+    }
+  }
+  if (!said.length) return undefined;
+  const k = said[0].match(/1e(\d+)/)[1];
+  const col = said[0].match(/"([^"]+)"/)[1];
+  return `${said.join("; ")}: the takeaway writes data.json's figures at another scale. Map each row's value to row["${col}"] / 1e${k} (no other division), so the marks are in the takeaway's unit and carry its figures. The title stays word for word`;
 }
 
 /**
