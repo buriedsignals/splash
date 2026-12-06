@@ -2946,3 +2946,29 @@ export function scopeSentence(language) {
   const say = { en: (s, a) => `${s} of ${a} shown.`, fr: (s, a) => `${s} sur ${a} affichés.`, de: (s, a) => `${s} von ${a} gezeigt.`, es: (s, a) => `${s} de ${a} mostrados.`, it: (s, a) => `${s} su ${a} mostrati.`, pt: (s, a) => `${s} de ${a} mostrados.`, nl: (s, a) => `${s} van ${a} getoond.` }[lang];
   return say ?? ((s, a) => `${s} / ${a}.`);
 }
+
+const GREEK_LATIN = { α: "a", β: "v", γ: "g", δ: "d", ε: "e", ζ: "z", η: "i", θ: "th", ι: "i", κ: "k", λ: "l", μ: "m", ν: "n", ξ: "x", ο: "o", π: "p", ρ: "r", σ: "s", ς: "s", τ: "t", υ: "y", φ: "f", χ: "ch", ψ: "ps", ω: "o" };
+/** A name as its letters sound in Latin: accents off, Greek spelled out, doubled letters and a leading h dropped. */
+const sounded = (name) =>
+  String(name)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/./gu, (c) => GREEK_LATIN[c] ?? c)
+    .replace(/[^a-z]/g, "")
+    .replace(/(.)\1+/g, "$1")
+    .replace(/^h/, "");
+
+/**
+ * The unit a beat's subject names: spelled as data.json spells it, or in the story's own script ("Καλαμάτα" for
+ * Kalamata: sealed6-gr-summer-maxima run 10, 12B, 2026-12-06, refused with no next step). Any other name is refused
+ * with the units' names.
+ */
+export function subjectUnit(units, subject) {
+  const exact = units.find((u) => u.name === String(subject));
+  if (exact) return exact;
+  const s = sounded(subject);
+  const same = s.length >= 4 ? units.filter((u) => sounded(u.name) === s) : [];
+  if (same.length === 1) return same[0];
+  throw new Error(`subject ${JSON.stringify(subject)} is not a unit's name: the units are ${units.map((u) => u.name).join(", ")} — give subject one of them, spelled as data.json spells it`);
+}

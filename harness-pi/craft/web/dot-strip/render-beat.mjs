@@ -15,7 +15,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beatFacts, applicableTreatments } from "#shared/chart-beat/treatments.mjs";
 import { DirectedDotStripWeb, FRAME, rowFloorFor } from "./DirectedDotStripWeb.tsx";
-import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
+import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, subjectUnit } from "./guards.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -39,8 +39,7 @@ await refusing(HERE, async () => {
   if (new Set(units.map((u) => u.name)).size !== units.length) throw new Error(`units holds the same name twice: one unit per name`);
   const STATES = [String(beat.from), String(beat.to)];
   if (STATES[0] === STATES[1]) throw new Error(`from and to are both ${JSON.stringify(beat.from)}: a dot strip compares two different states`);
-  const subject = units.find((u) => u.name === String(beat.subject));
-  if (!subject) throw new Error(`subject ${JSON.stringify(beat.subject)} is not a unit's name`);
+  const subject = subjectUnit(units, beat.subject);
   const lit = new Set([subject.name, ...[beat.alsoLit ?? []].flat().map(String)]);
   for (const n of lit) if (!units.some((u) => u.name === n)) throw new Error(`alsoLit names ${JSON.stringify(n)}, which is not a unit`);
   if (lit.size > 3) throw new Error(`alsoLit lights ${lit.size - 1} more units: the accent marks the subject and at most two other cases`);
