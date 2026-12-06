@@ -929,6 +929,10 @@ export function storyboardTools(
       )
     )
       return true;
+    return movementIntent();
+  }
+
+  function movementIntent(): boolean {
     // One row per destination with the origin left to the story ("Movement from one place to many.") is a fan out of
     // one origin, which the flow map draws: refused for want of an origin column, sealed6-syria-refugees-flow (12B,
     // 2026-12-06) drew a hex grid instead. The journalist's intent naming movement, in any story language, says so.
@@ -1786,6 +1790,10 @@ export function storyboardTools(
         // A need the data cannot draw is no choice: when the student's words read none and one need is left, code
         // takes it (sealed6-pl-mix-change run 6, 12B, 2026-12-02: "sequence or flow" without a route).
         const drawable = needsFor(family).filter(({ need: n }) => !(n.title === "show a geographic journey" && !hasRoute()));
+        // The journalist's words name movement between places: the journey is their need, whatever the student gave
+        // (sealed6-syria-refugees-flow run 2, 12B, 2026-12-06: need 3 for "Movement from one place to many.").
+        const journey = needsFor(family).find(({ need: n }) => n.title === "show a geographic journey");
+        if (medium === "map" && journey && movementIntent()) need = String(journey.n);
         const picked = resolveNeed(family, String(need)) ?? (drawable.length === 1 ? drawable[0]!.need : undefined);
         if (!picked)
           throw new Error(

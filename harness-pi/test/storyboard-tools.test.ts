@@ -1761,6 +1761,13 @@ slots:
     await call(mapStory(fan, "refugees", "Movement from one place to many.").showCandidates, { slot: "1", need: "4" });
     expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
   });
+  // Run 2 (2026-12-06): the journey now on the menu, the student still gave need 3 (spatial concentration) for
+  // "Movement from one place to many.", and a hex grid was drawn again. The journalist's words name the need: code takes it.
+  it("should take the journey need when the journalist's intent names movement, whatever need the student gives", async () => {
+    const fan = "In 2025 UNHCR counted 4.87 million Syrian refugees abroad; Türkiye hosted 2.35 million of them.";
+    await call(mapStory(fan, "refugees", "Movement from one place to many.").showCandidates, { slot: "1", need: "3" });
+    expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
+  });
   it("should read movement in the journalist's own language", async () => {
     const fan = "En 2025, le HCR comptait 4,87 millions de réfugiés syriens à l'étranger.";
     await call(mapStory(fan, "refugees", "Un mouvement d'un pays vers plusieurs.").showCandidates, { slot: "1", need: "4" });
