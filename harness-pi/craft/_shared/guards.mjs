@@ -1979,6 +1979,11 @@ export function assertOnePeriodPerName(names) {
   );
 }
 
+// A residual is the part of a whole no country holds — Comtrade's "Areas, nes", "Bunkers", "Special Categories" — not an
+// aggregate of countries: a donut of Poland's exports, whose total counts them, was refused for drawing them by this
+// guard and for leaving them out by the parts guard (sealed6-pl-exports-partners, 12B, 2026-12-06).
+const RESIDUAL = /(?<![\p{L}])(?:nes|n\.e\.s\.?|not elsewhere specified|unspecified|unallocated|unknown|bunkers|special categories|free zones|confidential)(?![\p{L}])/iu;
+
 export function assertNoAggregates(names, here) {
   const dataPath = join(here, "data.json");
   if (!existsSync(dataPath)) return;
@@ -2002,7 +2007,7 @@ export function assertNoAggregates(names, here) {
   if (!names.some((name) => rowOf(name) && iso(rowOf(name)[code]))) return;
   const aggregates = names.filter((name) => {
     const row = rowOf(name);
-    return row && !iso(row[code]) && !named(name);
+    return row && !iso(row[code]) && !named(name) && !RESIDUAL.test(String(name));
   });
   // The aggregates the story names are drawn as data.json holds them: never rebuilt from a country list.
   const namedRows = [...new Set(table.rows.filter((r) => !iso(r[code])).map((r) => r.find((cell) => typeof cell === "string" && cell !== r[code])).filter((n) => n && named(n)))];
