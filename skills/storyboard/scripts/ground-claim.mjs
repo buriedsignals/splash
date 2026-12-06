@@ -4315,10 +4315,12 @@ function subjectFigureClaims(text, profile, consumedSpans) {
     }
 
     const figures = [];
-    for (const m of clause.matchAll(/(?<![\d.,\p{L}])-?\d+(?:\.\d+)?(?![\d\p{L}])/gu)) {
+    // A thousands-grouped figure is one figure: "3,850.5" was read as 3 and Kuwait's water stress contradicted
+    // (sealed6-me-water-stress, Gemma 12B, 2026-12-06). A comma before another digit never ends a figure.
+    for (const m of clause.matchAll(/(?<![\d.,\p{L}])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d\p{L}]|,\d)/gu)) {
       const start = seg.start + m.index;
       const end = start + m[0].length;
-      const value = Number(m[0]);
+      const value = Number(m[0].replace(/,/g, ""));
       if (/^\d{4}$/.test(m[0]) && periods.has(value)) continue;
       if (consumed(start, end) || NOT_A_LEVEL_AFTER_RE.test(text.slice(end)) || /\bby\s+$/iu.test(text.slice(seg.start, start))) {
         figures.length = 0;
@@ -4337,7 +4339,7 @@ function subjectFigureClaims(text, profile, consumedSpans) {
         claims.push({ claim, verdict: "unverifiable", detail: `"${column.name}" holds no single value for "${subject.name}" in ${anchor}`, shape: null, entity: subject.name });
         return;
       }
-      const holds = roundsTo(cell.value, figure.raw);
+      const holds = roundsTo(cell.value, figure.raw.replace(/,(?=\d{3}(?!\d))/g, ""));
       claims.push({
         claim,
         verdict: holds ? "supported" : "contradicted",
