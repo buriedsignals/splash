@@ -77,3 +77,14 @@ describe("needNamedBy", () => {
     expect(needNamedBy("How it evolved since 2010.")).toBeUndefined();
   });
 });
+
+// sealed6-gr-summer-maxima run 9 (12B, 2026-12-03): the student's own pick, family = "Distribution, station by station"
+// (the Greek intent in English), was refused as naming no family, and the storyboard looped to six refusals.
+describe("the student's family pick in words", () => {
+  it("should read the one family a pick names among other words", () => {
+    expect(familyByNumber("Distribution, station by station")).toBe("distribution");
+  });
+  it("should read no family from a pick that names two", () => {
+    expect(familyByNumber("distribution or change over time")).toBeUndefined();
+  });
+});

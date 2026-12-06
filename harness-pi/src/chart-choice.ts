@@ -69,7 +69,11 @@ export function familyFor(words: string, medium = "chart"): string | undefined {
 export function familyByNumber(pick: string | number): string | undefined {
   const n = Number(String(pick).trim().replace(/[.)]$/, ""));
   if (Number.isInteger(n)) return Object.keys(FAMILIES)[n - 1];
-  return familyFor(String(pick));
+  // The student's pick may carry the family among other words: "Distribution, station by station" (sealed6-gr-summer-
+  // maxima run 9, 12B) was refused as naming none, six times. Exactly one family named is the student's reading.
+  const words = ` ${plain(String(pick))} `;
+  const named = Object.keys(FAMILIES).filter((f) => words.includes(` ${plain(f)} `));
+  return familyFor(String(pick)) ?? (named.length === 1 ? named[0] : undefined);
 }
 
 /** The family's needs, numbered from 1 as the student sees them. */
