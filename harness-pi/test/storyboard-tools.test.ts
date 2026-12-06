@@ -1693,7 +1693,7 @@ describe("a takeaway the desk rewrote", () => {
 // the student gave need 1 (locate places), and the menu offered Locator and Proportional symbol; the journalist's pick,
 // circles sized by a rate, is what the need table says to remove when "the data is a rate attached to an area".
 describe("map candidates for a rate", () => {
-  function mapStory(takeaway: string, column = "fertility_rate", intent = "Comparison between places") {
+  function mapStory(takeaway: string, column = "fertility_rate", intent = "Comparison between places", coords = false) {
     const source = join(bases.storyDir, "source");
     writeFileSync(
       join(source, "profile.json"),
@@ -1703,6 +1703,7 @@ describe("map candidates for a rate", () => {
           { name: "entity", type: "text", missing: 0, distinct: 4 },
           { name: "code", type: "text", missing: 0, distinct: 4 },
           { name: column, type: "number", missing: 0, distinct: 4, min: 0.98, max: 1.8 },
+          ...(coords ? [{ name: "lat", type: "number", missing: 0, distinct: 4 }, { name: "lon", type: "number", missing: 0, distinct: 4 }] : []),
         ],
       }),
     );
@@ -1730,7 +1731,7 @@ slots:
   });
 
   it("should still locate places when the takeaway states no value", async () => {
-    await call(mapStory("The five sites of the 2023 floods lie along one river.", "sites").showCandidates, { slot: "1", need: "1" });
+    await call(mapStory("The five sites of the 2023 floods lie along one river.", "sites", "Comparison between places", true).showCandidates, { slot: "1", need: "1" });
     expect(meta().slots[0].candidates[0]).toBe("Locator");
   });
 
@@ -1767,6 +1768,13 @@ slots:
     const fan = "In 2025 UNHCR counted 4.87 million Syrian refugees abroad; Türkiye hosted 2.35 million of them.";
     await call(mapStory(fan, "refugees", "Movement from one place to many.").showCandidates, { slot: "1", need: "3" });
     expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
+  });
+  // Run 3 (2026-12-06): the menu offered Flow map and Locator; the locator, picked, needs lon and lat for every site,
+  // and a table of host countries holds none: every site drawn at (0, 0), refused three times.
+  it("should leave the locator off the menu when the data holds no coordinates", async () => {
+    const fan = "In 2025 UNHCR counted 4.87 million Syrian refugees abroad; Türkiye hosted 2.35 million of them.";
+    await call(mapStory(fan, "refugees", "Movement from one place to many.").showCandidates, { slot: "1", need: "4" });
+    expect(meta().slots[0].candidates).not.toContain("Locator");
   });
   it("should read movement in the journalist's own language", async () => {
     const fan = "En 2025, le HCR comptait 4,87 millions de réfugiés syriens à l'étranger.";

@@ -932,6 +932,13 @@ export function storyboardTools(
     return movementIntent();
   }
 
+  function hasCoordinates(): boolean {
+    const profile = JSON.parse(readFileSync(join(bases.storyDir, "source", "profile.json"), "utf8"));
+    const names: string[] = (profile.columns ?? []).map((c: { name: string }) => String(c.name).toLowerCase());
+    const has = (re: RegExp) => names.some((n) => re.test(n));
+    return has(/(^|_)(lat|latitude|y)(_|$)/) && has(/(^|_)(lon|lng|long|longitude|x)(_|$)/);
+  }
+
   function movementIntent(): boolean {
     // One row per destination with the origin left to the story ("Movement from one place to many.") is a fan out of
     // one origin, which the flow map draws: refused for want of an origin column, sealed6-syria-refugees-flow (12B,
@@ -961,6 +968,9 @@ export function storyboardTools(
         if (rate && /\brate\b/i.test(r.not)) return [];
         try {
           const type = canonicalTreatment(r.name, medium);
+          // A locator draws each site at its lon and lat: a table of countries holds none, and every site fell at
+          // (0, 0), refused to the cap (sealed6-syria-refugees-flow run 3, 12B, 2026-12-06).
+          if (type === "Locator" && !hasCoordinates()) return [];
           return drawable(type, id) ? [{ type, why: r.use }] : [];
         } catch {
           return [];
