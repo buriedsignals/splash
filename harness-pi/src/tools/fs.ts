@@ -1,5 +1,6 @@
 // File tools resolve every path against base directories: reads may reach the skills, shared code
 // and worked examples; writes may only land inside the story. There is no bash tool to escape this.
+import { RESIDUAL } from "../../craft/_shared/guards.mjs";
 import {
   existsSync,
   readFileSync,
@@ -400,9 +401,12 @@ export function aggregateNote(body: string): string {
     (c) => c !== code && rows.every((r) => typeof r[c] === "string"),
   );
   if (name === undefined) return "";
+  // A residual ("Areas, nes", "Bunkers") is a part no country holds, not a total (guards.mjs RESIDUAL).
   const totals = [
     ...new Set(rows.filter((r) => !iso(r[code])).map((r) => String(r[name]))),
-  ].sort();
+  ]
+    .filter((t) => !RESIDUAL.test(t))
+    .sort();
   if (!totals.length) return "";
   return `\n[harness] Rows without a country code are totals of the country rows: ${totals.map((t) => JSON.stringify(t)).join(", ")}. A stack, a sum or a share draws either the countries or one of these totals, never both; the rest of the world is a total's row minus the part shown.`;
 }
@@ -450,7 +454,10 @@ export function tableDigest(body: string): string | null {
   const code = columns.findIndex(
     (_, c) => rows.filter((r) => iso(r[c])).length >= rows.length * 0.6,
   );
-  const totals = code < 0 ? [] : rows.filter((r) => !iso(r[code]));
+  const others = code < 0 ? [] : rows.filter((r) => !iso(r[code]));
+  const residual = (r: unknown[]) => r.some((v) => typeof v === "string" && RESIDUAL.test(v));
+  const residuals = others.filter(residual);
+  const totals = others.filter((r) => !residual(r));
   const shown =
     totals.length && totals.length <= 200 ? totals : rows.slice(0, 12);
   return [
@@ -462,6 +469,9 @@ export function tableDigest(body: string): string | null {
       ? `Every row of the totals (${totals.length}):`
       : `The first ${shown.length} rows:`,
     ...shown.map(row),
+    ...(residuals.length && residuals.length <= 200
+      ? [`Every residual row (${residuals.length}), a part of the whole no country holds — not a total; a whole of every row counts them:`, ...residuals.map(row)]
+      : []),
   ].join("\n");
 }
 
