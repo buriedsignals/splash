@@ -1834,6 +1834,27 @@ function dataColumns(file) {
   }
 }
 
+/** The one name beat.mjs declares within two edits of `name`, or undefined. */
+function misspelled(name, file) {
+  let src;
+  try {
+    src = readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+  const declared = new Set([...src.matchAll(/\b(?:const|let|var|function)\s+(\w+)/g)].map((m) => m[1]));
+  for (const m of src.matchAll(/\b(?:const|let|var)\s*[[{]([^\]}=]*)[\]}]\s*=/g)) for (const n of m[1].split(",")) if (/^\s*\w+\s*$/.test(n)) declared.add(n.trim());
+  const edits = (a, b) => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  const close = [...declared].filter((d) => d !== name && edits(d, name) <= 2);
+  return close.length === 1 ? close[0] : undefined;
+}
+
 export function errorText(error) {
   const one = (e) => {
     // A gesture refusal carries its fix: outside repair mode it is the only way the student sees the value that works
@@ -1852,6 +1873,11 @@ export function errorText(error) {
     if (bare) {
       const line = /\/beat\.mjs:(\d+)/.exec(String(e.stack ?? ""))?.[1];
       const name = bare[1];
+      // A name one or two letters off one beat.mjs defines is a misspelling: REFUGUEES for REFUGEES drew "define
+      // REFUGUEES", and four rewrites misspelled it again (sealed6-syria-refugees-flow, 12B, 2026-12-06).
+      const file = /(\/[^\s():]*\/beat\.mjs):\d+/.exec(String(e.stack ?? ""))?.[1];
+      const near = file && name.length >= 4 ? misspelled(name, file) : undefined;
+      if (near) return `${line ? `beat.mjs line ${line}: ` : ""}${name} is not defined — beat.mjs defines ${near}: line ${line ?? "?"} misspells it as ${name} — write ${near}`.replace(/: line \? misspells/, ": a call misspells");
       return `${line ? `beat.mjs line ${line}: ` : ""}${name} is not defined — a function in beat.mjs calls ${name} by its bare name, but nothing defines it there — a field of the beat is not a variable — a value that works: const ${name} = … above export default, then give the field as ${name}, (shorthand)`;
     }
     const emptyList = /^beat\.mjs: (\w+) must be a non-empty array/.exec(String(e?.message ?? ""));
