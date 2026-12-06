@@ -762,6 +762,10 @@ export function extremeRow(
   };
 }
 
+/** Words of movement between places, in the stories' languages (folded, accents off). */
+const MOVEMENT =
+  /(?<!\p{L})(?:movement|moving|flows?|journey|route|migrat\w*|exodus|mouvement|flux|trajet|exode|ruch\w*|przeplyw\w*|migracj\w*|κινηση|ροη|μετακινηση|μεταναστευση|movimiento|flujo|desplazamiento|bewegung|wanderung|حركة|تدفق|نزوح|هجرة)/u;
+
 export function storyboardTools(
   bases: Bases,
   dialogue: Dialogue,
@@ -917,11 +921,21 @@ export function storyboardTools(
     const names: string[] = (profile.columns ?? []).map((c: { name: string }) =>
       String(c.name).toLowerCase(),
     );
-    return names.some((n) =>
-      /(^|_)(lat|latitude|lon|lng|longitude|origin|destination|from|to|route|stop)(_|$)/.test(
-        n,
-      ),
-    );
+    if (
+      names.some((n) =>
+        /(^|_)(lat|latitude|lon|lng|longitude|origin|destination|from|to|route|stop)(_|$)/.test(
+          n,
+        ),
+      )
+    )
+      return true;
+    // One row per destination with the origin left to the story ("Movement from one place to many.") is a fan out of
+    // one origin, which the flow map draws: refused for want of an origin column, sealed6-syria-refugees-flow (12B,
+    // 2026-12-06) drew a hex grid instead. The journalist's intent naming movement, in any story language, says so.
+    const slots = existsSync(path) ? (parseStoryboard(readFileSync(path, "utf8")).meta.slots ?? []) : [];
+    const intents = (slots as { intent?: unknown }[]).map((x) => String(x.intent ?? ""));
+    // A family's own name ("Sequence or flow.") says which family, not that anything moves between places.
+    return intents.some((i) => !familyFor(i) && MOVEMENT.test(i.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")));
   }
 
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */

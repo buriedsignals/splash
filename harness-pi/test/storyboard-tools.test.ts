@@ -1693,7 +1693,7 @@ describe("a takeaway the desk rewrote", () => {
 // the student gave need 1 (locate places), and the menu offered Locator and Proportional symbol; the journalist's pick,
 // circles sized by a rate, is what the need table says to remove when "the data is a rate attached to an area".
 describe("map candidates for a rate", () => {
-  function mapStory(takeaway: string, column = "fertility_rate") {
+  function mapStory(takeaway: string, column = "fertility_rate", intent = "Comparison between places") {
     const source = join(bases.storyDir, "source");
     writeFileSync(
       join(source, "profile.json"),
@@ -1715,7 +1715,7 @@ slots:
     medium: map
     format: static
     reachable: yes
-    intent: "Comparison between places"
+    intent: "${intent}"
 ---
 `,
     );
@@ -1750,6 +1750,20 @@ slots:
 
   it("should still offer a journey when the data carries origin and destination", async () => {
     await call(mapStory("The 2025 voyage left Lisbon and reached Recife after 21 days.", "origin").showCandidates, { slot: "1", need: "4" });
+    expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
+  });
+
+  // sealed6-syria-refugees-flow (12B, 2026-12-06): one row per host country, the origin (Syria) left to the takeaway,
+  // and the journalist's intent "Movement from one place to many." The journey need was refused for want of an origin
+  // column, and the flow-map kit (a fan out of ONE origin) never reached the menu: a hex grid was drawn instead.
+  it("should offer a journey when the journalist's intent names movement from one place", async () => {
+    const fan = "In 2025 UNHCR counted 4.87 million Syrian refugees abroad; Türkiye hosted 2.35 million of them.";
+    await call(mapStory(fan, "refugees", "Movement from one place to many.").showCandidates, { slot: "1", need: "4" });
+    expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
+  });
+  it("should read movement in the journalist's own language", async () => {
+    const fan = "En 2025, le HCR comptait 4,87 millions de réfugiés syriens à l'étranger.";
+    await call(mapStory(fan, "refugees", "Un mouvement d'un pays vers plusieurs.").showCandidates, { slot: "1", need: "4" });
     expect(meta().slots[0].candidates[0]).toBe("Flow map (route — and origin-destination)");
   });
 
