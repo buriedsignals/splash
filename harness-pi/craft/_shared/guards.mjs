@@ -1096,13 +1096,14 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const places = new Map();
   // A figure after "under", "over", "at least"… is a bound the marks sit past, not a value one of them holds.
   const bounds = new Map();
-  const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*(?:%|per ?cent\b|pour ?cent\b|procent\b))?/giu)]
+  const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*(?:%|per ?cent\b|pour ?cent\b|procent\b))?/giu)]
     // A "%" figure is usually a share of some total no mark draws, so it is left to the callers whose values ARE
     // percentages (a choropleth of shares): there it is one of the map's readings, and the cartogram's "au kilomètre
     // carré, à 44,9 %" — a figure data.json cannot give — went through unchecked (12B, 2026-11-14).
     .filter((m) => percent || !m[2])
     .map((m) => {
-      const text = m[1].replace(/[ ,  ](?=\d{3}\b)/g, "").replace(",", ".");
+      // "1,509.9" is one figure: read without its decimal tail it was 1,509 and 9 (sealed6-me-water-stress run 2, 12B).
+      const text = m[1].replace(/[ ,  ](?=\d{3}(?!\d))/g, "").replace(",", ".");
       const n = Number(text);
       places.set(n, Math.max(places.get(n) ?? 0, text.split(".")[1]?.length ?? 0));
       const before = String(headline).slice(Math.max(0, m.index - 30), m.index);
