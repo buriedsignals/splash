@@ -261,6 +261,17 @@ function beatDecimals(rows) {
   return Math.min(3, Math.max(0, ...ds));
 }
 
+/**
+ * The most decimals a figure of the takeaway writes, years left out; undefined when it writes none. A note prints a
+ * reading as the takeaway does: "3,850.5 per cent" came out "3,850.500 %" off the raw table (sealed6-me-water-stress, 12B).
+ */
+function takeawayDecimals(takeaway) {
+  const figures = [...String(takeaway ?? "").matchAll(/(?<![\p{L}\d])\d{1,3}(?:[ ,\u00A0\u202F]\d{3})+(?:[.,]\d+)?|(?<![\p{L}\d.,])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu)]
+    .map((m) => m[0].replace(/[ ,\u00A0\u202F](?=\d{3}(?!\d))/g, ""))
+    .filter((t) => !/^(1[7-9]|20)\d\d$/.test(t));
+  return figures.length ? Math.max(...figures.map((t) => t.split(/[.,]/)[1]?.length ?? 0)) : undefined;
+}
+
 function printReading(v, { decimals, decimal, group }, signed = false) {
   const [whole, part] = Math.abs(v).toFixed(decimals).split(".");
   const body = (whole.length > 3 ? whole.replace(/\B(?=(\d{3})+$)/g, group) : whole) + (part ? decimal + part : "");
@@ -273,7 +284,7 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
   if (!Array.isArray(gestures)) return gestures;
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
   const sep = /^(fr|de|es|it|pt|nl|pl|cs|sk|sv|da|fi|nb|nn|no|ru|uk|tr|ro|hu|el|ca|hr|sl|bg|lt|lv|et|id)\b/i.test(String(claim.language ?? "en")) ? "," : ".";
-  const f = { decimals: beatDecimals(rows), decimal: sep, group: sep === "," ? " " : "," };
+  const f = { decimals: Math.min(beatDecimals(rows), takeawayDecimals(claim.takeaway) ?? 3), decimal: sep, group: sep === "," ? " " : "," };
   const percent = /%|\bper ?cent\b|\bpour ?cent\b|\bprocent\b/i.test(String(claim.unit ?? ""));
   return gestures.map((g, i) => {
     if (!g || typeof g !== "object") return g;
@@ -309,7 +320,9 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
         if (kind === "row") return row(arg ?? own, written);
         if (kind === "value") {
           const v = reading(row(arg ?? own, written), written);
-          return printReading(v, f) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
+          // A reading the takeaway's precision rounds to nothing keeps the table's ("0.4", not "0").
+          const at = v !== 0 && Number(v.toFixed(f.decimals)) === 0 ? { ...f, decimals: beatDecimals(rows) } : f;
+          return printReading(v, at) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
         }
         if (kind === "delta") {
           const names = String(arg ?? "").split(",").map((x) => x.trim()).filter(Boolean);

@@ -235,3 +235,20 @@ describe("a placeholder on a map, whose gesture marks a place by its code", () =
     expect(said).toContain('mark: "Netherlands"');
   });
 });
+
+// sealed6-me-water-stress run 3 (12B, 2026-12-06): the takeaway wrote "3,850.5 per cent" and "1,509.9 per cent"; a note's
+// {value} printed "3,850.500 %" and "1,509.933 %", the raw table's three decimals.
+describe("a placeholder printed at the takeaway's precision", () => {
+  const rows = [{ key: "KWT", name: "Kuwait", value: 3850.5 }, { key: "ARE", name: "United Arab Emirates", value: 1509.933333 }];
+  const claim = { takeaway: "In 2022 Kuwait withdrew 3,850.5 per cent of its renewable freshwater, ahead of the United Arab Emirates at 1,509.9 per cent.", unit: "per cent" };
+  it("should print as many decimals as the takeaway writes", () => {
+    expect(bindPlaceholders([{ do: "name", mark: "ARE", note: "{value} %" }], rows, claim)[0].note).toBe("1,509.9 %");
+  });
+});
+
+describe("a small reading under a takeaway of whole figures", () => {
+  it("should keep the table's decimals rather than print zero", () => {
+    const rows = [{ key: "A", name: "Alpha", value: 91 }, { key: "B", name: "Beta", value: 0.4 }];
+    expect(bindPlaceholders([{ do: "name", mark: "B", note: "{value}" }], rows, { takeaway: "Alpha reached 91 per cent in 2024." })[0].note).toBe("0.4");
+  });
+});
