@@ -32,6 +32,7 @@ import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan } from "#shared/map-beat/scrolly.mjs";
 import { plateTints } from "#shared/map-beat/tints.mjs";
 import { flowMapPlan } from "./plan.mjs";
+import { seatsOf } from "./seats.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
@@ -69,26 +70,16 @@ await refusing(HERE, async () => {
 
   // ── the seats: every country's, the mean of its vertices inside the window, in Web Mercator ──────
   const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
-  const sums = {};
-  for (const f of geo.features)
-    for (const [lon, lat] of (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2)) {
-      if (!(lon >= WINDOW.west && lon <= WINDOW.east && lat >= WINDOW.south && lat <= WINDOW.north)) continue;
-      const [x, y] = mercatorOf([lon, lat]);
-      const s = (sums[f.properties.iso] ??= { x: 0, y: 0, n: 0 });
-      s.x += x;
-      s.y += y;
-      s.n++;
-    }
-  const seats = Object.fromEntries(Object.entries(sums).map(([iso, s]) => [iso, lonLatOf([s.x / s.n, s.y / s.n])]));
+  const seats = seatsOf(geo, WINDOW, mercatorOf, lonLatOf);
 
   // ── the flows: one origin, one row per destination ──────────────────────────────────────────────
   const origin = beat.origin;
   if (!origin || !seats[origin.iso] || !String(origin.name ?? "").trim())
-    throw new Error(`origin must be { iso, name, short } — the ISO alpha-3 code of the one country every band leaves (a European country of the shapes), its name, and a short form for a phone; got ${JSON.stringify(origin)}`);
+    throw new Error(`origin must be { iso, name, short } — the ISO alpha-3 code of the one country every band leaves (a country of the shapes), its name, and a short form for a phone; got ${JSON.stringify(origin)}`);
   if (!Array.isArray(beat.flows) || beat.flows.length < 6) throw new Error("flows must be one { iso, name, value } per destination, at least 6 (see CONTRACT.md)");
   const seen = new Set();
   for (const f of beat.flows) {
-    if (!seats[f.iso]) throw new Error(`flows: ${JSON.stringify(f.iso)} (${f.name}) has no seat on the map: an ISO alpha-3 code of a European country of the shapes`);
+    if (!seats[f.iso]) throw new Error(`flows: ${JSON.stringify(f.iso)} (${f.name}) has no seat on the map: an ISO alpha-3 code of a country of the shapes`);
     if (f.iso === origin.iso) throw new Error(`flows holds the origin ${origin.iso} itself: a band cannot leave and arrive at one place`);
     if (seen.has(f.iso)) throw new Error(`flows hold ${f.iso} twice: keep ONE row per destination (one month, one series)`);
     seen.add(f.iso);
