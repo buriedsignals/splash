@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { RESIDUAL } from "../craft/_shared/guards.mjs";
 
 type Table = { columns: { name: string; type: string }[]; rows: unknown[][] };
 
@@ -16,13 +17,18 @@ function aggregateLine(table: Table, told: string): string {
   if (code < 0) return "";
   const name = table.columns.findIndex((c, i) => i !== code && c.type !== "number");
   if (name < 0) return "";
-  const aggregates = [...new Set(table.rows.filter((r) => !iso(r[code]) && r[name]).map((r) => String(r[name])))];
+  const others = [...new Set(table.rows.filter((r) => !iso(r[code]) && r[name]).map((r) => String(r[name])))];
+  // A residual ("Areas, nes", "Bunkers") is a part no country holds, kept beside the countries (guards.mjs RESIDUAL).
+  const residuals = others.filter((a) => RESIDUAL.test(a));
+  const aggregates = others.filter((a) => !RESIDUAL.test(a));
   if (!aggregates.length) return "";
   const lower = told.toLowerCase();
-  const named = aggregates.filter((a) => new RegExp(`(?<![\\p{L}])${escape(a.toLowerCase())}(?![\\p{L}])`, "u").test(lower));
+  const toldNamed = aggregates.filter((a) => new RegExp(`(?<![\\p{L}])${escape(a.toLowerCase())}(?![\\p{L}])`, "u").test(lower));
+  const named = [...toldNamed, ...residuals];
   const col = table.columns[code].name;
   const shown = aggregates.slice(0, 12).map((a) => JSON.stringify(a)).join(", ") + (aggregates.length > 12 ? `, and ${aggregates.length - 12} more` : "");
-  const keep = named.length ? ` except ${named.map((a) => JSON.stringify(a)).join(", ")}, which the storyboard names — keep ${named.length > 1 ? "those rows" : "that row"} as data.json holds ${named.length > 1 ? "them" : "it"}` : "";
+  const why = [toldNamed.length ? `${toldNamed.map((a) => JSON.stringify(a)).join(", ")}, which the storyboard names` : "", residuals.length ? `${residuals.map((a) => JSON.stringify(a)).join(", ")}, the part of the whole no country holds` : ""].filter(Boolean).join("; and ");
+  const keep = named.length ? ` except ${why} — keep ${named.length > 1 ? "those rows" : "that row"} as data.json holds ${named.length > 1 ? "them" : "it"}` : "";
   // The named aggregates kept by name, in the same filter: told to keep them beside a country filter, Qwen3.5-9B guessed
   // their codes (OWID_AS for Asia's OWID_ASI) and dropped Asia from the plate (sealed2-fr-world-halved, 2026-11-26).
   const byName = named.length ? ` || ${JSON.stringify(named)}.includes(row[table.columns.findIndex((c) => c.name === "${table.columns[name].name}")])` : "";

@@ -1982,7 +1982,7 @@ export function assertOnePeriodPerName(names) {
 // A residual is the part of a whole no country holds — Comtrade's "Areas, nes", "Bunkers", "Special Categories" — not an
 // aggregate of countries: a donut of Poland's exports, whose total counts them, was refused for drawing them by this
 // guard and for leaving them out by the parts guard (sealed6-pl-exports-partners, 12B, 2026-12-06).
-const RESIDUAL = /(?<![\p{L}])(?:nes|n\.e\.s\.?|not elsewhere specified|unspecified|unallocated|unknown|bunkers|special categories|free zones|confidential)(?![\p{L}])/iu;
+export const RESIDUAL = /(?<![\p{L}])(?:nes|n\.e\.s\.?|not elsewhere specified|unspecified|unallocated|unknown|bunkers|special categories|free zones|confidential)(?![\p{L}])/iu;
 
 export function assertNoAggregates(names, here) {
   const dataPath = join(here, "data.json");

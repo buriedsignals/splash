@@ -48,3 +48,15 @@ describe("the data summary in front of the craft prompt", () => {
     expect(dataSummary(write({ ...table, rows: table.rows.slice(0, 7) }), "")).not.toContain("aggregate");
   });
 });
+
+// sealed6-pl-exports-partners run 2 (12B, 2026-12-06): the summary told the model to drop Comtrade's "Areas, nes" and
+// "Bunkers" as aggregates, and the parts guard then refused a whole of 221 of 227 rows, three times running.
+describe("a residual row in the data summary", () => {
+  const residual = { ...table, rows: [...table.rows.slice(0, 7), ["Areas, nes", "_X", 2024, 1.1], ["Bunkers", "X1", 2024, 0.5]] };
+  it("should not call a residual an aggregate", () => {
+    expect(dataSummary(write(residual), "")).not.toContain("aggregate");
+  });
+  it("should keep the residuals in the filter beside the countries when aggregates are dropped", () => {
+    expect(dataSummary(write({ ...residual, rows: [...residual.rows, ["Africa", "", 2024, 38.2]] }), "")).toContain(`["Areas, nes","Bunkers"].includes(`);
+  });
+});
