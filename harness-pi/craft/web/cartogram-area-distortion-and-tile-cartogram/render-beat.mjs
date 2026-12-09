@@ -21,7 +21,9 @@ import { webRegisters } from "#shared/design-base/web.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNumbers } from "./guards.mjs";
 import { lookAt, mapWeb, verifyPage } from "./map-web.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
-import { project } from "./camera.ts";
+import { laea, project } from "./camera.ts";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 // A name is the same whichever apostrophe the words were typeset with (Côte d'Ivoire / Côte d’Ivoire).
 const sameQuotes = (t) => String(t).replace(/[\u2018\u2019\u02bc]/g, "'");
@@ -32,7 +34,7 @@ const TILE = CELL - GAP;
 /** A cell's two-line name block (12 px name over a 13 px value), measured off the component. */
 const NAME_BLOCK_H = 32;
 /** The designed layout (the worked example's): one tile per country, roughly where a reader expects it. */
-const GRID = [
+const DESIGNED_GRID = [
   "..  ISL ..  ..  ..  ..  ..  ..  NOR SWE FIN ..",
   "..  ..  ..  ..  ..  ..  ..  ..  ..  ..  EST ..",
   "..  ..  IRL GBR DNK ..  ..  ..  ..  LVA RUS ..",
@@ -65,7 +67,6 @@ await refusing(HERE, async () => {
   }
 
   // ── THE JOIN onto the designed grid, loud both ways ────────────────────────────────────────
-  const gridCodes = GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== "..");
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value } per country (see CONTRACT.md)");
   const seen = new Set();
   for (const r of beat.rows) {
@@ -73,9 +74,28 @@ await refusing(HERE, async () => {
     seen.add(r.iso);
     if (!String(r.name ?? "").trim()) throw new Error(`rows: ${r.iso} has no name`);
   }
-  const off = beat.rows.filter((r) => !gridCodes.includes(r.iso));
-  if (off.length)
-    throw new Error(`the grid has no tile for ${off.map((r) => `${JSON.stringify(r.iso)} (${r.name})`).join(", ")}: iso must be an ISO alpha-3 code of one of these ${gridCodes.length} European countries: ${gridCodes.join(" ")} — leave other rows out and say so in limits`);
+  // THE DESIGNED GRID WHEN IT HOLDS EVERY ROW, else a grid generated from the places themselves (the gesture kit's
+  // rule): a story about Africa or Canada's provinces gets a grid of its own, measured about its own centre.
+  const designedCodes = DESIGNED_GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== "..");
+  const rowCodes = beat.rows.map((r) => r.iso);
+  const places = readPlaces(HERE, rowCodes);
+  const designed = rowCodes.every((c) => designedCodes.includes(c));
+  if (!designed) {
+    const unknown = unknownPlaces(places.features, rowCodes);
+    if (unknown.length)
+      throw new Error(`no place is known by ${unknown.map((c) => `${JSON.stringify(c)} (${beat.rows.find((r) => r.iso === c)?.name})`).join(", ")}: iso must be an ISO alpha-3 code (FRA, NGA, BRA…) or an ISO 3166-2 code (CA-ON, US-TX…) — leave other rows out and say so in limits`);
+  }
+  const GRID = designed ? DESIGNED_GRID : generatedGrid("cartogram-area-distortion-and-tile-cartogram", rowCodes.map((key) => ({ key })), places);
+  // Equal-area about the study: the worked example's projection for Europe, else the same one turned to the study's own
+  // meridian (still equal-area everywhere; the antipode of 52° N is then far from any study).
+  const centre = (() => {
+    if (designed) return null;
+    const pts = places.features.filter((f) => rowCodes.includes(f.properties.iso)).flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2));
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  })();
+  const projectStudy = centre ? (p) => laea([p[0] - centre[0] + 10, p[1]]) : project;
   assertNumbers(beat.rows.filter((r) => r.value !== null).map((r) => [r.iso, r.value]));
   const byIso = new Map(beat.rows.map((r) => [r.iso, { ...r, name: plain(r.name) }]));
 
@@ -93,7 +113,7 @@ await refusing(HERE, async () => {
   if (CODES.length < 4) throw new Error(`${CODES.length} countries: a cartogram needs at least 4`);
 
   // ── THE GEOMETRY, measured once on the frozen shapes (equal-area camera) ──────────────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  const geo = places;
   const shapes = new Map();
   for (const f of geo.features) {
     const code = f.properties.iso;
@@ -103,7 +123,7 @@ await refusing(HERE, async () => {
     let cx = 0;
     let cy = 0;
     for (const poly of polys) {
-      const ring = poly[0].map(project);
+      const ring = poly[0].map(projectStudy);
       let a = 0;
       let x = 0;
       let y = 0;

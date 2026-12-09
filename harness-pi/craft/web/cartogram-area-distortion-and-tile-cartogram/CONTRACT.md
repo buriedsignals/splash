@@ -20,16 +20,17 @@ the two relaxed layouts and every cost, draws the page, checks it in a real brow
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**The grid holds these 41 countries only** (ISO alpha-3): ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD
-DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD BGR
-ALB GRC TUR CYP. A row outside them is refused; grid countries the story does not give are left out.
+**Anywhere.** A European story is laid on the designed grid of these 41 countries (ISO alpha-3): ISL NOR
+SWE FIN EST IRL GBR DNK LVA RUS NLD DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN
+HRV SRB ROU MLT MNE BIH MKD BGR ALB GRC TUR CYP. Any other story, including one keyed by ISO 3166-2 provinces or states (CA-ON, US-TX), gets a grid generated from its own
+places, each tile near its true position; a code no place is known by is refused. Grid countries the story does not give are left out.
 
 ## The fields of the default export
 
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `rows` | THE JOIN. One `{ iso, name, value, … }` per country: `iso` the ISO alpha-3 code, `name` a SHORT name in the story's language (it must fit in a square — "R.-Uni", "Bosnie-H."), `value` the measure the takeaway is about or `null` when the source does not report the country (a hollow square). Extra fields ride along to `detail()`. |
+| `rows` | THE JOIN. One `{ iso, name, value, … }` per country: `iso` the ISO alpha-3 code (or ISO 3166-2), `name` a SHORT name in the story's language (it must fit in a square — "R.-Uni", "Bosnie-H."), `value` the measure the takeaway is about or `null` when the source does not report the country (a hollow square). Extra fields ride along to `detail()`. |
 | `breaks` | 2 to 6 rising numbers splitting the values into classes; every class must hold a country. |
 | `format(b)` | How a break is printed ("94 %"). |
 | `classLabel(c)` | One legend chip. `c` is `{ index, lower, upper }` (`lower` null for the lightest class, `upper` null for the darkest); it must print the limits. |
