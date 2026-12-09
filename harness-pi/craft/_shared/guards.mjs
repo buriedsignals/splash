@@ -1101,7 +1101,7 @@ export function assertOnePerX(points, x = "year") {
  */
 const AGE_BEFORE = /(?:\baged?|\bages|\bâgée?s?(?: de)?|\bthe age of)\s*$/iu;
 const AGE_AFTER = /^(?:\s*\+|\s+(?:and|or) (?:over|older|above|younger)\b|[- ]years?[- ]old|-year-olds?\b|\s+ans (?:et|ou) (?:plus|moins)\b|\s+(?:à|to|-)\s*\d+\s+(?:ans|years)\b)/iu;
-export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount } = {}) {
+export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = [] } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
   if (!signed.length) return;
@@ -1165,7 +1165,15 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const bounded = (n) => (bounds.get(n) === "below" && Math.min(...signed) < n) || (bounds.get(n) === "above" && Math.max(...signed) > n);
   const derivable = (n) =>
     allowed.some((v) => near(v, n)) || near(mean, n) || (pairsMean && pairs(n)) || counted(n) || bounded(n) || namedDatum(n, headline, dataPath, near) || levelOfStep(n, headline, dataPath, near, allowed);
-  const missing = stated.filter((n) => !derivable(n));
+  // A figure a gesture prints on the plate ("Διάμεση: 36,4") that the data holds as a group's aggregate is on the plate
+  // and true: a takeaway naming two measures draws one and prints the other (sealed6-gr-summer-maxima, Qwen3.5-9B,
+  // 2026-12-09, refused three times for Larissa's median beside bars of maxima).
+  const printedFigures = printed
+    .filter((t) => typeof t === "string")
+    .flatMap((t) => [...t.matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00A0\u202F]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu)])
+    .map((m) => Number(m[1].replace(/[ ,\u00A0\u202F](?=\d{3}(?!\d))/g, "").replace(",", ".")));
+  const printedTrue = (n) => printedFigures.some((v) => near(v, n)) && !!groupAggregateHint([n], dataPath, headline);
+  const missing = stated.filter((n) => !derivable(n) && !printedTrue(n));
   // The value that works: the title without the clauses that state the missing figures, when any clause is left.
   const clauses = String(headline).split(/\s*;\s*/u);
   const kept = clauses.filter((c) => !missing.some((n) => [...c.matchAll(/\d+(?:[.,]\d+)?/g)].some((m) => Number(m[0].replace(",", ".")) === n)));

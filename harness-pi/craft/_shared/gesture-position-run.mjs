@@ -63,7 +63,9 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
   const table = existsSync(join(here, "data.json")) ? JSON.parse(readFileSync(join(here, "data.json"), "utf8")) : { columns: [], rows: [] };
   const units = (table.columns ?? []).map((c, i) => (c.type === "text" ? new Set(table.rows.map((r) => r[i])).size : 0)).filter((n) => n > 0);
   const headlineFigures = [model.rows.length, model.rows.length + model.dropped, ...units, ...levels, ...model.rows.map((r) => r.value), ...model.rows.flatMap((r) => (r.change !== undefined ? [r.change, Math.abs(r.change)] : r.stats ? [r.stats.median, r.stats.q1, r.stats.q3] : []))];
-  assertHeadlineNumbersDrawn(title, headlineFigures, `${model.spec.label} marks`);
+  // The gestures' own words are on the plate too: a figure they print counts when the data holds it (guards.mjs, printed).
+  const printed = beat.gestures.flatMap((g) => [g?.note, g?.label, g?.card].filter((t) => typeof t === "string"));
+  assertHeadlineNumbersDrawn(title, headlineFigures, `${model.spec.label} marks`, undefined, { printed });
   // The decimals the drawn readings need to read apart: the kit chooses them rather than refusing.
   const format = legibleFormat(levels, beat.format);
   const delta = typeof beat.formatDelta === "function" ? beat.formatDelta : deltaOf(format);
