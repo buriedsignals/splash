@@ -4,11 +4,13 @@
 // low-carbon share, the French names, Albania, the floor of 94 %) turned into inputs. What THIS story
 // says — the join, the values, the words, the checks — lives in ./beat.mjs. Never edited by the model.
 //
-// THE CAMERA IS EUROPE'S. The frozen shapes (shapes.geojson) are 64 European and neighbouring
-// countries keyed by ISO 3166 alpha-3 (`iso`), and the bake's bounds are fixed on them. A story about
-// another part of the world cannot be drawn with this kit, and the join says so.
+// THE CAMERA FOLLOWS THE STUDY. The shapes are the world's countries keyed by ISO 3166 alpha-3, or one
+// country's provinces/states keyed by ISO 3166-2 when the rows name them (places.mjs); the camera is the
+// worked example's Europe for a European study, else the box the study needs.
 
 import { keepDrawnRows } from "./world-codes.mjs";
+import { cameraFor as cameraFor_ } from "./geo-frame.mjs";
+import { isSubdivision, PLACE_CODES, readPlaces } from "./places.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ticks } from "d3-array";
@@ -89,11 +91,21 @@ function cameraFor({ width, height }) {
 
 /** THE CAMERA EVERY MARK IS MEASURED IN: the nominal aspect at a nominal size, because only the
  *  aspect moves the corners. The window it shows is what `project` and `unproject` below speak. */
-const CAMERA = cameraFor({ width: 1000, height: 1000 / CAMERA_ASPECT });
-const FRAME = CAMERA.frame;
-const CORNERS = CAMERA.corners;
-const Y_NORTH = mercY(CORNERS.north);
-const Y_SOUTH = mercY(CORNERS.south);
+let CAMERA, FRAME, CORNERS, Y_NORTH, Y_SOUTH;
+function reframe() {
+  CAMERA = cameraFor({ width: 1000, height: 1000 / CAMERA_ASPECT });
+  FRAME = CAMERA.frame;
+  CORNERS = CAMERA.corners;
+  Y_NORTH = mercY(CORNERS.north);
+  Y_SOUTH = mercY(CORNERS.south);
+}
+reframe();
+/** The camera on the story's own places: Europe's window for a European study (the worked example's plate), else
+ *  the box the study needs (geo-frame.mjs). `BEAT.bounds` is the one the plan carries to the bake and the cache. */
+function frameOn(geo, codes) {
+  BEAT.bounds = cameraFor_(geo.features, codes);
+  reframe();
+}
 const project = ([lon, lat]) => {
   const px = ((lon - CORNERS.west) / (CORNERS.east - CORNERS.west)) * FRAME.width;
   const py = ((mercY(lat) - Y_NORTH) / (Y_SOUTH - Y_NORTH)) * FRAME.height;
@@ -171,7 +183,6 @@ function thin(ring) {
 
 // ── the subject, from beat.mjs ─────────────────────────────────────────────────────────────────
 
-const SHAPES_FILE = "shapes.geojson";
 
 /** The three seas this camera holds, at declared positions. A sea has no polygon in the frozen
  *  shapes — they are land — so its label is a declared position; its WORDS are the story's
@@ -204,16 +215,16 @@ function derivedBreaks(values) {
  * name; a shape carrying a value nobody declared cannot happen because values come only from rows.
  */
 export function loadSubject(beat, dir) {
-  const geo = JSON.parse(readFileSync(join(dir, SHAPES_FILE), "utf8"));
+  const geo = readPlaces(dir, (beat.rows ?? []).map((r) => r?.iso));
   const known = new Set(geo.features.map((f) => f.properties.iso).filter((iso) => iso !== "-99"));
   keepDrawnRows(beat, known);
 
   const seen = new Set();
   for (const r of beat.rows) {
-    if (typeof r.iso !== "string" || !/^[A-Z]{3}$/.test(r.iso))
+    if (typeof r.iso !== "string" || !(/^[A-Z]{3}$/.test(r.iso) || isSubdivision(r.iso)))
       throw new Error(
-        `a row's iso is ${JSON.stringify(r.iso)}: the join key must be an ISO 3166 alpha-3 code ` +
-          `(three capital letters, e.g. "FRA"). Read it from the data column that holds such codes.`,
+        `a row's iso is ${JSON.stringify(r.iso)}: the join key must be one of ${PLACE_CODES}. ` +
+          `Read it from the data column that holds such codes.`,
       );
     if (seen.has(r.iso)) throw new Error(`two rows give ${r.iso}: keep one row per country (filter data.json's rows to one year / one series)`);
     seen.add(r.iso);
@@ -224,7 +235,7 @@ export function loadSubject(beat, dir) {
   if (unmatched.length)
     throw new Error(
       `the join fails: ${unmatched.join(", ")} match${unmatched.length === 1 ? "es" : ""} no frozen ` +
-        `shape: the map's countries are keyed by ISO alpha-3 (FRA, DEU…); resolve names with iso3Of from ./countries.mjs.`,
+        `shape: the map's places are keyed by ${PLACE_CODES}; resolve names with iso3Of from ./countries.mjs.`,
     );
 
   const label = (iso) => beat.rows.find((r) => r.iso === iso)?.name ?? geo.features.find((f) => f.properties.iso === iso)?.properties.name ?? iso;
@@ -232,6 +243,7 @@ export function loadSubject(beat, dir) {
     beat.rows.filter((r) => r.value !== null).map((r) => [r.iso, { iso: r.iso, label: r.name ?? label(r.iso), value: r.value }]),
   );
   const studySet = beat.rows.map((r) => r.iso);
+  frameOn(geo, studySet);
   const unreported = beat.rows.filter((r) => r.value === null);
   if (value.size < 3) throw new Error(`only ${value.size} countries carry a value: a choropleth needs a field to compare, draw a chart instead`);
 

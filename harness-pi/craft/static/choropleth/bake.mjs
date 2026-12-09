@@ -279,6 +279,8 @@ async function bake() {
 
   const plan = JSON.parse(await readFile(planPath, "utf8"));
   assertPlanIsRenderable(plan, planPath);
+  // The plan carries the camera the beat framed on its own study (choropleth-machinery.mjs): the bake asserts that one.
+  if (Array.isArray(plan.camera?.bounds)) BEAT.bounds = plan.camera.bounds;
   const { width, height } = drawnSizeFor(plan, sizeArg);
 
   /** THE STYLE IS A DOCUMENT HERE AND A NAME EVERYWHERE ELSE. `transformStyle` has to REWRITE the

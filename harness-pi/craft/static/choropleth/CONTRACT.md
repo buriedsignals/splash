@@ -9,16 +9,17 @@ exports what THIS story's plate says. `render-beat.mjs` (already in the folder) 
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera holds Europe and its neighbours, and the shapes are 64 countries keyed by
-ISO 3166 alpha-3 (`FRA`, `DEU`, `GBR`…). A country outside them cannot be drawn; Kosovo and Northern
-Cyprus have no code. If the story is not about European countries, this kit cannot draw it — say so.
+**Anywhere.** The shapes are the world's countries keyed by ISO 3166 alpha-3 (`FRA`, `BRA`, `CAN`…), or one
+country's provinces, states or regions keyed by ISO 3166-2 (`CA-ON`, `US-NV`, `BR-SP`) when the rows name
+them. The camera holds the worked example's Europe for a European study, else the box the study needs.
+Kosovo and Northern Cyprus have no code.
 
 ## The fields of the default export
 
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `rows` | THE JOIN. One `{ iso, name, value }` per country the source is supposed to report. `iso` is read from the data column that holds ISO alpha-3 codes; `name` is the country's name in the story's language; `value` is the number the map is shaded by, or `null` for a country the source does not report (it is drawn as "no data", never as the lowest class). |
+| `rows` | THE JOIN. One `{ iso, name, value }` per country the source is supposed to report. `iso` is read from the data column that holds ISO alpha-3 codes (or ISO 3166-2 for subdivisions); `name` is the country's name in the story's language; `value` is the number the map is shaded by, or `null` for a country the source does not report (it is drawn as "no data", never as the lowest class). |
 | `breaks` | Optional. 2 to 6 rising numbers, the class limits. Use the takeaway's own threshold as one of them ("above 94 %" → `94`). Leave it out and the kit derives round steps from the values. |
 | `named` | The `iso` codes of the countries the title is about; they are named on the map in the strongest ink. At most 12. `[]` if the title names none. |
 | `subject` | The `iso` of the one country the callout is about; it is ringed in the accent. |
