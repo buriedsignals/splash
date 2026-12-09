@@ -120,7 +120,8 @@ export function choroplethPlan({ tints, classFills, missingFill, border, shares,
         beneath: "water",
         source: countries,
         sourceLayer: LAYER,
-        filter: ["all", ["==", ["get", LEVEL], 0], ["match", ["get", ISO], missing.map((m) => m.iso2), true, false]],
+        filter: ["all", ["==", ["get", LEVEL], 0], ["match", ["get", ISO], missing.length ? missing.map((m) => m.iso2) : ["--"], true, false]],
+        // A study every country of which reports has no missing code, and MapLibre refuses an empty match: "--" matches none.
         // NO COLOUR BEFORE THE CLASSES: the neutral of a country with no reading arrives with the first class
         // (owner, 2026-09-15: « on l'affiche qu'après, sinon ça fait bizarre »), and the filter leaves it.
         paint: { "fill-color": missingFill, "fill-opacity": 0 },

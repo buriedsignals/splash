@@ -6,8 +6,8 @@
 // is beat.mjs's `check()`, run between `readingOf` (what the data says) and `subjectOf` (what the gesture can show).
 //
 // Runs in Bun only.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { readPlaces } from "./places.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { interiorSeatOf } from "./build.mjs";
 import { keepDrawnRows } from "./world-codes.mjs";
@@ -36,7 +36,8 @@ function verticesOf(feature) {
  * @returns {{ reading, helpers }} `helpers` is what beat.mjs's `check(map)` receives.
  */
 export function readingOf(beat, here) {
-  const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
+  // The world's countries (places.mjs): the live layer keys on MapTiler's iso_a2, which no province or state carries.
+  const geo = readPlaces(here);
   const byIso = new Map(geo.features.filter((f) => f.properties.iso !== "-99").map((f) => [f.properties.iso, f]));
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("beat.mjs: rows must be a non-empty array of { iso, name, value }");
   keepDrawnRows(beat, new Set(byIso.keys()));
@@ -94,7 +95,10 @@ export function readingOf(beat, here) {
   const seats = { ...SEATS };
   for (const iso of studySet) if (!seats[iso]) seats[iso] = interiorSeatOf(byIso.get(iso)).seat;
 
-  const reading = { geo, value, studySet, unreported, ranked, above, counts, BREAKS, FLOOR, ODD_ONE, neighbours, unmeasured, seats, nameOf };
+  // THE CAMERA ON THE STUDY: the worked example's Europe for a European study (window null), else the study's own box.
+  const box = cameraFor(geo.features, studySet);
+  const window = box === EUROPE_WINDOW ? null : { west: box[0][0], south: box[0][1], east: box[1][0], north: box[1][1] };
+  const reading = { geo, window, value, studySet, unreported, ranked, above, counts, BREAKS, FLOOR, ODD_ONE, neighbours, unmeasured, seats, nameOf };
   const row = (iso) => ({ iso, name: nameOf(iso), value: value.get(iso)?.value ?? null });
   const helpers = {
     value: (iso) => value.get(iso)?.value ?? null,

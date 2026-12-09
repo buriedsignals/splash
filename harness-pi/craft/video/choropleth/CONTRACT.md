@@ -1,7 +1,7 @@
 # Choropleth (video) — what you write
 
 The video is already designed: it comes from the worked example `proof/video-choropleth-europe-lowcarbon`
-and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map of Europe (every country a fill
+and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map of the study's countries (every country a fill
 over MapTiler's own country tiles) under a few words, 19.3 s at 30 fps. It opens on a title card (eyebrow
 + title); then the classes arrive on the map, lowest first, with the count of reporting countries and
 the key; then THE FLOOR RISES — a cursor travels the key borne by borne, each class it passes steps
@@ -20,9 +20,11 @@ the same data and words reuses the map's measurement).
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera holds Europe (25°W–42°E, 34°N–68°N), and the shapes are 64 countries keyed by
-ISO 3166 alpha-3 (`FRA`, `DEU`, `GBR`…). Kosovo and Northern Cyprus have no code and cannot carry a
-row (the map names Kosovo "no data" when it borders the subject).
+**Countries, anywhere.** The shapes are the world's countries keyed by ISO 3166 alpha-3 (`FRA`, `NGA`,
+`BRA`…); the camera holds the worked example's Europe (25°W–42°E, 34°N–68°N) for a European study, else
+the box the study needs. Kosovo and Northern Cyprus have no code and cannot carry a row (the map names
+Kosovo "no data" when it borders the subject). `waters` names Europe's seas and is left out elsewhere.
+This video paints countries only: a story keyed by provinces or states is not this kit's — say so.
 
 **This video tells ONE argument: an exception.** The subject stands in the top class while every
 neighbour it shares a border with stays under the floor. It refuses, saying so, when:

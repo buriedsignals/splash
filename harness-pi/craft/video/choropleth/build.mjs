@@ -119,6 +119,17 @@ export const ATLANTIC_PROBES = Object.freeze([
 /** The pilot's three seas, named by the map itself (`render-directions-scrolly.mjs` at fdec7bbd, `WATERS`). Zone kit:
  *  the seats stay the proof's; the words are the beat's (`waters` in beat.mjs, by these keys). */
 export const WATER_SEATS = Object.freeze({ northSea: [3.0, 56.5], mediterranean: [15.0, 36.0], baltic: [19.5, 58.0] });
+/** OUTSIDE EUROPE THE ATLANTIC PROBES SAY NOTHING: a SEA_GRID × SEA_GRID grid over the study's own window; a seat on
+ *  water reads the sea, a seat on land reads the land tint and is passed over (the contour kit's rule). */
+const SEA_GRID = 5;
+export const seaGridOf = (w) =>
+  w
+    ? Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => ({
+        key: `sea-grid-${i}`,
+        seat: [w.west + ((i % SEA_GRID) + 0.5) * ((w.east - w.west) / SEA_GRID), w.south + (Math.floor(i / SEA_GRID) + 0.5) * ((w.north - w.south) / SEA_GRID)],
+      }))
+    : [];
+const seaProbesOf = (subject) => [...ATLANTIC_PROBES, ...seaGridOf(subject.window)];
 
 /** ISO 3166-1 alpha-2, the code MapTiler Countries carries in `iso_a2`: the join key between the data and the
  *  basemap's own polygons. Zone kit: the shared canonical table (`#shared/map-beat/iso-codes.mjs`), not the proof's
@@ -198,7 +209,7 @@ export function loadBeat(subject, copy) {
   const mapSeats = {
     ...subject.seats,
     ...Object.fromEntries(subject.unmeasured.map((u) => [u.key, [...u.seat]])),
-    ...Object.fromEntries(ATLANTIC_PROBES.map((p) => [p.key, [...p.seat]])),
+    ...Object.fromEntries(seaProbesOf(subject).map((p) => [p.key, [...p.seat]])),
   };
   const states = statesFor(subject, subject.seats);
   const odd = subject.geo.features.find((f) => f.properties.iso === subject.ODD_ONE);
@@ -247,7 +258,10 @@ export function copyOf(subject, words) {
     ],
     /** The top class but the subject, named by the map once the floor has landed, in capitals. */
     top: topSix.map((iso) => ({ iso, text: upper(nameOf(iso)) })),
-    waters: Object.entries(words.waters ?? {}).map(([key, text]) => ({ text, seat: [...WATER_SEATS[key]] })),
+    // The named seas are Europe's: outside the worked example's window they would name water the frame does not show.
+    waters: subject.window
+      ? (Object.keys(words.waters ?? {}).length && console.log(`waters: ${Object.keys(words.waters).join(", ")} are European seas; this map is not on Europe, so they are not named`), [])
+      : Object.entries(words.waters ?? {}).map(([key, text]) => ({ text, seat: [...WATER_SEATS[key]] })),
   };
 }
 
@@ -402,7 +416,7 @@ export function buildDirection(id, chosen, { subject, states, copy, mapSeats, su
   // is refused here rather than seating the credit on a shoreline.
   const water = mapPlan.tints.water;
   const inFrame = ([x, y]) => x >= 0 && y >= 0 && x < stage.width && y < stage.height;
-  const probes = ATLANTIC_PROBES.map(({ key }) => ({ key, at: m.whole.projected[key] }));
+  const probes = seaProbesOf(subject).map(({ key }) => ({ key, at: m.whole.projected[key] }));
   const probe = probes.find(({ at }) => at && inFrame(at) && cellAt(m.whole.grid, ...at) === water);
   if (!probe)
     throw new Error(

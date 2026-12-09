@@ -65,7 +65,8 @@ export function camerasOf(subject, size, mapBand = null) {
   const reference = referenceFor(size);
   /** The ground the plate is fitted into — the whole frame, or the band the stacked square frame leaves it. */
   const fit = mapBand ?? reference;
-  const [[west, south], [east, north]] = BEAT.bounds;
+  const w = subject.window;
+  const [[west, south], [east, north]] = w ? [[w.west, w.south], [w.east, w.north]] : BEAT.bounds;
   const frameWorldPx = Math.min(FRAME.width / (worldX(east) - worldX(west)), FRAME.height / (worldY(south) - worldY(north)));
   // THE STATIC PLATE'S FIT, at the video's size: its bounds fitted into its frame, that frame fitted "meet" into the
   // reference stage — by the tighter of its two ratios, as `zoomShiftFor` fits the pilot's reference ground on both
