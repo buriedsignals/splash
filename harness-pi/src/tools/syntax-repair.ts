@@ -21,9 +21,11 @@ function failure(text: string): Failure | null {
       message?: string;
       position?: { offset?: number; line?: number };
     };
+    // Bun counts the offset in UTF-8 bytes: after a Greek or accented character a repair landed characters early.
+    const bytes = e?.position?.offset ?? -1;
     return {
       message: String(e?.message ?? error),
-      offset: e?.position?.offset ?? -1,
+      offset: bytes < 0 ? -1 : Buffer.from(text, "utf8").subarray(0, bytes).toString("utf8").length,
       line: e?.position?.line ?? 0,
     };
   }
@@ -147,6 +149,15 @@ function candidates(text: string, at: Failure): Edit[] {
     out.push({
       text: text.slice(0, at.offset) + closer[1] + text.slice(at.offset),
       did: `line ${at.line}: added "${closer[1]}" before "${closer[2]}"`,
+    });
+
+  // One closer too many ("Number(x)) })", sealed6-ca-electricity-mix, Qwen3.5-9B, 2026-12-09): the parser meets a closer
+  // where another belongs; removing the one it found is tried, kept only if the file then parses or gets further.
+  const stray = /^Expected "[^"]*" but found "([)\]}])"/.exec(at.message);
+  if (stray && at.offset >= 0 && text[at.offset] === stray[1])
+    out.push({
+      text: text.slice(0, at.offset) + text.slice(at.offset + 1),
+      did: `line ${at.line}: removed a "${stray[1]}" too many`,
     });
 
   // The file ends inside an open object or call: its closers, in order.
