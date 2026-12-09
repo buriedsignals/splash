@@ -23,14 +23,23 @@
 import { gzipSync } from "node:zlib";
 
 const RAD = Math.PI / 180;
-const LAT0 = 52 * RAD;
-const LON0 = 10 * RAD;
+// The worked example's centre (52°N 10°E). A story measured elsewhere centres the projection on its own study area
+// (`centreOn`, before any field is computed): an azimuthal projection is true only near its centre.
+let LAT_0 = 52 * RAD;
+let LON_0 = 10 * RAD;
+export function centreOn(lon, lat) {
+  LON_0 = lon * RAD;
+  LAT_0 = lat * RAD;
+}
+/** The projection's centre, [lon, lat] in degrees: carried in every field's `projection`, for the page. */
+export const centreOf = () => [LON_0 / RAD, LAT_0 / RAD];
 export const EARTH_KM = 6371;
 export const CELL_KM = 6;
 /** The raster's step: a byte per cell, and the deepest point (682 km) still inside it. */
 export const RASTER_KM = 3;
 
-export function laea([lonDeg, latDeg]) {
+export function laea([lonDeg, latDeg], centre = null) {
+  const [LON0, LAT0] = Array.isArray(centre) ? [centre[0] * RAD, centre[1] * RAD] : [LON_0, LAT_0];
   const lat = latDeg * RAD;
   const lon = lonDeg * RAD - LON0;
   const cosc = Math.sin(LAT0) * Math.sin(lat) + Math.cos(LAT0) * Math.cos(lat) * Math.cos(lon);
@@ -59,15 +68,23 @@ export function contourField(geo, { study, window: win, width, levels }) {
   const H = Math.ceil((BY1 - BY0) / cell);
 
   const inStudy = geo.features.filter((f) => study.has(f.properties.iso));
+  // ONE SHAPE AT A TIME, ORed into the mask: a country kept as land under its own provinces (places.mjs) would
+  // otherwise cancel them out, even-odd, and its provinces would read as sea.
   const rasterize = (features) => {
-    const edges = [];
-    for (const f of features)
-      for (const poly of f.geometry.coordinates)
+    const mask = new Uint8Array(W * H);
+    for (const f of features) {
+      const edges = [];
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const poly of polys)
         for (const ring of poly) {
           const p = ring.map(laea);
           for (let i = 0, j = p.length - 1; i < p.length; j = i++) edges.push([p[j], p[i]]);
         }
-    const mask = new Uint8Array(W * H);
+      fill(edges, mask);
+    }
+    return mask;
+  };
+  const fill = (edges, mask) => {
     for (let gy = 0; gy < H; gy++) {
       const y = BY0 + (gy + 0.5) * cell;
       const xs = [];
@@ -85,7 +102,6 @@ export function contourField(geo, { study, window: win, width, levels }) {
         for (let gx = x0; gx <= x1; gx++) mask[gy * W + gx] = 1;
       }
     }
-    return mask;
   };
   const allLand = rasterize(geo.features);
   const studyLand = rasterize(inStudy);
@@ -387,7 +403,11 @@ export function contourField(geo, { study, window: win, width, levels }) {
 
   // ── the raster ───────────────────────────────────────────────────────────────────────────────────
   const bytes = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) if (studyLand[i]) bytes[i] = 1 + Math.min(254, Math.round(field[i] / RASTER_KM));
+  // The step grows past 3 km only when the study land reaches beyond 254 of them (a continent's interior).
+  let farthest = 0;
+  for (let i = 0; i < W * H; i++) if (studyLand[i] && field[i] > farthest) farthest = field[i];
+  const STEP_KM = Math.max(RASTER_KM, Math.ceil(farthest / 254));
+  for (let i = 0; i < W * H; i++) if (studyLand[i]) bytes[i] = 1 + Math.min(254, Math.round(field[i] / STEP_KM));
   const [rx, ry] = toFrame([BX0, BY0]);
 
   return {
@@ -395,7 +415,7 @@ export function contourField(geo, { study, window: win, width, levels }) {
     height,
     /** How a frame-unit point maps back to the LAEA plane this field was measured in — `[fx, fy] / scale +
      *  [x0, frameY0]` — for the live map, which draws in lon/lat and needs the field's own points unprojected. */
-    projection: { x0: BX0, frameY0: minY, scale },
+    projection: { centre: centreOf(), x0: BX0, frameY0: minY, scale },
     unitsPerKm,
     median,
     deepest,
@@ -408,9 +428,9 @@ export function contourField(geo, { study, window: win, width, levels }) {
     lines: lines.map(({ level, lines: ls }) => ({ level, d: ls.map((l) => `M${l.map((p) => `${r1(p[0])} ${r1(p[1])}`).join("L")}`).join("") })),
     seats,
     seatHalfWidths: HALF_WIDTHS,
-    raster: { x: r1(rx), y: r1(ry), w: r1(W * cell * scale), h: r1(H * cell * scale), cols: W, rows: H, stepKm: RASTER_KM, data: gzipSync(bytes, { level: 9 }).toString("base64") },
+    raster: { x: r1(rx), y: r1(ry), w: r1(W * cell * scale), h: r1(H * cell * scale), cols: W, rows: H, stepKm: STEP_KM, data: gzipSync(bytes, { level: 9 }).toString("base64") },
     /** The transforms back to the measuring projection, unrounded: frame units are `(laea − (x0, frameY0)) · scale`,
      *  raster cell (gx, gy) is centred on `(x0, y0) + (g + 0.5) · cell` — what a Web Mercator map needs to place them. */
-    projection: { x0: BX0, y0: BY0, frameY0: minY, scale, cell },
+    projection: { centre: centreOf(), x0: BX0, y0: BY0, frameY0: minY, scale, cell },
   };
 }

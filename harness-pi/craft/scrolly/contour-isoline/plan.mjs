@@ -17,11 +17,11 @@
 // per level, chosen for the crowded case. Noted in the report.
 
 import { laea, CELL_KM, EARTH_KM } from "./contour-field.mjs";
+import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
+import { isSubdivision } from "./places.mjs";
 import { mercatorOf, lonLatOf } from "#shared/map-beat/scrolly.mjs";
 
 const RAD = Math.PI / 180;
-const LAT0 = 52 * RAD;
-const LON0 = 10 * RAD;
 
 /** THE CLOSE CAMERA on the farthest point: the region `box` (Web Mercator) held with a 15 % margin, the point
  *  `subject` seated at `seat` of the frame's height from the top. The prose card is centred on the stage, so a
@@ -37,7 +37,8 @@ export function closeCameraOf({ box, subject, reference, seat = 0.72 }) {
 }
 
 /** The inverse of `contour-field.mjs`'s `laea`. Ported from the validated video beat's `subject.mjs`. */
-export function unlaea([x, yNeg]) {
+export function unlaea([x, yNeg], centre = [10, 52]) {
+  const [LON0, LAT0] = centre.map((d) => d * RAD);
   const y = -yNeg;
   const rho = Math.hypot(x, y);
   if (rho < 1e-12) return [LON0 / RAD, LAT0 / RAD];
@@ -49,8 +50,8 @@ export function unlaea([x, yNeg]) {
 
 /** A point in the field's frame units, as [lon, lat]. */
 export const lonLatOfFrame = (field, [fx, fy]) => {
-  const { x0, frameY0, scale } = field.projection;
-  return unlaea([fx / scale + x0, fy / scale + frameY0]);
+  const { x0, frameY0, scale, centre } = field.projection;
+  return unlaea([fx / scale + x0, fy / scale + frameY0], centre);
 };
 
 /** The field's polylines, in frame units (`M x yL x y…`), as [lon, lat] lines. Ported from the validated video
@@ -76,6 +77,9 @@ const ISO2 = {
   GBR: "GB",
 };
 export const iso2Of = (iso) => {
+  // A province or state joins on its country's code (the outside layer); its own fill is drawn from its shape.
+  if (isSubdivision(iso)) return String(iso).slice(0, 2);
+  if (!ISO2[iso] && ISO3_TO_ISO2[iso]) return ISO3_TO_ISO2[iso];
   if (!ISO2[iso]) throw new Error(`no ISO A2 code recorded for ${iso} — the live map joins MapTiler Countries on it`);
   return ISO2[iso];
 };
@@ -87,7 +91,7 @@ export const iso2Of = (iso) => {
  * cell (nearest).
  */
 export function sweepOf(field, bytes, camera, referenceWidth) {
-  const { x0, frameY0 } = field.projection;
+  const { x0, frameY0, centre } = field.projection;
   const cell = CELL_KM / EARTH_KM;
   const W = field.raster.cols;
   const H = field.raster.rows;
@@ -96,7 +100,7 @@ export function sweepOf(field, bytes, camera, referenceWidth) {
   for (let gy = 0; gy < H; gy++)
     for (let gx = 0; gx < W; gx++) {
       if (!bytes[gy * W + gx]) continue;
-      const [lon, lat] = unlaea(laeaOf(gx, gy));
+      const [lon, lat] = unlaea(laeaOf(gx, gy), centre);
       west = Math.min(west, lon);
       east = Math.max(east, lon);
       south = Math.min(south, lat);
@@ -114,7 +118,7 @@ export function sweepOf(field, bytes, camera, referenceWidth) {
   for (let j = 0; j < rows; j++) {
     const lat = lonLatOf([0.5, my0 + (j + 0.5) * step])[1];
     for (let i = 0; i < cols; i++) {
-      const [lx, ly] = laea([lons[i], lat]);
+      const [lx, ly] = laea([lons[i], lat], centre);
       const gx = Math.floor((lx - x0) / cell);
       const gy = Math.floor((ly - frameY0) / cell);
       if (gx >= 0 && gy >= 0 && gx < W && gy < H) out[j * cols + i] = bytes[gy * W + gx];
@@ -158,19 +162,27 @@ const fill = (colour, extra = {}) => ({ "fill-color": colour, ...extra });
 const point = (seat, properties = {}) => ({ type: "FeatureCollection", features: [{ type: "Feature", properties, geometry: { type: "Point", coordinates: seat } }] });
 const multiline = (lines) => ({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }] });
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
+const roundAll = (c) => (typeof c[0] === "number" ? [Math.round(c[0] * 1e3) / 1e3, Math.round(c[1] * 1e3) / 1e3] : c.map(roundAll));
 
 /**
  * @param {{ field: any, study: string[], levels: number[], medianLevel: number, colours: any, strokes: any,
  *   cameras: any[], statesForCards: any[], referenceWidth: number, referenceHeight: number, numberSeats: any,
  *   summit: { seat: number[], text: string, offset: number } }} input
  */
-export function contourMapPlan({ field, study, levels, medianLevel, colours, strokes, cameras, statesForCards, referenceWidth, referenceHeight, numberSeats, summit }) {
-  const codes = study.map(iso2Of);
+export function contourMapPlan({ field, study, studyShapes = [], otherShapes = [], levels, medianLevel, colours, strokes, cameras, statesForCards, referenceWidth, referenceHeight, numberSeats, summit }) {
+  // Provinces or states: the study land and its country's other subdivisions are drawn from their own shapes
+  // (MapTiler's boundaries carry no subdivision code); the rest of the world stays MapTiler's.
+  const regional = study.some(isSubdivision);
+  const shapesOf = (features) => ({ type: "FeatureCollection", features: features.map((f) => ({ type: "Feature", properties: {}, geometry: { type: f.geometry.type, coordinates: roundAll(f.geometry.coordinates) } })) });
+  const codes = [...new Set(study.map(iso2Of))];
   const small = codes.filter((c) => SMALL_BELOW_Z4.includes(c));
   const countries = { type: "vector", url: `https://api.maptiler.com/tiles/countries/tiles.json?key=${"__MAPTILER" + "_KEY__"}` };
   const byCode = (list) => ["match", ["get", ISO], list, true, false];
   const land = [
-    { id: "study", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, filter: ["all", ["==", ["get", LEVEL], 0], byCode(codes)], paint: fill(colours.land) },
+    regional
+      ? { id: "study", type: "fill", beneath: "water", data: shapesOf(studyShapes), paint: fill(colours.land) }
+      : { id: "study", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, filter: ["all", ["==", ["get", LEVEL], 0], byCode(codes)], paint: fill(colours.land) },
+    ...(regional && otherShapes.length ? [{ id: "outside-regions", type: "fill", beneath: "water", data: shapesOf(otherShapes), paint: fill(colours.outside) }] : []),
     ...(small.length ? [{ id: "study-small", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, maxzoom: 4, filter: ["all", ["==", ["get", LEVEL], 1], byCode(small)], paint: fill(colours.land) }] : []),
     // THE LAND OUTSIDE THE MEASUREMENT (Russia, cut by the frame): the basemap's own land colour, named so the
     // sweep can mount beneath it and its own edge stays the Countries border, unblurred by the fill.

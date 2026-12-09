@@ -30,6 +30,7 @@ function measure() {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   for (const f of readdirSync(KIT)) cpSync(join(KIT, f), join(dir, f));
+  cpSync(join(KIT, "..", "..", "_shared"), dir, { recursive: true });
   writeFileSync(
     join(dir, "probe.mjs"),
     `import { closeCameraOf } from "./plan.mjs";

@@ -10,7 +10,7 @@ const SHARED = join(CRAFT, "_shared");
 // At render time the driver copies craft/_shared beside the kit, so field.mjs imports ./geo-frame.mjs from its own folder.
 const AT = mkdtempSync(join(tmpdir(), "contour-field-"));
 cpSync(join(CRAFT, "static", "contour-isoline.gestures", "field.mjs"), join(AT, "field.mjs"));
-cpSync(join(SHARED, "geo-frame.mjs"), join(AT, "geo-frame.mjs"));
+cpSync(SHARED, AT, { recursive: true });
 const { measureSeaDistance, WINDOW } = await import(join(AT, "field.mjs"));
 
 describe("a contour field outside Europe", () => {

@@ -43,7 +43,7 @@ const NB = "\u00A0";
 const SEAT_STEP = 10;
 /** The sea probes, in order: each is a seat `measure.mjs` projects on the real map, and the first that lands
  *  inside the frame on the plan's water tint says what the sea IS. */
-const SEA_PROBES = ["atlantic", "biscay"];
+const SEA_PROBES = (projected) => Object.keys(projected).filter((name) => name === "atlantic" || name === "biscay" || name.startsWith("sea-grid-"));
 /** The swatch beside « hors mesure », × the axis lead. */
 const SWATCH_W = 1.2;
 const SWATCH_H = 0.4;
@@ -131,7 +131,7 @@ function bandFor({ stage, inset, vInset, air, gap, key, curveHeight, credit }) {
 /** Zone kit: `subject` is `subjectOf(…)` (`./subject.mjs`); `copy` is beat.mjs's words shaped by render-beat.mjs as the
  *  proof's `copyOf` returned them: `{ eyebrow, title, count, outside, levels: [{ level, label }], summit, source, medianLevel }`. */
 export function loadBeat(subject, copy) {
-  const cameras = camerasOf(sizeFor(SIZE));
+  const cameras = camerasOf(sizeFor(SIZE), null, subject.window);
   return { subject, states: statesFor(subject), copy, cameras, mapSeats: mapSeatsOf(subject), sweep: sweepOf(subject, cameras.whole) };
 }
 
@@ -315,7 +315,7 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras: bea
    * read off the camera, and `measure.mjs` measures one plan per direction anyway.
    */
   const band = SIZE === "square" ? bandFor({ stage, inset, vInset, air: BAND_AIR * axis.lead, gap, key, curveHeight: Math.round(CHART_MIN_H * axis.lead), credit: credits[0] }) : null;
-  const cameras = band ? camerasOf(stage, band.mapBand) : beatCameras;
+  const cameras = band ? camerasOf(stage, band.mapBand, subject.window) : beatCameras;
   const sweep = band ? sweepOf(subject, cameras.whole) : beatSweep;
   /** WHERE THE LIVE MAP STOPS: the band's top edge at square, the frame's own foot everywhere else. The map is still
    *  MOUNTED on the whole frame — the measurement is a picture of that frame and its seats are its pixels — so
@@ -358,7 +358,7 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras: bea
   // a refusal. A rung the measurement predates is skipped, so landscape keeps rung 0 and nothing delivered moves.
   const seaProbe = (grid, water) => {
     const tried = [];
-    for (const name of SEA_PROBES) {
+    for (const name of SEA_PROBES(m.projected)) {
       const at = m.projected[name];
       if (!at) continue;
       const [px, py] = at;

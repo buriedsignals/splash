@@ -33,7 +33,9 @@ import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/regis
 import { validateExpressions } from "#shared/map-beat/mount.mjs";
 import { cameraFields, lonLatOf, mercatorOf, validateScrollyPlan } from "#shared/map-beat/scrolly.mjs";
 import { SEA_LAND_MIN } from "#shared/map-beat/tints.mjs";
-import { CELL_KM, contourField } from "./contour-field.mjs";
+import { CELL_KM, centreOn, contourField } from "./contour-field.mjs";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
 import { bestSeatOf, closeCameraOf, contourMapPlan, iso2Of, lonLatOfFrame, sweepOf } from "./plan.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -45,7 +47,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 /** The cards, in the drive's order: the runner's own ids. */
 const CARDS = ["land", "first", "median", "far", "last", "limits"];
 /** The study window (the worked example's): Europe. */
-const WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+const EUROPE = { west: -25, east: 45, south: 34, north: 72 };
+let WINDOW = EUROPE;
 const FRAME_WIDTH = 1000;
 /** An island of land beyond the far stop counts when it holds at least this many cells. */
 const ISLAND_CELLS = 10;
@@ -66,12 +69,18 @@ await refusing(HERE, async () => {
   if (typeof [beat.limits].flat()[0] !== "string") throw new Error("limits must be a string: card 6's reading line (see CONTRACT.md)");
 
   // ── the study set: the countries whose land is measured ────────────────────────────────────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
-  const shapeIsos = new Set(geo.features.map((f) => f.properties.iso));
-  if (!Array.isArray(beat.study) || beat.study.length < 2) throw new Error("study must be the ISO alpha-3 codes of the countries whose land is measured (see CONTRACT.md)");
-  const bad = beat.study.filter((iso) => !shapeIsos.has(iso));
-  if (bad.length) throw new Error(`study holds ${bad.map((b) => JSON.stringify(b)).join(", ")}, which no country of the kit's shapes carries (ISO alpha-3, Europe and its neighbours)`);
-  if (beat.study.includes("RUS")) throw new Error("study holds RUS: the frame cuts Russia at 45° E, so its land cannot be measured to its far side — leave it out (it is drawn as land outside the measure) and say so in outsideLabel");
+  // The world's countries, or a country's provinces/states when the study names them (places.mjs).
+  if (!Array.isArray(beat.study) || beat.study.length < 2) throw new Error(`study must be the codes of the places whose land is measured, ${PLACE_CODES} (see CONTRACT.md)`);
+  const geo = readPlaces(HERE, beat.study);
+  const bad = unknownPlaces(geo.features, beat.study);
+  if (bad.length) throw new Error(`study holds ${bad.map((b) => JSON.stringify(b)).join(", ")}, which match no place on the map: use ${PLACE_CODES}`);
+  // The window and the projection's centre: the worked example's when the study lies in Europe, else the study's own.
+  const box = cameraFor(geo.features, beat.study);
+  if (box !== EUROPE_WINDOW) {
+    WINDOW = { west: box[0][0], south: box[0][1], east: box[1][0], north: box[1][1] };
+    centreOn((WINDOW.west + WINDOW.east) / 2, (WINDOW.south + WINDOW.north) / 2);
+  }
+  if (WINDOW === EUROPE && beat.study.includes("RUS")) throw new Error("study holds RUS: the frame cuts Russia at 45° E, so its land cannot be measured to its far side — leave it out (it is drawn as land outside the measure) and say so in outsideLabel");
   for (const iso of beat.study) iso2Of(iso);
   const study = new Set(beat.study);
   const probe = contourField(geo, { study, window: WINDOW, width: FRAME_WIDTH, levels: [] });
@@ -271,6 +280,8 @@ await refusing(HERE, async () => {
         const plan = contourMapPlan({
           field,
           study: [...study],
+          studyShapes: geo.features.filter((f) => study.has(f.properties.iso)),
+          otherShapes: geo.features.filter((f) => !study.has(f.properties.iso) && f.properties.adm0 && [...study].some((c) => String(c).slice(0, 2) === String(f.properties.iso).slice(0, 2))),
           levels: LEVELS,
           medianLevel: MEDIAN,
           colours,

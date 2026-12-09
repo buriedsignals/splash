@@ -18,6 +18,7 @@ import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { laea } from "./contour-field.mjs";
 import { lonLatOfFrame, unlaea } from "./subject.mjs";
 import { EUROPE_WINDOW } from "./geo-frame.mjs";
+import { isSubdivision } from "./places.mjs";
 
 /** The stage the cameras were authored for before this beat drew at three sizes — kept as the DEFAULT of
  *  `camerasOf` so landscape is bit-for-bit what it was, and as what `map-plan.test.ts` projects against. */
@@ -39,11 +40,18 @@ export const ATLANTIC = Object.freeze([-30, 45]);
  *  `ATLANTIC` is west of them, so a width-fitted frame leaves it off the stage — measured at 1080x1920,
  *  x = -8 — and a clamped read would classify the whole map against whatever sits in column 0. */
 export const BISCAY = Object.freeze([-5, 45.5]);
+/** The side of the sea-probe grid over a measuring window outside Europe. */
+const SEA_GRID = 5;
+/** Whether a measuring window is the worked example's Europe (`subject.mjs`, WINDOW). */
+const opensOnEurope = (w) => w.west === -25 && w.east === 45 && w.south === 34 && w.north === 72;
+const roundAll = (c) => (typeof c[0] === "number" ? [Math.round(c[0] * 1e3) / 1e3, Math.round(c[1] * 1e3) / 1e3] : c.map(roundAll));
 
 /** ISO 3166-1 alpha-2, the join key MapTiler Countries carries. Zone kit: the shared canonical table
  *  (`#shared/map-beat/iso-codes.mjs`), not the proof's 41-country copy. */
 const ISO2 = ISO3_TO_ISO2;
 export const iso2Of = (iso) => {
+  // A province or state joins on its country's code (the outside layer); its own fill is drawn from its shape.
+  if (isSubdivision(iso)) return String(iso).slice(0, 2);
   if (!ISO2[iso]) throw new Error(`no ISO A2 code recorded for ${iso} — the live map joins MapTiler Countries on it`);
   return ISO2[iso];
 };
@@ -66,9 +74,11 @@ const latOfWorldY = (y) => (2 * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) * 180
  *   stacks a band of the direction's ground under the map (`build.mjs`, `bandFor`). Absent: the whole frame.
  */
 const STATIC_PLATE = Object.freeze({ bounds: EUROPE_WINDOW, frame: { width: 1000, height: 760 } });
-export function camerasOf(stage = REFERENCE, mapBand = null) {
-  // Zone kit: the static plate's bounds and frame (proof/static-contour-europe-distance/plate/creme/geometry.json).
-  const { bounds, frame } = STATIC_PLATE;
+export function camerasOf(stage = REFERENCE, mapBand = null, window = null) {
+  // Zone kit: the static plate's bounds and frame (proof/static-contour-europe-distance/plate/creme/geometry.json);
+  // a study outside Europe is framed on its own measuring window, in the same 1000x760 plate.
+  const { frame } = STATIC_PLATE;
+  const bounds = window && !opensOnEurope(window) ? [[window.west, window.south], [window.east, window.north]] : STATIC_PLATE.bounds;
   const [[west, south], [east, north]] = bounds;
   const frameWorldPx = Math.min(frame.width / (worldX(east) - worldX(west)), frame.height / (worldY(south) - worldY(north)));
   /** The ground the plate is fitted into — the whole frame, or the band the stacked square frame leaves it. */
@@ -114,7 +124,7 @@ export const lonLatLinesOf = (field, d) =>
  */
 export function sweepOf(subject, camera) {
   const { field, bytes } = subject;
-  const { x0, y0, cell } = field.projection;
+  const { x0, y0, cell, centre } = field.projection;
   const { cols: W, rows: H, stepKm } = field.raster;
   let west = Infinity;
   let east = -Infinity;
@@ -123,7 +133,7 @@ export function sweepOf(subject, camera) {
   for (let gy = 0; gy < H; gy++)
     for (let gx = 0; gx < W; gx++) {
       if (!bytes[gy * W + gx]) continue;
-      const [lon, lat] = unlaea([x0 + (gx + 0.5) * cell, y0 + (gy + 0.5) * cell]);
+      const [lon, lat] = unlaea([x0 + (gx + 0.5) * cell, y0 + (gy + 0.5) * cell], centre);
       west = Math.min(west, lon);
       east = Math.max(east, lon);
       south = Math.min(south, lat);
@@ -140,7 +150,7 @@ export function sweepOf(subject, camera) {
   for (let j = 0; j < rows; j++) {
     const lat = lonLatOf([0.5, my0 + (j + 0.5) * step])[1];
     for (let i = 0; i < cols; i++) {
-      const [lx, ly] = laea([lons[i], lat]);
+      const [lx, ly] = laea([lons[i], lat], centre);
       const gx = Math.floor((lx - x0) / cell);
       const gy = Math.floor((ly - y0) / cell);
       if (gx >= 0 && gy >= 0 && gx < W && gy < H) out[j * cols + i] = bytes[gy * W + gx];
@@ -179,11 +189,22 @@ const r5 = (v) => Math.round(v * 1e5) / 1e5;
  */
 export function mapPlanFor({ subject, study, colours, strokes, registers, cameras, summit, stage = REFERENCE }) {
   const { field, MEDIAN } = subject;
-  const codes = study.map(iso2Of);
+  const codes = [...new Set(study.map(iso2Of))];
   const small = codes.filter((c) => SMALL_BELOW_Z4.includes(c));
   const byCode = (list) => ["match", ["get", ISO], list, true, false];
+  // Provinces or states: the study land and its country's other subdivisions are drawn from their own shapes
+  // (MapTiler's boundaries carry no subdivision code); the rest of the world stays MapTiler's.
+  const regional = study.some(isSubdivision);
+  const inStudy = new Set(study);
+  const shapesOf = (features) => ({ type: "FeatureCollection", features: features.map((f) => ({ type: "Feature", properties: {}, geometry: { type: f.geometry.type, coordinates: roundAll(f.geometry.coordinates) } })) });
+  const regionShapes = regional ? (subject.shapes ?? []).filter((f) => isSubdivision(f.properties.iso) && codes.includes(String(f.properties.iso).slice(0, 2))) : [];
   const land = [
-    { id: "study", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, filter: ["all", ["==", ["get", LEVEL], 0], byCode(codes)], paint: { "fill-color": colours.land } },
+    regional
+      ? { id: "study", type: "fill", beneath: "water", data: shapesOf(regionShapes.filter((f) => inStudy.has(f.properties.iso))), paint: { "fill-color": colours.land } }
+      : { id: "study", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, filter: ["all", ["==", ["get", LEVEL], 0], byCode(codes)], paint: { "fill-color": colours.land } },
+    ...(regional && regionShapes.some((f) => !inStudy.has(f.properties.iso))
+      ? [{ id: "outside-regions", type: "fill", beneath: "water", data: shapesOf(regionShapes.filter((f) => !inStudy.has(f.properties.iso))), paint: { "fill-color": colours.outside } }]
+      : []),
     ...(small.length
       ? [{ id: "study-small", type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, maxzoom: 4, filter: ["all", ["==", ["get", LEVEL], 1], byCode(small)], paint: { "fill-color": colours.land } }]
       : []),
@@ -284,5 +305,11 @@ export function mapSeatsOf(subject) {
   const first = (level) => lonLatLinesOf(field, field.lines.find((l) => l.level === level).d)[0][0];
   // Zone kit: the innermost and the outermost line the story draws (the proof's 100 and 500 km).
   const levels = field.lines.map((l) => l.level);
-  return { atlantic: ATLANTIC, biscay: [...BISCAY], summit: lonLatOfFrame(field, field.summit), line100: first(Math.min(...levels)), line500: first(Math.max(...levels)) };
+  // Outside Europe the Atlantic and Biscay seats say nothing: a SEA_GRID × SEA_GRID grid over the study's own window,
+  // its seats on water read as the sea (a seat on land reads the land tint and is passed over).
+  const w = subject.window;
+  const grid = w && !opensOnEurope(w)
+    ? Object.fromEntries(Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => [`sea-grid-${i}`, [w.west + ((i % SEA_GRID) + 0.5) * ((w.east - w.west) / SEA_GRID), w.south + (Math.floor(i / SEA_GRID) + 0.5) * ((w.north - w.south) / SEA_GRID)]]))
+    : {};
+  return { atlantic: ATLANTIC, biscay: [...BISCAY], ...grid, summit: lonLatOfFrame(field, field.summit), line100: first(Math.min(...levels)), line500: first(Math.max(...levels)) };
 }

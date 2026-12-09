@@ -2,7 +2,7 @@
 
 The video is already designed: it comes from the worked example `proof/video-contour-europe-distance`
 and the story's PALETTE.md and DIRECTION.md. 18.3 s at 30 fps. It opens on a title card (eyebrow +
-title); then the LIVE MapTiler map of Europe and the key; then a SWEEP inland from every coast — a
+title); then the LIVE MapTiler map of the study area and the key; then a SWEEP inland from every coast — a
 tinted front crossing the land, each isoline drawn as the front passes it, a count climbing ("N % of
 the land within K km") while its curve traces — that stops at the MEDIAN line, set in the accent; then
 the sweep runs on to the farthest point from the sea, which is ringed and numbered; the tint lifts and
@@ -20,15 +20,16 @@ this story's from scratch with `write_file`.
 
 ## What this kit can draw — and what it cannot
 
-It draws ONE field: **distance to the sea, over European countries** (measuring frame 25°W–45°E,
-34°N–72°N), computed on a 6 km grid in an equal-area projection from the coastline in `shapes.geojson`.
-The story chooses the STUDY AREA — which countries the claim is measured over — by ISO alpha-3 code
-from `data.json`. It cannot draw elevation, temperature, rainfall, travel time, or a distance to the
+It draws ONE field: **distance to the sea, anywhere** (a European study keeps the worked example's frame,
+25°W–45°E, 34°N–72°N; elsewhere the frame is the study's own box), computed on a 6 km grid in an equal-area
+projection centred on that frame, from the coastline in `shapes.geojson`. The story chooses the STUDY AREA —
+which places the claim is measured over — by ISO alpha-3 country code (`FRA`) or ISO 3166-2 subdivision
+code (`CA-ON`, `US-NV`) from `data.json`. It cannot draw elevation, temperature, rainfall, travel time, or a distance to the
 nearest record (station, hospital, school). If the takeaway is about such a field, this is not the kit
 for it: say so instead of writing a beat.
 
-It refuses, by name: a code the shapes do not carry (use ISO-3, `FRA` not `FR` or `France`), a code
-twice, a country the frame CUTS (Russia: leave it out of `study` and say so), a country wholly
+It refuses, by name: a code the shapes do not carry (use ISO-3, `FRA` not `FR` or `France`, or ISO 3166-2, `CA-ON`), a code
+twice, a country the frame CUTS (in Europe, Russia: leave it out of `study` and say so), a place wholly
 outside the frame, a study area too shallow for two lines. Islands wholly outside the frame (Svalbard,
 the Azores, the Canaries) are not measured.
 
@@ -38,7 +39,7 @@ the Azores, the Canaries) are not measured.
 |---|---|
 | `eyebrow` | The rubric on the title card, two to four words, in the story's language. |
 | `title` | The title card in one to three forms, longest first: the FIRST form is the journalist's takeaway from STORYBOARD.md, copied word for word as a literal string (the render checks it); shorter forms may follow. |
-| `study` | The ISO alpha-3 codes of the countries the claim is measured over, from `data.json`. |
+| `study` | The codes of the places the claim is measured over, from `data.json`: ISO alpha-3 countries or ISO 3166-2 subdivisions. |
 | `count` | The climbing count, with `{p}` where the percent of the land goes and `{km}` where the distance goes ("{p} % within {km} km"). |
 | `outsideLabel` | The key's word for land outside the measurement ("not measured"). |
 | `source` | The credit in one to three forms, longest first, exactly as the storyboard records it; EVERY form must carry "© MapTiler © OpenStreetMap" AND the data's source — the shortest is still "WRI · © MapTiler © OpenStreetMap", never the basemap alone. The render sets the longest form that finds one line of open sea. |

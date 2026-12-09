@@ -21,10 +21,11 @@ Under the live map lies one frozen picture per card (the lines and numbers, with
 is what a reader without a script or a network sees. With JavaScript off the page shows card 6's
 picture and every card's words. You do not change any of that.
 
-**This kit draws one field only — the distance from the sea in Europe.** You choose which countries'
-land is measured (`study`), which lines are drawn and where the sweep stops. If the story's quantity
+**This kit draws one field only — the distance from the sea, anywhere.** You choose which places'
+land is measured (`study`: countries, or one country's provinces, states or regions), which lines are drawn and where the sweep stops. If the story's quantity
 is anything else (a temperature, an elevation, a travel time), this kit cannot draw it — say so.
-Russia cannot be in the study (the frame cuts it).
+In a European study Russia cannot be measured (the worked example's frame cuts it); elsewhere the
+frame is the study's own box.
 
 You write ONE file, `beat.mjs`, in the beat folder. `render-beat.mjs` (already in the folder)
 measures the field, computes every figure, checks your words against them, bakes the card pictures,
@@ -51,7 +52,7 @@ this story's from scratch with `write_file`.
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `study` | The ISO alpha-3 codes of the countries whose land is measured, from `data.json` (not RUS). |
+| `study` | The codes of the places whose land is measured, from `data.json`: ISO alpha-3 countries (`DEU`), or ISO 3166-2 subdivisions (`CA-ON`, `US-NV`). In Europe, not RUS. |
 | `levels` | 2 to 6 rising whole distances in km, the lines drawn (the median's line is added in the accent). |
 | `firstStop` | One of `levels`, below the median: where card 2's sweep stops. |
 | `farStop` | One of `levels`, above the median: where card 4's sweep stops. |

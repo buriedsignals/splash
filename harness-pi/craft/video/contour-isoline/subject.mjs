@@ -10,9 +10,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { contourField } from "./contour-field.mjs";
+import { centreOn, contourField } from "./contour-field.mjs";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
 /** The static beat's window, identical to the sibling map beats. */
 export const WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+const EUROPE = WINDOW;
 export const FRAME_WIDTH = 1000;
 /** The lines the proof draws besides the median, in km (each kept only below the farthest point). */
 export const ROUND_LEVELS = Object.freeze([100, 200, 300, 400, 500]);
@@ -26,11 +29,16 @@ const n = (v) => String(+Number(v).toPrecision(4));
  * @returns {{ geo, study, probe, helpers }} `helpers` is what beat.mjs's `check(map)` receives.
  */
 export function readingOf(beat, here) {
-  const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
-  if (!Array.isArray(beat.study) || !beat.study.length) throw new Error("beat.mjs: study must be the ISO alpha-3 codes of the countries the claim is measured over");
-  const known = new Set(geo.features.map((f) => f.properties.iso).filter((c) => c !== "-99"));
-  const unknown = beat.study.filter((c) => !known.has(c));
-  if (unknown.length) throw new Error(`study names codes the map has no country for: ${unknown.map((c) => JSON.stringify(c)).join(", ")} — use ISO alpha-3 (FRA, not FR or France)`);
+  if (!Array.isArray(beat.study) || !beat.study.length) throw new Error(`beat.mjs: study must be the codes of the places the claim is measured over, ${PLACE_CODES}`);
+  // The world's countries, or a country's provinces/states when the study names them (places.mjs).
+  const geo = readPlaces(here, beat.study);
+  const unknown = unknownPlaces(geo.features, beat.study.filter((c) => c !== "-99"));
+  if (unknown.length) throw new Error(`study names codes the map has no place for: ${unknown.map((c) => JSON.stringify(c)).join(", ")} — use ${PLACE_CODES}`);
+  // THE MEASURING FRAME: the worked example's Europe when the study lies in it; else the study's own box, the
+  // projection centred on it (an azimuthal projection is true near its centre). Carried to the page in the field.
+  const box = cameraFor(geo.features, beat.study);
+  const WINDOW = box === EUROPE_WINDOW ? EUROPE : { west: box[0][0], south: box[0][1], east: box[1][0], north: box[1][1] };
+  centreOn(...(WINDOW === EUROPE ? [10, 52] : [(WINDOW.west + WINDOW.east) / 2, (WINDOW.south + WINDOW.north) / 2]));
   const twice = beat.study.filter((c, i) => beat.study.indexOf(c) !== i);
   if (twice.length) throw new Error(`study names ${[...new Set(twice)].join(", ")} twice`);
   // A COUNTRY THE FRAME CUTS IS NOT MEASURED (the proof's Russia): a distance to a coastline that stops at the edge of
@@ -51,7 +59,7 @@ export function readingOf(beat, here) {
     else if (!parts.includes("in")) absent.push(iso);
   }
   if (cut.length) throw new Error(`the measuring frame (${WINDOW.west}..${WINDOW.east}° E, ${WINDOW.south}..${WINDOW.north}° N) cuts ${cut.join(", ")}: leave ${cut.length > 1 ? "them" : "it"} out of study (and say so in the source or the title's limits)`);
-  if (absent.length) throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (${WINDOW.west}..${WINDOW.east}° E, ${WINDOW.south}..${WINDOW.north}° N): this kit measures Europe only`);
+  if (absent.length) throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (${WINDOW.west}..${WINDOW.east}° E, ${WINDOW.south}..${WINDOW.north}° N): the measuring frame holds the study's other places, and this one lies apart from them; measure it on its own`);
   const study = new Set(beat.study);
   const probe = contourField(geo, { study, window: WINDOW, width: FRAME_WIDTH, levels: [] });
   if (probe.studyCount < 3) throw new Error(`the study area holds ${probe.studyCount} measured countries: a distance-to-the-sea map needs a region`);
@@ -62,14 +70,14 @@ export function readingOf(beat, here) {
     within: (km) => probe.within[Math.max(0, Math.min(Math.round(km), probe.within.length - 1))],
     studyCount: probe.studyCount,
   };
-  return { geo, study, probe, helpers };
+  return { geo, study, probe, helpers, window: WINDOW };
 }
 
 /**
  * What the choreography draws for this field: the median among the proof's hundreds, every line a line.
  * @returns the shape the proof's `loadSubject` returned: `{ field, study, MEDIAN, LEVELS, pct, bytes, LAST }`
  */
-export function subjectOf({ geo, study, probe }) {
+export function subjectOf({ geo, study, probe, window: WINDOW = EUROPE }) {
   const MEDIAN = Math.round(probe.median);
   if (!(MEDIAN > 0)) throw new Error(`the median distance to the sea rounds to ${MEDIAN} km: the study area is all coast, and the sweep has nothing to cross`);
   const LEVELS = [...new Set([...ROUND_LEVELS.filter((l) => l < probe.deepest), MEDIAN])].sort((a, b) => a - b);
@@ -79,17 +87,16 @@ export function subjectOf({ geo, study, probe }) {
   const pct = (km) => Math.round(field.within[km]);
   if (Math.abs(field.within[MEDIAN] - 50) > 1) throw new Error(`${MEDIAN} km should hold half the land and holds ${n(field.within[MEDIAN])} % (a kit bug)`);
   const bytes = gunzipSync(Buffer.from(field.raster.data, "base64"));
-  return { field, study, MEDIAN, LEVELS, pct, bytes, LAST: Math.ceil(field.deepest) + 6 };
+  return { field, study, MEDIAN, LEVELS, pct, bytes, LAST: Math.ceil(field.deepest) + 6, window: WINDOW, shapes: geo.features.filter((f) => f.properties.adm0) };
 }
 
 // ── back to the globe: the field was measured in LAEA, the live map is Web Mercator ─────────────────────────────
 const RAD = Math.PI / 180;
-const LAT0 = 52 * RAD;
-const LON0 = 10 * RAD;
 
 /** The inverse of `contour-field.mjs`'s `laea` (the static beat's `unlaea`, written out): a vertex that drifts labels
  *  the wrong place. */
-export function unlaea([x, yNeg]) {
+export function unlaea([x, yNeg], centre = [10, 52]) {
+  const [LON0, LAT0] = centre.map((d) => d * RAD);
   const y = -yNeg;
   const rho = Math.hypot(x, y);
   if (rho < 1e-12) return [LON0 / RAD, LAT0 / RAD];
@@ -101,6 +108,6 @@ export function unlaea([x, yNeg]) {
 
 /** A point in the field's frame units, as [lon, lat]. */
 export const lonLatOfFrame = (field, [fx, fy]) => {
-  const { x0, frameY0, scale } = field.projection;
-  return unlaea([fx / scale + x0, fy / scale + frameY0]);
+  const { x0, frameY0, scale, centre } = field.projection;
+  return unlaea([fx / scale + x0, fy / scale + frameY0], centre);
 };
