@@ -45,7 +45,7 @@ import {
   paletteTools,
 } from "./tools/palette.ts";
 import { reviewTools } from "./tools/review.ts";
-import { hungRender, outsideBeat, refusalHint, runCommand, runTools, sameNameHint } from "./tools/run.ts";
+import { beatRenderCommand, hungRender, outsideBeat, refusalHint, runCommand, runTools, sameNameHint } from "./tools/run.ts";
 import { directionPrepScript, newsroomTypefaces } from "./direction-prep.ts";
 import {
   askedAgain,
@@ -561,7 +561,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
           writeFileSync(join(beatDir, "beat.mjs"), stray.source);
           say(`CRAFT repaired beat.mjs: dropped line ${stray.line}, a lone quote that kept the module from parsing`);
         }
-        final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, {}, renderMinutes * 60_000);
+        final = await runCommand(beatRenderCommand(join(beatDir, "render-beat.mjs")), bases, {}, renderMinutes * 60_000);
       }
       // A render whose words give a place another place's figure goes back to the 12B while another attempt
       // remains; on the last one it is delivered with the refusal logged, never failed (the never-fail rule).
@@ -592,7 +592,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     // The gesture kit never fails on its staging: when the 12B's attempts end on a refused gesture list, the kit
     // applies the core's own fixes to the model's list (SPLASH_GESTURE_REPAIR), and the run reports each repair.
     if (final.exitCode !== 0 && choice.gestures && existsSync(join(beatDir, "beat.mjs")) && /gestures/.test(`${final.stdout}${final.stderr}`)) {
-      final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, { SPLASH_GESTURE_REPAIR: "1" });
+      final = await runCommand(beatRenderCommand(join(beatDir, "render-beat.mjs")), bases, { SPLASH_GESTURE_REPAIR: "1" });
       for (const line of final.stdout.split("\n").filter((l) => l.startsWith("REPAIRED"))) say(`CRAFT ${line.slice(0, 240)}`);
       say(`CRAFT repaired render: exit ${final.exitCode}`);
     }
@@ -614,7 +614,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       const back = restoreGestureBeat(beatDir);
       if (!back) return after;
       for (const file of readdirSync(back)) cpSync(join(back, file), join(beatDir, file));
-      final = await runCommand(["bun", join(beatDir, "render-beat.mjs")], bases, { SPLASH_GESTURE_REPAIR: "1" }, renderMinutes * 60_000);
+      final = await runCommand(beatRenderCommand(join(beatDir, "render-beat.mjs")), bases, { SPLASH_GESTURE_REPAIR: "1" }, renderMinutes * 60_000);
       for (const line of final.stdout.split("\n").filter((l) => l.startsWith("REPAIRED"))) say(`CRAFT ${line.slice(0, 240)}`);
       say(`CRAFT restored gesture beat: exit ${final.exitCode}${final.exitCode ? ` ${(final.stdout.match(/REFUSED.*/)?.[0] ?? final.stderr).slice(-300)}` : ""}`);
       if (final.exitCode !== 0) rmSync(join(beatDir, "renders"), { recursive: true, force: true });

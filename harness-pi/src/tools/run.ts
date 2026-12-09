@@ -19,6 +19,9 @@ const PAGE = /^[a-z0-9][a-z0-9._-]*$/;
 const OUTPUT_TAIL = 4_000;
 // Every zoned render reads data.json rows by index and by column name alike (named-rows.mjs).
 const NAMED_ROWS = join(import.meta.dirname, "..", "named-rows-preload.mjs");
+/** The command that renders a beat: the student's renders and the driver's final render alike (a final render without
+ *  the preload printed NaN where the student's had not, sealed6-gr-debt-change, 12B, 2026-12-09). */
+export const beatRenderCommand = (path: string) => ["bun", "--preload", NAMED_ROWS, path];
 /** Every child's full output, under the run root: the model sees a tail, the log keeps the rest. */
 export const CHILD_LOG = "child-output.log";
 // A map video renders in up to 7.5 minutes on the target Mac (its runner stops Remotion itself at 8).
@@ -722,7 +725,7 @@ export function runTools(bases: Bases) {
           localizeNames(beatDir(bases, beat))
         : "";
       const result = await exec(
-        zoned ? ["bun", "--preload", NAMED_ROWS, path] : ["bun", path],
+        zoned ? beatRenderCommand(path) : ["bun", path],
       );
       const record =
         zoned && existsSync(join(beatDir(bases, beat), "gestures.json"))
