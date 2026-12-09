@@ -26,7 +26,8 @@ import { plateWaterField } from "./plate-water.mjs";
 import { DirectedFlowMap } from "./DirectedFlowMap.tsx";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
-import { cameraOnCountries, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { cameraFor } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
 import { localeOf } from "./locale.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -78,16 +79,15 @@ if (ranked[0].code !== beat.subject)
   throw new Error(`the subject is drawn as the widest band; the largest destination is ${ranked[0].code}, not ${beat.subject}. Make subject the largest, or draw another type`);
 beat.check();
 
-// ── the geography: the worked example's country file, joined on ISO3 ──────
-const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
-const known = new Set(geo.features.map((f) => f.properties.iso));
+// ── the geography: the world's countries, or a country's subdivisions when the codes name them (places.mjs) ──
+const geo = readPlaces(HERE, [beat.origin, ...flows.map((f) => f.code)]);
 /** THE JOIN FAILS LOUD. A destination code the geometry does not carry would draw no band and nobody
  *  would know: the code is named, with what the file does carry. */
-const unknown = [beat.origin, ...flows.map((f) => f.code)].filter((c) => !known.has(c));
+const unknown = unknownPlaces(geo.features, [beat.origin, ...flows.map((f) => f.code)]);
 if (unknown.length)
-  throw new Error(`${unknown.join(", ")} match no country in the geometry (ISO 3166 alpha-3 codes, Europe and its neighbours): ${beat.key} must hold three-letter codes such as DEU, POL, FRA, and origin one of them`);
+  throw new Error(`${unknown.join(", ")} match no place on the map: ${beat.key} must hold ${PLACE_CODES}, and origin one of them`);
 
-const bounds = beat.bounds ?? cameraOnCountries(geo.features, [beat.origin, ...flows.map((f) => f.code)], EUROPE_WINDOW);
+const bounds = beat.bounds ?? cameraFor(geo.features, [beat.origin, ...flows.map((f) => f.code)]);
 const PLATE_SIZE = "1000x760";
 const VIEW = 1000;
 const LAND_DOSE = 0.07;

@@ -23,6 +23,7 @@ import { guardColour } from "#shared/design-base/compose.mjs";
 import { assertNotFallback, maptilerGlyphs } from "#shared/map-beat/glyphs.mjs";
 import { frameProjector, markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
 import { countryGround, plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
+import { PLACE_CODES, readPlaces } from "./places.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertFigureMatchesValue, assertHeadlineNumbersDrawn, assertNumbers, assertNoCategoryDropped, assertPlacesLeftOutStated, assertSymbolUnitStated, assertNoEmptySplice, assertNoWholeAsPart } from "./guards.mjs";
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { plateWaterField } from "./plate-water.mjs";
@@ -70,7 +71,8 @@ await refusing(HERE, async () => {
   if (!Array.isArray(beat.columns) || beat.columns.length !== 3) throw new Error("columns must be the table's three headings: place, value, rank (see CONTRACT.md)");
 
   // ── the places, and the join that measures the land under them ─────────────────────────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  // The world's countries, or a country's subdivisions when the symbols name them (places.mjs).
+  const geo = readPlaces(HERE, Array.isArray(beat.symbols) ? beat.symbols.map((s) => s?.iso) : []);
   const featuresOf = (iso) => geo.features.filter((f) => f.properties.iso === iso);
   if (!Array.isArray(beat.symbols) || beat.symbols.length < 2) throw new Error("symbols must be one { iso, name, value, lon, lat } per place (at least two)");
   assertNumbers(beat.symbols.map((s) => [s.name, s.value]));
@@ -78,8 +80,8 @@ await refusing(HERE, async () => {
     if (!(s.value > 0)) throw new Error(`symbols[${i}] (${s.name}) has value ${s.value}: a circle's area draws a positive quantity — leave out the places with none`);
     if (![s.lon, s.lat].every(Number.isFinite) || Math.abs(s.lon) > 180 || Math.abs(s.lat) > 90) throw new Error(`symbols[${i}] (${s.name}) needs numeric lon and lat read from data.json`);
     if (!String(s.name ?? "").trim()) throw new Error(`symbols[${i}] has no name`);
-    if (!/^[A-Z]{3}$/.test(String(s.iso)) || !featuresOf(s.iso).length)
-      throw new Error(`symbols[${i}] (${s.name}) has iso ${JSON.stringify(s.iso)}, which matches no country on the map: give the ISO alpha-3 code of the country the place is in (resolve names with countries.mjs) — a country of the shapes`);
+    if (!featuresOf(s.iso).length)
+      throw new Error(`symbols[${i}] (${s.name}) has iso ${JSON.stringify(s.iso)}, which matches no place on the map: give the code of the country or subdivision the place is in, ${PLACE_CODES} (resolve names with countries.mjs)`);
   });
   // A symbol is a place or a single row (a station): names may repeat, a circle is keyed by its rank.
   const ranked = [...beat.symbols].sort((a, b) => b.value - a.value).map((s, i) => ({ ...s, key: `m${i}`, name: plain(s.name) }));

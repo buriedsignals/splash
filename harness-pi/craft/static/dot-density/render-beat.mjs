@@ -29,6 +29,7 @@ import { markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
 import { plateWaterField } from "./plate-water.mjs";
 import { DirectedDotDensity } from "./DirectedDotDensity.tsx";
 import { readPoints, readTable } from "./points.mjs";
+import { readPlaces } from "./places.mjs";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, errorText } from "./guards.mjs";
 
@@ -84,7 +85,7 @@ const LAND_DOSE = 0.16;
 const PLATE_SIZE = "1000x760";
 const VIEW = 1000;
 const tints = plateTints(chosen.direction, { landDose: LAND_DOSE });
-const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
+const geo = readPlaces(HERE);
 
 /** WHERE THE FROZEN SHAPES REACH. A point beyond them would sit on a plate this kit has no land for. */
 const cover = { west: Infinity, east: -Infinity, south: Infinity, north: -Infinity };
@@ -99,9 +100,9 @@ for (const f of geo.features)
 const uncovered = points.filter((p) => p.lon < cover.west || p.lon > cover.east || p.lat < cover.south || p.lat > cover.north);
 if (uncovered.length)
   throw new Error(
-    `${uncovered.length} of ${points.length} points lie outside the frozen country shapes (Europe and its neighbours, ` +
+    `${uncovered.length} of ${points.length} points lie outside the frozen country shapes (` +
       `${cover.west.toFixed(0)}..${cover.east.toFixed(0)}°E, ${cover.south.toFixed(0)}..${cover.north.toFixed(0)}°N), e.g. ` +
-      `${JSON.stringify(uncovered[0].row)}. This kit cannot draw another region; filter them out with \`where\` and say so in the standfirst.`,
+      `${JSON.stringify(uncovered[0].row)}. Check the lon and lat columns (swapped?), or filter those rows out with \`where\` and say so in the standfirst.`,
   );
 
 /** THE CAMERA'S BOX: the points' extent, padded by 4 % of its span (and never under 1.5° a side), so

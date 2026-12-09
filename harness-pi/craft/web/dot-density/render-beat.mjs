@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { mix } from "#shared/chart-beat/colour.mjs";
 import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { guardColour } from "#shared/design-base/compose.mjs";
+import { isSubdivision, readPlaces } from "./places.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { countryGround, plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { frameProjector, markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
@@ -75,13 +76,14 @@ await refusing(HERE, async () => {
   const iso3 = new Map(countryValues.map((c, i) => [c, resolved[i]]));
   for (const p of places) p.iso = iso3.get(p.country);
   const codes = [...new Set(places.map((p) => p.iso))];
-  const noA2 = codes.filter((c) => !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[c] ?? ""));
+  // A province, state or region (iso3Of resolves its name to its ISO 3166-2 code) is keyed by that code itself.
+  const noA2 = codes.filter((c) => !isSubdivision(c) && !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[c] ?? ""));
   if (noA2.length) throw new Error(`${noA2.join(", ")} have no ISO A2 code, so the live map would draw them no outline: leave their rows out with exclude`);
   const nameless = codes.filter((c) => typeof beat.names?.[c] !== "string" || !beat.names[c].trim());
-  if (nameless.length) throw new Error(`names must give every country with a place its name in the story's language, keyed by ISO-3; missing: ${nameless.join(", ")}`);
+  if (nameless.length) throw new Error(`names must give every country with a place its name in the story's language, keyed by its code (ISO-3, or ISO 3166-2 for a subdivision); missing: ${nameless.join(", ")}`);
   const NAME = (c) => plain(beat.names[c]);
   const COUNTRIES = [...codes].sort((a, b) => NAME(a).localeCompare(NAME(b), beat.lang ?? storyLanguage(HERE) ?? "en"));
-  const ISO2 = (c) => ISO3_TO_ISO2[c];
+  const ISO2 = (c) => (isSubdivision(c) ? c : ISO3_TO_ISO2[c]);
   const categories = [...new Set(places.map((p) => p.category))];
   const unnamedCat = categories.filter((c) => typeof beat.categoryNames?.[c] !== "string");
   if (unnamedCat.length) throw new Error(`categoryNames must give every category kept its word in the story's language; missing: ${unnamedCat.join(", ")}`);
@@ -201,7 +203,7 @@ await refusing(HERE, async () => {
       `${outside.length} of the ${places.length} places fall outside the camera (${ASKED.west}..${ASKED.east}°E, ${ASKED.south}..${ASKED.north}°N), e.g. ${[...new Set(outside.map((p) => p.country))].slice(0, 5).join(", ")}: ` +
         "leave those rows out with exclude (and say so in the standfirst) — the count would say one number and the map would draw another",
     );
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  const geo = readPlaces(HERE, codes);
   const featureOf = new Map(geo.features.map((f) => [f.properties.iso, f]));
   const largest = (f) => {
     const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;

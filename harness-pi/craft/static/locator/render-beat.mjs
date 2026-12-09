@@ -24,6 +24,7 @@ import { directionReachable, readRunDirection } from "./run-direction-house.mjs"
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { plateWaterField } from "./plate-water.mjs";
 import { DirectedLocator } from "./DirectedLocator.tsx";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, errorText } from "./guards.mjs";
 
@@ -151,11 +152,11 @@ function ensurePlate(id, water, land) {
   if (result.status !== 0) throw new Error(`bake.mjs exited with ${result.status} for ${id}: the basemap could not be baked (is MAPTILER_KEY set?)`);
 }
 
-const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
+const geo = readPlaces(HERE, areaCodes);
 const held = new Set(geo.features.map((f) => f.properties.iso));
-const unknownAreas = areaCodes.filter((c) => !held.has(c));
+const unknownAreas = unknownPlaces(geo.features, areaCodes);
 if (unknownAreas.length)
-  throw new Error(`areas names ${unknownAreas.join(", ")}, which the kit's country file does not hold. It holds ISO 3166 alpha-3 codes for Europe and its neighbours only: ${[...held].filter((c) => c !== "-99").sort().join(" ")}`);
+  throw new Error(`areas names ${unknownAreas.join(", ")}, which match no place on the map: areas are keyed by ${PLACE_CODES}`);
 
 const refused = [];
 for (let { label: id, direction: picked } of chosen) {
