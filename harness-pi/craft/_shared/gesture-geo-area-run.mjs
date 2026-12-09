@@ -111,6 +111,10 @@ export function wholeEuropeClaim(text) {
   return /europ/i.test(t);
 }
 
+// Members of the European Union (Cyprus) or the Council of Europe that UN M49 seats in Asia: a European table holds
+// them (Eurostat lists Cyprus and Turkey), so a Europe takeaway keeps their rows rather than dropping them.
+const EUROPE_TRANSCONTINENTAL = new Set(["CYP", "TUR", "GEO", "ARM", "AZE"]);
+
 /**
  * Rows under a takeaway scoped to one region ("the most in Europe", "en Afrique") are that region's places: the window
  * is read from the rows, and a beat passing every country of the year drew the whole world under a Europe takeaway
@@ -122,7 +126,8 @@ export function rowsInRegion(rows, takeaway, beatWords = []) {
   // the region the beat's own eyebrow or title names; a takeaway about the world is never narrowed.
   const region = regionScopeIn(takeaway) ?? (worldScoped(takeaway) ? null : beatWords.map(regionScopeIn).find((r) => r?.members) ?? null);
   if (!region?.members || region.name === "European Union") return { kept: rows, outside: [], region: null };
-  const outside = rows.filter((r) => WORLD_ISO3.has(String(r.key)) && !region.members.has(String(r.key)));
+  const kept = region.name === "Europe" ? (k) => region.members.has(k) || EUROPE_TRANSCONTINENTAL.has(k) : (k) => region.members.has(k);
+  const outside = rows.filter((r) => WORLD_ISO3.has(String(r.key)) && !kept(String(r.key)));
   if (!outside.length || !rows.some((r) => region.members.has(String(r.key)))) return { kept: rows, outside: [], region: null };
   return { kept: rows.filter((r) => !outside.includes(r)), outside, region: region.name };
 }
