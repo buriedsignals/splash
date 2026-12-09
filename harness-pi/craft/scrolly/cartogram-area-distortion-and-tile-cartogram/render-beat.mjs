@@ -38,7 +38,9 @@ import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDraws
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 import { figureCheck, liveGuard, maptilerKey, openCards, owes, renderCardsPage, wordsOf } from "./scrolly-map.mjs";
-import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
+import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -46,7 +48,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CARDS = ["map", "widest", "tiles", "weight", "means", "limits"];
 /** The layout is designed, not derived — the worked example's grid, unchanged. A grid country the
  *  story does not give is left out. */
-const GRID = [
+const DESIGNED_GRID = [
   "..  ISL ..  ..  ..  ..  ..  ..  NOR SWE FIN ..",
   "..  ..  ..  ..  ..  ..  ..  ..  ..  ..  EST ..",
   "..  ..  IRL GBR DNK ..  ..  ..  ..  LVA RUS ..",
@@ -57,7 +59,6 @@ const GRID = [
   "..  ..  ..  MLT MNE BIH MKD BGR ..  ..  ..  ..",
   "..  ..  ..  ..  ..  ALB GRC TUR CYP ..  ..  ..",
 ];
-const WINDOW = EUROPE_GRID_WINDOW;
 const FRAME = { width: 1000, height: 680 };
 const MARGIN = 900;
 /** Where the widest country's name sits on the live map: Russia's hand seat (inside its territory,
@@ -91,10 +92,17 @@ await refusing(HERE, async () => {
       throw new Error(`counters.${k} must be a short phrase holding {n} once (the mean the page counts up to); got ${JSON.stringify(beat.counters?.[k])}`);
 
   // ── THE JOIN: every row a grid country ──────────────────────────────────────────────────────────
-  const onGrid = new Set(GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== ".."));
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value, weight } per country (see CONTRACT.md)");
-  const off = beat.rows.filter((r) => !onGrid.has(r.iso));
-  if (off.length) throw new Error(`these rows have no tile on the grid: ${off.map((r) => JSON.stringify(r.iso)).join(", ")}. The grid holds ${[...onGrid].join(" ")} (ISO alpha-3); this kit cannot place another country`);
+  // THE DESIGNED GRID WHEN IT HOLDS EVERY ROW, else a grid generated from the countries themselves (the gesture kit's
+  // rule), and a camera on the study's own box. Countries only: the live layer keys on MapTiler's iso_a2.
+  const geo = readPlaces(HERE);
+  const rowCodes = beat.rows.map((r) => r.iso);
+  const unknown = unknownPlaces(geo.features, rowCodes);
+  if (unknown.length) throw new Error(`no country is known by ${unknown.map((c) => JSON.stringify(c)).join(", ")}: iso must be an ISO alpha-3 code (FRA, NGA, BRA…). This kit paints countries on MapTiler's own tiles; a province or state cannot be drawn by it`);
+  const onDesigned = new Set(DESIGNED_GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== ".."));
+  const GRID = rowCodes.every((c) => onDesigned.has(c)) ? DESIGNED_GRID : generatedGrid("cartogram-area-distortion-and-tile-cartogram", rowCodes.map((key) => ({ key })), geo, FRAME.width / FRAME.height);
+  const box = cameraFor(geo.features, rowCodes);
+  const WINDOW = box === EUROPE_WINDOW ? EUROPE_GRID_WINDOW : [box[0][0], box[0][1], box[1][0], box[1][1]];
   const seen = new Set();
   for (const r of beat.rows) {
     if (seen.has(r.iso)) throw new Error(`rows hold ${r.iso} twice: keep ONE row per country`);
@@ -113,7 +121,6 @@ await refusing(HERE, async () => {
       if (code !== ".." && share.has(code)) placed.push({ iso: code, col, row });
     }),
   );
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
   const area = {};
   for (const f of geo.features) area[f.properties.iso] = (area[f.properties.iso] ?? 0) + areaOf(f);
 

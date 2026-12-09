@@ -14,6 +14,7 @@
 // dashed; every national border. No staggered class reveal: card 1 shows every class already, as the SVG
 // version always did.
 
+import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { cameraFields, lonLatOf, mercatorOf } from "#shared/map-beat/scrolly.mjs";
 
 const KEY = "__MAPTILER" + "_KEY__";
@@ -34,6 +35,8 @@ const ISO2 = {
   GBR: "GB",
 };
 export const iso2Of = (iso) => {
+  // Beyond the worked example's countries, the shared world table (a study of Africa joins on it too).
+  if (!ISO2[iso] && ISO3_TO_ISO2[iso]) return ISO3_TO_ISO2[iso];
   if (!ISO2[iso]) throw new Error(`no ISO A2 code recorded for ${iso} — the live map joins MapTiler Countries on it`);
   return ISO2[iso];
 };
@@ -100,7 +103,8 @@ export function cartogramGeometry({ geo, placed }, { project, stage, margin }) {
     const held = byIso.get(iso) ?? { iso, rings: [] };
     for (const poly of f.geometry.coordinates)
       for (const ring of poly) {
-        const cut = clipRing(ring.map(project), clip);
+        // The world's shapes reach -89.999° (Antarctica), past Web Mercator's limit: a vertex is held at it, then clipped.
+        const cut = clipRing(ring.map(([lon, lat]) => project([lon, Math.max(-85, Math.min(85, lat))])), clip);
         if (cut.length < 3) continue;
         const kept = [cut[0]];
         for (const p of cut.slice(1)) {
@@ -185,7 +189,9 @@ export function cartogramMapPlan({ countries: studied, widest, colours, strokes,
   }
   const missing = studied.filter((c) => c.classIndex === null).map((c) => iso2Of(c.iso));
   fillLayer("missing", missing, colours.neutral, OTHERS_OPACITY);
-  layers.push(
+  // A study in which every country reports has no missing set: no layer, never a match over nothing.
+  if (missing.length)
+    layers.push(
     {
       id: "missing-edge",
       type: "line",
@@ -196,6 +202,8 @@ export function cartogramMapPlan({ countries: studied, widest, colours, strokes,
       layout: { "line-join": "round" },
       paint: { "line-color": colours.missingEdge, "line-width": strokes.border * 1.6, "line-dasharray": [3, 2] },
     },
+    );
+  layers.push(
     {
       id: "borders",
       type: "line",

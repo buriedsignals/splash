@@ -30,9 +30,10 @@ card in `renders/`.
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**The grid holds these 41 countries only** (ISO alpha-3): ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD
-DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD
-BGR ALB GRC TUR CYP. A row outside them is refused; grid countries the story does not give are left
+**Anywhere.** A European story is laid on the designed grid of these 41 countries (ISO alpha-3): ISL NOR
+SWE FIN EST IRL GBR DNK LVA RUS NLD DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN
+HRV SRB ROU MLT MNE BIH MKD BGR ALB GRC TUR CYP. Any other story gets a grid generated from its own
+places, each tile near its true position; a code no place is known by is refused. Countries only: the live map keys on MapTiler's iso_a2, which no province or state carries. Grid countries the story does not give are left
 out. The tiles are labelled with these codes. At most ONE country may have no value (card 6 rings it).
 
 **The counters are written for French**: they print the mean with a decimal comma, whatever the

@@ -18,20 +18,33 @@ const RAD = Math.PI / 180;
 const LAT0 = 52 * RAD;
 const LON0 = 10 * RAD;
 
-export function laea(lon, lat) {
+export function laea(lon, lat, [lon0, lat0] = [LON0, LAT0]) {
   const la = lat * RAD;
-  const lo = lon * RAD - LON0;
-  const c = Math.sin(LAT0) * Math.sin(la) + Math.cos(LAT0) * Math.cos(la) * Math.cos(lo);
+  const lo = lon * RAD - lon0;
+  const c = Math.sin(lat0) * Math.sin(la) + Math.cos(lat0) * Math.cos(la) * Math.cos(lo);
   const k = Math.sqrt(2 / Math.max(1e-9, 1 + c));
-  return [k * Math.cos(la) * Math.sin(lo), -k * (Math.cos(LAT0) * Math.sin(la) - Math.sin(LAT0) * Math.cos(la) * Math.cos(lo))];
+  return [k * Math.cos(la) * Math.sin(lo), -k * (Math.cos(lat0) * Math.sin(la) - Math.sin(lat0) * Math.cos(la) * Math.cos(lo))];
+}
+
+/** Equal-area wherever it is centred: a place beyond a quarter of the globe from 52° N 10° E is measured about its own
+ *  centre (the projection is singular at that point's antipode, off New Zealand); a European place keeps the worked
+ *  example's centre, so its areas do not move. */
+function centreOf(feature) {
+  const pts = (feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates).flat(2);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [lon, lat] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const far = Math.acos(Math.sin(LAT0) * Math.sin(lat * RAD) + Math.cos(LAT0) * Math.cos(lat * RAD) * Math.cos(lon * RAD - LON0)) > Math.PI / 2;
+  return far ? [lon * RAD, lat * RAD] : [LON0, LAT0];
 }
 
 /** The unprojected area of one feature, in the projection's own units — the static beats' `areaOf`. */
 export function areaOf(feature) {
   let a = 0;
-  for (const poly of feature.geometry.coordinates)
+  const centre = centreOf(feature);
+  for (const poly of feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates)
     for (const ring of poly) {
-      const pts = ring.map(([x, y]) => laea(x, y));
+      const pts = ring.map(([x, y]) => laea(x, y, centre));
       let s = 0;
       for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) s += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
       a += Math.abs(s) / 2;
