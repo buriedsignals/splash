@@ -28,6 +28,7 @@ import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, as
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { plateWaterField } from "./plate-water.mjs";
 import { nameAnchor } from "./names.mjs";
+import { isSubdivision, PLACE_CODES, readPlaces } from "./places.mjs";
 import { assertNotFallback, maptilerGlyphs } from "#shared/map-beat/glyphs.mjs";
 import { fitCaveat } from "./caveat-fit.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
@@ -93,7 +94,7 @@ await refusing(HERE, async () => {
     if (!filters.every(([i, v]) => String(r[i]) === v)) continue;
     const code = String(r[CI]).trim().toUpperCase();
     const people = num(r[VI]);
-    if (!/^[A-Z]{3}$/.test(code)) throw new Error(`${beat.key} holds ${JSON.stringify(r[CI])}: it must be an ISO 3166 alpha-3 code (resolve names with countries.mjs)`);
+    if (!/^[A-Z]{3}$/.test(code) && !isSubdivision(code)) throw new Error(`${beat.key} holds ${JSON.stringify(r[CI])}: it must be one of ${PLACE_CODES} (resolve names with countries.mjs)`);
     if (code === ORIGIN) throw new Error(`${code} is the origin and also a destination row: leave the origin out of the rows (or filter it with where)`);
     if (!Number.isFinite(people) || people <= 0) throw new Error(`${code}: ${beat.value} = ${JSON.stringify(r[VI])} — a band's width is a positive quantity; leave out rows with none (say so)`);
     const inhabitants = PER_CAPITA ? num(r[PI]) : undefined;
@@ -111,7 +112,8 @@ await refusing(HERE, async () => {
   const total = flows.reduce((s, f) => s + f.people, 0);
 
   // ── THE GEOGRAPHY: every seat a point on its own largest part, every area on the shapes ───────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  // The world's countries, or a country's subdivisions when the codes name them (places.mjs).
+  const geo = readPlaces(HERE, [ORIGIN, ...flows.map((f) => f.code)]);
   const RAD = Math.PI / 180;
   const EARTH_KM = 6371.0088;
   const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
@@ -196,8 +198,8 @@ await refusing(HERE, async () => {
     areaKm2[code] = area;
   }
   const noShape = [...wanted].filter((c) => !seats[c]);
-  if (noShape.length) throw new Error(`these codes match no country on the map: ${noShape.join(", ")}. Use ISO 3166 alpha-3 codes of European or neighbouring countries (Kosovo and Northern Cyprus have none); this kit cannot draw anywhere else`);
-  const noA2 = flows.filter((f) => !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[f.code] ?? ""));
+  if (noShape.length) throw new Error(`these codes match no place on the map: ${noShape.join(", ")}. Use ${PLACE_CODES} (Kosovo and Northern Cyprus have none)`);
+  const noA2 = flows.filter((f) => !isSubdivision(f.code) && !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[f.code] ?? ""));
   if (noA2.length) throw new Error(`${noA2.map((f) => f.code).join(", ")} have no ISO A2 code: leave them out`);
   const origin = seats[ORIGIN];
 
@@ -229,7 +231,8 @@ await refusing(HERE, async () => {
   };
   const r2 = (v) => Math.round(v * 100) / 100;
   const WINDOW = [[r2(STUDY.west - AIR_DEG), r2(STUDY.south - AIR_DEG)], [r2(STUDY.east + AIR_DEG), r2(STUDY.north + AIR_DEG)]];
-  if (WINDOW[1][1] > 80 || WINDOW[0][1] < 20 || WINDOW[1][0] - WINDOW[0][0] > 120) throw new Error(`the fan spans ${JSON.stringify(STUDY)}: this kit's camera holds a European fan, not one that wide`);
+  // A flat camera holds any fan that neither crosses the antimeridian nor reaches Web Mercator's poles.
+  if (WINDOW[1][1] > 84 || WINDOW[0][1] < -84 || WINDOW[1][0] - WINDOW[0][0] > 180) throw new Error(`the fan spans ${JSON.stringify(STUDY)}: a flat map cannot hold it (past 84° of latitude or across the antimeridian); leave out the farthest destinations and name them in limits`);
 
   // ── THE MEASURES (three, or two without population), all derived ───────────────────────────────────────────────────────────
   const MEASURES = [

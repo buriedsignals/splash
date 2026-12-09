@@ -28,9 +28,9 @@ in `renders/`.
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**One origin, European countries only.** The origin and every destination are ISO alpha-3 codes of
-the kit's shapes (Europe and its neighbours); each band runs from the origin's seat to the
-destination's (the mean of its outline inside Europe). Give EVERY destination: card 5 is about the
+**One origin, anywhere.** The origin and every destination are ISO alpha-3 country codes (`DEU`, `BRA`) or
+one country's ISO 3166-2 subdivision codes (`CA-ON`, `US-NV`), which draw that country as its subdivisions;
+each band runs from the origin's seat to the destination's (the mean of its outline inside the map's window). Give EVERY destination: card 5 is about the
 ones too small for a band.
 
 **The counter is written for French**: it prints its share with a decimal comma whatever the story's
@@ -55,7 +55,7 @@ language (the render prints a NOTE when it is not French).
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `origin` | `{ iso, name, short }` — the ISO alpha-3 code of the one country every band leaves, its name in the story's language, and a short form shown on a phone (default: the code). |
+| `origin` | `{ iso, name, short }` — the code of the one place every band leaves (ISO alpha-3 or ISO 3166-2), its name in the story's language, and a short form shown on a phone (default: the code). |
 | `flows` | One `{ iso, name, value }` per destination, from `data.json` (one period, one series): `name` in the story's language, `value` above zero. At least 6. |
 | `drawCount` | Optional: how many bands are drawn, from the largest (default 10, between 4 and 12). |
 | `unit` | The line above the map ("people under temporary protection, June 2026"). |

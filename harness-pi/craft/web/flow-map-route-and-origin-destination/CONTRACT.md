@@ -30,10 +30,10 @@ this story's from scratch with `write_file`.
 
 ## What data.json must hold
 
-One row per destination country: an ISO 3166 alpha-3 code column, the quantity (a positive number) and,
+One row per destination: a code column — ISO 3166 alpha-3 for a country (`DEU`), ISO 3166-2 for a province, state
+or region (`CA-ON`, `US-NV`), which draws that country as its subdivisions — the quantity (a positive number) and,
 when the data has one, the destination's population. The origin is not a row. Several rows per destination (months,
-categories) must be narrowed to one with `where`. Countries: Europe and its neighbours (Kosovo and
-Northern Cyprus carry no code). A code the shapes do not hold is refused by name.
+categories) must be narrowed to one with `where`. Anywhere in the world (Kosovo and Northern Cyprus carry no code). A code the shapes do not hold is refused by name.
 
 **Colour:** the bands cross the sea as much as the land, so the accent must stand off the basemap's
 blue water. A teal or blue accent within 40° of the water's hue is refused — the story's PALETTE.md
@@ -44,11 +44,11 @@ needs a hue of its own (the worked example records `#0B7A5E`, `origin: journalis
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `key` | The NAME of the column holding each destination's ISO alpha-3 code. |
+| `key` | The NAME of the column holding each destination's code (ISO alpha-3 or ISO 3166-2). |
 | `value` | The NAME of the column holding the quantity a band's WIDTH draws. |
 | `population` | The NAME of the column holding each destination's population (the per-inhabitant denominator), or `null` when the data has none. |
 | `where` | Optional `{ column: value }` — keep only the rows matching every pair. |
-| `origin` | The ISO alpha-3 code every band leaves from (not a row). |
+| `origin` | The code every band leaves from, ISO alpha-3 or ISO 3166-2 (not a row). |
 | `names` | `{ CODE: "Name" }` for the origin and EVERY destination, in the story's language. |
 | `measures` | `{ count, perCapita, perArea }` (`{ count, perArea }` when `population` is null), each `{ label, unit, announce, format(v) }`: `label` = the pill's words ("Per 1,000 inhabitants"), `unit` = what the key's rungs end with, `announce` = what a screen reader hears and must CONTAIN `label`, `format(v)` = how a value is printed (count: whole number; per capita: one decimal). |
 | `controlLabel` | The control's name ("Band width: what divides it"). |

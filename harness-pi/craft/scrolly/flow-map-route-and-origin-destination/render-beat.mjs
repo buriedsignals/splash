@@ -20,6 +20,8 @@
 // gives the origin, the flows and the WORDS. Copied into the beat by the harness; never edited by the model.
 //
 // Usage:  bun <beat>/render-beat.mjs
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces } from "./places.mjs";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,18 +70,23 @@ await refusing(HERE, async () => {
   if (absent.length) throw new Error(`beat.mjs: cards must give a function for each of ${WORDED.join(", ")}; missing or not a function: ${absent.join(", ")} (see CONTRACT.md)`);
   if (typeof [beat.limits].flat()[0] !== "string") throw new Error("limits must be a string: card 6's reading line (see CONTRACT.md)");
 
-  // ── the seats: every country's, the mean of its vertices inside the window, in Web Mercator ──────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
-  const seats = seatsOf(geo, WINDOW, mercatorOf, lonLatOf);
+  // ── the seats: every place's, the mean of its vertices inside the window, in Web Mercator ──────
+  // The world's countries, or a country's subdivisions when the codes name them (places.mjs); the window is the
+  // worked example's when every place lies in Europe, else the box the story's own places need (geo-frame.mjs).
+  const codes = [beat.origin?.iso, ...(Array.isArray(beat.flows) ? beat.flows.map((f) => f?.iso) : [])].filter(Boolean).map(String);
+  const geo = readPlaces(HERE, codes);
+  const placesBox = cameraFor(geo.features, codes);
+  const window = placesBox === EUROPE_WINDOW ? WINDOW : { west: placesBox[0][0], south: placesBox[0][1], east: placesBox[1][0], north: placesBox[1][1] };
+  const seats = seatsOf(geo, window, mercatorOf, lonLatOf);
 
   // ── the flows: one origin, one row per destination ──────────────────────────────────────────────
   const origin = beat.origin;
   if (!origin || !seats[origin.iso] || !String(origin.name ?? "").trim())
-    throw new Error(`origin must be { iso, name, short } — the ISO alpha-3 code of the one country every band leaves (a country of the shapes), its name, and a short form for a phone; got ${JSON.stringify(origin)}`);
+    throw new Error(`origin must be { iso, name, short } — the code of the one place every band leaves (${PLACE_CODES}), its name, and a short form for a phone; got ${JSON.stringify(origin)}`);
   if (!Array.isArray(beat.flows) || beat.flows.length < 6) throw new Error("flows must be one { iso, name, value } per destination, at least 6 (see CONTRACT.md)");
   const seen = new Set();
   for (const f of beat.flows) {
-    if (!seats[f.iso]) throw new Error(`flows: ${JSON.stringify(f.iso)} (${f.name}) has no seat on the map: an ISO alpha-3 code of a country of the shapes`);
+    if (!seats[f.iso]) throw new Error(`flows: ${JSON.stringify(f.iso)} (${f.name}) has no seat on the map: use ${PLACE_CODES}`);
     if (f.iso === origin.iso) throw new Error(`flows holds the origin ${origin.iso} itself: a band cannot leave and arrive at one place`);
     if (seen.has(f.iso)) throw new Error(`flows hold ${f.iso} twice: keep ONE row per destination (one month, one series)`);
     seen.add(f.iso);
