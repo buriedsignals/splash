@@ -27,6 +27,7 @@ import { composeDirections, filedDirections, guardColour, report as composeRepor
 import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { plateWaterField } from "./plate-water.mjs";
+import { readPlaces } from "./places.mjs";
 import { pointSeats } from "./point-seats.mjs";
 import { minMapShare, worstCellInk } from "./GestureGeoPointStaticSymbol.tsx";
 import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
@@ -64,7 +65,9 @@ const at = (name, field) => {
 const num = (raw) => (typeof raw === "number" ? raw : Number(String(raw).replace(/\s/g, "").replace(",", ".")));
 const VALUE = at(beat.value, "value");
 // Coordinates, or a column of ISO codes seated on the shapes (sealed2-fr-europe-lowest run 12: no lon/lat in data.json).
-const seats = pointSeats(table, beat, JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8")));
+// A table keyed by subdivisions (CA-ON, US-NV) seats each circle on its subdivision (places.mjs).
+const places = readPlaces(HERE, (table.rows ?? []).flat());
+const seats = pointSeats(table, beat, places);
 const filters = Object.entries(beat.where ?? {}).map(([column, v]) => [at(column, "where"), String(v)]);
 const matched = table.rows.filter((r) => filters.every(([i, v]) => String(r[i]) === v));
 const rows = matched.filter((r) => seats.at(r));
@@ -218,7 +221,7 @@ function ensurePlate(id, water, land) {
   if (result.status !== 0) throw new Error(`bake.mjs exited with ${result.status} for ${id}: the basemap could not be baked (is MAPTILER_KEY set?)`);
 }
 
-const geo = JSON.parse(await readFile(join(HERE, "shapes.geojson"), "utf8"));
+const geo = places;
 const refused = [];
 for (let { label: id, direction: picked } of chosen) {
   try {

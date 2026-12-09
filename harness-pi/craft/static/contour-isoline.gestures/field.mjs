@@ -12,6 +12,7 @@
 // countries the field is measured over, named by ISO-3 code from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PLACE_CODES, readPlaces } from "./places.mjs";
 import { EUROPE_WINDOW } from "./geo-frame.mjs";
 
 // ── the measuring camera ──────────────────────────────────────────────────
@@ -124,15 +125,25 @@ function studyWindow(features, pad) {
 }
 
 function rasterize(features, { laea, W, H, BX0, BY0, cell }) {
-  const edges = [];
-  for (const f of features)
-    for (const poly of f.geometry.coordinates)
-      for (const ring of poly) {
-        const p = ring.map(laea);
-        for (let i = 0, j = p.length - 1; i < p.length; j = i++) edges.push([p[j], p[i]]);
-      }
   const mask = new Uint8Array(W * H);
-  for (let gy = 0; gy < H; gy++) {
+  // Each shape is filled even-odd on its own and the masks are joined: a country kept as land under its regions
+  // (admin1.mjs) cancelled them out when every edge was filled at once, and Nevada measured 0 km from the sea.
+  for (const f of features) fill(f, { laea, W, H, BX0, BY0, cell }, mask);
+  return mask;
+}
+
+function fill(f, { laea, W, H, BX0, BY0, cell }, mask) {
+  const edges = [];
+  for (const poly of f.geometry.coordinates)
+    for (const ring of poly) {
+      const p = ring.map(laea);
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) edges.push([p[j], p[i]]);
+    }
+  if (!edges.length) return;
+  const ys = edges.flatMap(([a, b]) => [a[1], b[1]]);
+  const gy0 = Math.max(0, Math.floor((Math.min(...ys) - BY0) / cell));
+  const gy1 = Math.min(H - 1, Math.ceil((Math.max(...ys) - BY0) / cell));
+  for (let gy = gy0; gy <= gy1; gy++) {
     const y = BY0 + (gy + 0.5) * cell;
     const xs = [];
     for (const [a, b] of edges) {
@@ -149,7 +160,6 @@ function rasterize(features, { laea, W, H, BX0, BY0, cell }) {
       for (let gx = x0; gx <= x1; gx++) mask[gy * W + gx] = 1;
     }
   }
-  return mask;
 }
 
 /** Felzenszwalb's exact separable distance transform, one dimension. */
@@ -205,8 +215,9 @@ const inRing = (ring, x, y) => {
  */
 export function measureSeaDistance(dir, { study }) {
   if (!Array.isArray(study) || !study.length)
-    throw new Error("study must list the ISO-3 codes of the countries the field is measured over, read from data.json");
-  const raw = JSON.parse(readFileSync(join(dir, "shapes.geojson"), "utf8"));
+    throw new Error(`study must list the places the field is measured over, read from data.json: ${PLACE_CODES}`);
+  // A study set of subdivisions (CA-ON, US-NV) is measured over them; the land around stays land (places.mjs).
+  const raw = readPlaces(dir, study.map((c) => String(c).trim().toUpperCase()));
   // The world file mixes Polygon and MultiPolygon: every shape is read as a list of parts.
   const geo = {
     ...raw,
@@ -219,8 +230,8 @@ export function measureSeaDistance(dir, { study }) {
   const unknown = codes.filter((c) => !known.has(c));
   if (unknown.length)
     throw new Error(
-      `study names ${unknown.join(", ")}, which the frozen shapes do not carry (they key on ISO-3 codes: ` +
-        `${[...known.keys()].filter((k) => k !== "-99").sort().join(" ")}). Read the ISO-3 column of data.json, ` +
+      `study names ${unknown.join(", ")}, which match no place on the map (study is keyed by ${PLACE_CODES}). ` +
+        `Read the code column of data.json, ` +
         `or map the names to codes — a country that joins nothing would be silently left out of the field`,
     );
   const twice = codes.filter((c, i) => codes.indexOf(c) !== i);
