@@ -14,7 +14,7 @@ import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
 import { mapFace } from "./map-face.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
-import { WINDOW } from "./subject.mjs";
+import { SEA, WINDOW } from "./subject.mjs";
 
 // ── zone kit: carried from proof/video-locator-zaporizhzhia/map-plan.mjs (a beat cannot import another proof), and
 // the ISO A2 join from the shared canonical table rather than the choropleth video's copy ──
@@ -86,6 +86,7 @@ export function mapPlanFor({ countries: studied, widest, colours, strokes, camer
   const others = { $state: "others" };
   const layers = [];
   const fillLayer = (id, codes, colour, opacity) => {
+    if (!codes.length) return;
     const small = codes.filter((c) => SMALL_BELOW_Z4.includes(c));
     const base = { type: "fill", beneath: "water", source: countries, sourceLayer: LAYER, paint: { "fill-color": colour, "fill-opacity": 0 }, bindings: { "fill-opacity": opacity } };
     layers.push({ id, ...base, filter: byLevel0(codes) });
@@ -103,7 +104,9 @@ export function mapPlanFor({ countries: studied, widest, colours, strokes, camer
   const missing = studied.filter((c) => c.classIndex === null).map((c) => iso2Of(c.iso));
   const stepped = ["*", others, fills];
   fillLayer("missing", missing, colours.ground, stepped);
-  layers.push(
+  // A study in which every country reports has no missing set: no layer, never a match over nothing.
+  if (missing.length)
+    layers.push(
     {
       id: "missing-edge",
       type: "line",
@@ -115,6 +118,8 @@ export function mapPlanFor({ countries: studied, widest, colours, strokes, camer
       paint: { "line-color": colours.missingEdge, "line-width": strokes.border, "line-dasharray": strokes.missingDash.map((d) => d / strokes.border), "line-opacity": 0 },
       bindings: { "line-opacity": stepped },
     },
+    );
+  layers.push(
     {
       id: "borders",
       type: "line",
@@ -179,5 +184,5 @@ export function withName(plan, { at, text, register, ink, halo, haloColour }) {
  *  `projectorOf` is checked against. */
 export function mapSeatsOf() {
   const [west, south, east, north] = WINDOW;
-  return { sea: [...ATLANTIC], northWest: [west, north], southEast: [east, south] };
+  return { sea: [...(SEA ?? ATLANTIC)], northWest: [west, north], southEast: [east, south] };
 }

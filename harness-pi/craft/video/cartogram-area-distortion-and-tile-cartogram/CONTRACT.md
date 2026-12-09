@@ -2,7 +2,7 @@
 
 The video is already designed: it comes from the worked example `proof/video-cartogram-europe-lowcarbon`
 and the story's PALETTE.md and DIRECTION.md. 18.3 s at 30 fps. It opens on a title card (eyebrow +
-title); then the LIVE MapTiler map of Europe, each country taking its class one class after another
+title); then the LIVE MapTiler map of the study's countries, each country taking its class one class after another
 while the key arrives; at the left, THE BALANCE — a 0–100 % beam on which every country is a column at
 its share, its height its territory. Every country but the one taking the most room steps back, that
 one is named with its share, and the balance's pivot is set under the mean BY AREA (what a choropleth
@@ -21,10 +21,12 @@ reuses the map's measurement).
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**The grid holds these 41 countries only** (ISO alpha-3): ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD
-DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD BGR
-ALB GRC TUR CYP. A row outside them is refused; grid countries the story does not give are left out
-(their place stays empty).
+**Countries, anywhere.** A European story is laid on the designed grid of these 41 countries (ISO
+alpha-3): ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP FRA CHE
+AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD BGR ALB GRC TUR CYP; grid countries the story does not give
+are left out (their place stays empty). Any other story gets a grid generated from its own countries,
+each tile near its true position, and a camera on the study's own box; a code no country is known by is
+refused. Countries only: the live map keys on MapTiler's iso_a2, which no province or state carries.
 
 **The measure is a share in percent** (0 to 100): the balance is a 0–100 % beam.
 

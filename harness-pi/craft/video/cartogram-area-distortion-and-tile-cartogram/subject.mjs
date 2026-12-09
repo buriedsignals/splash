@@ -11,9 +11,10 @@
 //
 // Runs in Bun only.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
+import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
+import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 // ZONE KIT COPY of proof/video-cartogram-europe-lowcarbon/subject.mjs. Kept: the designed grids, the second form of
 // every code, the window and `cartogramGeometry`. Changed: the data is beat.mjs's rows, not the static beat's frozen
@@ -63,6 +64,7 @@ export const NARROW_GRID = [
  * standard wants 79. The frame that cannot keep the third letter keeps the country.
  */
 export const ALPHA2 = {
+  ...ISO3_TO_ISO2,
   ISL: "IS", NOR: "NO", SWE: "SE", FIN: "FI", EST: "EE", IRL: "IE", GBR: "GB", DNK: "DK", LVA: "LV", RUS: "RU",
   NLD: "NL", DEU: "DE", POL: "PL", LTU: "LT", BLR: "BY", BEL: "BE", LUX: "LU", CZE: "CZ", SVK: "SK", UKR: "UA",
   PRT: "PT", ESP: "ES", FRA: "FR", CHE: "CH", AUT: "AT", HUN: "HU", MDA: "MD", ITA: "IT", SVN: "SI", HRV: "HR",
@@ -70,8 +72,11 @@ export const ALPHA2 = {
   CYP: "CY",
 };
 
-/** The map's window, [west, south, east, north]: Europe as the grid names it (the scrolly's own). */
-export const WINDOW = EUROPE_GRID_WINDOW;
+/** The map's window, [west, south, east, north]: Europe as the grid names it (the scrolly's own) for a European study,
+ *  else the study's own box — set by `readingOf`, read live by map-plan.mjs. */
+export let WINDOW = EUROPE_GRID_WINDOW;
+/** A seat on open water inside the window: what « the sea » is. Europe's is the plan's Atlantic seat (null here). */
+export let SEA = null;
 
 /** The countries a grid holds (ISO alpha-3), in reading order. */
 export const gridCodes = (grid) => grid.flatMap((line) => line.trim().split(/\s+/).filter((c) => c !== ".."));
@@ -86,9 +91,17 @@ const n = (v) => String(+Number(v).toPrecision(4));
  */
 export function readingOf(beat, here, grid) {
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("beat.mjs: rows must be a non-empty array of { iso, name, value }");
+  // THE DESIGNED GRID WHEN IT HOLDS EVERY ROW, else a grid generated from the countries themselves (the gesture kit's
+  // rule) and a camera on the study's own box. Countries only: the live map keys on MapTiler's iso_a2.
+  const geo = readPlaces(here);
+  const rowCodes = beat.rows.map((r) => r.iso);
+  const unknown = unknownPlaces(geo.features, rowCodes);
+  if (unknown.length) throw new Error(`no country is known by ${unknown.map((c) => JSON.stringify(c)).join(", ")}: iso must be an ISO alpha-3 code (FRA, NGA, BRA…); this video paints countries on MapTiler's own tiles, not provinces or states`);
   const codes = gridCodes(GRID);
-  const off = beat.rows.filter((r) => !codes.includes(r.iso)).map((r) => JSON.stringify(r.iso));
-  if (off.length) throw new Error(`rows carry codes the grid has no tile for: ${off.join(", ")} — the grid holds ${codes.join(" ")} (ISO alpha-3)`);
+  if (!rowCodes.every((c) => codes.includes(c))) grid = generatedGrid("cartogram-area-distortion-and-tile-cartogram", rowCodes.map((key) => ({ key })), geo, grid === GRID ? 16 / 9 : 1);
+  const box = cameraFor(geo.features, rowCodes);
+  WINDOW = box === EUROPE_WINDOW ? EUROPE_GRID_WINDOW : [box[0][0], box[0][1], box[1][0], box[1][1]];
+  SEA = box === EUROPE_WINDOW ? null : seaIn(geo, WINDOW);
   const share = new Map();
   const names = new Map();
   for (const r of beat.rows) {
@@ -113,7 +126,6 @@ export function readingOf(beat, here, grid) {
   if (!Array.isArray(BREAKS) || BREAKS.length < 2 || BREAKS.length > 5 || BREAKS.some((b, i) => !(typeof b === "number" && b > 0 && b < 100) || (i > 0 && !(b > BREAKS[i - 1]))))
     throw new Error(`breaks is ${JSON.stringify(BREAKS)}: give 2 to 5 rising numbers between 0 and 100, the class limits`);
 
-  const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
   const area = {};
   for (const f of geo.features) area[f.properties.iso] = (area[f.properties.iso] ?? 0) + areaOf(f);
   const withData = [...share.entries()].filter(([, v]) => v !== null);
@@ -162,7 +174,8 @@ export function cartogramGeometry(subject, { project, tileBox, stage, margin }) 
     const held = byIso.get(iso) ?? { iso, rings: [] };
     for (const poly of f.geometry.coordinates)
       for (const ring of poly) {
-        const cut = clipRing(ring.map(project), clip);
+        // The world's shapes reach -89.999° (Antarctica), past Web Mercator's limit: a vertex is held at it, then clipped.
+        const cut = clipRing(ring.map(([lon, lat]) => project([lon, Math.max(-85, Math.min(85, lat))])), clip);
         if (cut.length < 3) continue;
         const kept = [cut[0]];
         for (const p of cut.slice(1)) {
@@ -216,20 +229,59 @@ const RAD = Math.PI / 180;
 const LAT0 = 52 * RAD;
 const LON0 = 10 * RAD;
 
-export function laea(lon, lat) {
+export function laea(lon, lat, [lon0, lat0] = [LON0, LAT0]) {
   const la = lat * RAD;
-  const lo = lon * RAD - LON0;
-  const c = Math.sin(LAT0) * Math.sin(la) + Math.cos(LAT0) * Math.cos(la) * Math.cos(lo);
+  const lo = lon * RAD - lon0;
+  const c = Math.sin(lat0) * Math.sin(la) + Math.cos(lat0) * Math.cos(la) * Math.cos(lo);
   const k = Math.sqrt(2 / Math.max(1e-9, 1 + c));
-  return [k * Math.cos(la) * Math.sin(lo), -k * (Math.cos(LAT0) * Math.sin(la) - Math.sin(LAT0) * Math.cos(la) * Math.cos(lo))];
+  return [k * Math.cos(la) * Math.sin(lo), -k * (Math.cos(lat0) * Math.sin(la) - Math.sin(lat0) * Math.cos(la) * Math.cos(lo))];
+}
+
+const polysOf = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
+/** Equal-area wherever it is centred: a place beyond a quarter of the globe from 52° N 10° E is measured about its own
+ *  centre (the projection is singular at that point's antipode, off New Zealand); a European place keeps the worked
+ *  example's centre, so its areas do not move. */
+function centreOf(feature) {
+  const pts = polysOf(feature.geometry).flat(2);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [lon, lat] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const far = Math.acos(Math.sin(LAT0) * Math.sin(lat * RAD) + Math.cos(LAT0) * Math.cos(lat * RAD) * Math.cos(lon * RAD - LON0)) > Math.PI / 2;
+  return far ? [lon * RAD, lat * RAD] : [LON0, LAT0];
+}
+
+/** A point is on land when an odd number of a ring's edges cross the ray east of it (holes count as rings too). */
+const onLand = (geo, [x, y]) =>
+  geo.features.some((f) =>
+    polysOf(f.geometry).some((poly) => {
+      let inside = false;
+      for (const ring of poly)
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i];
+          const [xj, yj] = ring[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+      return inside;
+    }),
+  );
+/** The open water inside a window farthest from its centre's land: the first seat of a 9 × 9 grid that is on no land,
+ *  scanning from the window's edges inward (a sea seat in mid-ocean, not in a bay). */
+function seaIn(geo, [west, south, east, north]) {
+  const seats = [];
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) seats.push([west + ((i + 0.5) * (east - west)) / 9, south + ((j + 0.5) * (north - south)) / 9, Math.max(Math.abs(i - 4), Math.abs(j - 4))]);
+  seats.sort((a, b) => b[2] - a[2]);
+  const seat = seats.find(([x, y]) => !onLand(geo, [x, y]));
+  if (!seat) throw new Error(`no open water inside the window ${[west, south, east, north].join(", ")}: the video reads « the sea » off a seat on water`);
+  return [seat[0], seat[1]];
 }
 
 /** The unprojected area of one feature, in the projection's own units — the static beats' `areaOf`. */
 export function areaOf(feature) {
   let a = 0;
-  for (const poly of feature.geometry.coordinates)
+  const centre = centreOf(feature);
+  for (const poly of polysOf(feature.geometry))
     for (const ring of poly) {
-      const pts = ring.map(([x, y]) => laea(x, y));
+      const pts = ring.map(([x, y]) => laea(x, y, centre));
       let s = 0;
       for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) s += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
       a += Math.abs(s) / 2;
