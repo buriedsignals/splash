@@ -820,6 +820,8 @@ const STOPWORDS = {
   it: ["il", "lo", "gli", "della", "dei", "e", "è", "sono", "più", "meno", "tutti", "una", "con", "per", "che"],
   pt: ["o", "os", "as", "do", "da", "dos", "das", "e", "é", "são", "mais", "menos", "todos", "uma", "com", "por", "para", "que", "em"],
   nl: ["de", "het", "een", "en", "is", "zijn", "meer", "minder", "alle", "van", "met", "op", "voor", "dan"],
+  // sealed6-pl-exports-partners (Qwen3.5-9B, 2026-12-09): a Polish sentence's two "to" read as English with no Polish list.
+  pl: ["i", "w", "z", "na", "do", "to", "się", "nie", "jest", "są", "oraz", "od", "po", "za", "przez", "dla", "że", "jak", "niż", "każdy", "więcej", "mniej", "roku"],
 };
 
 /** The language a short text is most clearly written in, or null when no language leads by two function words. */
