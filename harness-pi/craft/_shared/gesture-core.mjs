@@ -1309,6 +1309,22 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             set: { index: i, field: "note", value: fixed },
           });
         }
+        // A drawn figure off by a power of a thousand is a unit slip in beat.mjs (rows divided by 1e9, the note's own
+        // figure read raw): "27062905945,0 %" for a share the donut draws as 27,1 % was dropped three times, then the
+        // craft stopped (sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-09). Name the factor; hand back the drawn one.
+        if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5) {
+          const drawn = own.map((x) => x * 10 ** scale).filter((d) => Number.isFinite(d) && d !== 0);
+          for (const k of [3, 6, 9, 12, -3, -6, -9, -12]) {
+            const hit = drawn.find((d) => Math.abs(n.value / (d * 10 ** k) - 1) < 0.01);
+            if (hit === undefined) continue;
+            const fixed = g.note.slice(0, n.index) + formatLike(n, hit) + g.note.slice(n.index + n.raw.length);
+            throw new GestureRefusal(
+              `gestures[${i}].note`,
+              `states ${n.raw}, 1e${Math.abs(k)} times ${k > 0 ? "" : "smaller than "}${formatLike(n, hit)}, which this ${g.do} draws: a figure beat.mjs computes for the note is not scaled like the rows (one is read raw from the column, the rows are divided by 1e${Math.abs(k)}) — scale it as the rows are; a value that works: ${fixed}`,
+              { set: { index: i, field: "note", value: fixed } },
+            );
+          }
+        }
         if (Math.abs(best - n.value) > Math.abs(n.value) * 0.5)
           throw new GestureRefusal(
             `gestures[${i}].note`,
