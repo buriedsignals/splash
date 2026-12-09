@@ -7,6 +7,7 @@
 //
 // Runs in Bun only.
 
+import { creditForms } from "./credit-forms.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,7 +82,7 @@ const KEY_BAND = { landscape: 0, portrait: 0.3, square: 0.45 };
  * (« posé sur l'eau et loin de tout mot »): ONE uninterrupted surface under the line, so the halo does its work.
  * At 1080x1080 that surface does not exist. Europe is fitted there by its WIDTH, so the frame is Europe and nothing
  * else — measured 2026-09-24 on the square whole-map picture, the bottom 100 px of the frame are some 72 % land and
- * the top 100 px some 27 %, and every direction refused with « no one-line form of the source finds open sea clear
+ * the top 100 px some 27 %, and every direction refused with « no form of the source (one to three lines) finds open sea clear
  * of the key and every station on the measured map ». The key already has a band of map reserved for it at the top
  * (`KEY_BAND`), and at square that band is 486 px of the 1080 with a 473 px key standing in it: there is nothing
  * left up there either.
@@ -208,15 +209,11 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras }, {
   const gap = 0.25 * axis.lead;
 
   const titleCard = titleCardFor({ registers, eyebrow: copy.eyebrow, title: copy.title, size: SIZE, eyebrowToDisplay: EYEBROW_TO_DISPLAY });
-  /** The credit on one line, in every form that holds one — the longest that finds a corner is set. */
-  const credits = copy.source.flatMap((form) => {
-    try {
-      return [sourceCreditFor({ registers, forms: [form], size: SIZE, k, ...CREDIT_ONE_LINE })];
-    } catch {
-      return [];
-    }
-  });
-  if (!credits.length) throw new Error("no form of the source holds one line");
+  /** The credit in every form that holds at most three lines — the longest that finds a corner is set. */
+  // One to three lines a form (credit-forms.mjs, Rémy 2026-12-09): the journalist's full credit wraps before a short form
+  // replaces it, and is seated only where it touches nothing drawn.
+  const credits = creditForms(sourceCreditFor, { registers, size: SIZE, k }, copy.source);
+  if (!credits.length) throw new Error("no form of the source holds three lines");
   const sourceRegister = credits[0].register;
 
   // ── colours ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -429,7 +426,7 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras }, {
       break;
     }
   }
-  if (!creditAt) throw new Error(`${id}: no one-line form of the source finds open sea clear of the key and every station on the measured map`);
+  if (!creditAt) throw new Error(`${id}: no form of the source (one to three lines) finds open sea clear of the key and every station on the measured map`);
 
   const props = {
     frame: stage,

@@ -20,6 +20,7 @@
 //
 // Runs in Bun only (resvg).
 
+import { creditForms } from "./credit-forms.mjs";
 import { frameInsetFor, sizeFor } from "#shared/chart-video/sizes.mjs";
 import { EYEBROW_TO_DISPLAY } from "#shared/design-base/register.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
@@ -138,13 +139,9 @@ export function layoutFor({ registers, copy, size, k }) {
   // longest that finds open sea. `CREDIT_ONE_LINE` asks for one line, and `sourceCreditFor` carries that budget
   // across in reading terms — a credit that holds one line across 1750 px of landscape content is given two on
   // the 936 px a square or a portrait frame offers, rather than being refused for a headline it does not have.
-  const sources = copy.source.flatMap((form) => {
-    try {
-      return [sourceCreditFor({ registers, forms: [form], size, k, ...CREDIT_ONE_LINE })];
-    } catch {
-      return [];
-    }
-  });
+  // One to three lines a form (credit-forms.mjs, Rémy 2026-12-09): the journalist's full credit wraps before a short form
+  // replaces it; the band still prefers a one-line form (creditInBand).
+  const sources = creditForms(sourceCreditFor, { registers, size, k }, copy.source);
   if (!sources.length) throw new Error(`no form of the source holds the credit's line budget at ${size}`);
   const { register: sourceR, ...source } = sources[0];
   // 2. THE KEY: the count over the key — the floor's cursor on the bornes says which share the count is above.

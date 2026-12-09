@@ -565,7 +565,7 @@ export function buildDirection(id, chosen, { subject, states, copy, mapSeats, su
     throw new Error(
       seenSea
         ? `${id}: no place inside the margins seats the ${panelLayout.width}×${panelLayout.height} panel over at most ${PANEL_LAND * 100} % land and none of the top class's, clear of any form of the credit that finds the open sea`
-        : `${id}: no one-line form of the source (the shortest ${layout.sources.at(-1).width}×${layout.sources.at(-1).height}) finds the open sea on the whole map`,
+        : `${id}: no form of the source (one to three lines) (the shortest ${layout.sources.at(-1).width}×${layout.sources.at(-1).height}) finds the open sea on the whole map`,
     );
   const credit = { form: seated.form, box: seated.box };
   const sourceBox = seated.box;

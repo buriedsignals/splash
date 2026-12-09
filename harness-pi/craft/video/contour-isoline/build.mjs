@@ -8,6 +8,7 @@
 //
 // Runs in Bun only.
 
+import { creditForms } from "./credit-forms.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -220,15 +221,11 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras: bea
 
   // ── the shots every type shares ──────────────────────────────────────────────────────────────────────────
   const titleCard = titleCardFor({ registers, eyebrow: copy.eyebrow, title: copy.title, size: SIZE, eyebrowToDisplay: EYEBROW_TO_DISPLAY });
-  /** The credit on one line, in every form that holds one — the longest that finds open sea is set. */
-  const credits = copy.source.flatMap((form) => {
-    try {
-      return [sourceCreditFor({ registers, forms: [form], size: SIZE, k, ...CREDIT_ONE_LINE })];
-    } catch {
-      return [];
-    }
-  });
-  if (!credits.length) throw new Error("no form of the source holds one line");
+  /** The credit in every form that holds at most three lines — the longest that finds open sea is set. */
+  // One to three lines a form (credit-forms.mjs, Rémy 2026-12-09): the journalist's full credit wraps before a short form
+  // replaces it, and is seated only where it touches nothing drawn.
+  const credits = creditForms(sourceCreditFor, { registers, size: SIZE, k }, copy.source);
+  if (!credits.length) throw new Error("no form of the source holds three lines");
   const sourceRegister = credits[0].register;
 
   // ── colours: the scrolly's measured land step, the fill a tint of the accent, lines and numbers floored ──────
@@ -442,7 +439,7 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras: bea
         break;
       }
     }
-    if (!creditAt) throw new Error(`${id}: no one-line form of the source (the shortest ${credits.at(-1).width}×${credits.at(-1).height}) finds a row of open sea on the measured map`);
+    if (!creditAt) throw new Error(`${id}: no form of the source (one to three lines) (the shortest ${credits.at(-1).width}×${credits.at(-1).height}) finds a row of open sea on the measured map`);
     creditBox = { x: creditAt.x, y: creditAt.y, width: credit.width, height: credit.height };
     // THE KEY AND THE CURVE UNDER IT, each over at most `PANEL_LAND` of land. The curve is as wide as the key when
     // the sea allows, narrowed down to `CHART_MIN` of it when a coast would run under its corner (the tracked
@@ -504,7 +501,7 @@ export function buildDirection(id, chosen, { subject, states, copy, cameras: bea
         break;
       }
     }
-    if (!creditAt) throw new Error(`${id}: no one-line form of the source (the shortest ${credits.at(-1).width}×${credits.at(-1).height}) finds a row of open sea clear of the key on the measured map`);
+    if (!creditAt) throw new Error(`${id}: no form of the source (one to three lines) (the shortest ${credits.at(-1).width}×${credits.at(-1).height}) finds a row of open sea clear of the key on the measured map`);
     creditBox = { x: creditAt.x, y: creditAt.y, width: credit.width, height: credit.height };
     seatCurve();
   }

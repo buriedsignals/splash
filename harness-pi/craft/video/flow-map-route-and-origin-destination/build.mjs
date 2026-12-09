@@ -8,6 +8,7 @@
 //
 // Runs in Bun only.
 
+import { creditForms } from "./credit-forms.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -154,15 +155,11 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
   const pad = haloOf(axis, k) / 2;
 
   const titleCard = titleCardFor({ registers, eyebrow: copy.eyebrow, title: copy.title, size: SIZE, eyebrowToDisplay: EYEBROW_TO_DISPLAY });
-  /** The credit on one line, in every form that holds one — the longest that finds open sea is set. */
-  const credits = copy.source.flatMap((form) => {
-    try {
-      return [sourceCreditFor({ registers, forms: [form], size: SIZE, k, ...CREDIT_ONE_LINE })];
-    } catch {
-      return [];
-    }
-  });
-  if (!credits.length) throw new Error("no form of the source holds one line");
+  /** The credit in every form that holds at most three lines — the longest that finds open sea is set. */
+  // One to three lines a form (credit-forms.mjs, Rémy 2026-12-09): the journalist's full credit wraps before a short form
+  // replaces it, and is seated only where it touches nothing drawn.
+  const credits = creditForms(sourceCreditFor, { registers, size: SIZE, k }, copy.source);
+  if (!credits.length) throw new Error("no form of the source holds three lines");
   const sourceRegister = credits[0].register;
 
   // ── the key column: the people count, the top two's share, the width scale ────────────────────────────────────
@@ -238,7 +235,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
     // The longest form of the source the band's own width holds: the band is not looking for sea, so the credit is
     // set at the fullest the frame can read rather than at the shortest a patch of water would have allowed.
     const form = credits.find((c) => c.width <= content);
-    if (!form) throw new Error(`no one-line form of the source is narrower than the ${content}px the ground band holds (the shortest is ${Math.round(credits.at(-1).width)}px)`);
+    if (!form) throw new Error(`no form of the source (one to three lines) is narrower than the ${content}px the ground band holds (the shortest is ${Math.round(credits.at(-1).width)}px)`);
     const height = gap + keyHeight + gap + form.height + vInset;
     const y = stage.height - height;
     if (y < stage.height * MIN_MAP_SHARE)
@@ -486,7 +483,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
       break;
     }
   }
-  if (!creditAt) throw new Error(`${id}: no one-line form of the source finds open sea clear of the key, the node, the names and every band on the measured map`);
+  if (!creditAt) throw new Error(`${id}: no form of the source (one to three lines) finds open sea clear of the key, the node, the names and every band on the measured map`);
 
   const props = {
     frame: stage,
