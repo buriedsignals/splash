@@ -1914,8 +1914,30 @@ function misspelled(name, file) {
   return close.length === 1 ? close[0] : undefined;
 }
 
+// Bun hands a build error's lineText decoded as latin-1 and its column in bytes: a Greek line reached the model as
+// "ÏÎ·Î½ Î±ÏÏÎ®" (sealed6-gr-debt-change, gemma-4-12b, 2026-12-09). The line is read back from the file as UTF-8, and
+// the column counted in characters.
+function utf8Position(e) {
+  const p = e?.position;
+  if (!p || typeof p.lineText !== "string" || !/[\u0080-\u00ff]/.test(p.lineText)) return;
+  let line;
+  try {
+    line = typeof p.file === "string" ? readFileSync(p.file, "utf8").split("\n")[p.line - 1] : undefined;
+  } catch {
+    line = undefined;
+  }
+  if (line === undefined) {
+    if ([...p.lineText].some((c) => c.charCodeAt(0) > 0xff)) return;
+    line = Buffer.from(p.lineText, "latin1").toString("utf8");
+  }
+  const bytes = Buffer.from(line, "utf8");
+  if (Number.isInteger(p.column) && p.column > 0) p.column = bytes.subarray(0, p.column - 1).toString("utf8").length + 1;
+  p.lineText = line;
+}
+
 export function errorText(error) {
   const one = (e) => {
+    utf8Position(e);
     // A gesture refusal carries its fix: outside repair mode it is the only way the student sees the value that works
     // (gx-cartogram scrolly, Qwen3.5-9B, 2026-11-23: a fold refusal reached it with no card to write).
     if (e?.fix !== undefined && typeof e?.field === "string") return `${e.message}${fixHint(e)}`;
