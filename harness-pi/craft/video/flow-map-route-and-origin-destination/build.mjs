@@ -21,7 +21,7 @@ import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.m
 import { SEA_LAND_MIN } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
-import { cameraOf, mapPlanFor, mapSeatsOf, projectorOf, seatsOf, unprojectorOf, withNames } from "./map-plan.mjs";
+import { cameraOf, leaderOf, mapPlanFor, mapSeatsOf, projectorOf, seatsOf, unprojectorOf, withNames } from "./map-plan.mjs";
 import { placePills } from "./scene.mjs";
 import { planDigestOf } from "./measure.mjs";
 import { statesFor } from "./states.mjs";
@@ -447,6 +447,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
       box,
       seat: seatOf(b.code),
       at: unproject([box.x + box.width / 2, box.y + box.height / 2]),
+      leader: leaderOf(b.seat, box, axis.fontSize * 0.9)?.map((p) => unproject([p.x, p.y])) ?? null,
       ink: b.top ? colours.text.subject : colours.text.name,
       halo,
       // The halo is the colour under most of the name on the measured map.

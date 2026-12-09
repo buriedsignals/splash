@@ -165,6 +165,20 @@ export function mapPlanFor({ bands, node, colours, strokes, registers, camera, s
 }
 
 /**
+ * A name pushed off its dot keeps a line to it (sealed6-ca-interprovincial-flow, Qwen3.5-9B, 2026-12-09: names kept
+ * apart landed 110-170 px from their bands' ends and nothing tied them back). In stage px: from the seat to 2 px short of
+ * the nearest point of the name's box, or null when that point is within `min` of the seat.
+ */
+export function leaderOf(seat, box, min) {
+  const x = Math.min(Math.max(seat.x, box.x), box.x + box.width);
+  const y = Math.min(Math.max(seat.y, box.y), box.y + box.height);
+  const d = Math.hypot(x - seat.x, y - seat.y);
+  if (d <= min) return null;
+  const k = (d - 2) / d;
+  return [{ x: seat.x, y: seat.y }, { x: seat.x + (x - seat.x) * k, y: seat.y + (y - seat.y) * k }];
+}
+
+/**
  * THE NAMED HOSTS, added once they are placed on the measured map: for each, a dot on its seat and its name centred on
  * the box `build.mjs` chose, both bound to `name<code>`; under the node, over every band.
  *
@@ -173,6 +187,17 @@ export function mapPlanFor({ bands, node, colours, strokes, registers, camera, s
  */
 export function withNames(plan, { names, colours, axis, dotR }) {
   const layers = names.flatMap((n) => [
+    ...(n.leader
+      ? [
+          {
+            id: `leader-${n.code}`,
+            type: "line",
+            data: { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: n.leader.map(([lon, lat]) => [r6(lon), r6(lat)]) } }] },
+            paint: { "line-color": colours.text.name, "line-width": 0.8, "line-opacity": 0 },
+            bindings: { "line-opacity": { $state: `name${n.code}` } },
+          },
+        ]
+      : []),
     {
       id: `seat-${n.code}`,
       type: "circle",
