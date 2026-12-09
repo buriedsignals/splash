@@ -30,7 +30,7 @@ import { GestureGeoPointStatic } from "./GestureGeoPointStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { pointMarks, refusalText, stageGeoPoint } from "./gesture-geo-point-family.mjs";
 import { composeGeoPointStatic } from "./gesture-geo-point-static.mjs";
-import { importBeat, rowFacts, applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, errorText } from "./guards.mjs";
+import { importBeat, rowFacts, applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, errorText, gestureWords } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The format this copy of the runner renders: the web, scrolly and video kits carry the same runner with FORMAT set. */
@@ -74,7 +74,7 @@ assertNumbers([["median", field.median], ["deepest", field.deepest]], "field fig
 beat.check();
 // The headline's figures are the field's: its median, its deepest point, a level drawn, or a quantile.
 const figures = [field.median, field.deepest, ...field.levels, ...[0.1, 0.25, 0.75, 0.9].map((p) => field.quantile(p))].map(Math.round);
-assertHeadlineNumbersDrawn(titles[0], figures, "field figures");
+assertHeadlineNumbersDrawn(titles[0], figures, "field figures", undefined, { printed: gestureWords(beat) });
 const summitKm = Math.round(field.deepest);
 if (!String(beat.summitLabel).replace(/[\s  .,]/g, "").includes(String(summitKm)))
   throw new Error(`summitLabel "${beat.summitLabel}" must state the deepest point's distance, ${summitKm} — compute it from field.deepest`);

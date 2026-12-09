@@ -17,7 +17,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { GestureUnitsScrolly } from "./GestureUnitsScrolly.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts, gestureWords } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { headlineFigures, partitionOf, refusalText, runUnitsCheck, stageUnits } from "./gesture-family-units.mjs";
 import { checkCards } from "./gesture-scrolly.mjs";
@@ -49,7 +49,7 @@ await refusing(HERE, async () => {
   runUnitsCheck(beat, partition);
   assertDrawsClaimColumn(partition.groups.flatMap((g) => g.units.map((u) => u.value)), HERE);
   const titleForms = [beat.title].flat().map(plain);
-  assertHeadlineNumbersDrawn(titleForms[0], headlineFigures(partition), "groups");
+  assertHeadlineNumbersDrawn(titleForms[0], headlineFigures(partition), "groups", undefined, { printed: gestureWords(beat) });
   const format = typeof beat.format === "function" ? (v) => plain(beat.format(v)) : (v) => String(Math.round(v * 10) / 10).replace(".", /^(fr|de|es|it|pt|nl|pl)/.test(storyLanguage(HERE) ?? "") ? "," : ".");
 
   // ── the gestures, checked against the groups and the claim, then scheduled card by card

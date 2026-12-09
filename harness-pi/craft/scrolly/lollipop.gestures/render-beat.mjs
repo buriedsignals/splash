@@ -18,7 +18,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { GesturePairedScrolly } from "./GesturePairedScrolly.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, importBeat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { marksOf, pairedFigures } from "./gesture-family-paired.mjs";
 import { APPLY, driveSource, stagePairedScrolly } from "./gesture-paired-scrolly.mjs";
@@ -56,7 +56,7 @@ await refusing(HERE, async () => {
     ...pairedFigures(VARIANT, marks)({ do: "highlight" }, { marks: marks.map((m) => m.name) }),
     ...rows.flatMap((r) => (String(r.name).match(/\d+(?:[.,]\d+)?/g) ?? []).map((d) => Number(d.replace(",", ".")))),
   ];
-  assertHeadlineNumbersDrawn(titleForms[0], [...values, ...derived], "marks");
+  assertHeadlineNumbersDrawn(titleForms[0], [...values, ...derived], "marks", undefined, { printed: gestureWords(beat) });
   const unitWord = plain(beat.unit ?? "");
   const ceiling = VARIANT === "bullet" ? Number(beat.ceiling ?? (/%/.test(unitWord) ? 100 : Math.max(...values))) : undefined;
 

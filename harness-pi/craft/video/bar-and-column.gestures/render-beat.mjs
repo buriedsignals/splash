@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
-import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { applyFix, bothHooks, GestureRefusal, labelPrecision, ownSharesOf, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { valueText } from "./gesture-video.mjs";
 import { assertEventFramesReadable, numberFormat, pickDirection, plain, refusing, renderBeatVideo, storyLanguage } from "./video.mjs";
@@ -48,8 +48,7 @@ await refusing(HERE, async () => {
   assertOnePeriodPerName(beat.rows.map((r) => r.name));
   assertNoAggregates(beat.rows.map((r) => r.name), HERE);
   const title = plain([beat.title].flat()[0]);
-  assertHeadlineNumbersDrawn(title, values, "bars");
-
+  assertHeadlineNumbersDrawn(title, values, "bars", undefined, { printed: gestureWords(beat) });
   // ── the words
   const lang = beat.lang ?? storyLanguage(HERE) ?? "en";
   let format = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimals: beat.decimals, decimal: beat.decimal });

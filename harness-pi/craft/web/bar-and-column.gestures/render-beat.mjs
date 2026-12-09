@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { GestureBarWeb } from "./GestureBarWeb.tsx";
-import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { GestureRefusal, partsOfWhole } from "./gesture-core.mjs";
 import { HEADROOM, stageWeb } from "./gesture-web.mjs";
 import { chartWeb, plain, refusing, renderBeatWeb, storyLanguage } from "./web.mjs";
@@ -54,8 +54,7 @@ await refusing(HERE, async () => {
   assertOnePeriodPerName(beat.rows.map((r) => r.name));
   assertNoAggregates(beat.rows.map((r) => r.name), HERE);
   const title = plain([beat.title].flat()[0]);
-  assertHeadlineNumbersDrawn(title, values, "bars");
-
+  assertHeadlineNumbersDrawn(title, values, "bars", undefined, { printed: gestureWords(beat) });
   // ── the gestures, checked against the rows and the claim the journalist confirmed, then scheduled: a resting page
   // and one control per further gesture
   const front = (() => {

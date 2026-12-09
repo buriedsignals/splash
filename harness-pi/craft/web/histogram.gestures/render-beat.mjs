@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { GestureUnitsWeb } from "./GestureUnitsWeb.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts, gestureWords } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { headlineFigures, partitionOf, refusalText, runUnitsCheck, stageUnits } from "./gesture-family-units.mjs";
 import { scheduleUnitsWeb, unitsInteractionPlan } from "./gesture-units-web.mjs";
@@ -50,7 +50,7 @@ await refusing(HERE, async () => {
   runUnitsCheck(beat, partition);
   assertDrawsClaimColumn(partition.groups.flatMap((g) => g.units.map((u) => u.value)), HERE);
   const title = plain([beat.title].flat()[0]);
-  assertHeadlineNumbersDrawn(title, headlineFigures(partition), "groups");
+  assertHeadlineNumbersDrawn(title, headlineFigures(partition), "groups", undefined, { printed: gestureWords(beat) });
   const format = typeof beat.format === "function" ? (v) => plain(beat.format(v)) : (v) => String(v);
 
   // ── the gestures, then the resting page and one control per further gesture

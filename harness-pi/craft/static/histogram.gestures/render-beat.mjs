@@ -24,7 +24,7 @@ import { GestureUnitsStatic } from "./GestureUnitsStatic.tsx";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { headlineFigures, partitionOf, refusalText, runUnitsCheck, stageUnits } from "./gesture-family-units.mjs";
 import { composeUnitsStatic } from "./gesture-units-static.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, heldForms, storyLimits } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, errorText, importBeat, rowFacts, heldForms, storyLimits, gestureWords } from "./guards.mjs";
 
 const VARIANT = "histogram";
 const PARTITION = VARIANT === "histogram" ? ["binWidth", "binCount"] : ["blocks"];
@@ -63,7 +63,7 @@ try {
   for (const line of partition.adapted) console.log(`  adapted: ${line}`);
   runUnitsCheck(beat, partition);
   assertDrawsClaimColumn(partition.groups.flatMap((g) => g.units.map((u) => u.value)), HERE);
-  assertHeadlineNumbersDrawn([beat.title].flat()[0], headlineFigures(partition), "groups");
+  assertHeadlineNumbersDrawn([beat.title].flat()[0], headlineFigures(partition), "groups", undefined, { printed: gestureWords(beat) });
 } catch (error) {
   refuse(errorText(error));
 }

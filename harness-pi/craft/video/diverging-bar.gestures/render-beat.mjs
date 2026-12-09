@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, importBeat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { marksOf, stagePaired } from "./gesture-family-paired.mjs";
 import { sceneAt } from "./gesture-paired-video.mjs";
@@ -51,8 +51,7 @@ await refusing(HERE, async () => {
   const changes = full.flatMap((k) => [k.values[1] - k.values[0], k.values[1] / k.values[0]]);
   // ratios between two keys of one series ("1,7 fois plus" the American against the Chinese, both in 2023)
   const ratios = series.flatMap((_, j) => marks.filter((m) => m.j === j && m.value).flatMap((a) => marks.filter((b) => b.j === j && b !== a && b.value).map((b) => a.value / b.value)));
-  assertHeadlineNumbersDrawn(title, [...values, ...changes, ...ratios], "marks");
-
+  assertHeadlineNumbersDrawn(title, [...values, ...changes, ...ratios], "marks", undefined, { printed: gestureWords(beat) });
   // ── the words
   const lang = beat.lang ?? storyLanguage(HERE) ?? "en";
   const format = numberFormat({ lang, max: Math.max(...values.map(Math.abs)), decimals: beat.decimals, decimal: beat.decimal });

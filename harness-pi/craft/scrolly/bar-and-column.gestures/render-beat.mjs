@@ -19,7 +19,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { GestureBarScrolly } from "./GestureBarScrolly.tsx";
-import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, scopeSentence, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertOnePeriodPerName, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { APPLY, driveSource, stageScrolly } from "./gesture-scrolly.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -52,8 +52,7 @@ await refusing(HERE, async () => {
   assertOnePeriodPerName(beat.rows.map((r) => r.name));
   assertNoAggregates(beat.rows.map((r) => r.name), HERE);
   const titleForms = [beat.title].flat().map(plain);
-  assertHeadlineNumbersDrawn(titleForms[0], values, "bars");
-
+  assertHeadlineNumbersDrawn(titleForms[0], values, "bars", undefined, { printed: gestureWords(beat) });
   // ── the gestures, checked against the rows and the claim the journalist confirmed, then scheduled card by card
   const front = (() => {
     const file = join(HERE, "..", "..", "STORYBOARD.md");

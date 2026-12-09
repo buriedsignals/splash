@@ -23,7 +23,7 @@ import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } fro
 import { GestureColumns } from "./DirectedGestureColumns.tsx";
 import { applyFix, bothHooks, GestureRefusal, labelPrecision, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { composeStatic } from "./gesture-static.mjs";
-import { applyStoryboard, closedScope, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, assertOnePeriodPerName, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
+import { applyStoryboard, closedScope, assertNumbers, assertLegibleLabels, assertOnePerX, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, assertNoAggregates, assertOnePeriodPerName, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits, gestureWords } from "./guards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const beat = await importBeat(HERE).catch((error) => {
@@ -48,8 +48,7 @@ runCheck(beat);
 assertDrawsClaimColumn(beat.rows.map((r) => r.value), dirname(fileURLToPath(import.meta.url)));
 assertOnePeriodPerName(beat.rows.map((r) => r.name));
 assertNoAggregates(beat.rows.map((r) => r.name), dirname(fileURLToPath(import.meta.url)));
-assertHeadlineNumbersDrawn([beat.title].flat()[0], beat.rows.map((r) => r.value), "bars");
-
+assertHeadlineNumbersDrawn([beat.title].flat()[0], beat.rows.map((r) => r.value), "bars", undefined, { printed: gestureWords(beat) });
 // The gestures, checked against the rows the plate draws and the claim the journalist confirmed, then
 // composed onto one plate. A refusal names the field to change and a value that works.
 const front = (() => {

@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { FRAME, GesturePairedWeb, PITCH } from "./GesturePairedWeb.tsx";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { marksOf } from "./gesture-family-paired.mjs";
 import { HEADROOM, stagePairedWeb } from "./gesture-paired-web.mjs";
@@ -71,8 +71,7 @@ await refusing(HERE, async () => {
   // Only derived figures inside the marks' own range: a ratio of 1,1 must not open the guard to a band name's "60".
   const magnitudes = values.map(Math.abs);
   const inRange = (v) => Number.isFinite(v) && Math.abs(v) >= Math.min(...magnitudes) / 2 && Math.abs(v) <= Math.max(...magnitudes) * 2;
-  assertHeadlineNumbersDrawn(title, [...values, ...derived.filter(inRange)], "marks");
-
+  assertHeadlineNumbersDrawn(title, [...values, ...derived.filter(inRange)], "marks", undefined, { printed: gestureWords(beat) });
   // ── the gestures
   const front = (() => {
     const file = join(HERE, "..", "..", "STORYBOARD.md");

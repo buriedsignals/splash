@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
-import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts } from "./guards.mjs";
+import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers, importBeat, rowFacts, gestureWords } from "./guards.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
 import { headlineFigures, partitionOf, refusalText, runUnitsCheck, stageUnits } from "./gesture-family-units.mjs";
 import { numberFormat, pickDirection, plain, refusing, renderBeatVideo, storyLanguage, assertEventFramesReadable } from "./video.mjs";
@@ -42,7 +42,7 @@ await refusing(HERE, async () => {
   runUnitsCheck(beat, partition);
   assertDrawsClaimColumn(partition.groups.flatMap((g) => g.units.map((u) => u.value)), HERE);
   const title = plain([beat.title].flat()[0]);
-  assertHeadlineNumbersDrawn(title, headlineFigures(partition), "groups");
+  assertHeadlineNumbersDrawn(title, headlineFigures(partition), "groups", undefined, { printed: gestureWords(beat) });
   const groups = partition.groups.map((g) => ({ ...g, name: plain(g.name) }));
   const plainPartition = { ...partition, groups };
 

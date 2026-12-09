@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
 import { seriesInks } from "#shared/chart-beat/render-still.mjs";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertNoAggregates, assertNumbers, importBeat, rowFacts, runCheck } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertNoAggregates, assertNumbers, importBeat, rowFacts, runCheck, gestureWords } from "./guards.mjs";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
 import { stackFromBeat, validateStack } from "./gesture-family-stack.mjs";
 import { front } from "./gesture-stack-beat.mjs";
@@ -53,7 +53,7 @@ await refusing(HERE, async () => {
   assertNoAggregates(stack.names, HERE);
   const title = plain([beat.title].flat()[0]);
   const wholes = stack.names.map((b) => stack.whole(b));
-  assertHeadlineNumbersDrawn(title, [...values, ...wholes, ...(stack.closing ? [stack.closing.value, stack.closing.value - stack.opening.value] : [])], VARIANT === "waterfall-bridge" ? "steps" : "segments");
+  assertHeadlineNumbersDrawn(title, [...values, ...wholes, ...(stack.closing ? [stack.closing.value, stack.closing.value - stack.opening.value] : [])], VARIANT === "waterfall-bridge" ? "steps" : "segments", undefined, { printed: gestureWords(beat) });
   stack.conservation();
 
   // ── the words

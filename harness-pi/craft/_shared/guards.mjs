@@ -1101,6 +1101,10 @@ export function assertOnePerX(points, x = "year") {
  */
 const AGE_BEFORE = /(?:\baged?|\bages|\bâgée?s?(?: de)?|\bthe age of)\s*$/iu;
 const AGE_AFTER = /^(?:\s*\+|\s+(?:and|or) (?:over|older|above|younger)\b|[- ]years?[- ]old|-year-olds?\b|\s+ans (?:et|ou) (?:plus|moins)\b|\s+(?:à|to|-)\s*\d+\s+(?:ans|years)\b)/iu;
+/** The words a beat's gestures print on the plate (note, label, card): figures there count when the data holds them. */
+export const gestureWords = (beat) =>
+  (Array.isArray(beat?.gestures) ? beat.gestures : []).flatMap((g) => [g?.note, g?.label, g?.card].filter((t) => typeof t === "string"));
+
 export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = undefined } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
