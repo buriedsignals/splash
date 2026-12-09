@@ -17,12 +17,12 @@ a single path whose order of crossings is the claim has no kit.
 
 ## What data.json must hold
 
-One row per destination country: a column with its ISO 3166 alpha-3 code (`DEU`, `POL`, `FRA`…)
+One row per destination: a column with its code — an ISO 3166 alpha-3 country code (`DEU`, `POL`, `FRA`…) or an ISO 3166-2 subdivision code (`CA-ON`, `US-NV`, `BR-SP`…)
 and a column with the quantity (a positive number). The origin is not a row. Several rows per
 destination (months, categories) must be narrowed to one with `where`.
 
-**Geographic scope:** the countries come from the world's geometry (Natural Earth admin-0, ISO
-alpha-3). Kosovo and Northern Cyprus carry no code there and cannot be joined. The camera follows the
+**Geographic scope:** the world — every country (Natural Earth admin-0, ISO alpha-3) and every country's provinces,
+states or regions (Natural Earth admin-1, ISO 3166-2): codes that name a country's subdivisions draw that country as them. Kosovo and Northern Cyprus carry no code there and cannot be joined. The camera follows the
 origin and its destinations; when they all fit in the worked example's Europe camera (25°W–48°E,
 34°N–68°N), it is that one. A code the
 geometry does not hold is refused by name; a destination outside the camera is counted under the
@@ -118,7 +118,7 @@ an origin or subject outside the camera.
 
 ## Country names without codes
 
-When `data.json` names countries instead of giving ISO alpha-3 codes, resolve them with `countries.mjs` (in the
+When `data.json` names countries (or one country's provinces, states or regions) instead of giving codes, resolve them with `countries.mjs` (in the
 folder, from craft/_shared) rather than typing codes by hand:
 
 ```js

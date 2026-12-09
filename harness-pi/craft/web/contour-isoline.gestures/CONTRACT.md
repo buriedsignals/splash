@@ -17,7 +17,7 @@ It draws ONE field: **distance to the sea, over the study countries, anywhere in
 them, wide enough that no coast beyond its edge could be nearer (a study the worked example's Europe frame,
 25°W–45°E, 34°N–72°N, already measures keeps it).
 The field is computed from the coastline in `shapes.geojson`, which is complete by construction; the
-story chooses the STUDY AREA — which countries the field is measured over — by ISO-3 code from
+story chooses the STUDY AREA — which countries, or which of one country's provinces, states or regions, the field is measured over — by ISO-3 code (`FRA`) or ISO 3166-2 code (`CA-ON`) from
 `data.json`.
 
 It cannot draw elevation, temperature, rainfall, travel time, or a distance to the nearest record
@@ -29,16 +29,16 @@ about such a field, this is not the kit for it: say so instead of writing a beat
 
 ```js
 import { measureSeaDistance } from "./field.mjs";
-const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 codes from data.json
+const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 or ISO 3166-2 codes from data.json
 ```
 
 `field` gives every number a sentence may state: `field.median` (km; half the study land is nearer the
-sea), `field.deepest` (km; the farthest point), `field.deepestIso` (ISO-3 of the country it is in),
+sea), `field.deepest` (km; the farthest point), `field.deepestIso` (the code of the place it is in),
 `field.within(km)` (percent of the study land within `km`), `field.quantile(p)`, `field.levels` (the
 lines drawn, km), `field.cellKm` (grid, 6), `field.study` (codes measured), `field.offFrame` (study
 countries with islands outside the frame — Svalbard, Azores, Canaries — not measured).
 
-It refuses, by name: a code the shapes do not carry (the join fails loud — use ISO-3, `FRA` not `FR`
+It refuses, by name: a code the shapes do not carry (the join fails loud — use ISO-3 or ISO 3166-2, `FRA` or `CA-ON`, not `FR`
 or `France`), a code twice, a country the frame CUTS (Russia: leave it out of `study` and say so in
 `limitNote`), a country wholly outside the frame, and a study area too shallow for two isolines.
 
