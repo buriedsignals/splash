@@ -19,6 +19,7 @@
 //
 //   bun proof/web-choropleth-europe-lowcarbon/bake.mjs --size 860x760   # → proof/mapmore-dot-population/plate
 
+import { EUROPE_CHOROPLETH_PLATE } from "./geo-frame.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -53,7 +54,7 @@ const BEAT = {
   // `--bounds west,south,east,north`: the box a study outside Europe needs (render-beat.mjs, geo-frame.mjs).
   bounds: (() => {
     const at = process.argv.indexOf("--bounds");
-    if (at < 0) return [[-24.5, 34.5], [44.9, 71.2]];
+    if (at < 0) return EUROPE_CHOROPLETH_PLATE.map((p) => [...p]);
     const [w, s, e, n] = String(process.argv[at + 1]).split(",").map(Number);
     if (![w, s, e, n].every(Number.isFinite) || !(w < e && s < n)) throw new Error(`--bounds must be west,south,east,north; got ${process.argv[at + 1]}`);
     return [[w, s], [e, n]];

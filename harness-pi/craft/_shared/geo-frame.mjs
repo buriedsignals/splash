@@ -35,6 +35,14 @@ export const EUROPE_GRID_WINDOW = Object.freeze([EUROPE_WINDOW[0][0], EUROPE_WIN
  *  stand where countries' main parts do not reach. */
 export const EUROPE_SITES_WINDOW = Object.freeze([Object.freeze([-24.6, 34.5]), Object.freeze([46.8, 71.2])]);
 
+/** The web choropleth's worked plate, [[west, south], [east, north]]: Iceland west, Turkey east, Nordkapp north — the
+ *  box its baked Europe plate was measured in (bake.mjs keeps it when no --bounds is given). */
+export const EUROPE_CHOROPLETH_PLATE = Object.freeze([Object.freeze([-24.5, 34.5]), Object.freeze([44.9, 71.2])]);
+
+/** The static contour map's worked field window, [[west, south], [east, north]]: the box its Europe distance field
+ *  was measured in. */
+export const EUROPE_FIELD_WINDOW = Object.freeze([Object.freeze([-25, 34]), Object.freeze([45, 72])]);
+
 /** As far as a Europe study's own sites reach (the Azores, the Canaries, the Urals, Svalbard): a video kit keeps its
  *  worked example's camera when every site stands inside it. */
 export const EUROPE_REACH = Object.freeze([Object.freeze([-32, 27]), Object.freeze([60, 82])]);

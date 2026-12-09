@@ -62,6 +62,6 @@ describe("a camera over the story's points", () => {
 describe("the flow kits' camera", () => {
   it("should follow the flow's countries in all four formats", () => {
     const read = (f: string) => readFileSync(join(CRAFT, f, "flow-map-route-and-origin-destination.gestures", "render-beat.mjs"), "utf8");
-    expect(["static", "web", "video", "scrolly"].every((f) => /beat\.bounds \?\? cameraOnCountries\(/.test(read(f)))).toBe(true);
+    expect(["static", "web", "video", "scrolly"].every((f) => /beat\.bounds \?\? cameraFor\(/.test(read(f)))).toBe(true);
   });
 });

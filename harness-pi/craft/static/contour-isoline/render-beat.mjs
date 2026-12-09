@@ -5,6 +5,7 @@
 // Copied into the beat by the harness; never edited by the model.
 //
 // Usage:  bun <beat>/render-beat.mjs [--size landscape|square|portrait]
+import { EUROPE_FIELD_WINDOW } from "./geo-frame.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
@@ -95,7 +96,7 @@ const id = chosen.label;
 const plateDir = join(HERE, "plate", nameAtSize(id, SIZE));
 const tints = plateTints(chosen.direction, { landDose: LAND_DOSE });
 // The plate holds the window the field was measured in (Europe for the worked example, else the study's box).
-const PLATE_BOUNDS = (beat.field.bounds ?? [[-25, 34], [45, 72]]).flat().join(",");
+const PLATE_BOUNDS = (beat.field.bounds ?? EUROPE_FIELD_WINDOW).flat().join(",");
 const plateBounds = () => {
   try {
     return JSON.stringify(JSON.parse(readFileSync(join(plateDir, "geometry.json"), "utf8")).bounds?.flat?.() ?? null);
