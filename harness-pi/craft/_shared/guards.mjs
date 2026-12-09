@@ -1101,7 +1101,7 @@ export function assertOnePerX(points, x = "year") {
  */
 const AGE_BEFORE = /(?:\baged?|\bages|\bâgée?s?(?: de)?|\bthe age of)\s*$/iu;
 const AGE_AFTER = /^(?:\s*\+|\s+(?:and|or) (?:over|older|above|younger)\b|[- ]years?[- ]old|-year-olds?\b|\s+ans (?:et|ou) (?:plus|moins)\b|\s+(?:à|to|-)\s*\d+\s+(?:ans|years)\b)/iu;
-export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = [] } = {}) {
+export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = undefined } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
   if (!signed.length) return;
@@ -1168,7 +1168,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   // A figure a gesture prints on the plate ("Διάμεση: 36,4") that the data holds as a group's aggregate is on the plate
   // and true: a takeaway naming two measures draws one and prints the other (sealed6-gr-summer-maxima, Qwen3.5-9B,
   // 2026-12-09, refused three times for Larissa's median beside bars of maxima).
-  const printedFigures = printed
+  const printedFigures = (printed ?? [])
     .filter((t) => typeof t === "string")
     .flatMap((t) => [...t.matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00A0\u202F]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu)])
     .map((m) => Number(m[1].replace(/[ ,\u00A0\u202F](?=\d{3}(?!\d))/g, "").replace(",", ".")));
@@ -1189,8 +1189,16 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const over = counts && Number.isInteger(drawnCount) && missing.find((n) => Number.isInteger(n) && n > drawnCount);
   if (over)
     throw new Error(`the ${field} states ${over}: ${over} counts more ${label} than the ${drawnCount} the map draws — count the ${label} it draws, a value that works: ${drawnCount}`);
-  if (missing.length)
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${changeHint(missing, dataPath, headline) ?? groupAggregateHint(missing, dataPath, headline) ?? locateStated(missing, stated, dataPath, headline) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about"}`);
+  if (missing.length) {
+    // Where the kit counts the gestures' words, a takeaway naming two measures keeps its bars and prints the other in a
+    // note: the hint naming only "one mark per entity" sent Qwen3.5-9B from maxima to medians and back
+    // (sealed6-gr-summer-maxima, 2026-12-09).
+    const aggregate = groupAggregateHint(missing, dataPath, headline);
+    const twoMeasures = Array.isArray(printed) && aggregate
+      ? ` — or, when the takeaway names two measures, keep these ${label} and print ${missing.join(", ")} in a gesture's note on that mark (e.g. { do: "highlight", mark: "<its name>", note: "<word> ${missing[0]}" }): a figure a note prints counts when the data holds it`
+      : "";
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${(changeHint(missing, dataPath, headline) ?? aggregate ?? locateStated(missing, stated, dataPath, headline) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about") + twoMeasures}`);
+  }
 }
 
 const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

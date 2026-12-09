@@ -29,3 +29,12 @@ describe("a title figure a gesture prints", () => {
     expect(() => assertHeadlineNumbersDrawn(title.replace("36.4", "36.9"), bars, "bars", data, { printed: ["Median: 36,9"] })).toThrow(/36\.9/);
   });
 });
+
+describe("a refused group aggregate where the kit counts notes", () => {
+  it("should offer to print it in a gesture's note", () => {
+    expect(() => assertHeadlineNumbersDrawn(title, bars, "bars", data, { printed: [] })).toThrow(/gesture's note/);
+  });
+  it("should not offer notes where the kit does not count them", () => {
+    expect(() => assertHeadlineNumbersDrawn(title, bars, "bars", data)).not.toThrow(/gesture's note/);
+  });
+});
