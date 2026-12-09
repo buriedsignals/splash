@@ -3,8 +3,8 @@
 // (loud, both ways), the class index, and the area-weighted reading computed from the same frozen
 // shapes in the same equal-area projection the sibling choropleth uses. Copied into the beat with the
 // kit; never edited by the model.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 const HERE = import.meta.dirname;
 
@@ -36,14 +36,22 @@ export function placeTiles(values) {
     if (byCode.has(code)) throw new Error(`values names ${code} twice: one entry per country`);
     byCode.set(code, value);
   }
-  const off = [...byCode.keys()].filter((c) => !GRID_CODES.includes(c));
-  if (off.length)
-    throw new Error(
-      `the grid has no tile for ${off.join(", ")}. Codes must be ISO 3166-1 alpha-3 (FRA, DEU, GBR…) from the ${GRID_CODES.length} the grid holds: ${GRID_CODES.join(" ")}. ` +
-        `Read the column that holds such codes as keyColumn, or leave out what the grid cannot place (and say so in the limits)`,
-    );
+  // THE DESIGNED GRID WHEN IT HOLDS EVERY CODE, else a grid generated from the places themselves (the gesture kit's
+  // rule, gesture-geo-area-shapes.mjs): a story about Africa or Canada's provinces gets a grid of its own.
+  const codes = [...byCode.keys()];
+  let grid = GRID;
+  if (!codes.every((c) => GRID_CODES.includes(c))) {
+    const places = readPlaces(HERE, codes);
+    const unknown = unknownPlaces(places.features, codes);
+    if (unknown.length)
+      throw new Error(
+        `no place is known by ${unknown.join(", ")}. Codes must be ISO 3166-1 alpha-3 (FRA, NGA, BRA…) or ISO 3166-2 (CA-ON, US-TX…). ` +
+          `Read the column that holds such codes as keyColumn, or leave out what the map cannot place (and say so in the limits)`,
+      );
+    grid = generatedGrid("cartogram-area-distortion-and-tile-cartogram", codes.map((key) => ({ key })), places);
+  }
   const placed = [];
-  GRID.forEach((line, row) =>
+  grid.forEach((line, row) =>
     line.trim().split(/\s+/).forEach((code, col) => {
       if (code !== ".." && byCode.has(code)) placed.push({ iso: code, col, row, value: byCode.get(code) });
     }),
@@ -80,23 +88,32 @@ export function quantileBreaks(values, classes = 5, step = 1) {
 const RAD = Math.PI / 180;
 const LAT0 = 52 * RAD;
 const LON0 = 10 * RAD;
-const laea = (lon, lat) => {
+// Equal-area wherever it is centred, so a place far from Europe is measured about its own centre (the projection is
+// singular at the antipode of 52° N 10° E, off New Zealand); a European place keeps the worked example's centre.
+const laea = (lon, lat, [LON0, LAT0] = [10 * RAD, 52 * RAD]) => {
   const la = lat * RAD;
   const lo = lon * RAD - LON0;
   const c = Math.sin(LAT0) * Math.sin(la) + Math.cos(LAT0) * Math.cos(la) * Math.cos(lo);
   const k = Math.sqrt(2 / Math.max(1e-9, 1 + c));
   return [k * Math.cos(la) * Math.sin(lo), -k * (Math.cos(LAT0) * Math.sin(la) - Math.sin(LAT0) * Math.cos(la) * Math.cos(lo))];
 };
-let AREA;
-function areas() {
-  if (AREA) return AREA;
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
-  AREA = {};
+const centreOf = (f) => {
+  const pts = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [lon, lat] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const far = Math.acos(Math.sin(LAT0) * Math.sin(lat * RAD) + Math.cos(LAT0) * Math.cos(lat * RAD) * Math.cos(lon * RAD - LON0)) > Math.PI / 2;
+  return far ? [lon * RAD, lat * RAD] : [LON0, LAT0];
+};
+function areas(codes) {
+  const geo = readPlaces(HERE, codes);
+  const AREA = {};
   for (const f of geo.features) {
     let a = 0;
-    for (const poly of f.geometry.coordinates)
+    const centre = centreOf(f);
+    for (const poly of f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)
       for (const ring of poly) {
-        const pts = ring.map(([x, y]) => laea(x, y));
+        const pts = ring.map(([x, y]) => laea(x, y, centre));
         let s = 0;
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) s += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
         a += Math.abs(s) / 2;
@@ -114,7 +131,7 @@ function areas() {
  * @returns { byCountry, byArea, widest: { code, value, areaShare } }
  */
 export function meansOf(values) {
-  const area = areas();
+  const area = areas(values.map((v) => v.code));
   const withData = values.filter((v) => v.value !== null && Number.isFinite(v.value));
   const noShape = withData.filter((v) => !area[v.code]).map((v) => v.code);
   if (noShape.length) throw new Error(`no frozen shape for ${noShape.join(", ")}: the territory reading cannot weigh them`);

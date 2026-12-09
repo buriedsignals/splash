@@ -11,18 +11,19 @@ this story's from scratch with `write_file`.
 
 ## What this kit can draw
 
-The grid is designed by hand and holds exactly these 41 European countries, keyed by ISO 3166-1
-alpha-3 code: ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD DEU POL LTU BLR BEL LUX CZE SVK UKR PRT ESP
-FRA CHE AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD BGR ALB GRC TUR CYP. A story may draw any
-subset of them (at least 6). A code outside the grid (KOS, FR, "France"…) is refused, never dropped. A
-story about another region cannot use this kit.
+**Anywhere, countries or provinces.** For a European story the grid is designed by hand and holds these
+41 countries, keyed by ISO 3166-1 alpha-3: ISL NOR SWE FIN EST IRL GBR DNK LVA RUS NLD DEU POL LTU BLR BEL
+LUX CZE SVK UKR PRT ESP FRA CHE AUT HUN MDA ITA SVN HRV SRB ROU MLT MNE BIH MKD BGR ALB GRC TUR CYP. A
+story with any other place (NGA, BRA, a province or state keyed by ISO 3166-2 such as CA-ON or US-TX) gets
+a grid generated from the places themselves, each tile near its own position. At least 6 places. A code
+no place is known by (KOS, FR, "France"…) is refused, never dropped.
 
 ## The fields of the default export
 
 | Field | What it is |
 |---|---|
 | `eyebrow` | The rubric above the title, two to four words, in the story's language. |
-| `keyColumn` | The name of the data.json column that holds the ISO alpha-3 code of each row. This is the join. |
+| `keyColumn` | The name of the data.json column that holds the ISO alpha-3 code (or ISO 3166-2 for a province or state) of each row. This is the join. |
 | `values` | One `{ code, value }` per row of data.json, `code` read from `keyColumn`, `value` the measure the takeaway is about (`null` where the source does not report the country — drawn as a hollow tile). |
 | `excluded` | Optional: codes of data.json rows you leave out on purpose. Say why in `limits`. |
 | `breaks` | 2 to 6 ascending numbers splitting the values into classes. Use the subject's convention if there is one; otherwise `quantileBreaks(values.map(v => v.value), 5)` from `./tile-grid.mjs`. Every class must hold a country. |
