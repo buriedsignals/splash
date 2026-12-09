@@ -73,12 +73,12 @@ await refusing(HERE, async () => {
   const { MEASURED_FRAMES } = await import("./measure.mjs");
   const { EVENT_ORDER, endOf } = await import("#shared/chart-video/timing.ts");
   const loaded = loadBeat(subject, copy);
-  if (!loaded.seats[subject.ORIGIN]) throw new Error(`the origin ${subject.ORIGIN} has no ground inside the map's window (25°W–45°E, 34°N–72°N): this kit draws flows out of a European country`);
+  if (!loaded.seats[subject.ORIGIN]) throw new Error(`the origin ${subject.ORIGIN} has no ground on the map: check its code`);
   const { label: id, chosen } = pickDirection(HERE, textPerRegisterOf(copy, subject), beat.evidenceLevels ?? 2);
   const out = SIZE === "landscape" ? id : `${id}-${SIZE}`;
   const hint = (error) => {
     const layout = /finds no|open sea|ground band|floor|no form of the source|no seat inside|wider than|narrower than/.test(error.message);
-    return new Error(layout ? `${error.message} — shorten count, share, host or figure's words, or add a shorter source form (keeping MapTiler) last; a destination outside Europe's window cannot be drawn` : error.message);
+    return new Error(layout ? `${error.message} — shorten count, share, host or figure's words, or add a shorter source form (keeping MapTiler) last` : error.message);
   };
 
   let planOnly;

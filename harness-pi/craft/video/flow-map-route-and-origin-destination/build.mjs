@@ -20,7 +20,7 @@ import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.m
 import { SEA_LAND_MIN } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
-import { cameraOf, mapPlanFor, mapSeatsOf, projectorOf, SEA_SEATS, seatsOf, unprojectorOf, withNames } from "./map-plan.mjs";
+import { cameraOf, mapPlanFor, mapSeatsOf, projectorOf, seatsOf, unprojectorOf, withNames } from "./map-plan.mjs";
 import { placePills } from "./scene.mjs";
 import { planDigestOf } from "./measure.mjs";
 import { statesFor } from "./states.mjs";
@@ -50,7 +50,8 @@ export const BAND_FLOOR = 2;
 const SEAT_STEP = 10;
 /** The sea probes, in order: each is a seat `measure.mjs` projects on the real map, and the first that lands
  *  inside the frame on the plan's water tint says what the sea IS. */
-const SEA_PROBES = ["biscay", ...SEA_SEATS.map((_, i) => `sea-${i + 1}`)];
+/** The sea ladder, in the order `mapSeatsOf` lays it: Biscay, the European seats, then a window's own grid. */
+const SEA_PROBES = (projected) => Object.keys(projected).filter((name) => name === "biscay" || name.startsWith("sea-"));
 /** Two measured cells are one colour when no channel differs by more than this — the tolerance of a cell's mean. */
 const SAME_CELL = 3;
 /** A named host's seat dot, × the axis size. */
@@ -64,7 +65,7 @@ const SCALE_GAP = 0.35;
  *  proof's `copyOf` returned them: `{ eyebrow, title, people(n), share(s), scale: [{ people, text }], origin,
  *  host(code, n), source, topTwoShare }`. */
 export function loadBeat(subject, copy) {
-  const seats = seatsOf(subject.geo);
+  const seats = seatsOf(subject.geo, subject.window);
   return { subject, states: statesFor(), copy, seats, mapSeats: mapSeatsOf(seats, subject) };
 }
 
@@ -368,7 +369,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
   // a refusal. A rung the measurement predates is skipped, so landscape keeps rung 0 and nothing delivered moves.
   const seaProbe = (grid, water) => {
     const tried = [];
-    for (const name of SEA_PROBES) {
+    for (const name of SEA_PROBES(projected)) {
       const at = projected[name];
       if (!at) continue;
       const [px, py] = at;

@@ -19,8 +19,10 @@ measurement).
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** One origin and its destinations, all European countries keyed by ISO alpha-3 code
-(the kit's 64 shapes; Kosovo and Northern Cyprus have no code).
+**Anywhere.** One origin and its destinations: countries keyed by ISO alpha-3 code (`DEU`, `BRA`), or one
+country's provinces, states or regions keyed by ISO 3166-2 code (`CA-ON`, `US-NV`, `BR-SP`), which draws that
+country as them (Kosovo and Northern Cyprus have no code). The camera holds the origin and its ten largest
+destinations wherever they are; a story within Europe keeps the worked example's window.
 
 ## The fields of the default export
 
@@ -28,9 +30,9 @@ this story's from scratch with `write_file`.
 |---|---|
 | `eyebrow` | The rubric on the title card, two to four words, in the story's language. |
 | `title` | The title card in one to three forms, longest first: the FIRST form is the journalist's takeaway from STORYBOARD.md, copied word for word as a literal string (the render checks it); shorter forms may follow. |
-| `origin` | The ISO alpha-3 code of the country every flow leaves (`UKR`). |
+| `origin` | The code of the place every flow leaves: ISO alpha-3 (`UKR`) or ISO 3166-2 (`CA-ON`). |
 | `originName` | Its name on the node, in the story's language (short: it sits in a circle). |
-| `flows` | One `{ iso, name, value }` per destination: `iso` its ISO alpha-3 code, `name` its name in the story's language, `value` the flow (a count above 0). At least three; not the origin. |
+| `flows` | One `{ iso, name, value }` per destination: `iso` its code (ISO alpha-3, or ISO 3166-2 for a subdivision), `name` its name in the story's language, `value` the flow (a count above 0). At least three; not the origin. |
 | `count(n)` | The climbing count's words for `n` ("4,504,080 people"). Must print `n`. |
 | `share(s, first, second)` | The two largest destinations' share: `s` a whole number while it climbs, the final value to one decimal (print a non-integer with one decimal); `first`, `second` their names ("Germany + Poland: 49.1 %"). |
 | `host(name, n)` | A destination's label on the map: its name and its flow, short ("Germany 1.25 M"). |

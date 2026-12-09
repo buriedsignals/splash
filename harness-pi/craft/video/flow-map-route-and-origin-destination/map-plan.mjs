@@ -12,12 +12,25 @@
 
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
-import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
+import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
 
 export const REFERENCE = Object.freeze({ width: 1920, height: 1080 });
 const KEY = "__MAPTILER" + "_KEY__";
-/** The static beat's window, [west, south, east, north]; a seat is the centre of a country's part inside it. */
+/** The worked example's window, [west, south, east, north]; a seat is the centre of a place's part inside it. */
 export const WINDOW = EUROPE_GRID_WINDOW;
+/** After the ladder, a SEA_GRID × SEA_GRID grid of seats over a window outside Europe: the first on the plan's water
+ *  says what the sea is there (the locator kit's rule). */
+export const SEA_GRID = 5;
+
+/**
+ * THE WINDOW THE STORY'S PLACES NEED, [west, south, east, north]: the worked example's when they all lie in Europe
+ * (geo-frame.mjs), so a European story keeps the seats it was measured with; otherwise the padded box of the origin
+ * and its destinations — countries or subdivisions (sealed6-ca-interprovincial-flow: Canada's provinces).
+ */
+export function windowOf(geo, codes) {
+  const camera = cameraFor(geo.features, codes);
+  return camera === EUROPE_WINDOW ? WINDOW : [camera[0][0], camera[0][1], camera[1][0], camera[1][1]];
+}
 /** A seat in the open Bay of Biscay, inside the camera: the colour of its cell is what « the sea » is. */
 export const BISCAY = Object.freeze([-5, 45.5]);
 /** Zone kit: the flows may sit anywhere in Europe, so after the proof's Biscay a ladder of open-sea seats (the locator
@@ -29,20 +42,23 @@ export const SEA_SEATS = Object.freeze([
 /** The focus box's padding, × its span (the static beat's 16 %). */
 export const FOCUS_PAD = 0.16;
 
-/** EVERY COUNTRY'S SEAT, in lon/lat: the mean of its vertices inside the window, taken in Web Mercator. */
-export function seatsOf(geo) {
-  const [west, south, east, north] = WINDOW;
-  const sums = {};
-  for (const f of geo.features)
-    for (const [lon, lat] of f.geometry.coordinates.flat(2)) {
-      if (!(lon >= west && lon <= east && lat >= south && lat <= north)) continue;
-      const [x, y] = mercatorOf([lon, lat]);
-      const s = (sums[f.properties.iso] ??= { x: 0, y: 0, n: 0 });
-      s.x += x;
-      s.y += y;
-      s.n++;
-    }
-  return Object.fromEntries(Object.entries(sums).map(([iso, s]) => [iso, lonLatOf([s.x / s.n, s.y / s.n])]));
+/** EVERY PLACE'S SEAT, in lon/lat: the mean of its vertices inside the window, taken in Web Mercator; a place with no
+ *  vertex inside a story's own window is seated on all of its own (Web Mercator stops short of the poles, so |lat| > 85
+ *  is left out). */
+export function seatsOf(geo, window = WINDOW) {
+  const [west, south, east, north] = window;
+  const seats = {};
+  for (const f of geo.features) {
+    const iso = f.properties.iso;
+    const points = f.geometry.coordinates.flat(2).filter(([, lat]) => Math.abs(lat) <= 85);
+    const inside = points.filter(([lon, lat]) => lon >= west && lon <= east && lat >= south && lat <= north);
+    // The worked example's window keeps its rule (a place wholly outside it has no seat): nothing delivered moves.
+    const use = inside.length ? inside : window === WINDOW ? [] : points;
+    if (!use.length || (seats[iso] && !inside.length)) continue;
+    const ms = use.map(mercatorOf);
+    seats[iso] = lonLatOf([ms.reduce((a, p) => a + p[0], 0) / ms.length, ms.reduce((a, p) => a + p[1], 0) / ms.length]);
+  }
+  return seats;
 }
 
 /**
@@ -176,6 +192,16 @@ export function withNames(plan, { names, colours, axis, dotR }) {
   return { ...plan, layers: [...plan.layers.slice(0, at), ...layers, ...plan.layers.slice(at)] };
 }
 
+/** The open-sea candidates over a window outside the worked example's, row by row from the north-west. */
+export function seaGridOf(window) {
+  if (window === WINDOW) return [];
+  const [west, south, east, north] = window;
+  return Array.from({ length: SEA_GRID * SEA_GRID }, (_, i) => [
+    west + (((i % SEA_GRID) + 0.5) / SEA_GRID) * (east - west),
+    north - ((Math.floor(i / SEA_GRID) + 0.5) / SEA_GRID) * (north - south),
+  ]);
+}
+
 /** The seats `measure.mjs` projects on the real map: Biscay (what the sea is), the origin, and the westmost, southmost
  *  and largest hosts — what `projectorOf` is checked against. */
 export function mapSeatsOf(seats, subject) {
@@ -185,6 +211,8 @@ export function mapSeatsOf(seats, subject) {
   return {
     biscay: [...BISCAY],
     ...Object.fromEntries(SEA_SEATS.map((seat, i) => [`sea-${i + 1}`, [...seat]])),
+    // Only outside Europe: a European story keeps the probes it was measured with.
+    ...Object.fromEntries(seaGridOf(subject.window ?? WINDOW).map((seat, i) => [`sea-grid-${i + 1}`, seat])),
     origin: seats[subject.ORIGIN],
     largest: seats[subject.ranked[0].code],
     west: seats[by((s) => -s[0])],

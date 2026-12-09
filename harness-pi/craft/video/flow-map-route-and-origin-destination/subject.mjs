@@ -5,8 +5,8 @@
 // the claim is beat.mjs's `check()`.
 //
 // Runs in Bun only.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { windowOf } from "./map-plan.mjs";
+import { PLACE_CODES, readPlaces } from "./places.mjs";
 
 /** The static beat's rule for the camera and the names: the ten largest hosts. */
 export const FOCUS_HOSTS = 10;
@@ -22,12 +22,13 @@ export function scaleValuesOf(max) {
 
 /** What `check(map)` receives, and the hosts ranked — before any refusal of the gesture's. */
 export function readingOf(beat, here) {
-  const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
-  const known = new Set(geo.features.map((f) => f.properties.iso).filter((c) => c !== "-99"));
   if (!Array.isArray(beat.flows) || !beat.flows.length) throw new Error("beat.mjs: flows must be a non-empty array of { iso, name, value } — one per destination");
+  // The world's countries, or a country's subdivisions when the codes name them (places.mjs).
+  const geo = readPlaces(here, [beat.origin, ...beat.flows.map((f) => f.iso)]);
+  const known = new Set(geo.features.map((f) => f.properties.iso).filter((c) => c !== "-99"));
   const unknown = beat.flows.filter((f) => !known.has(f.iso)).map((f) => JSON.stringify(f.iso));
-  if (unknown.length) throw new Error(`flows carry codes the map has no country for: ${unknown.join(", ")} — use the ISO alpha-3 code of a European country (DEU, POL…)`);
-  if (!known.has(beat.origin)) throw new Error(`origin is ${JSON.stringify(beat.origin)}: the ISO alpha-3 code of the country every flow leaves (UKR…)`);
+  if (unknown.length) throw new Error(`flows carry codes the map has no country for: ${unknown.join(", ")} — use ${PLACE_CODES}`);
+  if (!known.has(beat.origin)) throw new Error(`origin is ${JSON.stringify(beat.origin)}: the code of the place every flow leaves — ${PLACE_CODES}`);
   const seen = new Set();
   for (const f of beat.flows) {
     if (seen.has(f.iso)) throw new Error(`flows hold ${f.iso} twice: keep ONE row per destination (filter data.json to one month / one series)`);
@@ -57,5 +58,7 @@ export function subjectOf({ geo, ranked, total, topTwoShare }, beat) {
   if (!(Array.isArray(scaleValues) && scaleValues.length === 2 && scaleValues[0] > scaleValues[1] && scaleValues[1] > 0))
     throw new Error(`scaleValues is ${JSON.stringify(beat.scaleValues)}: two values for the key's width scale, larger first, above 0 — or leave it out`);
   const names = Object.fromEntries(ranked.map((f) => [f.code, f.name]));
-  return { ranked, total, topTwo: ranked.slice(0, 2).map((f) => f.code), topTwoShare, geo, ORIGIN: beat.origin, SUBJECT: ranked[0].code, names, scaleValues, maxValue: max, smallest: n(ranked.at(-1).people) };
+  // The window holds what the camera holds: the origin and the largest hosts (build.mjs, `cameraOf`).
+  const window = windowOf(geo, [beat.origin, ...ranked.slice(0, FOCUS_HOSTS).map((f) => f.code)]);
+  return { ranked, total, topTwo: ranked.slice(0, 2).map((f) => f.code), topTwoShare, geo, window, ORIGIN: beat.origin, SUBJECT: ranked[0].code, names, scaleValues, maxValue: max, smallest: n(ranked.at(-1).people) };
 }
