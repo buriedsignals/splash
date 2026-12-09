@@ -166,7 +166,23 @@ export function assertPercentScale() {
 /** @param {any} beat @param {string} here @param {{ title?: string, standfirst?: string, source?: string, basemap?: string }} [options] */
 // A printed NaN or undefined is a number or a word built from nothing. gx-locator scrolly, 12B (2026-11-16): a title form
 // read biggest.mw on objects that carry value; the claim guard said the form dropped the takeaway, never the NaN.
-function refusePrintedNothing(beat) {
+// sealed6-gr-debt-change (gemma-4-12b, 2026-12-09): `findIndex((c) => c.name === c)` — the arrow's parameter shadows the
+// name it meant to compare, nothing matches, and every sum built on it printed NaN three renders running.
+function selfComparisonIn(here) {
+  let source;
+  try {
+    source = readFileSync(join(here, "beat.mjs"), "utf8");
+  } catch {
+    return "";
+  }
+  for (const [k, text] of source.split("\n").entries()) {
+    const m = /\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*=>\s*\1\.[\w$]+\s*[!=]==?\s*\1(?![\w$.])/.exec(text);
+    if (m) return ` — beat.mjs line ${k + 1}: \`${m[0]}\` compares ${m[1]} with itself (the arrow's ${m[1]} hides the outer one), so nothing matches; name the outer value differently, or look the column up with col(name)`;
+  }
+  return "";
+}
+
+function refusePrintedNothing(beat, here) {
   const found = [];
   const look = (where, v) => {
     if (typeof v === "string") {
@@ -183,7 +199,7 @@ function refusePrintedNothing(beat) {
   if (Array.isArray(beat.gestures))
     beat.gestures.forEach((g, i) => g && typeof g === "object" && ["note", "card", "label"].forEach((k) => look(`gestures[${i}].${k}`, g[k])));
   if (found.length)
-    throw new Error(`${found.join("; ")} — it is built from a key its object does not carry, or from an empty cell: read the expression that builds it, and use a key the object has`);
+    throw new Error(`${found.join("; ")} — it is built from a key its object does not carry, or from an empty cell: read the expression that builds it, and use a key the object has${here ? selfComparisonIn(here) : ""}`);
 }
 
 const RATIO_FIGURE = /(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu;
@@ -323,7 +339,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     else if (Array.isArray(beat[key])) beat[key] = beat[key].map(restateRatios);
     else beat[key] = restateRatios(beat[key]);
   for (const key of [standfirst, "reading"]) if (key in beat) beat[key] = keyNotPlaced(beat[key]);
-  refusePrintedNothing(beat);
+  refusePrintedNothing(beat, here);
   recordPrinted(beat);
   const field = front(here);
   if (!field) return;
