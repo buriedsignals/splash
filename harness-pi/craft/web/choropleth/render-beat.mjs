@@ -18,6 +18,8 @@ import { fileURLToPath } from "node:url";
 import { mix } from "#shared/chart-beat/colour.mjs";
 import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { guardColour } from "#shared/design-base/compose.mjs";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { readPlaces } from "./places.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { keepDrawnRows } from "./world-codes.mjs";
@@ -25,6 +27,8 @@ import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, as
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
+// A name is the same whichever apostrophe the words were typeset with (Côte d'Ivoire / Côte d’Ivoire).
+const sameQuotes = (t) => String(t).replace(/[\u2018\u2019\u02bc]/g, "'");
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The plate's own pixel box (the worked example's 1600x1216). */
@@ -62,7 +66,9 @@ await refusing(HERE, async () => {
     throw new Error("columns must be the table's four headings: country, value, rank, class (see CONTRACT.md)");
 
   // ── THE JOIN, loud: every row an ISO alpha-3 code the shapes carry and MapTiler keys on ────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  // The world's countries (places.mjs). A province or state cannot be painted by this page: the live layer keys on
+  // MapTiler's iso_a2, which carries no subdivision code (the gesture kit draws subdivisions from its own shapes).
+  const geo = readPlaces(HERE);
   const featureOf = new Map(geo.features.map((f) => [f.properties.iso, f]));
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value } per country of the study set (see CONTRACT.md)");
   keepDrawnRows(beat, new Set(featureOf.keys()));
@@ -277,7 +283,7 @@ await refusing(HERE, async () => {
   ];
   const dupes = readings.filter((r, i) => readings.findIndex((o) => o.detail === r.detail) !== i);
   if (dupes.length) throw new Error(`detail() answers ${dupes[0].name} with the same sentence as another country — start it with the country's name`);
-  const nameless = readings.filter((r) => !r.detail.includes(r.name));
+  const nameless = readings.filter((r) => !sameQuotes(r.detail).includes(sameQuotes(r.name)));
   if (nameless.length) throw new Error(`detail() must name the country it answers for: ${nameless[0].name} → "${nameless[0].detail}"`);
 
   // ── THE STUDY SET'S OWN BOX, and the countries the Europe camera cannot hold whole ───────────
@@ -330,9 +336,16 @@ await refusing(HERE, async () => {
     } catch {}
   }
   if (!tellable) throw new Error(`the accent ${picked.accent} cannot shade even two classes a reader can tell from the basemap's land ${tints.land}: change the accent in PALETTE.md`);
+  // Fewer than three classes is a threshold map, which the classing refuses (classes >= 3): fewer breaks cannot help.
+  if (tellable < Math.min(3, CLASSES))
+    throw new Error(`on this story's palette (accent ${picked.accent} over the land ${tints.land}) a reader can tell only ${tellable} classes apart, and a choropleth needs at least 3: choose a darker or more saturated accent in PALETTE.md`);
   if (tellable < CLASSES)
     throw new Error(`on this story's palette (accent ${picked.accent} over the land ${tints.land}) a reader can tell only ${tellable} classes apart, and breaks asks for ${CLASSES}: give breaks ${tellable - 1} number${tellable - 1 > 1 ? "s" : ""} (keep the takeaway's own threshold) and fix the words that count classes`);
 
+  // THE CAMERA ON THE STUDY: the worked example's Europe box for a European study, else the box the study needs.
+  const box = cameraFor(geo.features, beat.rows.map((r) => r.iso));
+  const PLATE_BOX = box === EUROPE_WINDOW ? null : box;
+  const PLATE_BOUNDS = PLATE_BOX ? PLATE_BOX.flat().join(",") : null;
   const heldWhole = (b, bounds) => b.west >= bounds[0][0] && b.east <= bounds[1][0] && b.south >= bounds[0][1] && b.north <= bounds[1][1];
   const plateFacts = ensurePlate({
     here: HERE,
@@ -340,7 +353,9 @@ await refusing(HERE, async () => {
     water: tints.water,
     land: tints.land,
     frame: PLATE_FRAME,
-    args: ["--countries", join(HERE, "shapes.geojson")],
+    args: ["--countries", join(HERE, "shapes.geojson"), ...(PLATE_BOUNDS ? ["--bounds", PLATE_BOUNDS] : [])],
+    // A plate baked for another study's box is not this one's.
+    current: (facts) => !PLATE_BOUNDS || JSON.stringify(facts.bounds) === JSON.stringify(PLATE_BOX),
   });
   const FRAME = plateFacts.frame;
   const CORNERS = plateFacts.frameCorners;
@@ -350,8 +365,8 @@ await refusing(HERE, async () => {
     const b = studySet.get(iso);
     return b.east < CORNERS.west || b.west > CORNERS.east || b.north < CORNERS.south || b.south > CORNERS.north;
   });
-  if (offFrame.length) throw new Error(`${offFrame.map((iso) => NAME[iso]).join(", ")} lie outside the Europe camera entirely: leave them out of rows`);
-  if (setAside.length) console.log(`drawn only in part by the Europe camera (set aside from the Mercator measure): ${setAside.map((iso) => NAME[iso]).join(", ")}`);
+  if (offFrame.length) throw new Error(`${offFrame.map((iso) => NAME[iso]).join(", ")} lie outside the map's camera entirely: leave them out of rows`);
+  if (setAside.length) console.log(`drawn only in part by the map's camera (set aside from the Mercator measure): ${setAside.map((iso) => NAME[iso]).join(", ")}`);
 
   // ── WHAT WEB MERCATOR COSTS THIS SUBJECT, measured at the plate's own camera ─────────────────
   const RAD = Math.PI / 180;

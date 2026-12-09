@@ -34,6 +34,8 @@ import { readPoints, readTable } from "./points.mjs";
 import { studyBoundsOf } from "./study-bounds.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
+// A name is the same whichever apostrophe the words were typeset with (Côte d'Ivoire / Côte d’Ivoire).
+const sameQuotes = (t) => String(t).replace(/[\u2018\u2019\u02bc]/g, "'");
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The plate's own pixel box (the worked example's 1600x1216). */
@@ -412,7 +414,7 @@ await refusing(HERE, async () => {
     const b = byCountry.get(c);
     const reading = { name: NAME(c), sites: b.sites, total: b.total, sharePc: (b.total / totalValue) * 100, perSite: b.total / b.sites, subjectSites: b.subject };
     const detail = plain(beat.countryDetail(reading));
-    if (!detail.includes(reading.name)) throw new Error(`countryDetail must name the country it answers for: ${reading.name} → "${detail}"`);
+    if (!sameQuotes(detail).includes(sameQuotes(reading.name))) throw new Error(`countryDetail must name the country it answers for: ${reading.name} → "${detail}"`);
     holdWords(`countryDetail (${reading.name})`, detail, [reading.sites, reading.total, reading.sharePc, reading.perSite, reading.subjectSites]);
     return {
       code: ISO2(c),

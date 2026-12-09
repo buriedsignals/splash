@@ -17,10 +17,11 @@ checks it in a real browser and prints `look at: <png>`.
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**Europe only.** The camera holds Europe and its neighbours, and the shapes are 64 countries keyed by
-ISO 3166 alpha-3 (`FRA`, `DEU`, `GBR`…). A country outside them cannot be drawn; Kosovo and Northern
-Cyprus have no code. Russia (and any country reaching far outside Europe) is drawn only in part. If the
-story is not about European countries, this kit cannot draw it — say so.
+**Countries, anywhere.** The shapes are the world's countries keyed by ISO 3166 alpha-3 (`FRA`, `BRA`,
+`CAN`…); the camera holds the worked example's Europe for a European study, else the box the study needs.
+Kosovo and Northern Cyprus have no code; a country reaching far outside the study's box (Russia beside
+Europe) is drawn only in part. This page paints countries only: a story keyed by provinces or states is
+not this kit's — say so.
 
 **At most four classes, and fewer on a pale accent.** Neighbouring classes must stand 1.2:1 apart over
 the basemap's land. The render measures how many classes the story's accent carries and, if `breaks`

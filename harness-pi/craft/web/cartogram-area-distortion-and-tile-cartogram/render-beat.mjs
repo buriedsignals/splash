@@ -23,6 +23,8 @@ import { lookAt, mapWeb, verifyPage } from "./map-web.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 import { project } from "./camera.ts";
 
+// A name is the same whichever apostrophe the words were typeset with (Côte d'Ivoire / Côte d’Ivoire).
+const sameQuotes = (t) => String(t).replace(/[\u2018\u2019\u02bc]/g, "'");
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CELL = 92;
 const GAP = 8;
@@ -271,7 +273,7 @@ await refusing(HERE, async () => {
       return plain(r.value === null ? beat.missingDetail?.(t) ?? `${r.name} · ${plain(beat.missingLabel)}` : beat.detail(t));
     };
     const detail = Object.fromEntries(STAGES.map((s) => [slug(s), detailFor(s)]));
-    for (const [s, text] of Object.entries(detail)) if (!text.includes(r.name)) throw new Error(`detail() must name the country it answers for: ${r.name} (${s}) → "${text}"`);
+    for (const [s, text] of Object.entries(detail)) if (!sameQuotes(text).includes(sameQuotes(r.name))) throw new Error(`detail() must name the country it answers for: ${r.name} (${s}) → "${text}"`);
     return { code, name: r.name, klass, label: r.name, value: r.value === null ? "—" : plain(beat.figure(r.value)), detail };
   });
   for (const s of STAGES) {

@@ -50,10 +50,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  in `render-directions-web.mjs` names it as the single declared exception instead of quietly
  *  widening for it. */
 const BEAT = {
-  bounds: [
-    [-24.5, 34.5],
-    [44.9, 71.2],
-  ],
+  // `--bounds west,south,east,north`: the box a study outside Europe needs (render-beat.mjs, geo-frame.mjs).
+  bounds: (() => {
+    const at = process.argv.indexOf("--bounds");
+    if (at < 0) return [[-24.5, 34.5], [44.9, 71.2]];
+    const [w, s, e, n] = String(process.argv[at + 1]).split(",").map(Number);
+    if (![w, s, e, n].every(Number.isFinite) || !(w < e && s < n)) throw new Error(`--bounds must be west,south,east,north; got ${process.argv[at + 1]}`);
+    return [[w, s], [e, n]];
+  })(),
   style: "dataviz-light",
 };
 
