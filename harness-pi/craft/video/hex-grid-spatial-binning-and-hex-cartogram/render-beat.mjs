@@ -40,7 +40,7 @@ await refusing(HERE, async () => {
 
   // ── the claim first, then what the gesture can show (./subject.mjs)
   const { readingOf, subjectOf } = await import("./subject.mjs");
-  const { reading, helpers } = readingOf({ ...beat, rows: beat.rows.map((r) => ({ ...r, name: typeof r.name === "string" ? plain(r.name) : r.name })) });
+  const { reading, helpers } = readingOf({ ...beat, rows: beat.rows.map((r) => ({ ...r, name: typeof r.name === "string" ? plain(r.name) : r.name })) }, SIZE === "landscape" ? 16 / 9 : 1);
   beat.check(helpers);
   const subject = subjectOf(reading, beat);
   const counts = Object.values(reading.people);

@@ -11,7 +11,7 @@
 
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
-import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
+import { SEA, WINDOW } from "./subject.mjs";
 
 // ── zone kit: carried from proof/video-locator-zaporizhzhia/map-plan.mjs (a beat cannot import another proof) ──
 
@@ -49,8 +49,8 @@ const KEY = "__MAPTILER" + "_KEY__";
 export const LAYER = "administrative";
 export const LEVEL = "level";
 export const ISO = "iso_a2";
-/** The hosts' window, [west, south, east, north]: Iceland to Ukraine, Cyprus to the North Cape. */
-export const WINDOW = EUROPE_GRID_WINDOW;
+/** The hosts' window, [west, south, east, north]: Europe's for a European study, else the study's own (subject.mjs). */
+export { WINDOW };
 /** Countries has no level-0 polygon for these below tile zoom 4 (Malta: the choropleth pilot's measurement; Liechtenstein
  *  as small): painted from their level-1 units there. */
 const SMALL_BELOW_Z4 = ["MT", "LI"];
@@ -136,5 +136,5 @@ export function mapPlanFor({ cells, colours, strokes, camera }) {
  *  `projectorOf` is checked against. */
 export function mapSeatsOf() {
   const [west, south, east, north] = WINDOW;
-  return { sea: [...ATLANTIC], northWest: [west, north], southEast: [east, south] };
+  return { sea: [...(SEA ?? ATLANTIC)], northWest: [west, north], southEast: [east, south] };
 }

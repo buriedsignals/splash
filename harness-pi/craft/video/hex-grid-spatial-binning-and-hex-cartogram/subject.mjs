@@ -11,10 +11,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
+import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-/** Natural Earth 50 m, the extract the cartogram beats freeze (beside the beat): every cell of this grid has its country in it. */
-export const SHAPES = join(HERE, "shapes.geojson");
 /** The static beat's grid, unchanged: odd rows offset by half a cell. */
 export const GRID = [
   ".   ISL .   .   NOR SWE FIN .",
@@ -33,11 +35,17 @@ export const GRID = [
  * the country — never to a letter under the type floor.
  */
 export const ALPHA2 = {
+  ...ISO3_TO_ISO2,
   ISL: "IS", NOR: "NO", SWE: "SE", FIN: "FI", IRL: "IE", DNK: "DK", EST: "EE", LVA: "LV", NLD: "NL", DEU: "DE",
   POL: "PL", LTU: "LT", UKR: "UA", BEL: "BE", LUX: "LU", CHE: "CH", CZE: "CZ", SVK: "SK", HUN: "HU", ROU: "RO",
   PRT: "PT", ESP: "ES", FRA: "FR", LIE: "LI", AUT: "AT", SVN: "SI", HRV: "HR", BGR: "BG", MLT: "MT", ITA: "IT",
   GRC: "GR", CYP: "CY",
 };
+
+/** The map's window [west, south, east, north] and a seat on its open water: Europe's (and the plan's Atlantic seat,
+ *  null here) for a European study, else the study's own — set by `readingOf`, read live by map-plan.mjs. */
+export let WINDOW = EUROPE_GRID_WINDOW;
+export let SEA = null;
 
 /** The countries the grid holds (ISO alpha-3), in reading order. */
 export const gridCodes = () => GRID.flatMap((row) => row.trim().split(/\s+/).filter((c) => c !== "."));
@@ -49,13 +57,20 @@ const rising = (b) => Array.isArray(b) && b.length >= 2 && b.length <= 5 && b.ev
  * What the data says, before any claim is checked: the join onto the grid, both rankings.
  * @returns {{ reading, helpers }} `helpers` is what beat.mjs's `check(map)` receives.
  */
-export function readingOf(beat) {
-  const codes = gridCodes();
+export function readingOf(beat, aspect = 16 / 9) {
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("beat.mjs: rows must be a non-empty array of { iso, name, count, rate }");
-  const off = beat.rows.filter((r) => !codes.includes(r.iso)).map((r) => JSON.stringify(r.iso));
-  if (off.length) throw new Error(`rows carry codes the grid has no cell for: ${off.join(", ")} — the grid holds ${codes.join(" ")} (ISO alpha-3)`);
   const ORIGIN = beat.origin ?? null;
-  if (ORIGIN !== null && !codes.includes(ORIGIN)) throw new Error(`origin is ${JSON.stringify(ORIGIN)}: the ISO alpha-3 code of a grid country drawn hollow and in no class (UKR), or null for none`);
+  // THE DESIGNED GRID WHEN IT HOLDS EVERY COUNTRY, else a hex grid generated from the countries themselves (the gesture
+  // kit's rule) and a camera on the study's own box. Countries only: the live map keys on MapTiler's iso_a2.
+  const geo = readPlaces(HERE);
+  const all = [...beat.rows.map((r) => r.iso), ...(ORIGIN === null ? [] : [ORIGIN])];
+  const unknown = unknownPlaces(geo.features, all);
+  if (unknown.length) throw new Error(`no country is known by ${unknown.map((c) => JSON.stringify(c)).join(", ")}: iso and origin must be ISO alpha-3 codes (FRA, NGA, BRA…); this video paints countries on MapTiler's own tiles, not provinces or states`);
+  const codes = gridCodes();
+  const grid = all.every((c) => codes.includes(c)) ? GRID : generatedGrid("hex-grid-spatial-binning-and-hex-cartogram", all.map((key) => ({ key })), geo, aspect);
+  const box = cameraFor(geo.features, all);
+  WINDOW = box === EUROPE_WINDOW ? EUROPE_GRID_WINDOW : [box[0][0], box[0][1], box[1][0], box[1][1]];
+  SEA = box === EUROPE_WINDOW ? null : seaIn(geo, WINDOW);
   const people = {};
   const rateOf = {};
   const names = {};
@@ -81,7 +96,7 @@ export function readingOf(beat) {
     leader: row(byRate[0], 0),
     largestRateRank: byRate.indexOf(byCount[0]) + 1,
   };
-  return { reading: { people, rateOf, names, hosts, byRate, byCount, ORIGIN }, helpers };
+  return { reading: { people, rateOf, names, hosts, byRate, byCount, ORIGIN, grid }, helpers };
 }
 
 /**
@@ -89,7 +104,7 @@ export function readingOf(beat) {
  * rate), and the two sets of bornes must cut as many classes.
  * @returns the shape the proof's `loadSubject` returned, plus the bornes and the names
  */
-export function subjectOf({ people, rateOf, names, hosts, byRate, byCount, ORIGIN }, beat) {
+export function subjectOf({ people, rateOf, names, hosts, byRate, byCount, ORIGIN, grid = GRID }, beat) {
   if (byCount[0] === byRate[0])
     throw new Error(`${names[byRate[0]]} leads by count AND by rate: the video re-ranks the same countries from the count to the rate and rings the new leader, so the ranking must turn over — this video cannot tell this story (choose the static or web format)`);
   const countBreaks = beat.countBreaks;
@@ -99,7 +114,7 @@ export function subjectOf({ people, rateOf, names, hosts, byRate, byCount, ORIGI
   if (countBreaks.length !== rateBreaks.length)
     throw new Error(`countBreaks has ${countBreaks.length} limits and rateBreaks ${rateBreaks.length}: the two measures are drawn on one ramp, so they must cut as many classes — give both the same number of limits`);
   const cells = [];
-  GRID.forEach((line, r) => line.trim().split(/\s+/).forEach((code, c) => code !== "." && (code === ORIGIN || code in people) && cells.push({ code, row: r, col: c })));
+  grid.forEach((line, r) => line.trim().split(/\s+/).forEach((code, c) => code !== "." && (code === ORIGIN || code in people) && cells.push({ code, row: r, col: c })));
   const classOf = (v, breaks) => breaks.filter((b) => v >= b).length;
   const largestRank = byRate.indexOf(byCount[0]) + 1;
   return {
@@ -124,6 +139,32 @@ export function subjectOf({ people, rateOf, names, hosts, byRate, byCount, ORIGI
 }
 
 const r1 = (v) => Math.round(v * 10) / 10;
+const polysOf = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
+/** A point is on land when an odd number of a ring's edges cross the ray east of it (holes count as rings too). */
+const onLand = (geo, [x, y]) =>
+  geo.features.some((f) =>
+    polysOf(f.geometry).some((poly) => {
+      let inside = false;
+      for (const ring of poly)
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i];
+          const [xj, yj] = ring[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+      return inside;
+    }),
+  );
+/** The open water inside a window farthest from its centre's land: the first seat of a 9 × 9 grid that is on no land,
+ *  scanning from the window's edges inward (a sea seat in mid-ocean, not in a bay). */
+function seaIn(geo, [west, south, east, north]) {
+  const seats = [];
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) seats.push([west + ((i + 0.5) * (east - west)) / 9, south + ((j + 0.5) * (north - south)) / 9, Math.max(Math.abs(i - 4), Math.abs(j - 4))]);
+  seats.sort((a, b) => b[2] - a[2]);
+  const seat = seats.find(([x, y]) => !onLand(geo, [x, y]));
+  if (!seat) throw new Error(`no open water inside the window ${[west, south, east, north].join(", ")}: the video reads « the sea » off a seat on water`);
+  return [seat[0], seat[1]];
+}
+
 const ringArea = (ring) => Math.abs(ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 
 /**
@@ -137,13 +178,14 @@ const ringArea = (ring) => Math.abs(ring.reduce((s, p, i) => { const q = ring[(i
  *
  * @param {{ project: (lonLat: number[]) => number[], stage: {width:number,height:number}, margin: number, codes: string[] }} frame
  */
-export function shapesOf({ project, stage, margin, codes, path = SHAPES }) {
-  const geo = JSON.parse(readFileSync(path, "utf8"));
+export function shapesOf({ project, stage, margin, codes, path = null }) {
+  // The world's countries (places.mjs) unless a caller hands its own file.
+  const geo = path === null ? readPlaces(HERE) : JSON.parse(readFileSync(path, "utf8"));
   const clip = { x0: -margin, x1: stage.width + margin, y0: -margin, y1: stage.height + margin };
   return Object.fromEntries(
     codes.map((code) => {
       const features = geo.features.filter((f) => f.properties.iso === code);
-      if (!features.length) throw new Error(`${code} has a cell and no shape in ${path}`);
+      if (!features.length) throw new Error(`${code} has a cell and no shape in ${path ?? "the map's countries"}`);
       const rings = [];
       let largest = null;
       for (const f of features)

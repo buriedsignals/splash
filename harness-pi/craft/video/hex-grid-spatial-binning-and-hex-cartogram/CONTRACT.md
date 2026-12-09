@@ -2,7 +2,7 @@
 
 The video is already designed: it comes from the worked example `proof/video-hex-grid-europe-protection`
 and the story's PALETTE.md and DIRECTION.md. 21.9 s at 30 fps. It opens on a title card (eyebrow +
-title); then the LIVE MapTiler map of Europe, its countries in one neutral; they give way to their own
+title); then the LIVE MapTiler map of the study's countries, its countries in one neutral; they give way to their own
 shapes, which travel onto ONE HEXAGON EACH on a designed grid, and the codes land; the hexagons take
 their class BY COUNT and the largest is ringed with its figure; then they RE-CLASS BY RATE — the same
 countries, the other measure — and the new leader is ringed while the largest is named again with its
@@ -18,9 +18,11 @@ same data and words reuses the map's measurement).
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**The grid holds these 32 countries only** (ISO alpha-3): ISL NOR SWE FIN IRL DNK EST LVA NLD DEU POL
-LTU UKR BEL LUX CHE CZE SVK HUN ROU PRT ESP FRA LIE AUT SVN HRV BGR MLT ITA GRC CYP. A row outside them
-is refused; grid countries the story does not give are left out (their place stays empty).
+**Countries, anywhere.** A European story is laid on the designed grid of these 32 countries (ISO
+alpha-3): ISL NOR SWE FIN IRL DNK EST LVA NLD DEU POL LTU UKR BEL LUX CHE CZE SVK HUN ROU PRT ESP FRA LIE
+AUT SVN HRV BGR MLT ITA GRC CYP; grid countries the story does not give are left out (their place stays
+empty). Any other story gets a hex grid generated from its own countries and a camera on the study's own
+box; a code no country is known by is refused. Countries only: the live map keys on MapTiler's iso_a2.
 
 **This video tells ONE argument: a ranking that turns over.** The largest by count must not be the
 first by rate; when it is, the render refuses — tell that story in the static or web format.
