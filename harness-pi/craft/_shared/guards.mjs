@@ -333,10 +333,12 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // alone. One dated string ran past the line and every render refused (gx-bullet video, Qwen3.5-9B, 2026-11-13).
   // The beat's own forms shorter than the credit stay too, dated first: the credit with its date overran a video's line,
   // its shorter forms were dropped, and the plate printed it undated (gx-bullet video, Qwen3.5-9B, 2026-11-13).
-  if (credit && Array.isArray(beat[source]) && dated !== credit) {
+  // A credit that already carries its date (sealed6-ca-interprovincial-flow: "… (2026).") keeps the shorter forms too.
+  if (credit && Array.isArray(beat[source])) {
     const shorter = beat[source].map((f) => String(f ?? "").trim()).filter((f) => f && f.length < credit.length);
     const lang = field("language");
-    beat[source] = [...new Set([dated, ...shorter.map((f) => datedCredit(f, asOf, lang)), credit, ...shorter])];
+    const datedShorter = dated !== credit ? shorter.map((f) => datedCredit(f, asOf, lang)) : [];
+    beat[source] = [...new Set([dated, ...datedShorter, credit, ...shorter])];
   } else if (credit) beat[source] = dated;
   const withBasemap = (form) => (String(form ?? "").includes(basemap) ? form : [form, basemap].filter(Boolean).join(" · "));
   if (basemap) beat[source] = Array.isArray(beat[source]) ? beat[source].map(withBasemap) : withBasemap(beat[source]);

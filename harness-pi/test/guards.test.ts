@@ -586,6 +586,25 @@ describe("applyStoryboard", () => {
     expect(b.source).toEqual(["Ember · données au 26/06/2025", "Ember"]);
   });
 
+  // sealed6-ca-interprovincial-flow, rendered by hand (2026-12-09): the credit already carried its year, so no dated
+  // form was made, and the beat's shorter forms were dropped for the one credit too long for a video's line.
+  it("should keep the beat's shorter forms when the credit already carries its date", () => {
+    const root = mkdtempSync(join(tmpdir(), "splash-forms-dated-"));
+    const dir = join(root, "beats", "1");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(root, "STORYBOARD.md"),
+      `---\nlanguage: en\ncredit: "Statistics Canada, Table 17-10-0045-01, interprovincial migrants (2026)."\neffectiveDate: 2026\n---\n`,
+    );
+    const b: Record<string, unknown> = { source: ["Statistics Canada, Table 17-10-0045-01", "Statistics Canada"] };
+    applyStoryboard(b, dir);
+    expect(b.source).toEqual([
+      "Statistics Canada, Table 17-10-0045-01, interprovincial migrants (2026).",
+      "Statistics Canada, Table 17-10-0045-01",
+      "Statistics Canada",
+    ]);
+  });
+
   // gx-bullet video (Qwen3.5-9B, 2026-11-13): the journalist's credit was too long for the line with its date, the
   // beat's own shorter forms were dropped, and the plate printed the credit undated; the refusal's advice (add a
   // shorter form to source) could never take effect.
