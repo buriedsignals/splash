@@ -22,9 +22,9 @@ import { composeDirections, filedDirections, report as composeReport, resolveDir
 import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { DirectedHexGrid } from "./DirectedHexGrid.tsx";
+import { readPlaces } from "./places.mjs";
 import beat from "./beat.mjs";
 import { applyStoryboard, assertNumbers, assertDrawsClaimColumn, errorText } from "./guards.mjs";
-import { withRegions } from "./admin1.mjs";
 import { defaultGrid } from "./gesture-geo-area-shapes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -77,13 +77,12 @@ assertNumbers([...reading], PER >= 0 ? `${beat.value} per ${beat.per}` : beat.va
 if (PER < 0) assertDrawsClaimColumn([...reading.values()], HERE);
 
 const unitCodes = [...reading.keys()].filter((c) => !(beat.drop ?? []).includes(c));
-const shapesFile = join(HERE, "shapes.geojson");
 const GRID =
   beat.grid ??
   defaultGrid(
     "hex-grid-spatial-binning-and-hex-cartogram",
     unitCodes,
-    withRegions(existsSync(shapesFile) ? JSON.parse(readFileSync(shapesFile, "utf8")) : null, unitCodes, HERE),
+    readPlaces(HERE, unitCodes),
     FRAME.width / FRAME.height,
   );
 

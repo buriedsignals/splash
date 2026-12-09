@@ -25,10 +25,10 @@ import { resolveChrome } from "#shared/design-base/chrome.mjs";
 import { guardColour } from "#shared/design-base/compose.mjs";
 import { plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
 import { frameProjector, markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
+import { readPlaces } from "./places.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNumbers } from "./guards.mjs";
 import { liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { waterFieldFromPng } from "./plate-water.mjs";
-import { withRegions } from "./admin1.mjs";
 import { defaultGrid, HEX_GRID, placesCentre } from "./gesture-geo-area-shapes.mjs";
 import { chartWeb, pickDirection, plain, plainRegisters, refusing, storyLanguage } from "./web.mjs";
 
@@ -104,8 +104,7 @@ await refusing(HERE, async () => {
   // ── the layout, checked both ways ─────────────────────────────────────────────────────────────
   // No grid given: the designed Europe grid when it holds every unit, else one generated from the units' places (U17).
   const unitCodes = hosts.filter((c) => !DROP.has(c));
-  const shapesFile = join(HERE, "shapes.geojson");
-  const shapes = withRegions(existsSync(shapesFile) ? JSON.parse(readFileSync(shapesFile, "utf8")) : null, unitCodes, HERE);
+  const shapes = readPlaces(HERE, unitCodes);
   const GRID = beat.grid ?? defaultGrid("hex-grid-spatial-binning-and-hex-cartogram", unitCodes, shapes, STAGE.width / STAGE.height);
   const seating = GRID === HEX_GRID ? ANCHOR : (([lon, lat]) => ({ lon, lat }))(placesCentre(unitCodes, shapes) ?? [ANCHOR.lon, ANCHOR.lat]);
   if (!Array.isArray(GRID) || !GRID.every((r) => typeof r === "string")) throw new Error("grid must be an array of strings, one per row, codes separated by spaces and . for an empty place");
