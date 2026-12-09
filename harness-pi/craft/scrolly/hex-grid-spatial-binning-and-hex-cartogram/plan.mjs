@@ -9,6 +9,7 @@
 // it returns (cards 5–6). One fixed camera throughout: moving it to chase the abstract grid's own "zoom" gesture
 // would separate two coordinate spaces that were never the same one.
 
+import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { cameraFields, lonLatOf, mercatorOf } from "#shared/map-beat/scrolly.mjs";
 
 const KEY = "__MAPTILER" + "_KEY__";
@@ -34,6 +35,8 @@ const ISO2 = {
   GRC: "GR", CYP: "CY",
 };
 export const iso2Of = (iso) => {
+  // Beyond the worked example's countries, the shared world table (a study of Africa joins on it too).
+  if (!ISO2[iso] && ISO3_TO_ISO2[iso]) return ISO3_TO_ISO2[iso];
   if (!ISO2[iso]) throw new Error(`no ISO A2 code recorded for ${iso} — the live map joins MapTiler Countries on it`);
   return ISO2[iso];
 };

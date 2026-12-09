@@ -136,7 +136,7 @@ export async function computeSeats({ geo, study, bounds = EUROPE_BOUNDS }) {
   const seats = {};
   for (const iso of [...study].sort()) {
     const largest = largestOf.get(iso);
-    if (!largest) throw new Error(`${iso} is in the study set and has no ring in shapes.geojson inside the frame's margin`);
+    if (!largest) throw new Error(`${iso} is in the study set and has no ring in the map's shapes inside the frame's margin`);
     const [lon, lat] = unproject(seatOf(largest));
     seats[iso] = [Math.round(lon * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4];
   }

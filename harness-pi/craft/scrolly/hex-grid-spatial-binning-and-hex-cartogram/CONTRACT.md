@@ -2,7 +2,7 @@
 
 The page is already designed: it comes from the worked example `proof/scrolly-hex-grid-europe-protection`
 and the story's PALETTE.md and DIRECTION.md. It is ONE equal hexagon per country on a DESIGNED layout,
-over an unmoving live MapTiler map of Europe, and it puts counts and rates on the same cells, one after
+over an unmoving live MapTiler map of the study's countries, and it puts counts and rates on the same cells, one after
 the other: a big country leads by count, a smaller one by rate. The page stays fixed while six cards
 of prose travel up over it; the scroll fills, re-colours, reorders and zooms the cells continuously.
 The layout, the two ramps and keys, the honeycomb and the CHOREOGRAPHY are done:
@@ -27,9 +27,11 @@ card in `renders/`.
 `beat.example.mjs` (in the folder) is the worked example's own `beat.mjs`. Read it first, then write
 this story's from scratch with `write_file`.
 
-**The layout holds these 32 countries only** (ISO alpha-3): ISL NOR SWE FIN IRL DNK EST LVA NLD DEU
-POL LTU UKR BEL LUX CHE CZE SVK HUN ROU PRT ESP FRA LIE AUT SVN HRV BGR MLT ITA GRC CYP. A row outside
-them is refused; layout countries the story does not give are left out. The choreography needs the
+**Countries, anywhere.** A European story is laid on the designed layout of these 32 countries (ISO
+alpha-3): ISL NOR SWE FIN IRL DNK EST LVA NLD DEU POL LTU UKR BEL LUX CHE CZE SVK HUN ROU PRT ESP FRA LIE
+AUT SVN HRV BGR MLT ITA GRC CYP; layout countries the story does not give are left out. Any other story
+gets a hex grid generated from its own countries and a camera on the study's own box; a code no country
+is known by is refused. Countries only: the live map keys on MapTiler's iso_a2. The choreography needs the
 ranking to turn over: the top country by rate must not be the top by count.
 
 ## The reading `r`

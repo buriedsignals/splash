@@ -35,18 +35,19 @@ import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDraws
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 import { figureCheck, liveGuard, maptilerKey, openCards, owes, renderCardsPage, wordsOf } from "./scrolly-map.mjs";
-import { EUROPE_GRID_WINDOW } from "./geo-frame.mjs";
+import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { generatedGrid } from "./gesture-geo-area-shapes.mjs";
+import { readPlaces, unknownPlaces } from "./places.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The cards, in the drive's order: the runner's own ids. */
 const CARDS = ["grid", "count", "rate", "rank", "pair", "limits"];
-const WINDOW = EUROPE_GRID_WINDOW;
 const REFERENCE = { width: 1200, height: 700 };
 /** The rate's base: residents per cell's rate. */
 const PER = 1000;
 /** The worked example's designed layout: odd rows offset by half a cell. A cell the story does not give is left out. */
-const GRID = [
+const DESIGNED_GRID = [
   ".   ISL .   .   NOR SWE FIN .",
   ".   .   IRL DNK .   EST LVA .",
   ".   .   NLD DEU POL LTU UKR .",
@@ -80,13 +81,20 @@ await refusing(HERE, async () => {
   if (typeof [beat.limits].flat()[0] !== "string") throw new Error("limits must be a string: card 6's reading line (see CONTRACT.md)");
 
   // ── the cells: every row a country of the layout; the origin greyed ─────────────────────────────
-  const onGrid = new Set(GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== "."));
   const origin = beat.origin;
-  if (!origin || !onGrid.has(origin.iso) || !String(origin.name ?? "").trim())
-    throw new Error(`origin must be { iso, name } — the country the people counted come from, a cell of the layout (${[...onGrid].join(" ")}); got ${JSON.stringify(origin)}`);
+  if (!origin || typeof origin.iso !== "string" || !String(origin.name ?? "").trim())
+    throw new Error(`origin must be { iso, name } — the country the people counted come from (ISO alpha-3); got ${JSON.stringify(origin)}`);
   if (!Array.isArray(beat.rows) || beat.rows.length < 6) throw new Error("rows must be one { iso, name, count, population } per host country, at least 6 (see CONTRACT.md)");
-  const off = beat.rows.filter((r) => !onGrid.has(r.iso));
-  if (off.length) throw new Error(`these rows have no cell on the layout: ${off.map((r) => JSON.stringify(r.iso)).join(", ")}. The layout holds ${[...onGrid].join(" ")} (ISO alpha-3); this kit cannot place another country`);
+  // THE DESIGNED LAYOUT WHEN IT HOLDS EVERY COUNTRY, else a hex grid generated from the countries themselves (the
+  // gesture kit's rule), and a camera on the study's own box. Countries only: the live map keys on MapTiler's iso_a2.
+  const geo = readPlaces(HERE);
+  const allCodes = [...beat.rows.map((r) => r.iso), origin.iso];
+  const unknown = unknownPlaces(geo.features, allCodes);
+  if (unknown.length) throw new Error(`no country is known by ${unknown.map((c) => JSON.stringify(c)).join(", ")}: iso must be an ISO alpha-3 code (FRA, NGA, BRA…); this kit paints countries on MapTiler's own tiles, not provinces or states`);
+  const onDesigned = new Set(DESIGNED_GRID.flatMap((l) => l.trim().split(/\s+/)).filter((c) => c !== "."));
+  const GRID = allCodes.every((c) => onDesigned.has(c)) ? DESIGNED_GRID : generatedGrid("hex-grid-spatial-binning-and-hex-cartogram", allCodes.map((key) => ({ key })), geo, REFERENCE.width / REFERENCE.height);
+  const box = cameraFor(geo.features, allCodes);
+  const WINDOW = box === EUROPE_WINDOW ? EUROPE_GRID_WINDOW : [box[0][0], box[0][1], box[1][0], box[1][1]];
   const seen = new Set();
   for (const r of beat.rows) {
     if (r.iso === origin.iso) throw new Error(`rows hold the origin ${origin.iso}: it is on the grid and outside the count — leave it out of rows`);
