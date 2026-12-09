@@ -143,9 +143,26 @@ export function placePills(items, stage, gap, { obstacles = [], cover = () => 0,
     const moved = (b) => Math.hypot((b.x - origin.x) / (w / 2), (b.y - origin.y) / h);
     // A name kept clear of an obstacle around its own seat (Albania's ring) may stand that obstacle's width further off.
     const near = clear.filter((b) => reach(b) <= h + (item.slack ?? 0));
+    // No clear place against the seat: rings of positions around it, a half height apart, before any place anywhere —
+    // sealed6-ca-interprovincial-flow (2026-12-09): Newfoundland's name took a "nearest" place 600 px west of its seat,
+    // because the only candidates were the seat's own and the edges of names already placed.
+    const ringed = () => {
+      for (let r = h; r <= 8 * h; r += h / 2) {
+        const ring = [];
+        for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * 2 * Math.PI;
+          const cx = item.cx + Math.cos(a) * (r + w / 2);
+          const cy = item.cy + Math.sin(a) * r;
+          ring.push({ x: cx - w / 2, y: cy - h / 2, width: w, height: h });
+        }
+        const ok = ring.filter((b) => inside(b) && !placed.some((p) => hits(b, p, gap)) && !(item.avoid ?? []).some((q) => hits(b, q, gap)) && allowed(b, item.key));
+        if (ok.length) return ok.sort((a, z) => reach(a) - reach(z))[0];
+      }
+      return null;
+    };
     const box = near.length
       ? near.map((b) => ({ b, cost: moved(b) + COVER_WEIGHT * cover(b, item.key) })).sort((a, z) => a.cost - z.cost)[0].b
-      : clear.sort((a, z) => moved(a) - moved(z))[0];
+      : ringed() ?? clear.sort((a, z) => moved(a) - moved(z))[0];
     if (!box) throw new Error(`no clear position for the name ${item.key} inside a ${stage.width}×${stage.height} stage`);
     placed.push(box);
     out[item.key] = { x: box.x, y: box.y };
