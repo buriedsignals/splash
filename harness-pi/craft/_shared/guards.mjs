@@ -7,6 +7,7 @@ import { basename, dirname, join } from "node:path";
 import { codeFor, norm, placeNameIn } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
+import { namePlacesFromCodes } from "./place-names.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 import { LANGUAGES, READER_STRINGS } from "./reader-strings.mjs";
 
@@ -316,6 +317,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   if (!beat || typeof beat !== "object")
     throw new Error("beat.mjs has no default export: put every field in one object, export default { title: …, limits: …, source: …, check(…) { … } } (see CONTRACT.md)");
   explainFaults(beat);
+  namePlacesFromCodes(beat, here);
   for (const key of [title, standfirst])
     if (!(key in beat)) continue;
     else if (Array.isArray(beat[key])) beat[key] = beat[key].map(restateRatios);
