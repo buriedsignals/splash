@@ -313,7 +313,11 @@ await refusing(HERE, async () => {
   };
   const { label, direction } = pickDirection(HERE, plainRegisters(registers), beat.evidenceLevels ?? 3);
   const tints = plateTints(direction, { landDose: LAND_DOSE });
-  const plateFacts = ensurePlate({ here: HERE, label, water: tints.water, land: tints.land, frame: PLATE_FRAME, args: ["--countries", join(HERE, "shapes.geojson")] });
+  // The plate holds the window the field was measured in (Europe for the worked example, else the study's box).
+  const PLATE_BOUNDS = beat.field.bounds.flat().join(",");
+  const plateFacts = ensurePlate({ here: HERE, label, water: tints.water, land: tints.land, frame: PLATE_FRAME, args: ["--countries", join(HERE, "shapes.geojson"), "--bounds", PLATE_BOUNDS],
+    current: (facts) => JSON.stringify(facts.bounds) === JSON.stringify(beat.field.bounds),
+  });
   const FRAME = plateFacts.frame;
   const CORNERS = plateFacts.frameCorners;
   const MID_LAT = (CORNERS.north + CORNERS.south) / 2;

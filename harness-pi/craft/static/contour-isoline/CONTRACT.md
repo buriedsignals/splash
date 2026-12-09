@@ -11,10 +11,11 @@ this story's from scratch with `write_file`.
 
 ## What this kit can draw — and what it cannot
 
-It draws ONE field: **distance to the sea, over European countries** (frame 25°W–45°E, 34°N–72°N).
-The field is computed from the coastline in `shapes.geojson`, which is complete by construction; the
-story chooses the STUDY AREA — which countries the field is measured over — by ISO-3 code from
-`data.json`.
+It draws ONE field: **distance to the sea, anywhere** (a European study keeps the frame 25°W–45°E,
+34°N–72°N; elsewhere the frame is the study's own box). The field is computed from the coastline in
+`shapes.geojson`, which is complete by construction; the story chooses the STUDY AREA — which places
+the field is measured over — by ISO-3 country code (`FRA`) or ISO 3166-2 subdivision code (`CA-ON`)
+from `data.json`.
 
 It cannot draw elevation, temperature, rainfall, travel time, or a distance to the nearest record
 (station, hospital, school): no such field arrives in a story folder, and a field built from records
@@ -25,11 +26,11 @@ about such a field, this is not the kit for it: say so instead of writing a beat
 
 ```js
 import { measureSeaDistance } from "./field.mjs";
-const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 codes from data.json
+const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 or ISO 3166-2 codes from data.json
 ```
 
 `field` gives every number a sentence may state: `field.median` (km; half the study land is nearer the
-sea), `field.deepest` (km; the farthest point), `field.deepestIso` (ISO-3 of the country it is in),
+sea), `field.deepest` (km; the farthest point), `field.deepestIso` (the code of the place it is in),
 `field.within(km)` (percent of the study land within `km`), `field.quantile(p)`, `field.levels` (the
 lines drawn, km), `field.cellKm` (grid, 6), `field.study` (codes measured), `field.offFrame` (study
 countries with islands outside the frame — Svalbard, Azores, Canaries — not measured).

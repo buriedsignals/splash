@@ -12,8 +12,12 @@
 // that is not the study area: the claim is measured over the study area, the field over the land.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { WINDOW, laea, project as rasterProject, unproject, CAMERA_ASPECT as MEASURE_ASPECT } from "./camera.ts";
-import { measureSeaDistance as measureClaim } from "./sea-distance.mjs";
+import { WINDOW, frameOn, laea, project as rasterProject, unproject, CAMERA_ASPECT as MEASURE_ASPECT } from "./camera.ts";
+import { frameOn as frameClaimOn, measureSeaDistance as measureClaim } from "./sea-distance.mjs";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
+
+const EUROPE = { west: -25, east: 45, south: 34, north: 72 };
 
 /** The raster's longer side, in cells (the worked example's 900: one cell is a 7 km mesh). */
 export const SIZE = 900;
@@ -75,17 +79,24 @@ function edt1d(f, n) {
  */
 export function measureSeaDistance(dir, { study } = {}) {
   if (!Array.isArray(study) || !study.length)
-    throw new Error("study must list the ISO-3 codes of the countries the field is measured over, read from data.json");
-  const geo = JSON.parse(readFileSync(join(dir, "shapes.geojson"), "utf8"));
-  const known = new Map(geo.features.map((f) => [f.properties.iso, f]));
+    throw new Error(`study must list the codes of the places the field is measured over, ${PLACE_CODES}, read from data.json`);
   const codes = study.map((c) => String(c).trim().toUpperCase());
-  const unknown = codes.filter((c) => !known.has(c));
+  // The world's countries, or a country's provinces/states when the study names them (places.mjs).
+  const geo = readPlaces(dir, codes);
+  const known = new Map(geo.features.map((f) => [f.properties.iso, f]));
+  const unknown = unknownPlaces(geo.features, codes);
   if (unknown.length)
     throw new Error(
-      `study names ${unknown.join(", ")}, which the frozen shapes do not carry (they key on ISO-3 codes: ` +
-        `${[...known.keys()].filter((k) => k !== "-99").sort().join(" ")}). Read the ISO-3 column of data.json, ` +
-        `or map the names to codes — a country that joins nothing would be silently left out of the field`,
+      `study names ${unknown.join(", ")}, which match no place on the map: use ${PLACE_CODES}. Read the code column ` +
+        `of data.json, or map the names to codes — a place that joins nothing would be silently left out of the field`,
     );
+  // THE MEASURING FRAME: the worked example's Europe when the study lies in it; else the study's own box, the
+  // projection centred on it. Both cameras (this grid and the claim's) are set alike, before anything is measured.
+  const box = cameraFor(geo.features, codes);
+  const window = box === EUROPE_WINDOW ? EUROPE : { west: box[0][0], south: box[0][1], east: box[1][0], north: box[1][1] };
+  const centre = window === EUROPE ? [10, 52] : [(window.west + window.east) / 2, (window.south + window.north) / 2];
+  frameOn(window, centre);
+  frameClaimOn(window, centre);
   const twice = codes.filter((c, i) => codes.indexOf(c) !== i);
   if (twice.length) throw new Error(`study names ${twice.join(", ")} twice`);
   // A part the frame's edge runs THROUGH is cut (Russia, on the worked example): a distance measured
@@ -113,7 +124,7 @@ export function measureSeaDistance(dir, { study } = {}) {
         `distance. Leave ${cut.length > 1 ? "them" : "it"} out of study and say so in limitNote`,
     );
   if (absent.length)
-    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (Europe, ${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): this kit cannot measure ${absent.length > 1 ? "them" : "it"}`);
+    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): it lies apart from the study's other places — measure it on its own`);
 
   // ── rasterise: all the land, and the study area (the owner index) ──────────────────────────
   const rasterW = MEASURE_ASPECT >= 1 ? SIZE : SIZE * MEASURE_ASPECT;
@@ -210,6 +221,8 @@ export function measureSeaDistance(dir, { study } = {}) {
   return {
     kind: "distance-to-sea",
     study: codes,
+    // The plate's bounds: the window the field was measured in.
+    bounds: [[window.west, window.south], [window.east, window.north]],
     offFrame,
     cellKm: claim.cellKm,
     cells: Math.round(claim.landKm2 / (claim.cellKm * claim.cellKm)),

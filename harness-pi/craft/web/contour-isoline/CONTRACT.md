@@ -21,10 +21,11 @@ this story's from scratch with `write_file`.
 
 ## What this kit can draw — and what it cannot
 
-It draws ONE field: **distance to the sea, over European countries** (measuring frame 25°W–45°E,
-34°N–72°N). The field is computed from the coastline in `shapes.geojson`, which is complete by
-construction; the story chooses the STUDY AREA — which countries the claim is measured over — by
-ISO-3 code from `data.json`.
+It draws ONE field: **distance to the sea, anywhere** (a European study keeps the worked example's
+frame, 25°W–45°E, 34°N–72°N; elsewhere the frame is the study's own box). The field is computed from
+the coastline in `shapes.geojson`, which is complete by construction; the story chooses the STUDY
+AREA — which places the claim is measured over — by ISO-3 country code (`FRA`) or ISO 3166-2
+subdivision code (`CA-ON`, `US-NV`) from `data.json`.
 
 It cannot draw elevation, temperature, rainfall, travel time, or a distance to the nearest record
 (station, hospital, school): no such field arrives in a story folder, and a field built from records
@@ -35,11 +36,11 @@ say so instead of writing a beat.
 
 ```js
 import { measureSeaDistance } from "./field.mjs";
-const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 codes from data.json
+const field = measureSeaDistance(import.meta.dirname, { study }); // study = ISO-3 or ISO 3166-2 codes from data.json
 ```
 
 `field` gives every number a sentence may state: `field.median` (km; half the study land is nearer the
-sea), `field.deepest` (km; the farthest point), `field.deepestIso` (its country's ISO-3),
+sea), `field.deepest` (km; the farthest point), `field.deepestIso` (the code of the place it is in),
 `field.within(km)` (percent of the study land within `km`), `field.quantile(p)`, `field.levels` (every
 line the page can draw, multiples of 50 km), `field.steps` (`[50, 100, 200, 400]`),
 `field.defaultStep` (100), `field.topKm` (the ramp's top), `field.binKm` (25: the field is binned once
@@ -47,7 +48,7 @@ at this quantum), `field.cellKm` (the mesh the claim is measured on, 6 km), `fie
 `field.errorKm` (the scale error at the farthest point, km), `field.cells`, `field.study` (codes
 measured), `field.offFrame` (study countries with islands outside the frame — not measured).
 
-It refuses, by name: a code the shapes do not carry (use ISO-3, `FRA` not `FR` or `France`), a code
+It refuses, by name: a code the shapes do not carry (use ISO-3, `FRA` not `FR` or `France`, or ISO 3166-2, `CA-ON`), a code
 twice, a country the frame CUTS (Russia: leave it out of `study` and say so in `limitNote`), a
 country wholly outside the frame, and a study area too shallow for two isolines.
 

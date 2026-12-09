@@ -6,6 +6,7 @@
 //
 // Usage:  bun <beat>/render-beat.mjs [--size landscape|square|portrait]
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,11 +94,20 @@ const LAND_DOSE = 0.07;
 const id = chosen.label;
 const plateDir = join(HERE, "plate", nameAtSize(id, SIZE));
 const tints = plateTints(chosen.direction, { landDose: LAND_DOSE });
-if (!plateWasPaintedWith(plateDir, tints)) {
+// The plate holds the window the field was measured in (Europe for the worked example, else the study's box).
+const PLATE_BOUNDS = (beat.field.bounds ?? [[-25, 34], [45, 72]]).flat().join(",");
+const plateBounds = () => {
+  try {
+    return JSON.stringify(JSON.parse(readFileSync(join(plateDir, "geometry.json"), "utf8")).bounds?.flat?.() ?? null);
+  } catch {
+    return null;
+  }
+};
+if (!plateWasPaintedWith(plateDir, tints) || plateBounds() !== JSON.stringify(PLATE_BOUNDS.split(",").map(Number))) {
   console.log(`baking the ${id} plate (MapTiler, ${PLATE_SIZE})…`);
   const baked = spawnSync(
     "bun",
-    [join(HERE, "bake.mjs"), "--size", PLATE_SIZE, "--countries", join(HERE, "shapes.geojson"), "--water", tints.water, "--land", tints.land, "--out", plateDir],
+    [join(HERE, "bake.mjs"), "--size", PLATE_SIZE, "--countries", join(HERE, "shapes.geojson"), "--bounds", PLATE_BOUNDS, "--water", tints.water, "--land", tints.land, "--out", plateDir],
     { cwd: HERE, stdio: "inherit" },
   );
   if (baked.status !== 0) throw new Error(`bake.mjs exited with ${baked.status}: the plate could not be baked (a MapTiler key in the environment, and Chrome, are needed)`);

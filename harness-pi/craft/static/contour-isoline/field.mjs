@@ -12,12 +12,17 @@
 // countries the field is measured over, named by ISO-3 code from data.json.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { cameraFor, EUROPE_WINDOW } from "./geo-frame.mjs";
+import { PLACE_CODES, readPlaces, unknownPlaces } from "./places.mjs";
+
+const EUROPE = { west: -25, east: 45, south: 34, north: 72 };
 
 // ── the measuring camera, identical to the proof's ──────────────────────────
-export const WINDOW = { west: -25, east: 45, south: 34, north: 72 };
+/** The worked example's window and centre; `frameOn` measures elsewhere (field.mjs sets both cameras alike). */
+export let WINDOW = { west: -25, east: 45, south: 34, north: 72 };
 const RAD = Math.PI / 180;
-const LAT0 = 52 * RAD;
-const LON0 = 10 * RAD;
+let LAT0 = 52 * RAD;
+let LON0 = 10 * RAD;
 const EARTH_KM = 6371;
 export const CELL_KM = 6;
 const VIEW = 1000;
@@ -51,31 +56,55 @@ const unlaea = ([x, yNeg]) => {
   return [(lon * 180) / Math.PI, (lat * 180) / Math.PI];
 };
 
-const border = [];
-for (let i = 0; i <= 120; i++) {
-  const t = i / 120;
-  border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.north]));
-  border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.south]));
-  border.push(laea([WINDOW.west, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
-  border.push(laea([WINDOW.east, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
-}
-const BX0 = Math.min(...border.map((p) => p[0]));
-const BX1 = Math.max(...border.map((p) => p[0]));
-const BY0 = Math.min(...border.map((p) => p[1]));
-const BY1 = Math.max(...border.map((p) => p[1]));
 const cell = CELL_KM / EARTH_KM;
-const W = Math.ceil((BX1 - BX0) / cell);
-const H = Math.ceil((BY1 - BY0) / cell);
+let BX0 = 0;
+let BX1 = 0;
+let BY0 = 0;
+let BY1 = 0;
+let W = 0;
+let H = 0;
+function frame() {
+  const border = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120;
+    border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.north]));
+    border.push(laea([WINDOW.west + t * (WINDOW.east - WINDOW.west), WINDOW.south]));
+    border.push(laea([WINDOW.west, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
+    border.push(laea([WINDOW.east, WINDOW.south + t * (WINDOW.north - WINDOW.south)]));
+  }
+  BX0 = Math.min(...border.map((p) => p[0]));
+  BX1 = Math.max(...border.map((p) => p[0]));
+  BY0 = Math.min(...border.map((p) => p[1]));
+  BY1 = Math.max(...border.map((p) => p[1]));
+  W = Math.ceil((BX1 - BX0) / cell);
+  H = Math.ceil((BY1 - BY0) / cell);
+}
+frame();
+/** Measure in another window, the projection centred on `centre` ([lon, lat]). */
+export function frameOn(window, centre) {
+  WINDOW = window;
+  LON0 = centre[0] * RAD;
+  LAT0 = centre[1] * RAD;
+  frame();
+}
 
+// ONE SHAPE AT A TIME, ORed into the mask: a country kept as land under its own provinces (places.mjs) would
+// otherwise cancel them out, even-odd, and its provinces would read as sea.
 function rasterize(features) {
-  const edges = [];
-  for (const f of features)
-    for (const poly of f.geometry.coordinates)
+  const mask = new Uint8Array(W * H);
+  for (const f of features) {
+    const edges = [];
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys)
       for (const ring of poly) {
-        const p = ring.map(laea);
+        const p = ring.map((q) => laea(q));
         for (let i = 0, j = p.length - 1; i < p.length; j = i++) edges.push([p[j], p[i]]);
       }
-  const mask = new Uint8Array(W * H);
+    fill(edges, mask);
+  }
+  return mask;
+}
+function fill(edges, mask) {
   for (let gy = 0; gy < H; gy++) {
     const y = BY0 + (gy + 0.5) * cell;
     const xs = [];
@@ -93,7 +122,6 @@ function rasterize(features) {
       for (let gx = x0; gx <= x1; gx++) mask[gy * W + gx] = 1;
     }
   }
-  return mask;
 }
 
 /** Felzenszwalb's exact separable distance transform, one dimension. */
@@ -149,17 +177,23 @@ const inRing = (ring, x, y) => {
  */
 export function measureSeaDistance(dir, { study }) {
   if (!Array.isArray(study) || !study.length)
-    throw new Error("study must list the ISO-3 codes of the countries the field is measured over, read from data.json");
-  const geo = JSON.parse(readFileSync(join(dir, "shapes.geojson"), "utf8"));
-  const known = new Map(geo.features.map((f) => [f.properties.iso, f]));
+    throw new Error(`study must list the codes of the places the field is measured over, ${PLACE_CODES}, read from data.json`);
   const codes = study.map((c) => String(c).trim().toUpperCase());
-  const unknown = codes.filter((c) => !known.has(c));
+  // The world's countries, or a country's provinces/states when the study names them (places.mjs).
+  const geo = readPlaces(dir, codes);
+  const known = new Map(geo.features.map((f) => [f.properties.iso, f]));
+  const unknown = unknownPlaces(geo.features, codes);
   if (unknown.length)
     throw new Error(
-      `study names ${unknown.join(", ")}, which the frozen shapes do not carry (they key on ISO-3 codes: ` +
-        `${[...known.keys()].filter((k) => k !== "-99").sort().join(" ")}). Read the ISO-3 column of data.json, ` +
-        `or map the names to codes — a country that joins nothing would be silently left out of the field`,
+      `study names ${unknown.join(", ")}, which match no place on the map: use ${PLACE_CODES}. Read the code column ` +
+        `of data.json, or map the names to codes — a place that joins nothing would be silently left out of the field`,
     );
+  // THE MEASURING FRAME: the worked example's Europe when the study lies in it; else the study's own box, the
+  // projection centred on it. Both cameras (this grid and the claim's) are set alike, before anything is measured.
+  const box = cameraFor(geo.features, codes);
+  const window = box === EUROPE_WINDOW ? EUROPE : { west: box[0][0], south: box[0][1], east: box[1][0], north: box[1][1] };
+  const centre = window === EUROPE ? [10, 52] : [(window.west + window.east) / 2, (window.south + window.north) / 2];
+  frameOn(window, centre);
   const twice = codes.filter((c, i) => codes.indexOf(c) !== i);
   if (twice.length) throw new Error(`study names ${twice.join(", ")} twice`);
   // A polygon part the frame's edge runs THROUGH is cut (Russia, for the proof); a part wholly
@@ -170,7 +204,8 @@ export function measureSeaDistance(dir, { study }) {
   const offFrame = [];
   const absent = [];
   for (const c of codes) {
-    const parts = known.get(c).geometry.coordinates.map((poly) => {
+    const g = known.get(c).geometry;
+    const parts = (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((poly) => {
       const n = poly[0].filter(inside).length;
       return n === 0 ? "out" : n === poly[0].length ? "in" : "cut";
     });
@@ -185,7 +220,7 @@ export function measureSeaDistance(dir, { study }) {
         `distance. Leave ${cut.length > 1 ? "them" : "it"} out of study and say so in limitNote`,
     );
   if (absent.length)
-    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (Europe, ${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): this kit cannot measure ${absent.length > 1 ? "them" : "it"}`);
+    throw new Error(`${absent.join(", ")} lie${absent.length > 1 ? "" : "s"} wholly outside the measuring frame (${WINDOW.west}°–${WINDOW.east}°E, ${WINDOW.south}°–${WINDOW.north}°N): it lies apart from the study's other places — measure it on its own`);
   const inStudy = codes.map((c) => known.get(c));
   const allLand = rasterize(geo.features);
   const studyLand = rasterize(inStudy);
@@ -236,6 +271,8 @@ export function measureSeaDistance(dir, { study }) {
   return Object.freeze({
     kind: "distance-to-sea",
     study: codes,
+    // The plate's bounds: the window the field was measured in.
+    bounds: [[WINDOW.west, WINDOW.south], [WINDOW.east, WINDOW.north]],
     offFrame,
     cellKm: CELL_KM,
     median: quantile(0.5),

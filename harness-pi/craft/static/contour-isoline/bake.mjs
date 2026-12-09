@@ -26,7 +26,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  both, and `assertCameraReachesBounds` below is what turns that into a refusal rather than a plate
  *  nobody checked. Iceland at 24°W sets the west edge. */
 const BEAT = {
-  bounds: EUROPE_WINDOW,
+  // `--bounds west,south,east,north`: the window a study outside Europe was measured in (field.mjs).
+  bounds: (() => {
+    const at = process.argv.indexOf("--bounds");
+    if (at < 0) return EUROPE_WINDOW;
+    const [w, s, e, n] = String(process.argv[at + 1]).split(",").map(Number);
+    if (![w, s, e, n].every(Number.isFinite) || !(w < e && s < n)) throw new Error(`--bounds must be west,south,east,north; got ${process.argv[at + 1]}`);
+    return [[w, s], [e, n]];
+  })(),
   style: "dataviz-light",
 };
 

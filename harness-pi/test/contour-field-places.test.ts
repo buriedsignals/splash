@@ -44,7 +44,12 @@ describe("the video contour subject outside Europe", async () => {
   const dir = join(root, "video");
   const { readingOf, subjectOf, lonLatOfFrame } = await import(join(dir, "subject.mjs"));
   const { mapSeatsOf, camerasOf } = await import(join(dir, "map-plan.mjs"));
-  const subject = subjectOf(readingOf({ study: ["CA-ON", "CA-QC", "CA-MB"] }, dir));
+  let subject: any = null;
+  try {
+    subject = subjectOf(readingOf({ study: ["CA-ON", "CA-QC", "CA-MB"] }, dir));
+  } catch {
+    // the tests below fail on a null subject
+  }
   it("should put the farthest point back inside Canada, through the field's own centre", () => {
     const [lon, lat] = lonLatOfFrame(subject.field, subject.field.summit);
     expect(lon > -110 && lon < -60 && lat > 42 && lat < 62).toBe(true);
@@ -59,5 +64,25 @@ describe("the video contour subject outside Europe", async () => {
   it("should keep a European study on the worked example's window, with no grid", () => {
     const europe = subjectOf(readingOf({ study: ["DEU", "POL", "FRA"] }, dir));
     expect(Object.keys(mapSeatsOf(europe)).some((k) => k.startsWith("sea-grid-"))).toBe(false);
+  });
+});
+
+describe("the web contour field outside Europe", () => {
+  const dir = join(root, "web");
+  mkdirSync(dir, { recursive: true });
+  cpSync(join(CRAFT, "web", "contour-isoline"), dir, { recursive: true });
+  cpSync(join(CRAFT, "_shared"), dir, { recursive: true });
+  // Measured inside each test: a kit that refuses the study fails the test, not the file's loading.
+  let measured: any = null;
+  const canadaOf = async () => (measured ??= (await import(join(dir, "field.mjs"))).measureSeaDistance(dir, { study: ["CA-ON", "CA-QC", "CA-MB"] }));
+  it("should measure Canadian provinces as land, the deepest in Manitoba", async () => {
+    expect((await canadaOf()).deepestIso).toBe("CA-MB");
+  });
+  it("should hand the plate the window it measured in", async () => {
+    expect((await canadaOf()).bounds[0][0]).toBeLessThan(-90);
+  });
+  it("should put the grid's points back in Canada", async () => {
+    const [lon, lat] = (await canadaOf())._grid.toLonLat([450, 450]);
+    expect(lon > -110 && lon < -50 && lat > 35 && lat < 70).toBe(true);
   });
 });
