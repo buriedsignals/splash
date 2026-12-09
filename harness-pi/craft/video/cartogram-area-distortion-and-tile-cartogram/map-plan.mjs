@@ -11,6 +11,7 @@
 // One fixed camera: the beat's window fitted "meet" into the frame's content box, centred on the stage.
 
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { WINDOW } from "./subject.mjs";
@@ -159,7 +160,7 @@ export function withName(plan, { at, text, register, ink, halo, haloColour }) {
         data: { type: "FeatureCollection", features: [{ type: "Feature", properties: { text }, geometry: { type: "Point", coordinates: at.map(r6) } }] },
         layout: {
           "text-field": ["get", "text"],
-          "text-font": [maptilerFace(register)],
+          "text-font": [mapFace(register)],
           "text-size": register.fontSize,
           "text-letter-spacing": trackingEm(register),
           "text-anchor": "center",

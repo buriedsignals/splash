@@ -11,6 +11,7 @@
 // the close-up centred on the station, and the eased travel between them.
 
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 
 export const REFERENCE = Object.freeze({ width: 1920, height: 1080 });
@@ -101,7 +102,7 @@ const wordLayer = (id, { at, text, register, ink, halo, haloColour }, opacity) =
   data: points([{ at, text }]),
   layout: {
     "text-field": ["get", "text"],
-    "text-font": [maptilerFace(register)],
+    "text-font": [mapFace(register)],
     "text-size": register.fontSize,
     "text-letter-spacing": trackingEm(register),
     "text-anchor": "center",

@@ -13,6 +13,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { laea } from "./contour-field.mjs";
@@ -174,7 +175,7 @@ export function sweepOf(subject, camera) {
   };
 }
 
-const faceOf = (r) => maptilerFace({ ...r, fontWeight: Number(r.fontWeight) === 600 ? 700 : r.fontWeight });
+const faceOf = (r) => mapFace(r);
 const trackingEm = (r) => Number(r.letterSpacing ?? 0) / Number(r.fontSize);
 const lines = (coordinates) => ({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates } }] });
 const point = (seat, properties = {}) => ({ type: "FeatureCollection", features: [{ type: "Feature", properties, geometry: { type: "Point", coordinates: seat } }] });

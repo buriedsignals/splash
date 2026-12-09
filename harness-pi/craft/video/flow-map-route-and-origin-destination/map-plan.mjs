@@ -11,6 +11,7 @@
 // re-tiled and the map idle — exact and deterministic, where a dash pattern restarts at every tile edge.
 
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { cameraFields, lonLatOf, mercatorOf, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { cameraFor, EUROPE_GRID_WINDOW, EUROPE_WINDOW } from "./geo-frame.mjs";
 
@@ -92,7 +93,7 @@ export function unprojectorOf(camera, stage) {
   return ([x, y]) => lonLatOf([camera.camX + (x - stage.width / 2) / worldPx, camera.camY + (y - stage.height / 2) / worldPx]);
 }
 
-const faceOf = (r) => maptilerFace({ ...r, fontWeight: Number(r.fontWeight) === 600 ? 700 : r.fontWeight });
+const faceOf = (r) => mapFace(r);
 const trackingEm = (r) => Number(r.letterSpacing ?? 0) / Number(r.fontSize);
 const point = (seat, properties = {}) => ({ type: "FeatureCollection", features: [{ type: "Feature", properties, geometry: { type: "Point", coordinates: seat } }] });
 const r6 = (v) => Math.round(v * 1e6) / 1e6;

@@ -23,6 +23,7 @@ import { mix } from "#shared/chart-beat/colour.mjs";
 import { beatFacts, applicableTreatments, TREATMENTS } from "#shared/chart-beat/treatments.mjs";
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { BEAT } from "./bake.mjs";
 import { subjectRingOf } from "./DirectedChoroplethMap.tsx";
 
@@ -480,7 +481,7 @@ export function layersFor(direction, g, placement, subject) {
     data,
     layout: {
       "text-field": ["get", "name"],
-      "text-font": [maptilerFace(register)],
+      "text-font": [mapFace(register)],
       "text-size": register.fontSize,
       "text-letter-spacing": tracking(register),
       ...(offset ? { "text-offset": offset } : {}),

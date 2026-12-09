@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { adjustToContrast, mix, TEXT_CONTRAST_MIN } from "#shared/chart-beat/colour.mjs";
 import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { maptilerFace } from "#shared/map-beat/glyphs.mjs";
+import { mapFace } from "./map-face.mjs";
 import { sizeFor } from "#shared/chart-video/sizes.mjs";
 import { cameraFields, viewOf } from "#shared/map-beat/scrolly.mjs";
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
@@ -123,10 +124,10 @@ export function mapPlanFor({ direction, registers, subject, cameras, iso2Of, wor
     cameras: [cameras.whole, cameras.closeUp],
     statesForCards: [],
     fonts: {
-      axis: maptilerFace(registers.feature),
+      axis: mapFace(registers.feature),
       axisSize: registers.feature.fontSize,
       axisTracking: trackingEm(registers.feature),
-      annot: maptilerFace(registers.water),
+      annot: mapFace(registers.water),
       annotSize: registers.water.fontSize,
       annotTracking: trackingEm(registers.water),
       ink: adjustToContrast(ink, direction.ground, TEXT_CONTRAST_MIN) ?? ink,
