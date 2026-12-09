@@ -899,8 +899,35 @@ export function compactLarge(format) {
  * "4", "4", "4" and the render refused six attempts. The kit chooses the decimals rather than refusing (Rémy: the
  * gesture kit never fails on the data's shape); the decimal mark and grouping are read from the beat's own format.
  */
-export function legibleFormat(values, format) {
-  return evenDecimals(legibleDigits(values, format), values);
+export function legibleFormat(values, format, texts = []) {
+  return groupThousands(evenDecimals(legibleDigits(values, format), values), texts);
+}
+
+/**
+ * A format that prints a figure of four digits or more without grouping ("Kuwait 3850.5 %" under a title of "3,850.5",
+ * sealed6-me-water-stress, Qwen3.5-9B, 2026-12-09) groups it as the beat's own texts do, else by its decimal mark: a
+ * comma after a point, a narrow space after a comma. Any other output is left as the beat wrote it.
+ */
+export function groupThousands(format, texts = []) {
+  if (typeof format !== "function") return format;
+  let probe = "";
+  try {
+    probe = String(format(1234567.5));
+  } catch {
+    return format;
+  }
+  if (!/123456[78]/.test(probe)) return format;
+  const said = texts.map(String).join(" ").match(/\d([ ,\u00a0\u202f.])\d{3}(?!\d)/);
+  const decimalComma = /\d,\d/.test(String(format(1.5)));
+  const group = said && !(said[1] === "." && !decimalComma) && !(said[1] === "," && decimalComma) ? said[1] : decimalComma ? "\u202f" : ",";
+  // Only the figure that is the value's own: a year or a count the format also prints stays as written.
+  return (v) => {
+    const whole = String(Math.trunc(Math.abs(Number(v))));
+    return String(format(v)).replace(/\d+(?:[.,]\d+)?/g, (num) => {
+      const m = /^(\d+)([.,]\d+)?$/.exec(num);
+      return !m || m[1].length < 4 || (m[1] !== whole && m[1] !== String(Math.round(Math.abs(Number(v))))) ? num : `${m[1].replace(/\B(?=(\d{3})+$)/g, group)}${m[2] ?? ""}`;
+    });
+  };
 }
 
 function legibleDigits(values, format) {

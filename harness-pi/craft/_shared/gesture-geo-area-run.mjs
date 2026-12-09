@@ -15,7 +15,7 @@ import { regionScopeIn, worldScoped } from "./regions.mjs";
 import { withRegions } from "./admin1.mjs";
 import { assertTextsBase } from "./unit-base.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
-import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
+import { applyStoryboard, assertHeadlineNumbersDrawn, assertNumbers, errorText, fixHint, importBeat, evenDecimals, groupThousands, rowFacts, runCheck, titleDecimals } from "./guards.mjs";
 import { formatNumber } from "./locale.mjs";
 
 export const AREA_VARIANTS = ["choropleth", "cartogram-area-distortion-and-tile-cartogram", "hex-grid-spatial-binning-and-hex-cartogram", "dot-density"];
@@ -418,7 +418,7 @@ export function rowCountSaid(texts, raw, drawn) {
 export function mapFormat(format, titles, values, breaks = []) {
   // The class key's breaks are printed together too, at the decimals any of them took as a place's value: the rerun's
   // key read "< 15 %", "15 % – 25.0 %", "≥ 45.0 %".
-  return evenDecimals(evenDecimals(titleDecimals(format, titles, values), values), breaks);
+  return groupThousands(evenDecimals(evenDecimals(titleDecimals(format, titles, values), values), breaks), titles.flat());
 }
 
 /**
