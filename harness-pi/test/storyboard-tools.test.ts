@@ -308,6 +308,25 @@ describe("storyboard tools", () => {
     expect(meta().slots[0].medium).toBe("chart");
   });
 
+  // sealed6-me-water-stress (qwen3.5-9b, 2026-12-09): record_slot producer took "Comparison between places", then
+  // "Custom" as written; the gate wants custom or datawrapper, and the storyboard stopped at its 20-minute cap.
+  it("should store a producer the journalist named, in the toolchain's spelling", async () => {
+    const tools = storyboardTools(bases, {
+      lastJournalist: "Custom.",
+      history: [{ said: "Custom or Datawrapper?", answer: "Custom." }],
+    } as never);
+    await call(tools.recordSlot, { slot: "1", field: "producer", value: "Custom" });
+    expect(meta().slots[0].producer).toBe("custom");
+  });
+
+  it("should refuse a producer that is neither custom nor datawrapper", async () => {
+    const tools = storyboardTools(bases, {
+      lastJournalist: "Custom.",
+      history: [{ said: "Custom or Datawrapper?", answer: "Custom." }],
+    } as never);
+    await expect(call(tools.recordSlot, { slot: "1", field: "producer", value: "Comparison between places" })).rejects.toThrow(/producer is custom or datawrapper/);
+  });
+
   it("should drop a size recorded for a format that takes none", async () => {
     const tools = storyboardTools(bases, dialogue);
     dialogue.lastJournalist = "A chart.";

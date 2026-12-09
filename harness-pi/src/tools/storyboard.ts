@@ -1359,6 +1359,19 @@ export function storyboardTools(
           ) ??
           closedCode("size", value) ??
           value;
+      // A producer is one of two, stored as the gate spells it: "Custom" and "Comparison between places" were recorded
+      // as written and refused by the gate until the storyboard's 20-minute cap (sealed6-me-water-stress, Qwen3.5-9B,
+      // 2026-12-09).
+      if (field === "producer") {
+        const code =
+          ["custom", "datawrapper"].find((s) => s === value.trim().toLowerCase().replace(/[.!]+$/, "")) ??
+          closedCode("producer", value);
+        if (!code)
+          throw new Error(
+            `producer is custom or datawrapper, and ${JSON.stringify(given)} is neither: ask the journalist "Custom or Datawrapper?", end your turn, then record_slot ${slot} producer with "custom" or "datawrapper"`,
+          );
+        value = code;
+      }
       // A repeat of a recorded value changes nothing; the journalist's last answer belongs to a field still open.
       const stored = currentSlot(slot)?.[field];
       if (
