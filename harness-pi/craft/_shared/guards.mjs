@@ -1912,7 +1912,9 @@ function misspelled(name, file) {
       for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   };
-  const close = [...declared].filter((d) => d !== name && edits(d, name) <= 2);
+  // A short name allows one edit: "unit" is two from "ent" (sealed6-gr-summer-maxima, Qwen3.5-9B, 2026-12-09).
+  const most = name.length <= 6 ? 1 : 2;
+  const close = [...declared].filter((d) => d !== name && edits(d, name) <= most);
   return close.length === 1 ? close[0] : undefined;
 }
 
@@ -1960,6 +1962,14 @@ export function errorText(error) {
       // REFUGUEES", and four rewrites misspelled it again (sealed6-syria-refugees-flow, 12B, 2026-12-06).
       const file = /(\/[^\s():]*\/beat\.mjs):\d+/.exec(String(e.stack ?? ""))?.[1];
       const near = file && name.length >= 4 ? misspelled(name, file) : undefined;
+      // `unit: unit,` with no variable unit: the field names itself where its value belongs (sealed6-gr-summer-maxima,
+      // Qwen3.5-9B, 2026-12-09, told "write ent" three times running).
+      let selfField = false;
+      try {
+        selfField = !!file && line !== undefined && new RegExp(`(^|[{,\\s])${name}\\s*:\\s*${name}\\s*(,|}|$)`).test(readFileSync(file, "utf8").split("\n")[Number(line) - 1] ?? "");
+      } catch {}
+      if (selfField && !near)
+        return `beat.mjs line ${line}: ${name}: ${name} — ${name} is a field of the beat, and no variable called ${name} exists: write the field's value there, e.g. ${name}: "<its text>" (or define const ${name} = … above)`;
       if (near) return `${line ? `beat.mjs line ${line}: ` : ""}${name} is not defined — beat.mjs defines ${near}: line ${line ?? "?"} misspells it as ${name} — write ${near}`.replace(/: line \? misspells/, ": a call misspells");
       return `${line ? `beat.mjs line ${line}: ` : ""}${name} is not defined — a function in beat.mjs calls ${name} by its bare name, but nothing defines it there — a field of the beat is not a variable — a value that works: const ${name} = … above export default, then give the field as ${name}, (shorthand)`;
     }

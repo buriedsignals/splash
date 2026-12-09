@@ -25,3 +25,21 @@ describe("a bare name one letter off a name beat.mjs defines", () => {
     expect(errorText(thrown("format"))).not.toContain("misspells");
   });
 });
+
+// sealed6-gr-summer-maxima (qwen3.5-9b, 2026-12-09): `unit: unit,` named no variable; "unit" is two edits from the loop's
+// `ent`, so the refusal said "write ent" three times running. A short name allows one edit, and a field that names
+// itself as its value is told to write the value.
+describe("a field written as its own name", () => {
+  const dir2 = mkdtempSync(join(tmpdir(), "self-field-"));
+  const beat2 = join(dir2, "beat.mjs");
+  writeFileSync(beat2, "for (const ent of [1]) {}\nexport default {\n  unit: unit,\n};\n");
+  afterAll(() => rmSync(dir2, { recursive: true, force: true }));
+  const e = new ReferenceError("unit is not defined");
+  e.stack = `ReferenceError: unit is not defined\n    at ${beat2}:3:9`;
+  it("should not offer a short name two letters off", () => {
+    expect(errorText(e)).not.toContain("write ent");
+  });
+  it("should tell the beat to write the field's value", () => {
+    expect(errorText(e)).toContain('unit: "');
+  });
+});
