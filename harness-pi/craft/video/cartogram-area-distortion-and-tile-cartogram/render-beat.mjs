@@ -28,7 +28,8 @@ const COMPOSITION_BASE = "zone-video-cartogram-area-distortion-and-tile-cartogra
 await refusing(HERE, async () => {
   const SIZE = videoExportSize();
   const { default: beat } = await import("./beat.mjs");
-  applyStoryboard(beat, HERE);
+  // The storyboard's credit replaces the beat's forms; the basemap's attribution rides on each (the map is MapTiler's).
+  applyStoryboard(beat, HERE, { basemap: "© MapTiler © OpenStreetMap" });
 
   const REQUIRED = ["eyebrow", "title", "rows", "breaks", "means", "missingLabel", "source", "check"];
   const missing = REQUIRED.filter((key) => beat[key] === undefined);
