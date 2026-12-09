@@ -37,6 +37,7 @@ import { cameraFields, validateScrollyPlan, zoomShiftFor } from "#shared/map-bea
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { choroplethPlan, ISO, LAYER, LEVEL } from "./plan.mjs";
 import { cameraBounds, computeSeats, EUROPE_BOUNDS } from "./seats.mjs";
+import { readPlaces } from "./places.mjs";
 import { keepDrawnRows } from "./world-codes.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
@@ -84,7 +85,8 @@ await refusing(HERE, async () => {
   if (typeof [beat.limits].flat()[0] !== "string") throw new Error("limits must be a string: the last card's sentence, the accounting the map rests on (see CONTRACT.md)");
 
   // ── THE JOIN, loud: every row an ISO alpha-3 code the shapes carry and MapTiler keys on ──────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  // The world's countries (places.mjs): the live layer keys on MapTiler's iso_a2, which no province or state carries.
+  const geo = readPlaces(HERE);
   const shapeIsos = new Set(geo.features.map((f) => f.properties.iso));
   keepDrawnRows(beat, shapeIsos);
   if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("rows must be one { iso, name, value } per country of the study set (see CONTRACT.md)");

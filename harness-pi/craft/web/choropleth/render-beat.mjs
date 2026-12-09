@@ -41,6 +41,8 @@ const RULE_KEYS = ["stated", "quantiles", "equal", "jenks"];
  *  kit's own shapes instead (Malta measured missing at 375x812 on the worked example; the
  *  micro-states are smaller still). Only when the story gives them a value. */
 const OWN_SHAPES = ["MLT", "AND", "MCO", "SMR", "LIE", "VAT"];
+/** The narrower side, in degrees, under which a studied country is drawn from the kit's own shapes too. */
+const NARROW_DEG = 1;
 
 await refusing(HERE, async () => {
   const { default: beat } = await import("./beat.mjs");
@@ -433,7 +435,10 @@ await refusing(HERE, async () => {
   const base = picked;
   const furniture = deriveFurniture(base.ground);
   const { ramp, activeRamp } = choroplethRamp({ ground: base.ground, accent: base.accent, ink: furniture.ink, plateLand: tints.land, tones: CLASSES });
-  const smallCodes = OWN_SHAPES.filter((iso) => ranked.some((r) => r.iso === iso));
+  // A country narrower than NARROW_DEG on its narrower side is not carried at every zoom either, wherever it lies:
+  // The Gambia (0.6° of latitude) answered no pointer on a study of Africa (2026-12-09), as Malta had in Europe.
+  const narrow = (iso) => { const b = studySet.get(iso); return b && Math.min(b.east - b.west, b.north - b.south) < NARROW_DEG; };
+  const smallCodes = ranked.map((r) => r.iso).filter((iso) => OWN_SHAPES.includes(iso) || narrow(iso));
   const SMALL_SHAPES = {
     type: "FeatureCollection",
     features: smallCodes.map((iso) => ({ type: "Feature", properties: { iso_a2: ISO2[iso] }, geometry: featureOf.get(iso).geometry })),
