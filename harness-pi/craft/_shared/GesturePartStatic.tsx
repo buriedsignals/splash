@@ -572,6 +572,56 @@ export function GesturePartStatic({
     at[k] = { x: notesX, y: notesY, lines };
     notesY += lines.length * annotLead + 8;
   }
+  // A leader to arcs lands on the point of their span nearest its middle whose line crosses none of the donut's own
+  // labels and no other leader (sealed6-ca-electricity-mix, Qwen3.5-9B, 2026-12-09: both notes' leaders struck
+  // through "348.5 TWh / Hydro", the label of the very arc they named). With no clear point, the middle stands.
+  if (beside && variant === "pie-and-donut") {
+    type Pt = { x: number; y: number };
+    const boxes = got.outside.map((o: any) => {
+      const p = got.parts.find((x: Mark) => x.name === o.name) as Mark;
+      const w = Math.max(widthOf(p?.rest ? restName(restLabel, got.rest) : shortName(o.name), annot), widthOf(format(p?.value ?? 0), value));
+      const x0 = o.side === "right" ? o.x : o.x - w;
+      return { x0: x0 - 3, x1: x0 + w + 3, y0: o.y - valueBand.ascent - 3, y1: o.y + valueBand.descent + annotBand.ascent + annotBand.descent + 4 };
+    });
+    const drawn: [Pt, Pt][] = got.outside.map((o: any) => [o.from, { x: o.x + (o.side === "right" ? -6 : 6), y: o.y - valueBand.ascent / 2 }]);
+    const side = (p: Pt, q: Pt, r: Pt) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+    const crosses = (a: Pt, b: Pt, c: Pt, d: Pt) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+    const clear = (a: Pt, b: Pt) =>
+      !drawn.some(([c, d]) => crosses(a, b, c, d)) &&
+      !Array.from({ length: 61 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / 60, y: a.y + ((b.y - a.y) * i) / 60 })).some((p) =>
+        boxes.some((r: any) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y < r.y1),
+      );
+    const jobs = order.flatMap((k) => {
+      const it = items[k];
+      if (it.kind === "count" || !targets[k]) return [];
+      const arcs = it.on.map((n: string) => shapes.get(n)).filter((s: any) => s?.kind === "arc");
+      if (!arcs.length) return [];
+      const [a0, a1] = [Math.min(...arcs.map((s: any) => s.a0)), Math.max(...arcs.map((s: any) => s.a1))];
+      const { cx, cy, r1 } = arcs[0];
+      const mid = (a0 + a1) / 2;
+      const pad = Math.min(0.03, (a1 - a0) / 4);
+      const angles = Array.from({ length: 41 }, (_, i) => a0 + pad + ((a1 - a0 - 2 * pad) * i) / 40).sort((x, y) => Math.abs(x - mid) - Math.abs(y - mid));
+      return [{ k, from: { x: at[k].x - 6, y: at[k].y - annotBand.ascent / 2 }, points: angles.map((g) => ({ x: cx + r1 * Math.sin(g), y: cy - r1 * Math.cos(g) })) }];
+    });
+    // Each leader in turn takes the clear point nearest its middle; one left with none sends the search back a step.
+    let budget = 20_000;
+    const place = (j: number): Pt[] | null => {
+      if (j === jobs.length) return [];
+      for (const p of jobs[j].points) {
+        if (--budget < 0) return null;
+        if (!clear(jobs[j].from, p)) continue;
+        // Two dots, or a dot on another label's leader, read as one mark: each landing keeps its own room.
+        if (drawn.some(([, end]) => Math.hypot(end.x - p.x, end.y - p.y) < 22) || got.outside.some((o: any) => Math.hypot(o.from.x - p.x, o.from.y - p.y) < 22)) continue;
+        drawn.push([jobs[j].from, p]);
+        const rest = place(j + 1);
+        drawn.pop();
+        if (rest) return [p, ...rest];
+      }
+      return null;
+    };
+    const picked = place(0);
+    if (picked) jobs.forEach((job, j) => (targets[job.k] = { ...targets[job.k], ...picked[j] }));
+  }
   const placedItems = items.map((it, k) => ({ ...it, ...at[k], target: targets[k] }));
 
   const ring = (s: Shape, key: string) =>
