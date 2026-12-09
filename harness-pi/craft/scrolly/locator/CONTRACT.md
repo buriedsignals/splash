@@ -30,8 +30,8 @@ this story's from scratch with `write_file`.
 
 **The map follows the subject.** The whole-map camera is the worked example's Europe (25° W to 45° E,
 34° N to 72° N) when the drawn sites and the subject's country fit in it; otherwise it is the box of
-those sites and that country. The subject's country is one of the countries of `shapes.geojson`, keyed
-by ISO 3166 alpha-3.
+those sites and that country. The subject's place is a country (ISO 3166 alpha-3, `UKR`) or a province,
+state or region (ISO 3166-2, `CA-ON`, `US-NV`), outlined from its own shape.
 
 **The names on card 4 are the map's, not yours.** Countries are named by MapTiler's own country
 labels (you give the codes), settlements and waters by MapTiler's own labels filtered by NAME — so
@@ -52,7 +52,7 @@ labels, only the marks and the words the beat draws (the values, the subject's l
 | `r.subject` | the subject's row: `{ name, value, lon, lat, rank }` (`name` = your `subjectName`) |
 | `r.country` | your `country`: `{ iso, name }` |
 | `r.places`, `r.placeCount` | your `places`; how many |
-| `r.countryOf(lon, lat)` | the ISO alpha-3 code of the country a point falls in, or `null` |
+| `r.countryOf(lon, lat)` | the code of the place a point falls in (the subdivision when `country` names one, else the ISO alpha-3 country), or `null` |
 
 ## The fields of the default export
 
@@ -64,7 +64,7 @@ labels, only the marks and the words the beat draws (the values, the subject's l
 | `subject` | `{ lon, lat }` — the coordinates of the subject's OWN row in `sites`. It must be one of the drawn sites. |
 | `subjectName` | The subject's name in the story's language. |
 | `subjectLabel(r)` | The words beside the ring on card 5; must state `r.subject.name` and `format(r.subject.value)`. |
-| `country` | `{ iso, name }` — the ISO alpha-3 code of the subject's own country (card 2 outlines it; the render checks the subject falls in it) and its name in the story's language. |
+| `country` | `{ iso, name }` — the code of the subject's own place (ISO alpha-3 country, or ISO 3166-2 subdivision) (card 2 outlines it; the render checks the subject falls in it) and its name in the story's language. |
 | `areas` | ISO alpha-3 codes of the countries card 4 names (the subject's country and the neighbours a reader needs). |
 | `places` | The settlements card 4 names, `[{ name, lon, lat }]`, at most 8, inside the close-up; `name` as MapTiler's map spells it — the CARDS, though, say each place as the page's language writes it (a French card: Kiev, Bucarest, Rostov-sur-le-Don), through a table like the example's `SAID`. Chosen by a rule (the most populous), never by hand. `[]` names none. |
 | `waters` | The seas card 4 names, as MapTiler's map spells them (`["Black Sea"]`). `[]` names none. |

@@ -30,14 +30,14 @@ subject must be inside the country `country` names (the render checks the point 
 | `title` | The title card in one to three forms, longest first: the FIRST form is the journalist's takeaway from STORYBOARD.md, copied word for word as a literal string (the render checks it); shorter forms may follow. |
 | `subject` | The one place the video is about, from its row of data.json: `{ lon, lat, name, label?, priority }`. `label` (default `name`) is the word drawn beside the ring; `priority` is the number its line counts up to (e.g. its capacity). |
 | `valueText(v)` | The subject's second line for a number `v` ("6 000 MW installés"). It is called for every step of the count, so it must print `v`. |
-| `country` | The ISO alpha-3 code of the country the subject is in (`UKR`, `FRA`…): the map tints it and draws its regions. |
+| `country` | The code of the place the subject is in: an ISO alpha-3 country (`UKR`, `FRA`…) or an ISO 3166-2 province, state or region (`CA-ON`, `US-NV`): the map tints it and draws its country's regions. |
 | `areas` | The countries the close-up names: `{ <iso3>: <name in the story's language> }`, the subject's own country included. A country with no ground in the close-up, or with no room inside its own border for its name, is left unnamed (the render says which). |
 | `places` | Settlements that help place the subject: `[{ lon, lat, name, label?, priority }]`, `priority` = population. The close-up names the SIX largest in its frame (`label`, default `name`). `[]` names none. |
 | `waters` | Optional: `[{ name, lon, lat }]`, the seas, gulfs or rivers the close-up names in italic, each at a point on the water and inside the close-up. |
 | `source` | The credit in one to four forms, longest first, exactly as the storyboard records it; EVERY form must carry "© MapTiler © OpenStreetMap" AND the data's source — the shortest is still "WRI · © MapTiler © OpenStreetMap", never the basemap alone. The render sets the longest form that finds one line of open sea. |
 | `lang` | Optional: the story's language tag ("fr", "en"). Default: STORYBOARD.md's `language`. |
 | `evidenceLevels` | Optional, 2. |
-| `check(map)` | Throws if the data no longer supports the title. `map.countryOf(lon, lat)` = the ISO alpha-3 code of the country the point falls in (or `null`); `map.km(a, b)` = great-circle km between two `{ lon, lat }`; `map.subject` = your `subject`. |
+| `check(map)` | Throws if the data no longer supports the title. `map.countryOf(lon, lat)` = the code of the place the point falls in (the subdivision when `country` or `areas` name one, else the ISO alpha-3 country) (or `null`); `map.km(a, b)` = great-circle km between two `{ lon, lat }`; `map.subject` = your `subject`. |
 
 The render refuses, saying what to change, when:
 - the subject's point is not inside `country` (it names the country it is in);

@@ -21,7 +21,7 @@ async function kit(path: string, files: string[]) {
   const at = join(BENCH, path.replaceAll("/", "-"));
   mkdirSync(at, { recursive: true });
   for (const f of files) cpSync(join(CRAFT, path, f), join(at, f));
-  cpSync(join(CRAFT, "_shared", "geo-frame.mjs"), join(at, "geo-frame.mjs"));
+  cpSync(join(CRAFT, "_shared"), at, { recursive: true });
   return (f: string) => import(join(at, f));
 }
 

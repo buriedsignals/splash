@@ -42,7 +42,7 @@ await refusing(HERE, async () => {
 
   // ── the claim first, on the map's own shapes; then what the gesture can show (./subject.mjs)
   const { mapOf, subjectOf } = await import("./subject.mjs");
-  const map = mapOf(HERE);
+  const map = mapOf(HERE, [beat.country, ...Object.keys(beat.areas && typeof beat.areas === "object" ? beat.areas : {})]);
   // The kit's own reading of the subject's point runs BEFORE the beat's check: a check that reads the same wrong point
   // only says "it stands in null" (gx-locator video, Qwen3.5-9B, 2026-11-16: three times, then the session stopped).
   let subject;

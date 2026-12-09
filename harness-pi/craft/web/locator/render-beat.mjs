@@ -20,6 +20,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { guardColour } from "#shared/design-base/compose.mjs";
 import { frameProjector, markOccupancy, occupancyLine } from "#shared/map-beat/occupancy.mjs";
 import { countryGround, plateGrounds, plateTints } from "#shared/map-beat/tints.mjs";
+import { readPlaces } from "./places.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn } from "./guards.mjs";
 import { ensurePlate, liveAssets, mapWeb, maptilerKey, renderLiveMapPage, verifyLiveMap } from "./map-web.mjs";
 import { plateWaterField } from "./plate-water.mjs";
@@ -151,7 +152,7 @@ await refusing(HERE, async () => {
   if (!(closest.degrees > 0)) throw new Error(`two marks sit at the same coordinates (${closest.a}, ${closest.b}): leave the duplicate out of others or places`);
 
   // ── the claim ───────────────────────────────────────────────────────────────────────────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  const geo = readPlaces(HERE);
   const ringHolds = (ring, [x, y]) => {
     let inside = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {

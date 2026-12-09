@@ -121,7 +121,7 @@ const wordLayer = (id, { at, text, register, ink, halo, haloColour }, opacity) =
  *   strokes: { border: number, region: number, ring: number }, rings: { far: number, near: number }, dotR: number,
  *   registers: { area: any }, cameras: { whole: any } }} input
  */
-export function mapPlanFor({ station, overviewName, colours, strokes, rings, dotR, registers, cameras, stage = REFERENCE, focusIso2 = FOCUS_ISO2 }) {
+export function mapPlanFor({ station, overviewName, colours, strokes, rings, dotR, registers, cameras, stage = REFERENCE, focusIso2 = FOCUS_ISO2, focusShape = null }) {
   // Zone kit: the country the story is in is the beat's (`country`), not the proof's Ukraine.
   const FOCUS_ISO2 = focusIso2;
   const zoom = { $state: "zoom" };
@@ -131,9 +131,9 @@ export function mapPlanFor({ station, overviewName, colours, strokes, rings, dot
       id: "story",
       type: "fill",
       beneath: "water",
-      source: countries,
-      sourceLayer: LAYER,
-      filter: ["all", ["==", ["get", LEVEL], 0], ["==", ["get", ISO], FOCUS_ISO2]],
+      ...(focusShape
+        ? { data: { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: focusShape.geometry }] } }
+        : { source: countries, sourceLayer: LAYER, filter: ["all", ["==", ["get", LEVEL], 0], ["==", ["get", ISO], FOCUS_ISO2]] }),
       paint: { "fill-color": colours.story, "fill-opacity": 0 },
       bindings: { "fill-opacity": country },
     },

@@ -38,6 +38,7 @@ import { cameraOverPoints, EUROPE_WINDOW } from "./geo-frame.mjs";
 import { nativeLabelOps } from "./native-labels.mjs";
 import { locatorPlan, seatedCamera } from "./plan.mjs";
 import { proseSpelling } from "./place-labels.mjs";
+import { isSubdivision, PLACE_CODES, readPlaces } from "./places.mjs";
 import { applyStoryboard, assertNumbers, assertLegibleLabels, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
@@ -96,9 +97,11 @@ await refusing(HERE, async () => {
   if (typeof [beat.limits].flat()[0] !== "string") throw new Error("limits must be a string: the last card's sentence, the accounting the map rests on (see CONTRACT.md)");
 
   // ── the shapes: which country a point falls in ──────────────────────────────────────────────────
-  const geo = JSON.parse(readFileSync(join(HERE, "shapes.geojson"), "utf8"));
+  // The world's countries, or a country's provinces/states when country names one (places.mjs), read first.
+  const geo = readPlaces(HERE, [beat.country?.iso]);
+  const ordered = [...geo.features].sort((a, z) => Number(isSubdivision(z.properties.iso)) - Number(isSubdivision(a.properties.iso)));
   const countryOf = (lon, lat) => {
-    for (const f of geo.features) {
+    for (const f of ordered) {
       const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
       if (polys.some((poly) => inRing([lon, lat], poly[0]) && !poly.slice(1).some((hole) => inRing([lon, lat], hole)))) return f.properties.iso;
     }
@@ -127,8 +130,8 @@ await refusing(HERE, async () => {
 
   // ── the country card 2 steps forward ────────────────────────────────────────────────────────────
   const country = beat.country;
-  if (!country || !shapeIsos.has(country.iso) || !/^[A-Z]{2}$/.test(ISO3_TO_ISO2[country.iso] ?? "") || !String(country.name ?? "").trim())
-    throw new Error(`country must be { iso, name } — the ISO alpha-3 code of the country card 2 outlines (a country of the shapes) and its name in the story's language; got ${JSON.stringify(country)}`);
+  if (!country || !shapeIsos.has(country.iso) || !(isSubdivision(country.iso) || /^[A-Z]{2}$/.test(ISO3_TO_ISO2[country.iso] ?? "")) || !String(country.name ?? "").trim())
+    throw new Error(`country must be { iso, name } — the code of the place card 2 outlines, ${PLACE_CODES}, and its name in the story's language; got ${JSON.stringify(country)}`);
   const subjectIn = countryOf(subjectRow.lon, subjectRow.lat);
   if (subjectIn !== country.iso)
     throw new Error(`the subject (${subjectRow.lon}, ${subjectRow.lat}) falls in ${subjectIn ?? "no country of the shapes"}, not in ${country.iso}: card 2 outlines the subject's own country`);
@@ -324,7 +327,9 @@ await refusing(HERE, async () => {
         const largest = tops[0].value;
         const plan = locatorPlan({
           tints: { water: tints.water, land: tints.land },
-          subjectCountryIso: ISO3_TO_ISO2[country.iso],
+          subjectCountryIso: isSubdivision(country.iso) ? country.iso.slice(0, 2) : ISO3_TO_ISO2[country.iso],
+          // A province or state is outlined from its own shape: MapTiler's boundaries carry no subdivision code.
+          subjectShape: isSubdivision(country.iso) ? geo.features.find((f) => f.properties.iso === country.iso) : null,
           stations: tops.map((s) => ({ lon: s.lon, lat: s.lat, r: Math.sqrt(s.value / largest), isSubject: s === subjectRow, label: format(s.value) })),
           subject: { lon: subjectRow.lon, lat: subjectRow.lat, label: subjectLabel, riverAt: river.at, riverLabel: river.text },
           places: beat.places.map((p) => ({ lon: p.lon, lat: p.lat })),

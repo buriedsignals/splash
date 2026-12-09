@@ -8,6 +8,7 @@
 // Runs in Bun only.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isSubdivision, PLACE_CODES, readPlaces } from "./places.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { cameraOverPoints } from "./geo-frame.mjs";
 
@@ -44,10 +45,13 @@ function insideRing(ring, x, y) {
 }
 
 /** The shapes beside the beat, and the questions `check(map)` may ask of them. */
-export function mapOf(here) {
-  const geo = JSON.parse(readFileSync(join(here, "shapes.geojson"), "utf8"));
+export function mapOf(here, keys = []) {
+  // The world's countries, or a country's provinces/states when the beat names one (places.mjs): a point is read
+  // against a subdivision first, the country kept as land under it (`<ISO>-LAND`) only after.
+  const geo = readPlaces(here, keys);
+  const ordered = [...geo.features].sort((a, z) => Number(isSubdivision(z.properties.iso)) - Number(isSubdivision(a.properties.iso)));
   const countryOf = (lon, lat) => {
-    for (const f of geo.features) {
+    for (const f of ordered) {
       if (f.properties.iso === "-99") continue;
       // A polygon's first ring is its outline; a point inside a hole (an enclave) is not inside it.
       for (const poly of f.geometry.coordinates) if (insideRing(poly[0], lon, lat) && !poly.slice(1).some((hole) => insideRing(hole, lon, lat))) return f.properties.iso;
@@ -83,8 +87,8 @@ export function subjectOf(beat, map) {
   if (!(Math.abs(s.lon) <= 180 && Math.abs(s.lat) <= 84)) throw new Error(`subject is at ${n(s.lon)}°, ${n(s.lat)}°, off the map (longitude −180..180, latitude −84..84): give the subject's own lon/lat from data.json`);
   if (!(typeof s.priority === "number" && s.priority > 0)) throw new Error(`subject.priority is ${JSON.stringify(s.priority)}: the number the close-up counts up to (e.g. its capacity), above 0`);
   const focus = beat.country;
-  if (!geo.features.some((f) => f.properties.iso === focus) || !ISO3_TO_ISO2[focus])
-    throw new Error(`country is ${JSON.stringify(focus)}: the ISO alpha-3 code of the country of the shapes the subject is in (UKR, FRA…) — the map tints it`);
+  if (!geo.features.some((f) => f.properties.iso === focus) || !(ISO3_TO_ISO2[focus] || isSubdivision(focus)))
+    throw new Error(`country is ${JSON.stringify(focus)}: the code of the place the subject is in, ${PLACE_CODES} — the map tints it`);
   const inside = countryOf(s.lon, s.lat);
   if (inside !== focus)
     throw new Error(`subject is at ${n(s.lon)}°, ${n(s.lat)}°, a point that falls in ${inside ?? "no country on the map (the sea, or outside the shapes)"}, not in ${focus}: the map tints ${focus} and rings the point inside it — set country to ${inside ?? "the country the point is in"}, or check the subject's lon/lat`);
@@ -99,7 +103,7 @@ export function subjectOf(beat, map) {
     .filter((f) => f.geometry.coordinates.flat(2).some(([lon, lat]) => inClose({ lon, lat })))
     .map((f) => f.properties.iso);
   const unknown = Object.keys(beat.areas).filter((iso) => !geo.features.some((f) => f.properties.iso === iso));
-  if (unknown.length) throw new Error(`areas names ${unknown.join(", ")}, which the map has no country for: use ISO alpha-3 codes (${inFrame.join(", ")} stand around the subject)`);
+  if (unknown.length) throw new Error(`areas names ${unknown.join(", ")}, which the map has no place for: use ${PLACE_CODES} (${inFrame.join(", ")} stand around the subject)`);
   // A country with no ground inside the close-up's window is not named there (the proof's Turkey): said, not refused.
   const outside = Object.keys(beat.areas).filter((iso) => !inFrame.includes(iso));
   if (outside.length) console.log(`areas: ${outside.join(", ")} has no ground in the close-up's window and is not named there (the window holds ${inFrame.join(", ")})`);

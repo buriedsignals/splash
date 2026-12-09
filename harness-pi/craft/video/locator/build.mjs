@@ -19,6 +19,7 @@ import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.m
 import { plateTints, WATER_HUE } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
+import { isSubdivision } from "./places.mjs";
 import { ISO3_TO_ISO2 } from "#shared/map-beat/iso-codes.mjs";
 import { camerasOf, mapPlanFor, mapSeatsOf, projectorOf, SEA_GRID, SEA_SEATS, unprojectorOf, withNames } from "./map-plan.mjs";
 import { planDigestOf } from "./measure.mjs";
@@ -289,7 +290,9 @@ export function buildDirection(id, chosen, { subject, states, copy }, { measured
   const overviewBox = { x: ukrX - ukrPill.width / 2, y: ukrY, width: ukrPill.width, height: ukrPill.height };
   const overviewName = { text: ukrPill.text, width: ukrPill.textWidth, box: overviewBox, at: unprojectWhole([ukrX, ukrY + ukrPill.height / 2]), halo: haloOf(axis, k) };
 
-  const mapPlan = mapPlanFor({ station, overviewName, colours, strokes, rings: { far: RING_FAR, near: RING_NEAR }, dotR, registers: { area }, cameras, stage, focusIso2: ISO3_TO_ISO2[subject.focus] });
+  const mapPlan = mapPlanFor({ station, overviewName, colours, strokes, rings: { far: RING_FAR, near: RING_NEAR }, dotR, registers: { area }, cameras, stage, focusIso2: ISO3_TO_ISO2[subject.focus] ?? String(subject.focus).slice(0, 2),
+    // A province or state is tinted from its own outline: MapTiler's boundaries carry no subdivision code.
+    focusShape: isSubdivision(subject.focus) ? subject.geo.features.find((f) => f.properties.iso === subject.focus) : null });
   /** What the frame's drive reads (`scene.mjs`): the live map's state needs no overlay. */
   const drive = { cameras, capacity: biggest.mw, countStep: subject.countStep, states, timing: LOCATOR_VIDEO_TIMING };
   if (measured === null) return { props: { mapPlan, ...drive } };
