@@ -121,13 +121,32 @@ describe("bound annotations", () => {
 
   it("should print a signed difference at the beat's precision", () => {
     const out = run(RATE, [
-      {
-        do: "compare",
-        marks: ["Nevada", "California"],
-        note: "{delta:Nevada,California} points above California",
-      },
+      { do: "compare", marks: ["Nevada", "California"], note: "a gap of {delta:Nevada,California} points" },
     ]);
-    expect(out.gestures[0].note).toBe("+0.2 points above California");
+    expect(out.gestures[0].note).toMatch(/^a gap of \+0\.2 points/);
+  });
+
+  // sealed6-ca-electricity-mix (qwen3.5-9b, 2026-12-09) printed "348.5 is +263.6 larger than 84.8": a word that
+  // already says the direction takes the gap's size, not a second sign.
+  it("should print the size of the gap when a word after it says the direction", () => {
+    const out = run(RATE, [
+      { do: "compare", marks: ["Nevada", "California"], note: "{delta:Nevada,California} points above California" },
+    ]);
+    expect(out.gestures[0].note).toBe("0.2 points above California");
+  });
+
+  it("should print the size of the gap before larger than", () => {
+    const out = run(SHARE, [
+      { do: "compare", marks: ["Indonesia", "Brazil"], note: "{delta:Indonesia,Brazil} larger than Brazil" },
+    ]);
+    expect(out.gestures[0].note).toMatch(/^15\b/);
+  });
+
+  it("should refuse a gap whose word says the other direction", () => {
+    const e = refusal(() =>
+      run(SHARE, [{ do: "compare", marks: ["Indonesia", "Brazil"], note: "{delta:Brazil,Indonesia} more than Indonesia" }]),
+    );
+    expect(e.message).toContain("15 more than Indonesia");
   });
 
   it("should refuse an unknown row, listing the nearest names", () => {

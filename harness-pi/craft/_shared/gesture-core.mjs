@@ -232,6 +232,8 @@ const BOUND_FIELDS = ["note", "card", "title", "limits", "eyebrow", "alt"];
 const PLACEHOLDER = /(?<!\$)\{([A-Za-z]+)(?::([^{}]*))?\}/g;
 /** A note as a direction's fonts must cover it: a placeholder prints a row's name or digits, never braces. */
 export const glyphText = (text) => String(text ?? "").replace(PLACEHOLDER, (_, kind, arg) => `${arg ?? ""} 0123456789`.trim());
+// A gap followed, after at most a unit, by a word that says which way it runs.
+const DIRECTED_AFTER = /^\s?(?:%|per ?cent\b|pour ?cent\b|procent\b)?\s*(?:[\p{L}.]+\s+){0,2}?(?:larger|bigger|greater|more|higher|above|ahead|over|smaller|less|fewer|lower|below|behind|under|de plus|de moins|plus|moins|mehr|weniger|más|menos|meer|minder)\b/iu;
 const PLACEHOLDERS = "{value} (the gesture's row), {value:Row}, {row} (its name), {delta:RowA,RowB} (RowA minus RowB)";
 const PERCENT_AFTER = /^\s?(%|per ?cent\b|pour ?cent\b|procent\b)/iu;
 
@@ -329,7 +331,9 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
           if (names.length !== 2)
             throw new GestureRefusal(where, `${written} needs two rows: write {delta:${own ?? rows[0].name},${rows.find((r) => r.name !== own)?.name ?? rows[0].name}}`, undefined);
           const [a, b] = names.map((n) => reading(row(n, written), written));
-          return printReading(a - b, f, true);
+          // A word after the gap that already says its direction ("+263.6 larger than", sealed6-ca-electricity-mix,
+          // Qwen3.5-9B, 2026-12-09) takes the gap's size; a word saying the other direction is refused further on.
+          return printReading(DIRECTED_AFTER.test(after) ? Math.abs(a - b) : a - b, f, !DIRECTED_AFTER.test(after));
         }
         throw new GestureRefusal(where, `${written} is no placeholder the kit fills: use ${PLACEHOLDERS}`, undefined);
       });
