@@ -145,7 +145,14 @@ export function GesturePositionWeb({
     return { id, state, scene };
   });
 
+  // Column names that would cover each other on a phone take turns on this many lines there (nameLevels).
+  const nameLines = plates[0]!.scene.nameLines ?? 1;
   const plateCss = [
+    ...(nameLines > 1
+      ? [
+          `@media (max-width: 640px) { ${SCOPE} .chart-plot { margin-bottom: ${(nameLines - 1) * 1.3}em; } ${SCOPE} .name-line { margin-top: calc(var(--name-line) * 1.3em); } }`,
+        ]
+      : []),
     `${SCOPE} [data-plate]:not([data-plate="0"]) { display: none; }`,
     `${SCOPE} .chart-plot { --y-gutter: ${gutterPx}px; }`,
     `${SCOPE} .chart-plot .gesture-layer { position: relative; pointer-events: none; }`,
@@ -383,8 +390,9 @@ export function GesturePositionWeb({
         {scene.prims.filter(overlayText).map((p: any) => (
           <span
             key={p.id}
-            className="end-label"
+            className={p.line ? "end-label name-line" : "end-label"}
             style={{
+              ...(p.line ? { ["--name-line" as string]: p.line } : {}),
               ...regOf(p.reg),
               color: inkOf(p.role),
               fontWeight: p.bold ? 700 : (regOf(p.reg).fontWeight as any),

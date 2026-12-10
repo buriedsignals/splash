@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { assertPairedFromIsRead, assertPairedReadingsDiffer, deltaOf, kitPrintsOf, levelsOf, modelOf, positionHooks } from "./gesture-family-position.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
+import { readerString } from "./reader-strings.mjs";
 
 export const REPAIR = process.env.SPLASH_GESTURE_REPAIR === "1";
 
@@ -244,7 +245,7 @@ export async function runWebPosition(here, variant) {
     const { resting, controls: scheduled } = staged;
     const title = plain(rawTitle);
     const ranked = [...model.rows].sort((a, b) => b.value - a.value).map((r) => r.name);
-    const readingOf = (r) => (r.from !== undefined ? `${model.moments[0]} ${format(r.from)} · ${model.moments[1]} ${format(r.to)} · ${delta(r.change)}` : r.stats ? `médiane ${format(r.stats.median)} · ${format(r.stats.q1)} - ${format(r.stats.q3)} · n ${r.stats.n}` : format(r.value));
+    const readingOf = (r) => (r.from !== undefined ? `${model.moments[0]} ${format(r.from)} · ${model.moments[1]} ${format(r.to)} · ${delta(r.change)}` : r.stats ? `${readerString("medianWord", beat.lang ?? storyLanguage(here) ?? "en")} ${format(r.stats.median)} · ${format(r.stats.q1)} - ${format(r.stats.q3)} · n ${r.stats.n}` : format(r.value));
     const details = Object.fromEntries(model.rows.map((r) => [r.name, plain(beat.detail ? beat.detail(r) : `${r.name} · ${readingOf(r)}${beat.unit ? "" : ""} · ${ranked.indexOf(r.name) + 1} / ${model.rows.length}`)]));
     const restLabel = plain(beat.restLabel);
     const controls = scheduled.map((c) => {

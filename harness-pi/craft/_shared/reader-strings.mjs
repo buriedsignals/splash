@@ -34,6 +34,8 @@ export const READER_STRINGS = {
     es: (d, a) => `${d} de ${a} países`, it: (d, a) => `${d} dei ${a} paesi`, pt: (d, a) => `${d} dos ${a} países`,
     nl: (d, a) => `${d} van de ${a} landen`, pl: (d, a) => `${d} z ${a} krajów`, el: (d, a) => `${d} από ${a} χώρες`,
   },
+  /** The word before a group's median in the kit's own readings. */
+  medianWord: { en: "median", fr: "médiane", de: "Median", es: "mediana", it: "mediana", pt: "mediana", nl: "mediaan", pl: "mediana", el: "διάμεσος" },
   /** A box plot's reading line, around the beat's own whisker rule. */
   boxReading: {
     en: (w) => `Reading: the box holds the middle 50% of the values, the line is the median, the whiskers reach ${w}, and the lone dots are the values beyond them.`,

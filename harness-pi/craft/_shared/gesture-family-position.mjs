@@ -20,6 +20,7 @@
 import { balanceLast } from "./wrap-balance.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
+import { statRefusal } from "./stat-words.mjs";
 
 /** What the Position family admits, in every format (the registry removes `zoom` from a still plate). Not `count`
  *  nor `bracket`: positions do not add up to a sum or a share (the core refuses both for a non-additive family).
@@ -243,6 +244,19 @@ export function positionHooks(model) {
           other === undefined ? { remove: i } : { set: { index: i, value: { ...Object.fromEntries(Object.entries(g).filter(([k]) => k !== "of" && k !== "mark" && k !== "note")), marks: [subject, other] } } },
         );
       }
+      // A box draws five figures: under a statistic's own word only that statistic is true (the core would take a
+      // quartile for the median, and {value} prints the median under "maximum").
+      if (model.shape === "groups") {
+        const stat = (r) => ({ name: r.name, median: r.stats.median, max: r.stats.max, min: r.stats.min, n: r.stats.n });
+        const rows = (ctx.marks ?? []).map((m) => byName.get(m)).filter(Boolean).map(stat);
+        const wrong = statRefusal(g.note, rows, model.rows.map(stat));
+        if (wrong)
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `states ${wrong.raw} as a ${{ median: "median", max: "maximum", min: "minimum" }[wrong.kind]}, which it is for no row this ${g.do} acts on${wrong.fixed ? ` (${wrong.row}): write "${wrong.fixed}"` : ": drop the note"}`,
+            { set: { index: i, field: "note", value: wrong.fixed } },
+          );
+      }
       if (g.do === "reorder" && !model.spec.orders)
         throw new GestureRefusal(
           `gestures[${i}].do`,
@@ -437,6 +451,15 @@ export function columnNames(names, { pitchPx, measure }) {
   let k = 0;
   while (words.every((w) => w.length > k + 1 && w[k] === words[0][k])) k++;
   return k ? words.map((w) => w.slice(k).join(" ")) : names;
+}
+
+/**
+ * How many lines column names take on a phone so that none covers its neighbour: names that share no word cannot be
+ * shortened (columnNames), so they take turns on one, two or three lines.
+ */
+export function nameLevels(widths, pitchPx) {
+  const clear = (lines) => widths.every((w, i) => widths[i + lines] === undefined || (w + widths[i + lines]) / 2 + 4 <= pitchPx * lines);
+  return [1, 2].find(clear) ?? 3;
 }
 
 export function sceneOf({ model, state, frame, text }) {
@@ -744,7 +767,11 @@ export function sceneOf({ model, state, frame, text }) {
     pos = (v) => plot.y + plot.height - ((v - lo) / (hi - lo)) * plot.height;
     const pitch = plot.width / Math.max(1, n);
     const boxW = Math.max(6, Math.min(46, pitch * 0.38));
-    const shown = text.web ? columnNames(shownRows, { pitchPx: (PHONE_PLOT_PX - tickW) / Math.max(1, n), measure: (t) => W(t, "axis") }) : shownRows;
+    const phonePitch = (PHONE_PLOT_PX - tickW) / Math.max(1, n);
+    const shown = text.web ? columnNames(shownRows, { pitchPx: phonePitch, measure: (t) => W(t, "axis") }) : shownRows;
+    // A name a gesture marks is set bold, about a tenth wider.
+    const lines = text.web ? nameLevels(shown.map((t) => W(t, "axis") * 1.1), phonePitch) : 1;
+    out.nameLines = lines;
     const dotR = Math.max(1.6, Math.min(3.2, pitch * 0.05));
     shownRows.forEach((name, i) => {
       const row = byName.get(name);
@@ -760,7 +787,7 @@ export function sceneOf({ model, state, frame, text }) {
         const jitter = ((k * 7919) % 11) / 10 - 0.5;
         add({ id: `pt-${name}-${k}`, kind: "circle", cx: outlier ? cx : cx + boxW / 2 + 5 + (jitter + 0.5) * Math.min(14, pitch * 0.25), cy: pos(v), r: dotR, o: o * (outlier ? 1 : 0.85), role: role === "accent" ? "accent" : "rule", hollow: outlier });
       });
-      add({ id: `name-${name}`, kind: "text", x: plot.x + (i + 0.5) * pitch, y: plot.y + plot.height + nameH * 0.8, text: shown[i], anchor: "middle", reg: "axis", role: accent.has(name) || rings.has(name) ? "ink" : "muted", bold: accent.has(name) || rings.has(name), o: hidden.has(name) ? 0 : 1 * revealOf(name) });
+      add({ id: `name-${name}`, kind: "text", x: plot.x + (i + 0.5) * pitch, y: plot.y + plot.height + nameH * 0.8, text: shown[i], line: i % lines, anchor: "middle", reg: "axis", role: accent.has(name) || rings.has(name) ? "ink" : "muted", bold: accent.has(name) || rings.has(name), o: hidden.has(name) ? 0 : 1 * revealOf(name) });
       if (rings.has(name)) add({ id: `ring-${name}`, kind: "rect", x: cx - boxW / 2 - 4, y: pos(s.whiskerHi) - 4, width: boxW + 8 + Math.min(14, pitch * 0.25) + 8, height: pos(s.whiskerLo) - pos(s.whiskerHi) + 8, o, role: "ink", stroke: true });
       out.anchors.set(name, { x: cx + boxW / 2, y: pos(s.median), top: pos(s.whiskerHi) - dotR - 2, side: "above", rowY: pos(s.median), cx, boxW });
     });
