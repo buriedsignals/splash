@@ -15,6 +15,7 @@
 //   wordsOf(reading)                       say(field, fn) → paragraphs through plain(), non-empty
 //   owes(text, wanted)                     the card states `wanted` (not inside a longer number)
 //   figureCheck({ format, known })         every number in a text rounds to a known figure, at its precision
+import { unitTwice } from "./unit-twice.mjs";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { splashEnvPath } from "#shared/design-base/splash-root.mjs";
@@ -111,6 +112,9 @@ export function figureCheck({ format, known, hint = "" }) {
   const figure = new RegExp(`(?<![\\p{L}\\d.,])(${number})(?![\\p{L}\\d])`, "gu");
   const figures = known.filter((v) => Number.isFinite(v));
   return (where, text) => {
+    const twice = unitTwice(plain(text));
+    if (twice)
+      throw new Error(`${where} prints "${twice.printed}": the printer already writes ${twice.unit} — drop the ${twice.unit} the card writes after it, and give \${percent(…)} or \${format(…)} alone`);
     for (const m of plain(text).replace(glued, " ").matchAll(figure)) {
       const raw = m[1];
       const [whole, frac = ""] = raw.split(decimal);
