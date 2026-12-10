@@ -28,4 +28,9 @@ describe("a standfirst in a language the function-word lists did not hold", () =
   it("should still drop an English sentence from a Polish plate", () => {
     expect(standfirst("pl", "Jeden słupek na kraj. Each bar is one of the countries in the data and the rest.", "Wartości w dolarach amerykańskich, zgłoszone przez Polskę.")).not.toContain("Each bar");
   });
+  // Run 9: "Aggregated across years, one year (2024); partners grouped by country." held none of the English list's words.
+  it("should drop an English sentence with few function words from a Polish plate", () => {
+    const pl = "Jeden pierścień to eksport do partnerów w 2024. Aggregated across years, one year (2024); partners grouped by country.";
+    expect(standfirst("pl", pl, "Wartości w dolarach amerykańskich, zgłoszone przez Polskę.")).not.toContain("Aggregated");
+  });
 });

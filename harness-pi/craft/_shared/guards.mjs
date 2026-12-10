@@ -824,7 +824,7 @@ const NOT_ENGLISH = new Set(["de", "des", "du", "le", "les", "et", "em", "da", "
 
 /** Function words that tell a headline's language apart (no figures, no names). */
 const STOPWORDS = {
-  en: ["the", "and", "of", "in", "to", "a", "is", "are", "than", "more", "less", "all", "its", "their", "from", "at", "on", "with", "yet", "but", "lost", "gained"],
+  en: ["the", "and", "of", "in", "to", "a", "is", "are", "than", "more", "less", "all", "its", "their", "from", "at", "on", "with", "yet", "but", "lost", "gained", "across", "each", "into", "one"],
   fr: ["le", "la", "les", "des", "du", "de", "et", "en", "un", "une", "plus", "moins", "chez", "eux", "tous", "toutes", "sont", "est", "que", "qui", "aux", "au", "sur", "dans", "pour"],
   de: ["der", "die", "das", "und", "ist", "sind", "mehr", "weniger", "alle", "ein", "eine", "im", "mit", "von", "zu", "auf", "als"],
   es: ["el", "los", "las", "del", "y", "es", "son", "más", "menos", "todos", "una", "con", "por", "para", "que"],
@@ -1420,6 +1420,10 @@ export function rowsAtTitleScale(beat, headline) {
       return;
     }
     if (!printed.includes(hit.text)) return;
+    // The format prints the title's unit too: a format of "USD" under "102,9 mld USD" divided would read "102,9 USD".
+    const wordAfter = (t, at) => t.slice(at).match(/^\s*([\p{L}$€£¥]+)/u)?.[1];
+    const theirs = wordAfter(headline, headline.indexOf(hit.text) + hit.text.length);
+    if (theirs && wordAfter(printed, printed.indexOf(hit.text) + hit.text.length) !== theirs) return;
     beat.rows = rows.map((r) => ({ ...r, value: r.value / p }));
     console.log(`NOTE — rows: drawn at the title's scale (each value / 1e${k}): the title says ${hit.text} and the format prints the rows in that unit`);
     return;

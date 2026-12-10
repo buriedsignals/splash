@@ -38,4 +38,10 @@ describe("rows drawn at another scale than the title and the beat's own format",
     applyStoryboard(b, dir());
     expect(b.rows[0].value).toBeCloseTo(102.929, 3);
   });
+  // Run 9: the format printed "USD" under a title of "mld USD"; divided, the rows read "102,9 USD", a false amount.
+  it("should leave rows whose format does not print the title's unit", () => {
+    const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => `${one(v)} USD` };
+    applyStoryboard(b, dir());
+    expect(b.rows[0].value).toBe(102929212719);
+  });
 });
