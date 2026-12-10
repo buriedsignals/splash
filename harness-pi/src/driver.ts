@@ -32,7 +32,7 @@ import { perTypeKit } from "./adapters.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
 import { attributionRefusal } from "./figure-attribution.ts";
-import { checkEditorProposals, describeProposals, editorBrief } from "./editor-check.ts";
+import { checkEditorProposals, framings, editorBrief } from "./editor-check.ts";
 import type { Journalist } from "./journalist.ts";
 import { openReviewPage } from "./review-page.ts";
 import { type OwnerId, PROFILES } from "./profiles.ts";
@@ -242,7 +242,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       });
       const reply = sess.getLastAssistantText() ?? "";
       const checked = checkEditorProposals(reply, o.storyDir);
-      editorProposals = checked ? describeProposals(checked) : reply;
+      editorProposals = framings(reply, o.storyDir);
       say(`EDITOR ${checked ? `${checked.length} proposal(s): ${checked.map((c) => `${c.grounding}${c.unsourcedNumbers.length ? ` unsourced ${c.unsourcedNumbers.join("/")}` : ""}`).join("; ")}` : "reply held no parseable proposals"}`);
       sess.dispose();
       stop = res.stop;

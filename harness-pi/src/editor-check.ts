@@ -7,7 +7,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveGrounding } from "../../skills/storyboard/scripts/propose.mjs";
+import { parseCsv } from "../../skills/storyboard/scripts/ground-claim.mjs";
 import { readFigures } from "../craft/_shared/figures.mjs";
+import { groupAggregates } from "../craft/_shared/group-aggregates.mjs";
 import { csvDigest, profileDigest } from "./source-digest.ts";
 
 export interface CheckedProposal {
@@ -20,6 +22,8 @@ export interface CheckedProposal {
   unsourcedNumbers: string[];
   /** Its own evidence takes the takeaway back ("is false, wait … so 2024 did NOT break the record"). */
   takenBack: boolean;
+  /** Where a year's maximum the takeaway states is not the highest of the data. */
+  context: string[];
 }
 
 /** A model correcting itself in the middle of its evidence, in the English it thinks in: 1 of 239 past proposals. */
@@ -105,12 +109,13 @@ export function checkEditorProposals(
         groundingDetail: resolved.detail ?? "",
         unsourcedNumbers: stated.filter((n) => !known.has(n.replace(",", "."))),
         takenBack: SECOND_THOUGHT.test(evidence.join(" ")),
+        context: overallMaxima(takeaway, csv),
       };
     });
 }
 
 /** The proposals as the storyboard step reads them: each with the code's verdict beside it. */
-export function describeProposals(checked: CheckedProposal[]): string {
+export function describeProposals(checked: CheckedProposal[], first = 1): string {
   // A claim its own evidence or the data refutes is no framing to offer; one the data confirms comes first.
   const doubt = (p: CheckedProposal) => (p.grounding === "supported" ? 0 : p.unsourcedNumbers.length ? 2 : 1);
   const held = checked.filter((p) => !p.takenBack && p.grounding !== "contradicted").sort((a, b) => doubt(a) - doubt(b));
@@ -125,10 +130,53 @@ export function describeProposals(checked: CheckedProposal[]): string {
               `numbers found in neither data.csv nor article.md: ${p.unsourcedNumbers.join(", ")} — a figure derived from the data must be computed from it before anyone repeats it`,
             ]
           : []),
+        ...p.context,
       ];
-      return `${i + 1}. ${p.takeaway}\n   evidence: ${p.evidence.join(" | ")}\n   limits: ${p.limits.join(" | ")}\n   ${flags.join("\n   ")}`;
+      return `${i + first}. ${p.takeaway}\n   evidence: ${p.evidence.join(" | ")}\n   limits: ${p.limits.join(" | ")}\n   ${flags.join("\n   ")}`;
     })
     .join("\n");
+}
+
+/**
+ * "The absolute peak of the decade, 42.6 in 2024" over data whose peak is 44.4: whatever words a claim uses, the reader
+ * of the proposal sees the highest reading of all beside a year's (sealed6-gr-summer-maxima, Qwen3.5-9B, 2026-12-11).
+ */
+function overallMaxima(takeaway: string, csv: string): string[] {
+  const [columns = [], ...rows] = (parseCsv(csv) as string[][]).filter((r) => r.some((c) => c.trim() !== ""));
+  const figures = readFigures(takeaway)
+    .filter((f: { glued: boolean; value: number }) => !(Number.isInteger(f.value) && f.value >= 1700 && f.value <= 2100))
+    .map((f: { value: number }) => f.value);
+  const read = groupAggregates(figures, { columns, rows }, takeaway) as
+    | { found: { figure: number; kind: string; column: string; group: string; year?: string }[]; by: string }
+    | undefined;
+  return (read?.found ?? []).flatMap((f) => {
+    if (f.kind !== "maximum" || !f.year) return [];
+    const [group, value] = [columns.indexOf(read!.by), columns.indexOf(f.column)];
+    const date = columns.findIndex((_, i) => rows.every((r) => /^\d{4}-\d{2}/.test(r[i] ?? "")));
+    const top = rows.filter((r) => r[group] === f.group && r[value] !== "").reduce((a, b) => (Number(b[value]) > Number(a[value]) ? b : a));
+    return Number(top[value]) > f.figure
+      ? [`${f.figure} is ${f.group}'s maximum of ${f.year} only: its maximum over all the data is ${top[value]} (${top[date]})`]
+      : [];
+  });
+}
+
+/** The article's lead, its first paragraph after the title: the claim as the journalist wrote it, three sentences at most. */
+function articleLead(storyDir: string): string | undefined {
+  const paragraph = readFileSync(join(storyDir, "source", "article.md"), "utf8")
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .find((p) => p && !/^[#>*|![-]/.test(p));
+  return paragraph?.split(/(?<=[.!?…])\s+(?=\p{Lu})/u).slice(0, 3).join(" ");
+}
+
+/** What Gate 1 opens on: the journalist's own lead first, then the editor's proposals the data did not refute. */
+export function framings(reply: string, storyDir: string): string {
+  const lead = articleLead(storyDir);
+  const checked = checkEditorProposals(reply, storyDir);
+  if (!lead) return checked ? describeProposals(checked) : reply;
+  const own = `1. ${lead}\n   evidence: the article's own lead, in the journalist's words — recommend this one`;
+  const others = checked ? describeProposals(checked, 2) : "";
+  return /^\d/.test(others) ? `${own}\n${others}` : own;
 }
 
 /** A source longer than this goes to the editor as its digest. */

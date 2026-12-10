@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { checkEditorProposals, describeProposals, editorBrief } from "../src/editor-check.ts";
+import { checkEditorProposals, describeProposals, editorBrief, framings } from "../src/editor-check.ts";
 
 const STORY = join(resolve(import.meta.dirname, "../.."), "stories/stress-p-transport-ridership");
 const reply = (takeaway: string, evidence: string[]) =>
@@ -78,5 +80,33 @@ describe("the order the editor is asked to write in", () => {
   });
   it("should ask for the figures that prove the takeaway", () => {
     expect(editorBrief(STORY)).toMatch(/takeaway[^.]*states the figures/);
+  });
+});
+
+// Run 5 of the same story: the editor kept its own order, and "42.6 in 2024, the absolute peak of the decade" stood over
+// data whose peak is 44.4 in 2023. The article's lead already says what the journalist means, in their own words.
+describe("the framing code offers first", () => {
+  const days = (name: string, at: string, xs: number[]) => xs.map((x, i) => `${name},${at}-0${i + 1},${x}`);
+  const csv = ["entity,date,tmax_c", ...days("Kalamata", "2023-07", [33, 44.4, 35]), ...days("Kalamata", "2024-07", [33, 42.6, 35]), ...days("Larissa", "2023-07", [34, 36, 33]), ...days("Larissa", "2024-07", [36.4, 38, 35])].join("\n");
+  const dir = mkdtempSync(join(tmpdir(), "lead-"));
+  mkdirSync(join(dir, "source"));
+  writeFileSync(join(dir, "source/data.csv"), csv);
+  writeFileSync(join(dir, "source/article.md"), "# A summer above 35\n\nHalf the days in Larissa passed 36 degrees in 2024. Kalamata touched 42.6.\n\nWe took the daily maxima of NOAA.\n");
+  writeFileSync(join(dir, "source/profile.json"), JSON.stringify({ rowCount: 12, columns: [], panel: { entity: "entity", period: "date" } }));
+  const said = (takeaway: string) => framings(JSON.stringify({ proposals: [{ takeaway, evidence: ["data.csv"], limits: [] }] }), dir);
+  it("should be the article's lead, in the journalist's words", () => {
+    expect(said("Heat rose in Kalamata.")).toMatch(/^1\. Half the days in Larissa passed 36 degrees in 2024\. Kalamata touched 42\.6\.\n/);
+  });
+  it("should still offer the lead when the reply holds no proposal", () => {
+    expect(framings("I could not read the sources.", dir)).toMatch(/^1\. Half the days in Larissa/);
+  });
+  it("should say where a year's maximum is not the highest of the data", () => {
+    expect(said("Kalamata hit the absolute peak of the decade, 42.6 in 2024.")).toMatch(/42\.6 is Kalamata's maximum of 2024 only: its maximum over all the data is 44\.4 \(2023-07-02\)/);
+  });
+  it("should say nothing of a maximum that is the highest of all", () => {
+    expect(said("Kalamata hit 44.4 in 2023.")).not.toContain("maximum of 2023 only");
+  });
+  it("should offer no heading or method paragraph as the lead", () => {
+    expect(said("Heat rose in Kalamata.")).not.toMatch(/A summer above 35|We took/);
   });
 });
