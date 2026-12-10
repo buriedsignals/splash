@@ -2,6 +2,7 @@
 // gets one owner session at a time for the steps that need judgement — framing, the storyboard
 // exchange, writing a beat's content, reviewing it, delivering it. Gates close into files; a step
 // that leaves whereIs where it was is a stall, reported rather than retried forever.
+import { pressDataJson } from "./press-data.ts";
 import { stepText, storyboardCore } from "./storyboard-text.ts";
 import { nextAction } from "./stops.ts";
 import {
@@ -264,6 +265,8 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
         );
         const refused = analystRefusal(String(slot.id), res);
         if (refused) return { outcome: "blocked", phase: s.phase, reason: refused, steps, transcript };
+        const pressed = pressDataJson(join(o.storyDir, "beats", String(slot.id), "data.json"));
+        if (pressed.length) say(`ANALYST slot ${slot.id}: press names ${pressed.map(([a, b]) => `${a} → ${b}`).join("; ")}`);
       }
     } else if (s.phase === "production" && CRAFT_OWNERS.has(owner)) {
       const result = await craftPhase();

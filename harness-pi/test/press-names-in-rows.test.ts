@@ -1,7 +1,8 @@
 // sealed6-syria-refugees-flow rerun (Qwen3.5-9B, 2026-12-10): the delivered scrolly named a host « Netherlands (Kingdom
-// of the) », UNHCR's own form, copied from data.json. A beat reads a table's country names in the press form.
+// of the) », UNHCR's own form, copied from data.json. The analyst's table carries its country names in the press form.
 import { describe, expect, it } from "bun:test";
-import { nameRows } from "../src/named-rows.mjs";
+import { pressNames } from "../src/named-rows.mjs";
+const nameRows = (t: unknown) => pressNames(t, undefined).table;
 
 const table = () =>
   nameRows({
@@ -29,5 +30,24 @@ describe("a country name in the UN's qualified form", () => {
   });
   it("should leave a parenthesis that names no country", () => {
     expect(table().rows[4][0]).toBe("Flow map (route and origin)");
+  });
+});
+
+// The World Bank's forms, as sealed6-me-water-stress printed them: « Iran, Islamic Rep. 81.3 % ».
+const wb = () =>
+  nameRows({
+    columns: [{ name: "Country Name" }, { name: "Country Code" }, { name: "v" }],
+    rows: [
+      ["Iran, Islamic Rep.", "IRN", 1],
+      ["Egypt, Arab Rep.", "EGY", 2],
+      ["Korea, Rep.", "KOR", 3],
+      ["Congo, Dem. Rep.", "COD", 4],
+      ["Gambia, The", "GMB", 5],
+      ["Venezuela, RB", "VEN", 6],
+    ],
+  });
+describe("a country name in the World Bank's comma form", () => {
+  it("should read as the press name", () => {
+    expect(wb().rows.map((r: unknown[]) => r[0])).toEqual(["Iran", "Egypt", "South Korea", "DR Congo", "Gambia", "Venezuela"]);
   });
 });
