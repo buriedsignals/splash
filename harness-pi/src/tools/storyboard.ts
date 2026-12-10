@@ -490,14 +490,18 @@ export function distinctAlternative(
   const onePerCategory = (profile.columns ?? [])
     .filter((c) => c.type === "text")
     .every((c) => c.distinct === profile.rowCount);
-  return (DISTINCT_FROM[type] ?? []).find(
-    (t) => !(t === "Dot strip" && onePerCategory),
-  );
+  // A chart type the table does not list is paired with bars, the one idea every category measure can take: without
+  // one the harness could not build the menu, and Qwen3.5-9B never called show_candidates (sealed6-pl-exports-partners).
+  const ideas = DISTINCT_FROM[type] ?? (type === "Bar and column" ? [] : ["Bar and column"]);
+  return ideas.find((t) => !(t === "Dot strip" && onePerCategory));
 }
 
 /** For a type the 12B reached for, catalogue types that see the same data as a DIFFERENT idea. */
 const DISTINCT_FROM: Record<string, string[]> = {
   "Bar and column": ["Dot strip", "Treemap", "Pie and donut"],
+  "Pie and donut": ["Treemap", "Bar and column"],
+  Treemap: ["Pie and donut", "Bar and column"],
+  "Stacked bar": ["Pie and donut", "Bar and column"],
   Line: ["Slope (slopegraph)", "Small multiples", "Bump (ranking-over-time)"],
   "Slope (slopegraph)": ["Line", "Dumbbell (range plot)", "Bar and column"],
   "Area (and stacked area)": [

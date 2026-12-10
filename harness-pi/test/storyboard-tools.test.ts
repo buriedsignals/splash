@@ -1005,14 +1005,23 @@ describe("slot discipline", () => {
     expect(distinctAlternative("Bar and column", { rowCount: 12, columns: [{ type: "text", distinct: 4 }] })).toBe("Dot strip");
   });
 
-  it("should refuse a menu of one candidate it cannot complete", async () => {
+  // sealed6-pl-exports-partners (qwen3.5-9b, 2026-12-10): record_slot chosen "Pie and donut" with no menu had no distinct
+  // idea to pair it with, so the harness could not build the menu itself; Qwen never called show_candidates.
+  it("should pair a part-to-whole type with a distinct idea", async () => {
+    const { distinctAlternative } = await import("../src/tools/storyboard.ts");
+    expect(distinctAlternative("Pie and donut", { rowCount: 227, columns: [{ type: "text", distinct: 227 }] })).toBeDefined();
+  });
+
+  it("should pair any chart type with a distinct idea", async () => {
+    const { distinctAlternative } = await import("../src/tools/storyboard.ts");
+    expect(distinctAlternative("Waterfall (bridge)", { rowCount: 8, columns: [{ type: "text", distinct: 8 }] })).toBe("Bar and column");
+  });
+
+  // Every chart type now has a distinct idea (2026-12-10): a one-candidate menu is completed, as bars always were.
+  it("should complete a menu of one part-to-whole candidate with a distinct idea", async () => {
     const tools = await withFormat();
-    await expect(
-      call(tools.showCandidates, {
-        slot: "1",
-        candidates: [{ type: "Treemap", why: "a" }],
-      }),
-    ).rejects.toThrow(/at least two/);
+    await call(tools.showCandidates, { slot: "1", candidates: [{ type: "Treemap", why: "a" }] });
+    expect(meta().slots[0].candidates).toEqual(["Treemap", "Pie and donut"]);
   });
 
   it("should replace a same-idea candidate by a distinct idea and say so", async () => {
@@ -1030,17 +1039,16 @@ describe("slot discipline", () => {
     ]).toEqual([["Bar and column", "Treemap"], true]);
   });
 
-  it("should still refuse two same-idea candidates it cannot draw", async () => {
+  it("should complete a menu that names one type twice with a distinct idea", async () => {
     const tools = await withFormat();
-    await expect(
-      call(tools.showCandidates, {
-        slot: "1",
-        candidates: [
-          { type: "Treemap", why: "a" },
-          { type: "Treemap", why: "b" },
-        ],
-      }),
-    ).rejects.toThrow();
+    await call(tools.showCandidates, {
+      slot: "1",
+      candidates: [
+        { type: "Treemap", why: "a" },
+        { type: "Treemap", why: "b" },
+      ],
+    });
+    expect(meta().slots[0].candidates).toEqual(["Treemap", "Pie and donut"]);
   });
 
   it("should accept the journalist's spelling of a candidate and record its format's interaction", async () => {
