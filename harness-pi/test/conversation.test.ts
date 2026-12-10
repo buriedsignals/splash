@@ -1229,3 +1229,46 @@ describe("converse when the journalist says they don't know, twice, in Greek", (
     expect((await unsure("Box plot.")).some((p) => p.includes("twice and nothing was recorded"))).toBe(true);
   });
 });
+
+// sealed6-pl-exports-partners (qwen3.5-9b, run 10): the sheet leaves the type to the desk, so "Which one: Pie and
+// donut, Treemap?", asked by the harness, was answered "Nie wiem." every time; the harness asked it again and the
+// storyboard stopped. A journalist who does not know is offered the menu's first as a yes/no question.
+describe("converse when the journalist does not know which candidate", () => {
+  type Ev = { type: string; toolName?: string; isError?: boolean; result?: unknown };
+  const run = async () => {
+    const heard: string[] = [];
+    const prompts: string[] = [];
+    let listener: (e: Ev) => void = () => {};
+    let turn = 0;
+    const session = {
+      subscribe: (l: (e: Ev) => void) => ((listener = l), () => {}),
+      prompt: async (text: string) => {
+        prompts.push(text);
+        if (turn++ === 0)
+          listener({ type: "tool_execution_end", toolName: "record_slot", isError: true, result: { content: [{ text: 'slot 1\'s chosen was refused 3 times — it is the journalist\'s to answer: ask the journalist "Which one: Pie and donut, Treemap?", end your turn' }] } });
+      },
+      getLastAssistantText: () => (turn === 1 ? "" : "Next?"),
+      abort: async () => {},
+    };
+    await converse({
+      session: session as never,
+      first: "Continue.",
+      journalist: { answer: async (said: string) => (heard.push(said), /^Which one/.test(said) ? "Nie wiem." : "Tak.") },
+      dialogue: { lastJournalist: "Tak.", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { rounds: 3 },
+      log: [],
+    });
+    return { heard, prompts };
+  };
+
+  it("should offer the menu's first as a yes/no question", async () => {
+    expect((await run()).heard[1]).toMatch(/Pie and donut.*\?$/);
+  });
+
+  it("should tell the model to record the type the journalist agreed to", async () => {
+    expect((await run()).prompts[1]).toContain('record_slot 1 chosen "Pie and donut"');
+  });
+});

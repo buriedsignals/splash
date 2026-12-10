@@ -232,6 +232,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
   let harnessAsks = "";
   // The question a refusal of this turn handed over, if any: asked by the harness when the turn then ends with nothing said.
   let turnHanded = "";
+  // The slot whose chosen a refusal handed over, for the harness's own yes/no question when the journalist does not know.
+  let handedSlot = "1";
   let forced: { tools: string[]; prompt: string } | undefined;
   const off = o.session.subscribe((e) => {
     if (e.type === "turn_start") armMute();
@@ -332,6 +334,8 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     const refused = e.isError ? String(e.result?.content?.[0]?.text ?? "") : "";
     const handed = refused.match(/ask the journalist "([^"]+)"/)?.[1];
     if (handed) turnHanded = handed;
+    const slotOf = refused.match(/slot (\S+?)'s chosen|record_slot (\S+) chosen/);
+    if (handed && slotOf) handedSlot = slotOf[1] ?? slotOf[2] ?? "1";
     // The storyboard's per-slot rule already counted its refusals (plan U11): its question is asked on first sight.
     const slotRule = refused.includes(SLOT_RULE_MARK);
     if (handed && ((handedOver.set(handed, (handedOver.get(handed) ?? 0) + 1).get(handed) ?? 0) >= 2 || slotRule) && !harnessAsks) {
@@ -446,6 +450,23 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
         o.dialogue.lastProposal = question;
         o.dialogue.lastJournalist = answer;
         prompt = `[harness] ${why}; the harness asked it. Their answer: ${JSON.stringify(answer)}. Record it with the right tool, in their words.`;
+        // A journalist who does not know which candidate leaves it to the desk: asked the menu again, a sheet with no
+        // type answered "Nie wiem." until the storyboard stopped (sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-10).
+        // The menu's first, the type the desk proposed, is offered as a yes/no question.
+        const menuOf = question.match(/^Which one: (.+)\?$/)?.[1];
+        if (menuOf && isUnsure(answer)) {
+          const first = menuOf.split(/,\s*/)[0]!.trim();
+          const offer = `Splash recommends ${first}. Would you like to go with ${first}?`;
+          o.log.push(`HARNESS: asked the journalist itself: ${offer}`);
+          const yes = await o.journalist.answer(offer);
+          o.log.push(`JOURNALIST: ${yes}`);
+          (o.dialogue.history ??= []).unshift({ proposal: question, answer });
+          o.dialogue.lastProposal = offer;
+          o.dialogue.lastJournalist = yes;
+          prompt = isAffirmative(yes)
+            ? `[harness] The journalist did not know which candidate, so the harness offered ${first}, the menu's first, and they agreed: ${JSON.stringify(yes)}. Call record_slot ${handedSlot} chosen "${first}" now.`
+            : `[harness] The journalist did not know which candidate; offered ${first}, they answered ${JSON.stringify(yes)}. Record it with the right tool, in their words.`;
+        }
         o.log.push(`HARNESS: ${prompt}`);
       };
       if (harnessAsks) {
