@@ -1416,23 +1416,18 @@ export function rowsAtTitleScale(beat, headline) {
         return "";
       }
     };
-    // The format prints the title's unit too: a format of "USD" under "102,9 mld USD" divided would read "102,9 USD".
+    // The format prints the title's figure and unit for the divided row: the rows are divided and print in that unit.
+    // Otherwise (a format of "USD" under "102,9 mld USD", run 9; one that divides by 1e9 itself, run 12; one printing
+    // the raw dollars, run 15) the rows are divided all the same, so the parts hold the title's figures, and the format
+    // multiplies back: the plate prints what it printed, never "102,9 USD".
     const printed = say(row / p);
     const atTitle = printed.includes(hit.text) && (!theirs || wordAfter(printed, printed.indexOf(hit.text) + hit.text.length) === theirs);
-    // Or the format already divides (`v / 1e9 + " mld USD"` over raw rows, run 12): its figure for the raw row is the
-    // title's, followed by the title's unit. The rows are divided and the format multiplies back, printing the same.
-    const raw = say(row);
-    const first = raw.match(/\d+(?:[.,]\d+)?/);
-    const divides =
-      !atTitle && first && Math.abs(Number(first[0].replace(",", ".")) - hit.n) <= Math.max(hit.tol, Math.abs(hit.n) * 0.001) &&
-      (!theirs || wordAfter(raw, first.index + first[0].length) === theirs);
-    if (!atTitle && !divides) return;
-    if (divides) {
+    if (!atTitle) {
       const own = beat.format;
       beat.format = (v) => own(v * p);
     }
     beat.rows = rows.map((r) => ({ ...r, value: r.value / p }));
-    console.log(`NOTE — rows: drawn at the title's scale (each value / 1e${k}): the title says ${hit.text} and the format prints the rows in that unit`);
+    console.log(`NOTE — rows: drawn at the title's scale (each value / 1e${k}): the title says ${hit.text}${atTitle ? " and the format prints the rows in that unit" : "; the format prints each value as before"}`);
     return;
   }
 }
@@ -2784,7 +2779,7 @@ export function rowFacts(here) {
  * @param {string} here the beat folder
  * @param {{ foldNote?: unknown, limits?: unknown }} beat
  */
-export function assertPanelsAccounted(names, here, beat, what = "panels") {
+export function assertPanelsAccounted(names, here, beat, what = "panels", { values } = {}) {
   const dataPath = join(here, "data.json");
   if (!existsSync(dataPath)) return;
   const table = JSON.parse(readFileSync(dataPath, "utf8"));
@@ -2803,6 +2798,17 @@ export function assertPanelsAccounted(names, here, beat, what = "panels") {
   const said = typeof beat.foldNote === "function" ||
     [beat.limits].flat().some((l) => typeof l === "string" && l.includes(String(all.length)) && l.includes(String(all.length - dropped.length)));
   if (said) return;
+  // A part that is no row of data.json and holds exactly the rows left out is those rows, folded by hand: Germany beside
+  // "Pozostali partnerzy" was refused as "1 of the 227 rows" (sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-10).
+  if (what !== "panels" && Array.isArray(values) && values.length === names.length) {
+    const left = (table.rows ?? []).filter((r) => dropped.includes(r[at]));
+    const sums = columns.map((c, i) => (c.type === "number" ? left.reduce((t, r) => t + (Number(r[i]) || 0), 0) : NaN)).filter((t) => Number.isFinite(t) && t > 0);
+    const folded = names.findIndex((n, i) => !all.includes(n) && sums.some((t) => [0, 3, 6, 9, 12].some((k) => Math.abs(values[i] * 10 ** k - t) <= t * 0.005)));
+    if (folded >= 0) {
+      console.log(`NOTE — ${what}: "${names[folded]}" holds the ${dropped.length} rows of data.json the plate does not name, folded`);
+      return;
+    }
+  }
   if (what !== "panels")
     throw new Error(
       `${what} draw ${all.length - dropped.length} of the ${all.length} rows in data.json and nothing says so, so the drawn whole is not the data's; missing: ${dropped.join(", ")}. ` +

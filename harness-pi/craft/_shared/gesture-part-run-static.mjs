@@ -51,7 +51,7 @@ export function readPartBeat(beat, here, variant) {
   runCheck(beat);
   const names = variant === "marimekko-mosaic-plot" ? [...new Set(marks.flatMap((m) => [m.key, m.series]))] : marks.map((m) => m.name);
   assertNoAggregates(names, here);
-  assertPanelsAccounted(names, here, beat, "parts");
+  assertPanelsAccounted(names, here, beat, "parts", variant === "marimekko-mosaic-plot" ? {} : { values: marks.map((m) => m.value) });
   const format = (v) => String(beat.format(v));
   const whole = marks.reduce((s, m) => s + m.value, 0);
   const title = [beat.title].flat().map(String);

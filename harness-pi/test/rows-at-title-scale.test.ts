@@ -28,21 +28,24 @@ describe("rows drawn at another scale than the title and the beat's own format",
     applyStoryboard(b, dir());
     expect(b.rows[0].value).toBeCloseTo(102.929, 3);
   });
-  it("should leave rows whose format prints them raw", () => {
+  // Run 15: a format printing the raw dollars under a title in billions. The rows are divided so the parts hold the
+  // title's figures, and the format multiplies back: the plate prints what it printed, never "102,9 USD".
+  it("should keep printing raw dollars when the format prints them raw", () => {
     const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => `${v} USD` };
     applyStoryboard(b, dir());
-    expect(b.rows[0].value).toBe(102929212719);
+    expect([Math.round(b.rows[0].value * 1000) / 1000, b.format(b.rows[0].value)]).toEqual([102.929, "102929212719 USD"]);
   });
   it("should leave rows already at the title's scale", () => {
     const b = { title: [TAKEAWAY], rows: raw().map((r) => ({ ...r, value: r.value / 1e9 })), format: (v: number) => `${one(v)} mld USD` };
     applyStoryboard(b, dir());
     expect(b.rows[0].value).toBeCloseTo(102.929, 3);
   });
-  // Run 9: the format printed "USD" under a title of "mld USD"; divided, the rows read "102,9 USD", a false amount.
-  it("should leave rows whose format does not print the title's unit", () => {
+  // Run 9: the format printed "USD" under a title of "mld USD"; divided alone, the rows would read "102,9 USD", a false
+  // amount. The format multiplies back, so it still prints the dollars.
+  it("should never print the title's figure without the title's unit", () => {
     const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => `${one(v)} USD` };
     applyStoryboard(b, dir());
-    expect(b.rows[0].value).toBe(102929212719);
+    expect(b.format(b.rows[0].value)).toBe("102929212719,0 USD");
   });
   // Run 12: the format divided by 1e9 itself (`v / 1e9 + " mld USD"`) over raw rows; the plate read billions, the title
   // check compared raw values and refused. The rows are divided and the format multiplies back: what it prints is kept.
