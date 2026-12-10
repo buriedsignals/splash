@@ -1,0 +1,41 @@
+// sealed6-pl-exports-partners (qwen3.5-9b, 2026-12-10, runs 5–7): beat.mjs drew Comtrade's raw dollars while its own
+// format printed "mld USD" and its title said "102,9 mld USD z 380,3 mld USD"; refused with the exact division four
+// times, never written. The division is one value that works, so code makes it.
+import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { applyStoryboard } from "../craft/_shared/guards.mjs";
+
+const TAKEAWAY = "W 2024 roku Niemcy kupiły 27,1 % polskiego eksportu towarów: 102,9 mld USD z 380,3 mld USD.";
+const dir = () => {
+  const root = mkdtempSync(join(tmpdir(), "splash-scale-"));
+  const d = join(root, "beats", "1");
+  mkdirSync(d, { recursive: true });
+  writeFileSync(join(root, "STORYBOARD.md"), `---\nlanguage: pl\ntakeaway: "${TAKEAWAY}"\n---\n`);
+  return d;
+};
+const one = (v: number) => v.toFixed(1).replace(".", ",");
+const raw = () => [
+  { name: "Niemcy", value: 102929212719 },
+  { name: "Czechy", value: 23189556981 },
+  { name: "Inne", value: 254214417461 },
+];
+
+describe("rows drawn at another scale than the title and the beat's own format", () => {
+  it("should draw the rows at the title's scale", () => {
+    const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => `${one(v)} mld USD` };
+    applyStoryboard(b, dir());
+    expect(b.rows[0].value).toBeCloseTo(102.929, 3);
+  });
+  it("should leave rows whose format prints them raw", () => {
+    const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => `${v} USD` };
+    applyStoryboard(b, dir());
+    expect(b.rows[0].value).toBe(102929212719);
+  });
+  it("should leave rows already at the title's scale", () => {
+    const b = { title: [TAKEAWAY], rows: raw().map((r) => ({ ...r, value: r.value / 1e9 })), format: (v: number) => `${one(v)} mld USD` };
+    applyStoryboard(b, dir());
+    expect(b.rows[0].value).toBeCloseTo(102.929, 3);
+  });
+});

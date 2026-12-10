@@ -481,6 +481,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       console.log(`NOTE — rows: named in the story's language (${told}): ${[...renamed].map(([a, b]) => `${a} → ${b}`).join(", ")}`);
     }
   }
+  rowsAtTitleScale(beat, [beat[title]].flat()[0]);
   const lead = [beat[standfirst]].flat()[0];
   if (told && typeof lead === "string") {
     // A label set French-style, a space before its colon ("Lecture : Estimates from V-Dem…"), is the worked example's,
@@ -1382,6 +1383,47 @@ function changeHint(missing, dataPath, headline) {
       }
     }
   return undefined;
+}
+
+/**
+ * Rows drawn raw under a title, and a format, at a power of ten above: Comtrade's dollars drawn while beat.mjs's own
+ * format printed "mld USD" and its title said "102,9 mld USD" (sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-10,
+ * refused with the division four times). When a title figure is a row's value, or their total, over 1e3/6/9/12, no
+ * title figure is a raw value, and the format prints that row at the title's figure, the rows are divided.
+ */
+export function rowsAtTitleScale(beat, headline) {
+  const rows = beat?.rows;
+  if (typeof headline !== "string" || typeof beat.format !== "function" || !Array.isArray(rows) || !rows.length) return;
+  if (!rows.every((r) => r && typeof r === "object" && Number.isFinite(r.value))) return;
+  const figures = [...headline.matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*%)?/gu)]
+    .filter((m) => !m[2])
+    .map((m) => {
+      const text = m[1];
+      const n = Number(text.replace(/[ ,\u00a0\u202f](?=\d{3}(?!\d))/g, "").replace(",", "."));
+      const places = text.match(/[.,](\d{1,2})$/)?.[1]?.length ?? 0;
+      return { text, n, tol: 0.5 * 10 ** -places + 1e-9 };
+    })
+    .filter((f) => Number.isFinite(f.n) && !(Number.isInteger(f.n) && f.n >= 1900 && f.n <= 2100));
+  if (!figures.length) return;
+  const values = rows.map((r) => r.value);
+  const total = values.reduce((a, b) => a + b, 0);
+  if (figures.some((f) => values.some((v) => Math.abs(v - f.n) <= f.tol) || Math.abs(total - f.n) <= f.tol)) return;
+  for (const k of [3, 6, 9, 12]) {
+    const p = 10 ** k;
+    const hit = figures.find((f) => values.some((v) => Math.abs(v / p - f.n) <= f.tol));
+    if (!hit) continue;
+    const row = values.find((v) => Math.abs(v / p - hit.n) <= hit.tol);
+    let printed = "";
+    try {
+      printed = String(beat.format(row / p));
+    } catch {
+      return;
+    }
+    if (!printed.includes(hit.text)) return;
+    beat.rows = rows.map((r) => ({ ...r, value: r.value / p }));
+    console.log(`NOTE — rows: drawn at the title's scale (each value / 1e${k}): the title says ${hit.text} and the format prints the rows in that unit`);
+    return;
+  }
 }
 
 /**
