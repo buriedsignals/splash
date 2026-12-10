@@ -47,7 +47,11 @@ export function flowsAgainstTable(beat, here) {
     .filter((i) => i !== pair.a && i !== pair.b && !TIME.test(String(cols[i] ?? "")) && rows.some((r) => typeof r[i] === "number"));
   const time = cols.map((_, i) => i).filter((i) => TIME.test(String(cols[i] ?? "")));
   const near = (v, c) => Math.abs(v - c) <= Math.max(0.5, Math.abs(c) * 0.005);
-  const print = (v) => Number(v).toLocaleString("en-US");
+  // The refusal speaks to the model, in English, grouped by commas; a locale tag would print in no story's language.
+  const print = (v) => {
+    const [whole, part] = String(Math.round(Number(v) * 100) / 100).split(".");
+    return whole.replace(/\B(?=(\d{3})+$)/g, ",") + (part ? `.${part}` : "");
+  };
 
   const wrong = [];
   for (const f of drawn) {
