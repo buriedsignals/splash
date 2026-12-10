@@ -22,6 +22,9 @@ import { SEA_LAND_MIN } from "#shared/map-beat/tints.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
 import { cameraOf, leaderOf, mapPlanFor, mapSeatsOf, projectorOf, seatsOf, unprojectorOf, withNames } from "./map-plan.mjs";
+import { elbowLeader, leaderPoints, leadersCross } from "./leader-cross.mjs";
+/** The cost a crossed leader adds to a name's position, in COVER_WEIGHT units: more than any clear walk off the seat. */
+const LEADER_CROSS = 5;
 import { placePills } from "./scene.mjs";
 import { planDigestOf } from "./measure.mjs";
 import { statesFor } from "./states.mjs";
@@ -427,6 +430,10 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
   const named = bands.filter((b) => b.drawn).slice(0, FOCUS_HOSTS);
   const pills = named.map((b) => ({ ...b, pill: pillOf(copy.host(b.code, b.people), axis, pad) }));
   const dotR = SEAT_DOT * axis.fontSize;
+  const seatPx = Object.fromEntries(named.map((b) => [b.code, b.seat]));
+  // A leader across a wide band reads as part of it (Saskatchewan's, moved below Alberta's band in the same bench).
+  const leaderThroughBand = (seat, box) =>
+    leaderPoints(seat, box, 12).some((p) => bandsIn(bands, { x: p.x - 1, y: p.y - 1, width: 2, height: 2 }, 0, WIDEST / 4));
   // A name never covers a named host's seat dot, its own included: the dot says where the band ends.
   const dots = named.map((b) => ({ x: b.seat.x - dotR, y: b.seat.y - dotR, width: 2 * dotR, height: 2 * dotR }));
   const placed = placePills(
@@ -434,8 +441,16 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
     { width: stage.width, height: mapFloor },
     gap,
     // A name never sits across one of the wide bands (a quarter of the widest or more) — the thin ones pass under its halo.
-    { obstacles: [nodeBox, { ...keyBox, x: 0, width: keyBox.x + keyBox.width }], allowed: (box) => !bandsIn(bands, box, 0, WIDEST / 4) },
+    {
+      obstacles: [nodeBox, { ...keyBox, x: 0, width: keyBox.x + keyBox.width }],
+      allowed: (box) => !bandsIn(bands, box, 0, WIDEST / 4),
+      // A leader through another name, or another's through this one, costs more than any walk off the seat: Prince
+      // Edward Island's ran up through « Nova Scotia 11k » (sealed6-ca-interprovincial-flow rerun, 2026-12-10).
+      cover: (box, key, placed = []) =>
+        placed.some((p) => p.key && leadersCross(seatPx[key], box, seatPx[p.key], p)) || leaderThroughBand(seatPx[key], box) ? LEADER_CROSS : 0,
+    },
   );
+  const nameBoxes = pills.map((b) => ({ key: b.code, ...placed[b.code], width: b.pill.width, height: b.pill.height }));
   const halo = haloOf(axis, k);
   const names = pills.map((b) => {
     const at = placed[b.code];
@@ -447,7 +462,12 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
       box,
       seat: seatOf(b.code),
       at: unproject([box.x + box.width / 2, box.y + box.height / 2]),
-      leader: leaderOf(b.seat, box, axis.fontSize * 0.9)?.map((p) => unproject([p.x, p.y])) ?? null,
+      // Bent around another name when the straight line would run through it (elbowLeader).
+      leader:
+        (leaderOf(b.seat, box, axis.fontSize * 0.9) &&
+          elbowLeader(b.seat, box, nameBoxes.filter((o) => o.key !== b.code), gap)?.map((p) => unproject([p.x, p.y]))) ??
+        leaderOf(b.seat, box, axis.fontSize * 0.9)?.map((p) => unproject([p.x, p.y])) ??
+        null,
       ink: b.top ? colours.text.subject : colours.text.name,
       halo,
       // The halo is the colour under most of the name on the measured map.

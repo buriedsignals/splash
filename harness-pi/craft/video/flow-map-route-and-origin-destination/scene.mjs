@@ -188,6 +188,7 @@ export function placePills(items, stage, gap, { obstacles = [], cover = () => 0,
     // sealed6-ca-interprovincial-flow (2026-12-09): Newfoundland's name took a "nearest" place 600 px west of its seat,
     // because the only candidates were the seat's own and the edges of names already placed.
     const ringed = () => {
+      let fallback = null;
       for (let r = h; r <= 8 * h; r += h / 2) {
         const ring = [];
         for (let k = 0; k < 24; k++) {
@@ -197,15 +198,20 @@ export function placePills(items, stage, gap, { obstacles = [], cover = () => 0,
           ring.push({ x: cx - w / 2, y: cy - h / 2, width: w, height: h });
         }
         const ok = ring.filter((b) => inside(b) && !placed.some((p) => hits(b, p, gap)) && !(item.avoid ?? []).some((q) => hits(b, q, gap)) && allowed(b, item.key));
-        if (ok.length) return ok.sort((a, z) => reach(a) - reach(z))[0];
+        // The nearest ring with a position that crosses nothing (cover 0) wins; a ring whose every position crosses a
+        // leader is kept only as a last resort (Prince Edward Island's leader through « Nova Scotia 11k »,
+        // sealed6-ca-interprovincial-flow rerun, 2026-12-10).
+        const clean = ok.filter((b) => !cover(b, item.key, placed));
+        if (clean.length) return clean.sort((a, z) => reach(a) - reach(z))[0];
+        for (const b of ok) if (!fallback || reach(b) < reach(fallback)) fallback = b;
       }
-      return null;
+      return fallback;
     };
     const box = near.length
-      ? near.map((b) => ({ b, cost: moved(b) + COVER_WEIGHT * cover(b, item.key) })).sort((a, z) => a.cost - z.cost)[0].b
+      ? near.map((b) => ({ b, cost: moved(b) + COVER_WEIGHT * cover(b, item.key, placed) })).sort((a, z) => a.cost - z.cost)[0].b
       : ringed() ?? clear.sort((a, z) => moved(a) - moved(z))[0];
     if (!box) throw new Error(`no clear position for the name ${item.key} inside a ${stage.width}×${stage.height} stage`);
-    placed.push(box);
+    placed.push({ ...box, key: item.key });
     out[item.key] = { x: box.x, y: box.y };
   }
   return out;
