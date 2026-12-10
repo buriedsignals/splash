@@ -74,12 +74,33 @@ export function rowsNamedIn(text, rows) {
     // "Indonesia" names a row a French plate renamed "Indonésie".
     return [r.name, ...localNames(r.name), ...placeNamesOf(r.name)].flatMap((n) => at(hay, ` ${fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `));
   };
-  const found = rows.map((r) => ({ name: r.name, spans: spans(r) })).filter((f) => f.spans.length);
+  let found = rows.map((r) => ({ name: r.name, spans: spans(r) })).filter((f) => f.spans.length);
+  // A text in another script names a Latin-lettered row by its transliteration, within an edit per four letters (an
+  // inflection, a doubled letter, a dropped h): the takeaway's Καλαμάτα, Λάρισα and Ελληνικό named no row of Kalamata,
+  // Larissa and "Hellinikon (Athens)" (sealed6-gr-summer-maxima, Qwen3.5-9B, 2026-12-10, three refusals).
+  if (/[\p{Script=Greek}\p{Script=Cyrillic}]/u.test(String(text))) {
+    const words = latinOf(fold(text)).split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+    const head = (n) => fold(String(n).split(/\s*[(,]/)[0]).replace(/[^a-z0-9]+/g, " ").trim().split(" ")[0] ?? "";
+    for (const r of rows) {
+      const h = head(r.name);
+      if (h.length < 4 || found.some((f) => f.name === r.name)) continue;
+      const near = words.some((w) => distance(w, h) <= Math.floor(Math.max(w.length, h.length) / 4));
+      if (near) found = [...found, { name: r.name, spans: [[-1, -1]] }];
+    }
+  }
   // A name read only inside another named row's name is not named: "Papua New Guinea" named "Guinea" too, which was kept
   // in a window of the twelve lowest and drawn accented at its top (sealed4-mo-fewest, Qwen3.5-9B, web, 2026-11-29).
   const inside = (s, f) => found.some((o) => o !== f && o.spans.some((t) => t[1] - t[0] > s[1] - s[0] && t[0] <= s[0] && s[1] <= t[1]));
   return found.filter((f) => f.spans.some((s) => !inside(s, f))).map((f) => f.name);
 }
+
+// Greek and Cyrillic in Latin letters, the way a data table spells a place (digraphs first).
+const LATIN_DIGRAPHS = [["ου", "ou"], ["αι", "ai"], ["ει", "ei"], ["οι", "oi"], ["μπ", "b"], ["ντ", "nt"], ["γκ", "gk"], ["γγ", "ng"]];
+const LATIN_OF = Object.fromEntries(
+  [..."αβγδεζηθικλμνξοπρσςτυφχψω"].map((c, i) => [c, ["a", "v", "g", "d", "e", "z", "i", "th", "i", "k", "l", "m", "n", "x", "o", "p", "r", "s", "s", "t", "y", "f", "ch", "ps", "o"][i]])
+    .concat([..."абвгдеёжзийклмнопрстуфхцчшщъыьэюя"].map((c, i) => [c, ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "i", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh", "shch", "", "y", "", "e", "yu", "ya"][i]])),
+);
+const latinOf = (t) => LATIN_DIGRAPHS.reduce((s, [g, l]) => s.replaceAll(g, l), t).replace(/./gu, (c) => LATIN_OF[c] ?? c);
 
 /** Every [start, end) where `needle` stands in `hay`. */
 function at(hay, needle) {
