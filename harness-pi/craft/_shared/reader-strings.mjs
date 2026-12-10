@@ -5,6 +5,11 @@
 export const LANGUAGES = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el"];
 
 export const READER_STRINGS = {
+  /** A compacted large figure's words: [millions, billions]. "102,9 Md USD" on a Polish plate (sealed6, 2026-12-10). */
+  magnitude: {
+    en: ["M", "B"], fr: ["M", "Md"], de: ["Mio.", "Mrd."], es: ["M", "mil M"], it: ["Mln", "Mld"],
+    pt: ["mi", "bi"], nl: ["mln", "mld"], pl: ["mln", "mld"], el: ["εκ.", "δισ."],
+  },
   readingLabel: {
     en: "Reading: ", fr: "Lecture : ", de: "Lesehilfe: ", es: "Lectura: ", it: "Lettura: ",
     pt: "Leitura: ", nl: "Leeswijzer: ", pl: "Jak czytać: ", el: "Ανάγνωση: ",

@@ -12,6 +12,7 @@ import { flowsAgainstTable } from "./flow-table.mjs";
 import { readFigures } from "./figures.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 import { LANGUAGES, READER_STRINGS } from "./reader-strings.mjs";
+import { localeOf } from "./locale.mjs";
 
 const front = (here) => {
   const storyboard = join(here, "..", "..", "STORYBOARD.md");
@@ -887,7 +888,7 @@ export function assertLegibleLabels(values, format, drawn = values) {
  * "458,0 M passagers". The scale is the kit's to choose, not a refusal (gx-bump-ranking-over-time, 2026-11-22: the
  * student was asked to divide by 1e6). The beat's decimal mark and its words around the figure are kept.
  */
-export function compactLarge(format) {
+export function compactLarge(format, language) {
   if (typeof format !== "function" || format.compacted) return format;
   const out = (v) => {
     const s = String(format(v));
@@ -896,10 +897,11 @@ export function compactLarge(format) {
     const run = /-?\d{1,3}(?:[\s\u00a0\u202f.,'’]\d{3}){2,}(?:[.,]\d+)?|-?\d{8,}(?:[.,]\d+)?/.exec(s);
     if (!run || (run[0].match(/\d/g) ?? []).length < 8) return s;
     const comma = /\d,\d{1,2}(\D|$)/.test(String(format(1.5))) || /\d[\s\u00a0\u202f.]\d{3}/.test(run[0]);
-    const [scale, word] = Math.abs(n) >= 1e9 ? [1e9, comma ? "Md" : "B"] : [1e6, "M"];
+    const own = READER_STRINGS.magnitude[String(language ?? "").toLowerCase().split(/[-_]/)[0]];
+    const [scale, word] = Math.abs(n) >= 1e9 ? [1e9, own?.[1] ?? (comma ? "Md" : "B")] : [1e6, own?.[0] ?? "M"];
     const x = n / scale;
     const figure = x.toFixed(Math.abs(x) < 100 ? 2 : 1).replace(".", comma ? "," : ".");
-    return `${s.slice(0, run.index)}${figure}${comma ? "\u00a0" : ""}${word}${s.slice(run.index + run[0].length)}`;
+    return `${s.slice(0, run.index)}${figure}${comma || (own && own !== READER_STRINGS.magnitude.en) ? "\u00a0" : ""}${word}${s.slice(run.index + run[0].length)}`;
   };
   out.compacted = true;
   return out;
@@ -2734,7 +2736,7 @@ export async function importBeat(here) {
   if (month) throw new Error(`${month} — ${readingHint(here)}`);
   const years = everyYear(here, beat);
   if (years) throw new Error(`${years} — ${readingHint(here)}`);
-  if (typeof beat.format === "function") beat.format = compactLarge(beat.format);
+  if (typeof beat.format === "function") beat.format = compactLarge(beat.format, localeOf(here));
   return printable(beat);
 }
 
