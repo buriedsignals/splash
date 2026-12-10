@@ -748,6 +748,16 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     else if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${path}[${i}]`));
     else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k);
   };
+  // A shorter standfirst form is a fallback for room: one in another language (the kit's English short form left in a
+  // Polish beat, sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-10, refused 3x) goes, and the first form stands.
+  if (Array.isArray(beat[standfirst]) && beat[standfirst].length > 1) {
+    const [first, ...rest] = beat[standfirst];
+    const kept = rest.filter((form) => !(typeof form === "string" && isForeign(form)));
+    if (kept.length < rest.length) {
+      console.log(`NOTE — ${standfirst}: dropped the shorter forms not in the storyboard's language (${language}): ${rest.filter((f) => !kept.includes(f)).map((f) => JSON.stringify(f)).join("; ")}`);
+      beat[standfirst] = [first, ...kept];
+    }
+  }
   for (const key of [title, standfirst]) [beat[key]].flat().slice(1).forEach((form, i) => typeof form === "string" && strays.push([`${key}[${i + 1}]`, form]));
   for (const [k, v] of Object.entries(beat)) if (!held.has(k)) walk(v, k);
   const foreign = strays.filter(([, text]) => isForeign(text));

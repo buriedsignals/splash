@@ -942,7 +942,9 @@ describe("applyStoryboard on the title's shorter forms", () => {
     );
   });
 
-  it("should refuse a shorter standfirst form written in another language, naming where it is", () => {
+  // sealed6-pl-exports-partners (qwen3.5-9b, 2026-12-10): the kit's English short form stayed in limits[1] of a Polish
+  // beat, refused three times. A shorter standfirst form is a fallback for room: one in another language goes.
+  it("should drop a shorter standfirst form written in another language", () => {
     const b = {
       title: [TAKEAWAY],
       limits: [
@@ -950,9 +952,17 @@ describe("applyStoryboard on the title's shorter forms", () => {
         "As viagens de transporte são mais do que em 2024.",
       ],
     };
-    expect(() => applyStoryboard(b, storyIn("en"))).toThrow(
-      /limits\[1\] is "As viagens de transporte/,
-    );
+    applyStoryboard(b, storyIn("en"));
+    expect(b.limits).toEqual(["Sixteen countries only, 2015 to 2024."]);
+  });
+
+  it("should still refuse a first standfirst form written in another language", () => {
+    const b = {
+      title: [TAKEAWAY],
+      limits: ["Sixteen countries only.", "Fine."],
+      unit: "As viagens de transporte são mais do que em 2024.",
+    };
+    expect(() => applyStoryboard(b, storyIn("en"))).toThrow(/unit is "As viagens/);
   });
 
   // gx-waterfall video, Gemma 12B (2026-11-23): a note that copies the credit ("Source : Ember, Energy Institute —
@@ -1006,9 +1016,8 @@ describe("applyStoryboard on the title's shorter forms", () => {
       ],
       eyebrow: "Transporte urbano em Portugal e as suas redes",
     };
-    expect(() => applyStoryboard(b, storyIn("en"))).toThrow(
-      /title\[1\].*limits\[1\].*eyebrow/s,
-    );
+    // limits[1], a shorter standfirst form, is dropped rather than refused.
+    expect(() => applyStoryboard(b, storyIn("en"))).toThrow(/title\[1\].*eyebrow/s);
   });
 
   // sealed2-fr-europe-lowest seat check (2026-11-25): "children per woman · one circle per country" scored two Italian
