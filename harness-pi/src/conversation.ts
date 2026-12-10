@@ -325,7 +325,10 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
     if (e.isError) {
       // The call and its whole refusal: cut to 120 characters, reads of three different missing files under one long
       // proof/ path were one failure three times and ended a craft after 22 s (gx-bullet, Qwen3.5-9B, 2026-11-13).
-      const sig = `${callOf}:${out}`;
+      // The whole refusal, not the logged 300 characters: a render's refusal comes after its path and the log lines
+      // printed before it, and three different refusals shared that prefix (sealed6-syria-refugees-flow, Qwen3.5-9B,
+      // 2026-12-10).
+      const sig = `${callOf}:${String(e.result?.content?.[0]?.text ?? "")}`;
       failures.set(sig, (failures.get(sig) ?? 0) + 1);
       sameFailure = Math.max(sameFailure, (failures.get(sig) ?? 0) - 1);
     }

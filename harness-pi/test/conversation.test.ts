@@ -294,6 +294,19 @@ describe("converse bounds (Spotlight's watchdog: 16 / 12 / 6)", () => {
     expect(r.stop).not.toBe("same failure 3x");
   });
 
+  // sealed6-syria-refugees-flow rerun (Qwen3.5-9B, 2026-12-10): three renders refused for three different reasons
+  // (fewer than 6 flows, check() threw, percent undefined) shared their first 300 characters, the render's path and a
+  // log line printed before the refusal, and ended the craft as "same failure 3x" while each edit fixed the last one.
+  const rendered = (i: number, why: string): Ev[] => [
+    { type: "tool_execution_start", toolCallId: `r${i}`, toolName: "render_beat", args: { beat: "1", format: "scrolly" } },
+    { type: "tool_execution_end", toolCallId: `r${i}`, toolName: "render_beat", isError: true, result: { content: [{ text: `$ ${"/deep".repeat(30)}/render-beat.mjs exit 1 stdout: limits: opened with the journalist's words — ${"Refugees ".repeat(20)}\nREFUSED — ${why}` }] } },
+  ];
+  it("should not count three renders refused for three different reasons as the same failure", async () => {
+    const why = ["flows must be one per destination", "check() threw", "percent is not defined"];
+    const r = await go((i) => [...(i < 3 ? rendered(i, why[i]) : [read(i)]), { type: "turn_end" }]);
+    expect(r.stop).not.toBe("same failure 3x");
+  });
+
   it("should keep the reason a one-shot session was stopped for, instead of calling it ended", async () => {
     const r = await converse({
       session: scripted(() => missing(0)).session as never,
