@@ -307,7 +307,31 @@ export function exampleStrip(gestures: boolean, format: string): { gestures: boo
   return { gestures: gestures && format === "static", check: gestures };
 }
 
-export function craftBriefing(beatDir: string, beat: string, strip: { gestures?: boolean; check?: boolean } = {}): string {
+/** A session's last refusal, kept for the next session on the same kit (sealed6-syria-refugees-flow, Qwen3.5-9B,
+ *  2026-12-10: the second session on the scrolly flow kit was asked to write beat.mjs "from the worked example" and told
+ *  it "has not been rendered yet", while it stood refused on "SDN has no English name"; sixteen reads, no record). */
+const REFUSAL_FILE = (beatDir: string) => join(beatDir, ".harness", "last-refusal.json");
+
+export function recordCraftRefusal(beatDir: string, kit: string, reason: string | undefined): void {
+  const beatFile = join(beatDir, "beat.mjs");
+  if (!reason || !existsSync(beatFile)) return void rmSync(REFUSAL_FILE(beatDir), { force: true });
+  mkdirSync(join(beatDir, ".harness"), { recursive: true });
+  writeFileSync(REFUSAL_FILE(beatDir), JSON.stringify({ kit, reason, beat: readFileSync(beatFile, "utf8") }));
+}
+
+/** The refusal the last session on this kit ended on, while beat.mjs is still the file that was refused. */
+export function carriedRefusal(beatDir: string, kit: string): string | undefined {
+  const beatFile = join(beatDir, "beat.mjs");
+  if (!existsSync(REFUSAL_FILE(beatDir)) || !existsSync(beatFile)) return undefined;
+  try {
+    const kept = JSON.parse(readFileSync(REFUSAL_FILE(beatDir), "utf8"));
+    return kept.kit === kit && kept.beat === readFileSync(beatFile, "utf8") ? String(kept.reason) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function craftBriefing(beatDir: string, beat: string, strip: { gestures?: boolean; check?: boolean } = {}, carried?: string): string {
   const file = join(beatDir, "beat.example.mjs");
   if (!existsSync(file)) return "";
   // The example's header names the proof/ beat it was written from; that folder is not in the story, and the path
@@ -324,7 +348,11 @@ export function craftBriefing(beatDir: string, beat: string, strip: { gestures?:
   const example = source
     .trimEnd()
     .replace(/proof\/[\w.-]+/g, "the reference beat");
-  return `\n\nbeats/${beat}/beat.example.mjs, the worked example, read for you (do not read it again: it is all the reference the beat needs):\n\`\`\`js\n${example}\n\`\`\`\nYour first call is write_file of beats/${beat}/beat.mjs, this story's own, written from this example, the takeaway and the data summary above.`;
+  return `\n\nbeats/${beat}/beat.example.mjs, the worked example, read for you (do not read it again: it is all the reference the beat needs):\n\`\`\`js\n${example}\n\`\`\`\n${
+    carried
+      ? `beats/${beat}/beat.mjs already exists — the last attempt on this kit wrote it — and its render was refused: ${carried}\nYour first call is edit_file of beats/${beat}/beat.mjs where that refusal points (read it first if you need its lines), then render_beat; do not write it again from the example.`
+      : `Your first call is write_file of beats/${beat}/beat.mjs, this story's own, written from this example, the takeaway and the data summary above.`
+  }`;
 }
 
 /** The beat's render is newer than its beat.mjs: the file on disk is the one that rendered. After a render and a look,

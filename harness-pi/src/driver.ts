@@ -25,7 +25,7 @@ import {
   QA_RUN_SCHEMA_VERSION,
   writeOutputReview,
 } from "../../skills/deliver/scripts/output-review.mjs";
-import { craftBriefing, craftReads, exampleStrip, unwrittenBeat, claimBlock, contractText, craftKit, fallbackFits, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
+import { carriedRefusal, craftBriefing, craftReads, recordCraftRefusal, exampleStrip, unwrittenBeat, claimBlock, contractText, craftKit, fallbackFits, kitGestures, recordFallback, restoreGestureBeat } from "./craft-kit.ts";
 import { perTypeKit } from "./adapters.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
@@ -474,7 +474,9 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
           },
         })
       : null;
-    let renderTried = false;
+    // The refusal the last session on this kit ended on, while beat.mjs is still that file: the new session opens on it.
+    const carried = carriedRefusal(beatDir, adapter);
+    let renderTried = !!carried;
     // A refusal render_beat returns offers names record_gestures must then accept (the render is the authority).
     const renderTool =
       staging
@@ -533,7 +535,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     // The 12B often says DONE, or stops, while its beat still refuses to render. The harness renders
     // the beat itself and hands the exact refusal back in the SAME session (its context intact), up to
     // three times, instead of opening a new session that starts from nothing.
-    let prompt = `${dataSummary(join(beatDir, "data.json"), [meta.takeaway, meta.subject, meta.comparison].filter(Boolean).join(" "))}${choice.gestures ? claimBlock(meta as unknown as Record<string, unknown>) : ""}Slot ${beat} of ${o.storyDir} is a ${slot.format ?? "static"} "${slot.chosen}" ${slot.medium ?? "chart"} beat, prepared at beats/${beat}/. The confirmed takeaway is the title, word for word${meta.takeaway ? `: "${meta.takeaway}"` : " (in STORYBOARD.md)"}. Write every word on the plate (eyebrow, labels, unit, standfirst, alt) in the story's language, "${meta.language ?? "en"}", whatever language the data's column names are in. Draw the measure the takeaway is about: a takeaway about a rate, share or ranking per resident draws that computed measure, not the raw column. Write beats/${beat}/beat.mjs as CONTRACT.md says${typedStaging ? ` — its readings and words only: no gestures and no check() (the kit computes the check from the recorded claim); then declare the staging with record_gestures, naming marks only from the names it offers` : choice.gestures ? ` with its gestures list and no check() (the kit computes the check from the recorded claim)` : ""}, render it with render_beat (beat "${beat}", format "${slot.format ?? "static"}"), look at the PNG, fix what is wrong, and reply DONE when the render is right.${craftBriefing(beatDir, beat, exampleStrip(!!choice.gestures, String(slot.format ?? "static")))}`;
+    let prompt = `${dataSummary(join(beatDir, "data.json"), [meta.takeaway, meta.subject, meta.comparison].filter(Boolean).join(" "))}${choice.gestures ? claimBlock(meta as unknown as Record<string, unknown>) : ""}Slot ${beat} of ${o.storyDir} is a ${slot.format ?? "static"} "${slot.chosen}" ${slot.medium ?? "chart"} beat, prepared at beats/${beat}/. The confirmed takeaway is the title, word for word${meta.takeaway ? `: "${meta.takeaway}"` : " (in STORYBOARD.md)"}. Write every word on the plate (eyebrow, labels, unit, standfirst, alt) in the story's language, "${meta.language ?? "en"}", whatever language the data's column names are in. Draw the measure the takeaway is about: a takeaway about a rate, share or ranking per resident draws that computed measure, not the raw column. Write beats/${beat}/beat.mjs as CONTRACT.md says${typedStaging ? ` — its readings and words only: no gestures and no check() (the kit computes the check from the recorded claim); then declare the staging with record_gestures, naming marks only from the names it offers` : choice.gestures ? ` with its gestures list and no check() (the kit computes the check from the recorded claim)` : ""}, render it with render_beat (beat "${beat}", format "${slot.format ?? "static"}"), look at the PNG, fix what is wrong, and reply DONE when the render is right.${craftBriefing(beatDir, beat, exampleStrip(!!choice.gestures, String(slot.format ?? "static")), carried)}`;
     let final: { exitCode: number; stdout: string; stderr: string; timedOut?: boolean } = { exitCode: 1, stdout: "", stderr: unwrittenBeat(beatDir, beat) };
     // A still, a page or a scrolly renders in about a minute; only a video (a map video up to 7.5) needs the 12.
     const renderMinutes = String(slot?.format ?? "static") === "video" ? 12 : 6;
@@ -596,8 +598,13 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       for (const line of final.stdout.split("\n").filter((l) => l.startsWith("REPAIRED"))) say(`CRAFT ${line.slice(0, 240)}`);
       say(`CRAFT repaired render: exit ${final.exitCode}`);
     }
-    // A refusal leaves the beat unrendered, so whereIs sends it back to craft.
+    // A refusal leaves the beat unrendered, so whereIs sends it back to craft — and the next session on this kit opens on it.
     if (final.exitCode !== 0) rmSync(join(beatDir, "renders"), { recursive: true, force: true });
+    recordCraftRefusal(
+      beatDir,
+      adapter,
+      final.exitCode === 0 ? undefined : (`${final.stdout}\n${final.stderr}`.match(/(?:REFUSED|error)[^\n]*/i)?.[0] ?? final.stderr.slice(-400)).slice(0, 600),
+    );
     // The gesture kit failed: record the fallback and craft again on the per-type kit, in a new session on its
     // contract. Measurement runs turn this off so they judge the gesture kit alone.
     // A per-type kit that cannot hold the beat's places (a Europe-only camera under a world map) is no fallback.
