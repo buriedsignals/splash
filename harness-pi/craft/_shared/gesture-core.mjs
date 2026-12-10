@@ -288,6 +288,11 @@ function printReading(v, { decimals, decimal, group }, signed = false) {
 /** Every placeholder in a gesture's reader-facing text filled from the drawn rows, or a refusal naming what works. */
 export function bindPlaceholders(gestures, rows, claim = {}) {
   if (!Array.isArray(gestures)) return gestures;
+  // A hyphen before a figure, not after a letter or a figure (a range, a compound), is the minus sign the bars print:
+  // "-43,2 TWh" beside bars signed "−43" (sealed6-pl-mix-change rerun, Qwen3.5-9B, 2026-12-10).
+  gestures = gestures.map((g) =>
+    g && typeof g.note === "string" ? { ...g, note: g.note.replace(/(^|[^\p{L}\p{N}])-(?=\d)/gu, "$1−") } : g,
+  );
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
   // The story's language decides the decimal mark; a claim without one takes the mark the takeaway itself writes ("43,2
   // TWh"): 43 kits built the claim without a language, and a Polish waterfall printed "−43.2 TWh" (sealed6-pl-mix-change,

@@ -52,7 +52,7 @@ describe("a compare's signed note", () => {
     const fall = timeModel({ variant: "area-and-stacked-area", points: readPoints([["Africa", 2015, 689651], ["Asia", 2015, 458848], ["Africa", 2026, 222057], ["Asia", 2026, 148337]].map(([series, t, value]) => ({ series, t, value }))) });
     expect(() =>
       validateTime({ gestures: [{ do: "compare", marks: ["2026 · Africa", "2015 · Africa"], note: "-48% vs 2015 peak" }], model: fall, format: "static", claim }),
-    ).toThrow(/write "-68% vs 2015 peak"/);
+    ).toThrow(/write "[-−]68% vs 2015 peak"/);
   });
 });
 
@@ -61,6 +61,6 @@ describe("a compare's change runs forward in time", () => {
     const m = timeModel({ variant: "area-and-stacked-area", points: readPoints([["Africa", 2015, 689651], ["Asia", 2015, 458848], ["Africa", 2024, 481688], ["Asia", 2024, 290000]].map(([series, t, value]) => ({ series, t, value }))) });
     expect(() =>
       validateTime({ gestures: [{ do: "compare", marks: ["2024 · Africa", "2015 · Africa"], note: "-45% since 2015" }], model: m, format: "static", claim }),
-    ).toThrow(/write "-30% since 2015"/);
+    ).toThrow(/write "[-−]30% since 2015"/);
   });
 });

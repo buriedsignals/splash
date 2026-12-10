@@ -15,6 +15,7 @@
 // this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly; everything it draws is
 // precomputed here and passed as data. Browser-safe: no Node module.
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
+import { signedStep } from "./signed-step.mjs";
 import { foldStack, validateStack } from "./gesture-family-stack.mjs";
 import { checkCards } from "./gesture-scrolly.mjs";
 
@@ -445,7 +446,7 @@ export function pageData({ stack, drawn, plan, format = String, fills }) {
         const v = stack.valueOf(b, p);
         return { from, to, order: order.indexOf(running ? b : p), fill: fills(b, p), up: v >= 0, label: running ? null : format(Math.abs(v)) };
       }),
-      total: running ? (stack.names[0] === b ? format(stack.valueOf(b, b)) : `${stack.valueOf(b, b) >= 0 ? "+" : "−"}${format(Math.abs(stack.valueOf(b, b)))}`) : stack.anchorMode === "zero" ? format(stack.whole(b)) : format(stack.sideTotal(b, "right")),
+      total: running ? (stack.names[0] === b ? format(stack.valueOf(b, b)) : signedStep(stack.valueOf(b, b), format)) : stack.anchorMode === "zero" ? format(stack.whole(b)) : format(stack.sideTotal(b, "right")),
       left: stack.anchorMode === "centre" ? format(stack.sideTotal(b, "left")) : null,
     };
   });

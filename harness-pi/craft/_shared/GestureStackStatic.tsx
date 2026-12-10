@@ -18,6 +18,7 @@
  * plate says how many are drawn (R8).
  */
 import { balanceLast } from "./wrap-balance.mjs";
+import { signedStep } from "./signed-step.mjs";
 import { scaleLinear } from "d3-scale";
 import {
   deriveFurniture,
@@ -723,7 +724,7 @@ export function GestureStackStatic(props: Props) {
           const label =
             i === 0 || closingCol
               ? format(v)
-              : `${v >= 0 ? "+" : "−"}${format(Math.abs(v))}`;
+              : signedStep(v, format);
           g.push(
             <text
               key="v"

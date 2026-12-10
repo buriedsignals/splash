@@ -20,6 +20,7 @@ import {
   TEXT_CONTRAST_MIN,
 } from "#shared/chart-beat/colour.mjs";
 import { figureVars, webRegisters } from "#shared/design-base/web.mjs";
+import { signedStep } from "./signed-step.mjs";
 import { stackBarUnits } from "./stack-row-floor.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 const { controlChromeCss } = await import(
@@ -411,7 +412,7 @@ export function GestureStackWeb(props: {
           text:
             i === 0 || closing
               ? F(v)
-              : `${v >= 0 ? "+" : "−"}${F(Math.abs(v))}`,
+              : signedStep(v, F),
           x: xCol(i) + colW / 2,
           y: yB(t),
           anchor: "above",

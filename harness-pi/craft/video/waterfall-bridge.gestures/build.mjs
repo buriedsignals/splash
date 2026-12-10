@@ -9,6 +9,7 @@
 // number keeps it off (the bar's total and the notes still say it); long notes wrap in their lane.
 // Runs in Bun only.
 import { dirname } from "node:path";
+import { signedStep } from "./signed-step.mjs";
 import { fileURLToPath } from "node:url";
 import { adjustToContrast, mix, NON_TEXT_CONTRAST_MIN, TEXT_CONTRAST_MIN } from "#shared/chart-beat/colour.mjs";
 import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
@@ -268,7 +269,7 @@ export function buildStackVideo({ id, chosen, stack, gestures, subject, copy, si
     const segs = stack.partsOf(b).map((p, j) => {
       const [from, to] = stack.segment(b, p);
       const fill = fillOf(b, p);
-      const label = running(stack) ? (i === 0 ? plain(stack.valueOf(b, p)) : `${stack.valueOf(b, p) >= 0 ? "+" : "−"}${plain(Math.abs(stack.valueOf(b, p)))}`) : plain(Math.abs(stack.valueOf(b, p)));
+      const label = running(stack) ? (i === 0 ? plain(stack.valueOf(b, p)) : signedStep(stack.valueOf(b, p), plain, copy.format.decimal)) : plain(Math.abs(stack.valueOf(b, p)));
       const word = measured(label, rowsMode ? annot : value);
       const fits = rowsMode ? wide(word.width) + gap <= px(from, to) : true;
       return { mark: stack.markName(b, p), markIndex: markIndex++, part: p, from, to, order: rowsMode ? parts.indexOf(p) : i, down: !rowsMode && i > 0 && stack.valueOf(b, p) < 0, fill, labelInk: rowsMode ? inkOn(fill) : null, label: word };
