@@ -20,6 +20,7 @@ import { EYEBROW_TO_DISPLAY, registerOf } from "#shared/design-base/register.mjs
 import { resolveDirectionFamilies } from "#shared/design-base/resolve-families.mjs";
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { splashRoot } from "#shared/design-base/splash-root.mjs";
+import { stackLabels } from "./label-stack.mjs";
 import { tenthsKey } from "./scene.mjs";
 import { statesFor } from "./states.mjs";
 import { tenth } from "./subject.mjs";
@@ -205,11 +206,17 @@ export function buildDirection(id, chosen, { subject, states, copy }) {
     stack2015[key] = { lo: base, hi: base + m.from };
     base += m.from;
   }
+  // A member thinner than a line of text (solar's 0.06 TWh of a 2015 total) cannot hold its name at its middle: the names
+  // are spread apart just enough to clear each other, in the stack's order (sealed6-pl-mix-change rerun, 2026-12-10).
+  const besideYs = stackLabels(
+    subject.members.map((m) => yOf((stack2015[m.key].lo + stack2015[m.key].hi) / 2) + shift),
+    band.ascent + band.descent + gap / 4,
+    vInset + band.ascent,
+    baseline,
+  );
   const members = subject.members.map((m, i) => {
     const word = slotWords[i + 1];
-    const seg = stack2015[m.key];
-    if (!((seg.hi - seg.lo) * unit >= band.ascent + band.descent)) throw new Error(`« ${m.name} » is taller than its member in 2015`);
-    const beside = { x: slots[0].x + barW + gap, y: yOf((seg.lo + seg.hi) / 2) + shift };
+    const beside = { x: slots[0].x + barW + gap, y: besideYs[i] };
     if (!(beside.x + drawn(word.width) < slots[4].x)) throw new Error(`« ${m.name} » beside the 2015 total runs into the 2024 slot`);
     return { key: m.key, from: m.from, to: m.to, change: m.change, name: { ...word, beside, seat: { x: slots[i + 1].centre - drawn(word.width) / 2, y: nameBaselineOf(i + 1, namesBaseline) } } };
   });
