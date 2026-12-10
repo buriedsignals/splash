@@ -1395,6 +1395,12 @@ const SAFE_STACK = /^[A-Za-z0-9 ,"'_-]+$/;
  * depends on the beat's own text (coverage), and nothing in a copied skill directory may import
  * `resolve-families.mjs` to ask.
  */
+/** How far a face's measurements stand from its fallback's: the whole string, or glyph by glyph where the totals
+ *  happen to meet. Equal in both means the browser is drawing the fallback. */
+export function drawsApart(use) {
+  return Math.max(Math.abs(use.widthWithFirst - use.widthWithoutFirst), use.glyphsApart ?? 0);
+}
+
 export const HOUSE_SANS_STACK = '"Open Sans", Helvetica, Arial, sans-serif';
 
 /**
@@ -1419,7 +1425,21 @@ export function dominantFontStack(markup, fallback = HOUSE_SANS_STACK) {
     }
   }
   if (counts.size === 0) return fallback;
-  return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+  return cssStack([...counts].sort((a, b) => b[1] - a[1])[0][0]);
+}
+
+/** The stack as a CSS declaration accepts it: an unquoted family must be identifiers, so `Source Sans 3` (a number for
+ *  its last word) was dropped by the browser and the body fell to Times (sealed6-pl-exports-partners, 2026-12-10).
+ *  Each such family is quoted; quoted families, identifiers and generic keywords stand. */
+function cssStack(stack) {
+  return stack
+    .split(",")
+    .map((family) => {
+      const f = family.trim();
+      if (!f || /^["']/.test(f) || f.split(/\s+/).every((word) => /^-?[_a-zA-Z][-_a-zA-Z0-9]*$/.test(word))) return family;
+      return `${family.match(/^\s*/)[0]}"${f}"`;
+    })
+    .join(",");
 }
 
 /**
@@ -1732,6 +1752,15 @@ export async function probeTypefaces() {
     const widthWithFirst = ctx.measureText(probe).width;
     ctx.font = `${use.style} ${use.weight} 16px ${without}`;
     const widthWithoutFirst = ctx.measureText(probe).width;
+    // Glyph by glyph too: two faces can set a whole string within half a pixel of each other while no glyph matches
+    // (Source Serif 4 italic against Helvetica italic, 515.6 against 515.7 px; sealed6-pl-exports-partners, 2026-12-10).
+    let glyphsApart = 0;
+    for (const ch of use.chars) {
+      ctx.font = `${use.style} ${use.weight} 16px ${use.stack}`;
+      const mine = ctx.measureText(ch).width;
+      ctx.font = `${use.style} ${use.weight} 16px ${without}`;
+      glyphsApart += Math.abs(mine - ctx.measureText(ch).width);
+    }
     out.push({
       family: use.family,
       stack: use.stack,
@@ -1755,6 +1784,7 @@ export async function probeTypefaces() {
       uncovered: uncovered.map((ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")} ${JSON.stringify(ch)}`),
       widthWithFirst,
       widthWithoutFirst,
+      glyphsApart,
       fallbackStack: without,
     });
   }
@@ -1915,6 +1945,15 @@ export async function probeRevealedText() {
     const widthWithFirst = ctx.measureText(probe).width;
     ctx.font = `${use.style} ${use.weight} 16px ${without}`;
     const widthWithoutFirst = ctx.measureText(probe).width;
+    // Glyph by glyph too: two faces can set a whole string within half a pixel of each other while no glyph matches
+    // (Source Serif 4 italic against Helvetica italic, 515.6 against 515.7 px; sealed6-pl-exports-partners, 2026-12-10).
+    let glyphsApart = 0;
+    for (const ch of use.chars) {
+      ctx.font = `${use.style} ${use.weight} 16px ${use.stack}`;
+      const mine = ctx.measureText(ch).width;
+      ctx.font = `${use.style} ${use.weight} 16px ${without}`;
+      glyphsApart += Math.abs(mine - ctx.measureText(ch).width);
+    }
     out.push({
       family: use.family,
       stack: use.stack,
@@ -1928,6 +1967,7 @@ export async function probeRevealedText() {
       ),
       widthWithFirst,
       widthWithoutFirst,
+      glyphsApart,
       fallbackStack: without,
     });
   }

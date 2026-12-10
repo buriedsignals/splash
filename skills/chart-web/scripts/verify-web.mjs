@@ -53,7 +53,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { render, rowFloorVerdict } from "./render-web.mjs";
-import { probeRevealedText, probeTypefaces } from "./typefaces.mjs";
+import { drawsApart, probeRevealedText, probeTypefaces } from "./typefaces.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -2183,7 +2183,7 @@ async function checkTypefaces(page) {
     // THE MEASUREMENT THAT CANNOT BE FAKED. Same string, same size, same weight: once in the
     // element's own stack, once in that stack with the intended family taken out. Equal means the
     // browser is already drawing the fallback.
-    const delta = Math.abs(use.widthWithFirst - use.widthWithoutFirst);
+    const delta = drawsApart(use);
     check(
       delta > 0.5,
       `typeface: ${who} really DRAWS, not its fallback`,
@@ -2245,7 +2245,7 @@ async function checkRevealedTypefaces(page) {
         ? `the subset carried for it does not reach ${use.uncovered.join(", ")} — ${use.uncovered.length === 1 ? "that glyph is" : "those glyphs are"} drawn by ${use.fallbackStack}, and only a reader who hovers sees it`
         : undefined,
     );
-    const delta = Math.abs(use.widthWithFirst - use.widthWithoutFirst);
+    const delta = drawsApart(use);
     check(
       delta > 0.5,
       `interaction: ${who} really DRAWS the words it reveals, not its fallback`,
