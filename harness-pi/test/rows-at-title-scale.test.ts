@@ -55,3 +55,27 @@ describe("rows drawn at another scale than the title and the beat's own format",
     expect([b.rows[0].value, b.format(b.rows[0].value)]).toEqual([102.929212719, "102.929212719 mld USD"]);
   });
 });
+
+// sealed6-gr-debt-change (qwen3.5-9b, 2026-12-10): beat.mjs divided Eurostat's million euros by 1e9 ("millions to
+// billions") and drew 0.000315; the guard asked for "the rate per 1,000, 10,000 or 100,000" three times. Rows a power
+// of ten BELOW the title's figures are refused with that power, not rescaled: the cards computed their figures from
+// the same rows.
+describe("rows drawn a power of ten below the title's figures", () => {
+  const GR = "Από το 2015 έως το 2025 το δημόσιο χρέος της Ελλάδας αυξήθηκε κατά 48,0 δισ. ευρώ, από 315,0 σε 363,0 δισ. ευρώ.";
+  const grDir = () => {
+    const root = mkdtempSync(join(tmpdir(), "splash-scale-"));
+    const d = join(root, "beats", "1");
+    mkdirSync(d, { recursive: true });
+    writeFileSync(join(root, "STORYBOARD.md"), `---\nlanguage: el\ntakeaway: "${GR}"\n---\n`);
+    return d;
+  };
+  const shrunk = () => [
+    { name: "2015", value: 0.000314987 },
+    { name: "2020", value: 0.000341 },
+    { name: "2025", value: 0.000363 },
+  ];
+  it("should be refused with the power of ten the division took too far", () => {
+    const b = { title: [GR], rows: shrunk(), format: (v: number) => v.toFixed(1).replace(".", ",") };
+    expect(() => applyStoryboard(b, grDir())).toThrow(/went 1e6 too far/);
+  });
+});

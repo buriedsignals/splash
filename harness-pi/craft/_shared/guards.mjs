@@ -1404,6 +1404,18 @@ export function rowsAtTitleScale(beat, headline) {
   const values = rows.map((r) => r.value);
   const total = values.reduce((a, b) => a + b, 0);
   if (figures.some((f) => values.some((v) => Math.abs(v - f.n) <= f.tol) || Math.abs(total - f.n) <= f.tol)) return;
+  // Rows a power of ten BELOW the title's figures: the beat divided once too far ("millions to billions" as / 1e9 drew
+  // 0.000315 under "315,0 δισ.", sealed6-gr-debt-change, Qwen3.5-9B, 2026-12-10, told three times to draw "the rate per
+  // 1,000"). Refused with that power, not rescaled: beat.mjs computed its cards' figures from the same rows.
+  for (const k of [3, 6, 9, 12]) {
+    const p = 10 ** k;
+    const hit = figures.find((f) => f.n >= 1 && values.some((v) => Math.abs(v * p - f.n) <= f.tol));
+    if (!hit) continue;
+    const row = rows.find((r) => Math.abs(r.value * p - hit.n) <= hit.tol);
+    throw new Error(
+      `rows: the title says ${hit.text} and a row holds ${row.value} — every value is the title's figure / 1e${k}: the division that made the rows went 1e${k} too far (millions to billions is / 1e3, not / 1e9). Divide by 1e${k} less in beat.mjs, where the rows are computed, so the rows, the cards and the labels read ${hit.text}`,
+    );
+  }
   for (const k of [3, 6, 9, 12]) {
     const p = 10 ** k;
     const hit = figures.find((f) => values.some((v) => Math.abs(v / p - f.n) <= f.tol));
