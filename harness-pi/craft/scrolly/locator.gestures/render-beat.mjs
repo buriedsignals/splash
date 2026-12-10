@@ -115,7 +115,7 @@ const front = (() => {
 })();
 const SUBJECT_NAME = plain(forms(beat.subjectLines)[0]);
 const marks = pointMarks("locator", [{ name: SUBJECT_NAME, lon: subjectAt.lon, lat: subjectAt.lat, subject: true }, ...settlementRows]);
-const claim = {
+const claim = { language: front("language"),
   takeaway: front("takeaway") ?? forms(beat.title)[0],
   subject: front("subject"),
   comparison: front("comparison"),

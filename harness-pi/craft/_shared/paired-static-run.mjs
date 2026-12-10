@@ -63,7 +63,7 @@ export async function runPairedStatic({ here, variant }) {
     assertHeadlineNumbersDrawn([beat.title].flat()[0], [...marks.map((m) => m.value), ...pairedReadings(keys)], "marks");
 
     const front = frontOf(here);
-    const claim = {
+    const claim = { language: front("language"),
       takeaway: front("takeaway") ?? [beat.title].flat()[0],
       subject: front("subject"),
       comparison: front("comparison"),

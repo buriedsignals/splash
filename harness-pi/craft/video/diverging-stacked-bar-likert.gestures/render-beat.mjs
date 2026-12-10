@@ -74,7 +74,7 @@ await refusing(HERE, async () => {
 
   // ── the gestures, checked against the marks and the claim, then scheduled and laid out
   const field = front(HERE);
-  const claim = { takeaway: field("takeaway") ?? title, subject: field("subject"), comparison: field("comparison"), entity: field("claimEntity"), versus: field("claimVersus"), facts: rowFacts(HERE), unit: beat.unit };
+  const claim = { language: field("language"), takeaway: field("takeaway") ?? title, subject: field("subject"), comparison: field("comparison"), entity: field("claimEntity"), versus: field("claimVersus"), facts: rowFacts(HERE), unit: beat.unit };
   const { buildStackVideo, textPerRegisterOf } = await import("./build.mjs");
   const { label, chosen } = pickDirection(HERE, textPerRegisterOf(copy, stack, beat.gestures.filter((g) => g && typeof g === "object")), beat.evidenceLevels ?? 3);
   const palette = readPalette(HERE);

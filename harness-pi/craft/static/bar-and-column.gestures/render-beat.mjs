@@ -62,7 +62,7 @@ const refuse = (field, message, fix) => {
   console.log(`REFUSED — ${field}: ${message}${hint}`);
   process.exit(1);
 };
-const claim = {
+const claim = { language: front("language"),
   takeaway: front("takeaway") ?? [beat.title].flat()[0],
   subject: front("subject"),
   comparison: front("comparison"),

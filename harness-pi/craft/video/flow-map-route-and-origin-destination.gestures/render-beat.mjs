@@ -93,7 +93,7 @@ const front = (() => {
 const nameOf = (code) => beat.names[code];
 const marks = pointMarks("flow", flows.map((f) => ({ key: f.code, name: nameOf(f.code), value: f.people })));
 const codeOf = new Map(marks.map((m) => [m.name, m.key]));
-const claim = {
+const claim = { language: front("language"),
   takeaway: front("takeaway") ?? forms(beat.title)[0],
   subject: front("subject"),
   comparison: front("comparison"),

@@ -59,7 +59,7 @@ await refusing(HERE, async () => {
     const text = existsSync(file) ? readFileSync(file, "utf8").split("---")[1] ?? "" : "";
     return (key) => text.match(new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, "m"))?.[1]?.replace(/\\"/g, '"');
   })();
-  const claim = { takeaway: front("takeaway") ?? title, subject: front("subject"), comparison: front("comparison"), entity: front("claimEntity"), versus: front("claimVersus"), facts: rowFacts(HERE) };
+  const claim = { language: front("language"), takeaway: front("takeaway") ?? title, subject: front("subject"), comparison: front("comparison"), entity: front("claimEntity"), versus: front("claimVersus"), facts: rowFacts(HERE) };
   const { buildUnitsVideo, textPerRegisterOf } = await import("./build.mjs");
   const { label, chosen } = pickDirection(HERE, textPerRegisterOf(copy, groups, beat.gestures.filter((g) => g && typeof g === "object")), beat.evidenceLevels ?? 2);
   let staged;

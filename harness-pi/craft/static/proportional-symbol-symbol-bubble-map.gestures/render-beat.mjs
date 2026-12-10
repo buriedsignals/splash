@@ -127,7 +127,7 @@ const front = (() => {
   const text = existsSync(file) ? readFileSync(file, "utf8").split("---")[1] ?? "" : "";
   return (key) => text.match(new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, "m"))?.[1]?.replace(/\\"/g, '"');
 })();
-const claim = {
+const claim = { language: front("language"),
   takeaway: front("takeaway") ?? forms(beat.title)[0],
   subject: front("subject"),
   comparison: front("comparison"),
