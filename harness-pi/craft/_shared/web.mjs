@@ -4,7 +4,8 @@
 // renders the page into renders/, drives the skill's own verify-web.mjs over it, keeps a desktop
 // screenshot beside it and prints `look at:`. A refusal — the kit's, the renderer's or the
 // verification's — leaves renders/ empty and exits 1, with the reason as the last lines printed.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { quoteFontFamilies } from "./font-quote.mjs";
 import { join } from "node:path";
 import { readPalette } from "#shared/chart-beat/colour.mjs";
 import { composeDirections, filedDirections, report as composeReport, resolveDirectionFamilies } from "#shared/design-base/index.mjs";
@@ -130,6 +131,14 @@ export async function renderBeatWeb({ here, render, textPerRegister, evidenceLev
     refuse(here, errorText(error));
   }
   console.log(`rendered renders/${label}.html`);
+  // A family the browser would drop (`font-family: Source Sans 3;` from the page's body rule) is quoted before the page is
+  // verified: unquoted, every word the components do not style fell to Times (sealed6-pl-exports-partners, 2026-12-10).
+  const page = readFileSync(outPath, "utf8");
+  const fonted = quoteFontFamilies(page);
+  if (fonted !== page) {
+    writeFileSync(outPath, fonted);
+    console.log("NOTE — page: quoted the font families a browser would drop (a family name with a number in it)");
+  }
 
   // The skill's own evidence: fit at seven viewports, real pointer hover over every mark, every
   // control clicked with scripting on and off, keyboard reach, annotation clearance.
