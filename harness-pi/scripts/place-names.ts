@@ -1,11 +1,12 @@
 // Builds craft/_shared/place-names.json from Natural Earth's ne_10m_populated_places.dbf (public domain).
 // Usage: bun scripts/place-names.ts <path/to/ne_10m_populated_places.dbf>
-// Keeps only the places whose name differs in at least one of LANGS, with their coordinates, so a locator can
+// Keeps only the places whose name differs in at least one of LANGS, with their coordinates, country, population and
+// English name (a table writes "Corfu" where Natural Earth writes "Kerkira"), so a locator can
 // tell a source spelling ("Bucharest") from the one a French page prints ("Bucarest").
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LANGS = ["fr", "de", "es", "it", "pt", "nl", "pl", "sv"] as const;
+const LANGS = ["fr", "de", "es", "it", "pt", "nl", "pl", "sv", "el"] as const;
 const file = process.argv[2];
 if (!file)
   throw new Error(
@@ -25,7 +26,7 @@ for (let at = 32; buf[at] !== 0x0d; at += 32)
     length: buf[at + 16],
   });
 
-const places: [string, number, number, Record<string, string>][] = [];
+const places: [string, number, number, Record<string, string>, string, number][] = [];
 for (let i = 0; i < count; i++) {
   let at = headerLength + i * recordLength + 1;
   const rec: Record<string, string> = {};
@@ -37,12 +38,12 @@ for (let i = 0; i < count; i++) {
     at += f.length;
   }
   const names: Record<string, string> = {};
-  for (const lang of LANGS) {
+  for (const lang of [...LANGS, "en"]) {
     const local = rec[`NAME_${lang.toUpperCase()}`];
     if (local && local !== rec.NAME) names[lang] = local;
   }
   if (Object.keys(names).length)
-    places.push([rec.NAME, Number(rec.LATITUDE), Number(rec.LONGITUDE), names]);
+    places.push([rec.NAME, Number(rec.LATITUDE), Number(rec.LONGITUDE), names, rec.ADM0_A3, Number(rec.POP_MAX)]);
 }
 const out = join(
   import.meta.dirname,

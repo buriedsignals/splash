@@ -4,6 +4,7 @@
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { localitiesIn } from "./locality-names.mjs";
 import { codeFor, norm, placeNameIn, placeNamesOf } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
@@ -507,6 +508,13 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       if (!r || typeof r.name !== "string" || typeof r.label === "string" || renamed.has(r.name)) continue;
       const said = inLanguage(r.name);
       if (said) renamed.set(r.name, said);
+    }
+    // Towns follow too, all of them or none: a Greek page printed "Kalamata" under its Greek title (locality-names.mjs).
+    const bare = [...new Set(beat.rows.filter((r) => r && typeof r.name === "string" && typeof r.label !== "string").map((r) => r.name))];
+    if (!renamed.size) {
+      const article = join(here, "..", "..", "source", "article.md");
+      const words = [field("takeaway"), field("subject"), field("comparison"), existsSync(article) ? readFileSync(article, "utf8") : ""].filter(Boolean).join(" ");
+      for (const [from, to] of localitiesIn(bare, told, words) ?? []) renamed.set(from, to);
     }
     if (renamed.size) {
       // A field that names a row (a mark, a subject, a comparison list) follows it; the words a gesture prints say the

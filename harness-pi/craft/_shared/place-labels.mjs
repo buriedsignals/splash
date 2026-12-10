@@ -53,7 +53,7 @@ export function proseSpelling(text, places, lang) {
   for (const p of [places].flat()) {
     if (!p || typeof p.name !== "string" || !Number.isFinite(p.lon) || !Number.isFinite(p.lat)) continue;
     const nearest = table
-      .filter((t) => near(p, t))
+      .filter((t) => near(p, t) && t[3][code])
       .sort((a, b) => Math.hypot(a[1] - p.lat, a[2] - p.lon) - Math.hypot(b[1] - p.lat, b[2] - p.lon))[0];
     const local = nearest?.[3][code];
     if (!local || fold(local) === fold(p.name)) continue;
