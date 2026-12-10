@@ -1413,7 +1413,7 @@ export function rowsAtTitleScale(beat, headline) {
     if (!hit) continue;
     const row = rows.find((r) => Math.abs(r.value * p - hit.n) <= hit.tol);
     throw new Error(
-      `rows: the title says ${hit.text} and a row holds ${row.value} — every value is the title's figure / 1e${k}: the division that made the rows went 1e${k} too far (millions to billions is / 1e3, not / 1e9). Divide by 1e${k} less in beat.mjs, where the rows are computed, so the rows, the cards and the labels read ${hit.text}`,
+      `rows: the title says ${hit.text} and a row holds ${row.value} — every value is the title's figure / 1e${k}: the division that made the rows went 1e${k} too far (millions to billions is / 1e3, not / 1e9). Change the division in beat.mjs, where the rows are computed, to 1e${k} less so the rows, the cards and the labels read ${hit.text}`,
     );
   }
   for (const k of [3, 6, 9, 12]) {
