@@ -60,3 +60,23 @@ describe("a residual row in the data summary", () => {
     expect(dataSummary(write({ ...residual, rows: [...residual.rows, ["Africa", "", 2024, 38.2]] }), "")).toContain(`["Areas, nes","Bunkers"].includes(`);
   });
 });
+
+// sealed6-gr-summer-maxima (2026-12-10): the craft brief said "For EACH column below keep ONE value" over six stations
+// whose daily readings are the story.
+describe("a table of readings per group", () => {
+  const day = (name: string, xs: number[]) => xs.map((x, i) => [name, `2024-07-0${i + 1}`, x]);
+  const readings = {
+    columns: [{ name: "entity", type: "text" }, { name: "date", type: "date" }, { name: "tmax_c", type: "number" }],
+    rows: [...day("Kalamata", [33.1, 42.6, 34, 33, 35.2]), ...day("Larissa", [36.4, 38, 35, 37.1, 35.9])],
+  };
+  const told = "In summer 2024 Kalamata recorded the highest daily maximum, 42.6 °C; Larissa had the highest median, 36.4 °C.";
+  it("should keep every group when the takeaway states two statistics of them", () => {
+    expect(dataSummary(write(readings), told)).toContain("Keep EVERY entity, and only the rows of 2024");
+  });
+  it("should not ask for one value per column there", () => {
+    expect(dataSummary(write(readings), told)).not.toContain("keep ONE value");
+  });
+  it("should still ask for one value when the takeaway follows one series", () => {
+    expect(dataSummary(write(readings), "Kalamata reached 42.6 °C in 2024.")).toContain("keep ONE value");
+  });
+});

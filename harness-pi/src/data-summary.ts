@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { RESIDUAL } from "../craft/_shared/guards.mjs";
+import { groupedReadings, statisticsSaid } from "./grouped-readings.ts";
 
 type Table = { columns: { name: string; type: string }[]; rows: unknown[][] };
 
@@ -49,6 +50,13 @@ export function dataSummary(path: string, told: string): string {
     return values.length > 1 && values.length <= 6 ? [`- ${c.name}: ${values.map((v) => JSON.stringify(v)).join(", ")}`] : [];
   });
   const shape = `data.json is { columns: [{ name, type }], rows: [[...]] } — each row is an ARRAY of cells in column order; read a cell as row[table.columns.findIndex((c) => c.name === "${table.columns.find((c) => c.type === "number")?.name ?? "name"}")]. Columns: ${table.columns.map((c) => c.name).join(", ")}.\n`;
+  // Told to "keep ONE value" of each group, a story of every station's readings loses five stations of six.
+  const readings = groupedReadings(told, { columns: table.columns.map((c) => c.name), rows: table.rows });
+  if (readings) {
+    const { by, years, found } = readings;
+    const groups = [...new Set(table.rows.map((r) => String(r[table.columns.findIndex((c) => c.name === by)])))];
+    return `${shape}${aggregateLine(table, told)}data.json has ${table.rows.length} rows: many readings of "${found[0]!.column}" for each "${by}" (${groups.slice(0, 12).map((g) => JSON.stringify(g)).join(", ")}${groups.length > 12 ? `, and ${groups.length - 12} more` : ""}). The takeaway states ${statisticsSaid(readings)}. Keep EVERY ${by}${years.length ? `, and only the rows of ${years.join(", ")}` : ""}; group the rows by ${by}, and give each group all its readings (or the statistics the takeaway names, computed over them) — never one row of data.json per ${by}.\nRead columns by name (columns.findIndex), never by a typed index.\n\n`;
+  }
   return shape + aggregateLine(table, told) + (lines.length
     ? `data.json has ${table.rows.length} rows, and these text columns split them into groups. For EACH column below keep ONE value — the one covering everything (a total, "all", "both"…) unless the takeaway names a group — so each year or category has exactly one row:\n${lines.join("\n")}\nRead columns by name (columns.findIndex), never by a typed index.\n\n`
     : "\n");

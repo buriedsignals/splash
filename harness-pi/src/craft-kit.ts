@@ -257,7 +257,10 @@ export async function contractText(
 /** The refusal for a beat whose beat.mjs was never written names the folder and the next step: Qwen3.5-9B looked for
  *  the worked example under proof/ and skills/ through two attempts (gx-proportional-symbol static, 2026-11-13). */
 export function unwrittenBeat(beatDir: string, beat: string): string {
-  const held = existsSync(beatDir) ? readdirSync(beatDir).sort() : [];
+  // The helpers every kit shares (craft/_shared) are no file of the model's: listed, they filled the whole refusal, and
+  // Qwen3.5-9B was sent the end of their names (sealed6-gr-summer-maxima, 2026-12-10).
+  const shared = new Set(readdirSync(join(import.meta.dir, "..", "craft", "_shared")));
+  const held = existsSync(beatDir) ? readdirSync(beatDir).filter((f) => !shared.has(f)).sort() : [];
   const example = held.includes("beat.example.mjs")
     ? `read beats/${beat}/beat.example.mjs (the worked example), then `
     : "";

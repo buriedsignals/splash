@@ -176,6 +176,11 @@ describe("an unwritten beat", () => {
     writeFileSync(join(dir, "data.json"), "{}");
     expect(unwrittenBeat(dir, "1")).toMatch(/holds: beat\.example\.mjs, data\.json\. Next: read beats\/1\/beat\.example\.mjs .*write beats\/1\/beat\.mjs with write_file/);
   });
+  it("should leave the shared helpers out of the files it names", () => {
+    const beatDir = mkdtempSync(join(tmpdir(), "unwritten-"));
+    for (const f of ["data.json", "beat.example.mjs", "guards.mjs", "GesturePositionWeb.tsx"]) writeFileSync(join(beatDir, f), "");
+    expect(unwrittenBeat(beatDir, "1")).toContain("holds: beat.example.mjs, data.json. Next");
+  });
 });
 
 describe("the craft briefing", () => {

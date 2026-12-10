@@ -31,9 +31,7 @@ import {
   recordedClaimGaps,
   SIZED_FORMATS,
 } from "../../../skills/splash/scripts/gate-contract.mjs";
-import { readFigures } from "../../craft/_shared/figures.mjs";
-import { groupAggregates } from "../../craft/_shared/group-aggregates.mjs";
-import { saysMedian } from "../../craft/_shared/stat-words.mjs";
+import { groupedReadings, statisticsSaid } from "../grouped-readings.ts";
 import { adapterFor } from "../adapters.ts";
 import { offMapPlaces } from "../map-coverage.ts";
 import {
@@ -962,25 +960,13 @@ export function storyboardTools(
     return intents.some((i) => !familyFor(i) && MOVEMENT.test(i.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")));
   }
 
-  /**
-   * The statistics the takeaway states of grouped readings, when they are a median and another kind ("Kalamata's
-   * maximum 42.6, Larissa's median 36.4"): only each group's own readings draw both, so code decides the need. On
-   * sealed6-gr-summer-maxima both students gave another one in 14 runs (2026-12-03/10).
-   */
-  function groupedReadings(): string | undefined {
+  /** The statistics the takeaway states of grouped readings: only each group's own readings draw them, so code decides the need. */
+  function statedStatistics(): string | undefined {
     const file = join(bases.storyDir, "source", "data.csv");
-    const takeaway = storyTakeaway();
-    // A figure of a long panel is some group's median by chance (Arizona's 7.2, sealed5-us-nevada-spike).
-    if (!saysMedian(takeaway) || !existsSync(file)) return undefined;
+    if (!existsSync(file)) return undefined;
     const [head, ...lines] = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim());
-    const figures = readFigures(takeaway)
-      .filter((f: { glued: boolean; value: number }) => !f.glued && !(Number.isInteger(f.value) && f.value >= 1700 && f.value <= 2100))
-      .map((f: { value: number }) => f.value);
-    const read = groupAggregates(figures, { columns: csvCells(head ?? ""), rows: lines.map(csvCells) }, takeaway);
-    const found = (read?.found ?? []).filter((f: { count: number; kind: string }) => f.count >= 5 && f.kind !== "total");
-    const kinds = new Set(found.map((f: { kind: string }) => f.kind));
-    if (!kinds.has("median") || kinds.size < 2) return undefined;
-    return found.map((f: { group: string; kind: string; figure: number }) => `${f.group}'s ${f.kind} (${f.figure})`).join(" and ");
+    const read = groupedReadings(storyTakeaway(), { columns: csvCells(head ?? ""), rows: lines.map(csvCells) });
+    return read && statisticsSaid(read);
   }
 
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */
@@ -1794,7 +1780,7 @@ export function storyboardTools(
       const grouped =
         current.intent && medium === "chart" && !byNeed && (!exact || exact === "distribution") &&
         !candidates.some((c) => journalistNamed(c.type, medium))
-          ? groupedReadings()
+          ? statedStatistics()
           : undefined;
       if (grouped) need = String(needsFor("distribution").find(({ need: n }) => n.title === "compare distributions across groups")!.n);
       const named0 = grouped ? "distribution" : (exact ?? byNeed?.family);
