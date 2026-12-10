@@ -90,8 +90,10 @@ const CLAIMED_RECORD =
 /** True when a turn says it records something: done ("I have recorded") or promised ("I will record"). */
 export const claimsRecord = (said: string) => CLAIMED_RECORD.test(said);
 /** The storyboard gate's gap while no slot exists (skills/storyboard/scripts/gate-contract.mjs). */
-const NO_SLOT = /no slot: nothing would be produced/;
-const NOTHING_CHOSEN = /slot (\S+): nothing chosen/;
+// The raw gap and the text gapsForModel makes of it, which is what the driver sends: read only raw, neither nudge
+// fired in a real run (sealed6-pl-exports-partners, Qwen3.5-9B, 2026-12-10).
+const NO_SLOT = /no slot: nothing would be produced|no slot yet —/;
+const NOTHING_CHOSEN = /slot (\S+): (?:nothing|no treatment) chosen/;
 const LANGUAGE_OPEN = /language is missing/;
 /** True when the survey of other subjects is the only gap left, in the tool's or the driver's wording. */
 const surveyOnly = (gaps: string) => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { cappedTurn, claimsRecord, converse, isTokenLoop, unknownToolText } from "../src/conversation.ts";
+import { gapsForModel } from "../src/tools/storyboard.ts";
 
 /** A session that never calls a tool and asks the journalist something every turn, as the 12B did on China. */
 function silentSession() {
@@ -41,6 +42,13 @@ describe("converse", () => {
     expect(prompts[4]).toContain('["Bar and column.","A chart.","Scrollytelling."]');
   });
 
+  // sealed6-pl-exports-partners (qwen3.5-9b, 2026-12-10): the driver hands the conversation gapsForModel's text ("no
+  // slot yet — …", "no treatment chosen — …"), which neither nudge read; the nudges fired only on the raw gap of the tests.
+  it("should nudge on the gap text the driver actually sends", async () => {
+    const prompts = await run(`Still open: ${gapsForModel(["no slot: nothing would be produced"]).join(" | ")}.`);
+    expect(prompts[4]).toContain('["Bar and column.","A chart.","Scrollytelling."]');
+  });
+
   it("should leave silent turns to the journalist once a slot exists", async () => {
     const prompts = await run("effectiveDate is missing");
     expect(prompts.some((p) => p.startsWith("[harness]"))).toBe(false);
@@ -51,7 +59,7 @@ describe("converse", () => {
 // answered "Area (and stacked area)." ten times and the 12B refused it each time on a rule it invented, never
 // calling record_slot, whose answer would have been the truth.
 describe("converse when a slot exists and nothing is chosen", () => {
-  const chosen = async () => {
+  const chosen = async (gaps = "slot 1: nothing chosen — gate 2 is not closed") => {
     const prompts: string[] = [];
     const session = {
       subscribe: () => () => {},
@@ -66,7 +74,7 @@ describe("converse when a slot exists and nothing is chosen", () => {
       dialogue: { lastJournalist: "", lastProposal: "" },
       conversational: true,
       done: async () => false,
-      gaps: async () => "slot 1: nothing chosen — gate 2 is not closed",
+      gaps: async () => gaps,
       limits: { rounds: 6 },
       log: [],
     });
@@ -75,6 +83,10 @@ describe("converse when a slot exists and nothing is chosen", () => {
 
   it("should ask for record_slot chosen with the journalist's own answer after three silent turns", async () => {
     expect((await chosen())[4]).toContain('record_slot for slot "1", field "chosen", value "Area (and stacked area)."');
+  });
+
+  it("should ask for record_slot chosen on the gap text the driver actually sends", async () => {
+    expect((await chosen(`Still open: ${gapsForModel(["slot 1: nothing chosen"]).join(" | ")}.`))[4]).toContain('field "chosen", value "Area (and stacked area)."');
   });
 
   it("should tell the model the tool, not its own reading, decides what is reachable", async () => {
