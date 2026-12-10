@@ -31,6 +31,9 @@ import {
   recordedClaimGaps,
   SIZED_FORMATS,
 } from "../../../skills/splash/scripts/gate-contract.mjs";
+import { readFigures } from "../../craft/_shared/figures.mjs";
+import { groupAggregates } from "../../craft/_shared/group-aggregates.mjs";
+import { saysMedian } from "../../craft/_shared/stat-words.mjs";
 import { adapterFor } from "../adapters.ts";
 import { offMapPlaces } from "../map-coverage.ts";
 import {
@@ -953,12 +956,34 @@ export function storyboardTools(
     return intents.some((i) => !familyFor(i) && MOVEMENT.test(i.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")));
   }
 
+  /**
+   * The statistics the takeaway states of grouped readings, when they are a median and another kind ("Kalamata's
+   * maximum 42.6, Larissa's median 36.4"): only each group's own readings draw both, so code decides the need. On
+   * sealed6-gr-summer-maxima both students gave another one in 14 runs (2026-12-03/10).
+   */
+  function groupedReadings(): string | undefined {
+    const file = join(bases.storyDir, "source", "data.csv");
+    const takeaway = storyTakeaway();
+    // A figure of a long panel is some group's median by chance (Arizona's 7.2, sealed5-us-nevada-spike).
+    if (!saysMedian(takeaway) || !existsSync(file)) return undefined;
+    const [head, ...lines] = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim());
+    const figures = readFigures(takeaway)
+      .filter((f: { glued: boolean; value: number }) => !f.glued && !(Number.isInteger(f.value) && f.value >= 1700 && f.value <= 2100))
+      .map((f: { value: number }) => f.value);
+    const read = groupAggregates(figures, { columns: csvCells(head ?? ""), rows: lines.map(csvCells) }, takeaway);
+    const found = (read?.found ?? []).filter((f: { count: number; kind: string }) => f.count >= 5 && f.kind !== "total");
+    const kinds = new Set(found.map((f: { kind: string }) => f.kind));
+    if (!kinds.has("median") || kinds.size < 2) return undefined;
+    return found.map((f: { group: string; kind: string; figure: number }) => `${f.group}'s ${f.kind} (${f.figure})`).join(" and ");
+  }
+
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */
   function rankedForNeed(
     need: ReturnType<typeof readNeeds>[number],
     family: string,
     medium: string,
     id: string,
+    grouped = false,
   ) {
     // A row the table removes when "the data is a rate" stays off a rate's menu: run 12 drew circles sized by a fertility rate.
     const rate = isRate(
@@ -970,6 +995,8 @@ export function storyboardTools(
     const typed = (rows: typeof need.rows) =>
       rows.flatMap((r) => {
         if (rate && /\brate\b/i.test(r.not)) return [];
+        // The harness's strip and swarm draw one reading per name: a group's many readings would be refused.
+        if (grouped && /^(Dot strip|Beeswarm)/.test(r.name)) return [];
         try {
           const type = canonicalTreatment(r.name, medium);
           // A locator draws each site at its lon and lat: a table of countries holds none, and every site fell at
@@ -1756,9 +1783,15 @@ export function storyboardTools(
           ? needNamedBy(String(current.intent))
           : undefined;
       if (byNeed) need = String(byNeed.n);
-      const named0 = current.intent
-        ? (familyFor(String(current.intent), medium) ?? byNeed?.family)
-        : undefined;
+      const exact = current.intent ? familyFor(String(current.intent), medium) : undefined;
+      // The journalist's own family, need or type stands; a free answer is read with what the takeaway states.
+      const grouped =
+        current.intent && medium === "chart" && !byNeed && (!exact || exact === "distribution") &&
+        !candidates.some((c) => journalistNamed(c.type, medium))
+          ? groupedReadings()
+          : undefined;
+      if (grouped) need = String(needsFor("distribution").find(({ need: n }) => n.title === "compare distributions across groups")!.n);
+      const named0 = grouped ? "distribution" : (exact ?? byNeed?.family);
       const hasNeed = need !== undefined && String(need).trim() !== "";
       if (
         !named0 &&
@@ -1845,7 +1878,7 @@ export function storyboardTools(
           throw new Error(
             `need ${JSON.stringify(String(need))} reads as "show a geographic journey", which draws a path between places, but the data holds no route (no coordinate, origin or destination column): a value that works: need: ${compare.n} (compare named regions)`,
           );
-        candidates = rankedForNeed(picked, family, medium, slot);
+        candidates = rankedForNeed(picked, family, medium, slot, !!grouped);
       } else if (
         family &&
         !candidates.some((c) => journalistNamed(c.type, medium))
@@ -1931,7 +1964,7 @@ export function storyboardTools(
         slot: { id: slot, fields: { candidates: named.map((c) => c.type) } },
       });
       return text(
-        `recorded ${named.length} candidates for slot ${slot}${swapped}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
+        `recorded ${named.length} candidates for slot ${slot}${swapped}${grouped ? ` (the takeaway states ${grouped}: each group's readings must be seen, so the need is "compare distributions across groups")` : ""}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
       );
     },
   });

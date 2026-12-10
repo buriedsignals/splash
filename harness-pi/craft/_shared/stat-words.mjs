@@ -10,6 +10,9 @@ const WORDS = [
 ];
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/ł/g, "l");
 
+/** Whether a sentence calls a figure a median, in any of the stories' languages. */
+export const saysMedian = (text) => fold(String(text ?? "")).search(WORDS[0][1]) >= 0;
+
 /**
  * The first figure of `note` that its statistic's word misstates, with the note corrected; undefined when none is.
  * `rows` are the gesture's rows, `field` every drawn row, each { name, median, max, min, n }. A figure is read by the

@@ -10,6 +10,7 @@ import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { namePlacesFromCodes } from "./place-names.mjs";
 import { flowsAgainstTable } from "./flow-table.mjs";
 import { readFigures } from "./figures.mjs";
+import { groupAggregates } from "./group-aggregates.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 import { LANGUAGES, READER_STRINGS } from "./reader-strings.mjs";
 import { localeOf } from "./locale.mjs";
@@ -1308,58 +1309,22 @@ function levelOfStep(n, headline, dataPath, near, drawn) {
  * 18 July alone (sealed6-gr-summer-maxima web, 2026-12-03).
  */
 function groupAggregateHint(missing, dataPath, headline) {
-  const rows = rowsOf(dataPath).filter(Array.isArray);
   let columns = [];
   try {
     columns = JSON.parse(readFileSync(dataPath, "utf8")).columns ?? [];
   } catch {
     return undefined;
   }
-  if (rows.length < 4) return undefined;
-  // A table by year holds each year's level in a row of its own: a figure there is a row, not an aggregate (coal's
-  // 130.5 of 2015 read as "the maximum of Coal's rows", sealed6-pl-mix-change).
-  if (columns.some((_, k) => rows.every((r) => isYear(r[k])))) return undefined;
-  const said = fold(headline);
-  const isDate = (k) => rows.every((r) => typeof r[k] === "string" && /^\d{4}-\d{2}(-\d{2})?/.test(r[k]));
-  const dateAt = columns.findIndex((_, k) => isDate(k));
-  // The rows are the year the title names, where a date column has one ("Το καλοκαίρι του 2024" over five summers).
-  const years = dateAt < 0 ? [] : [...new Set([...said.matchAll(/(?<!\d)(1[7-9]\d\d|20\d\d)(?!\d)/g)].map((m) => m[1]))];
-  const subsets = [...years.map((y) => ({ label: ` in ${y}`, rows: rows.filter((r) => String(r[dateAt]).startsWith(y)) })), { label: "", rows }];
-  const text = (k) => !isDate(k) && rows.every((r) => typeof r[k] === "string" && Number.isNaN(cellNumber(r[k])));
-  const distinct = (k) => new Set(rows.map((r) => r[k])).size;
-  // The groups are the table's things (stations, countries), fewest first: a date with several rows is no group.
-  const groups = columns.map((_, k) => k).filter((k) => text(k) && distinct(k) > 1 && distinct(k) <= rows.length / 2).sort((a, b) => distinct(a) - distinct(b));
-  if (!groups.length) return undefined;
-  const numbers = columns.map((_, k) => k).filter((k) => rows.every((r) => Number.isFinite(cellNumber(r[k])) && !isYear(r[k])));
-  const decimals = (n) => String(n).split(".")[1]?.length ?? 0;
-  const g = groups[0];
-  const found = [];
-  const kinds = new Set();
-  for (const n of missing) {
-    let hit;
-    for (const subset of subsets) {
-      for (const value of new Set(subset.rows.map((r) => r[g])))
-        for (const j of numbers) {
-          const xs = subset.rows.filter((r) => r[g] === value).map((r) => cellNumber(r[j])).sort((a, b) => a - b);
-          if (xs.length < 2) continue;
-          const mid = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
-          const aggregates = { maximum: xs.at(-1), minimum: xs[0], median: mid, mean: xs.reduce((a, b) => a + b, 0) / xs.length, total: xs.reduce((a, b) => a + b, 0) };
-          for (const [kind, v] of Object.entries(aggregates))
-            if (!hit && Math.abs(v - n) <= 0.5 * 10 ** -decimals(n) + 1e-9) {
-              kinds.add(kind);
-              hit = `${n} is the ${kind} of "${columns[j].name}" over the ${xs.length} rows where ${columns[g].name} = ${JSON.stringify(value)}${subset.label}`;
-            }
-        }
-      if (hit) break;
-    }
-    if (hit) found.push(hit);
-  }
-  if (!found.length) return undefined;
+  const read = groupAggregates(missing, { columns: columns.map((c) => c.name), rows: rowsOf(dataPath) }, headline);
+  if (!read) return undefined;
+  const { found, by, years } = read;
+  const kinds = new Set(found.map((f) => f.kind));
+  const said = found.map((f) => `${f.figure} is the ${f.kind} of "${f.column}" over the ${f.count} rows where ${by} = ${JSON.stringify(f.group)}${f.year ? ` in ${f.year}` : ""}`).join("; ");
   // One mark per group cannot be a maximum and a median at once: run 5 drew Kalamata's maximum beside the others'
   // medians. The readings themselves hold both, each group's in its own row.
   if (kinds.size > 1)
-    return `${found.join("; ")}. These are two kinds of aggregate (${[...kinds].join(", ")}): draw every reading${years.length ? ` of ${years.join(", ")}` : ""} as its own mark, in its ${columns[g].name}'s row, so the ${[...kinds].join(" and the ")} are both drawn; never one mark per ${columns[g].name} that mixes them. The title stays word for word`;
-  return `${found.join("; ")}: draw one mark per ${columns[g].name}, each its aggregate over its own rows${years.length ? ` of ${years.join(", ")}` : ""} (computed in beat.mjs), not one row of data.json. The title stays word for word`;
+    return `${said}. These are two kinds of aggregate (${[...kinds].join(", ")}): draw every reading${years.length ? ` of ${years.join(", ")}` : ""} as its own mark, in its ${by}'s row, so the ${[...kinds].join(" and the ")} are both drawn; never one mark per ${by} that mixes them. The title stays word for word`;
+  return `${said}: draw one mark per ${by}, each its aggregate over its own rows${years.length ? ` of ${years.join(", ")}` : ""} (computed in beat.mjs), not one row of data.json. The title stays word for word`;
 }
 
 /**
