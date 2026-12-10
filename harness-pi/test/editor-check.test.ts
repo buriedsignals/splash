@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { join, resolve } from "node:path";
-import { checkEditorProposals, editorBrief } from "../src/editor-check.ts";
+import { checkEditorProposals, describeProposals, editorBrief } from "../src/editor-check.ts";
 
 const STORY = join(resolve(import.meta.dirname, "../.."), "stories/stress-p-transport-ridership");
 const reply = (takeaway: string, evidence: string[]) =>
@@ -44,5 +44,39 @@ describe("the editor's brief", () => {
     const brief = editorBrief(STORY);
     expect(brief).toContain("Lisboa");
     expect(brief).toMatch(/source\/article\.md[\s\S]*source\/data\.csv[\s\S]*source\/profile\.json/);
+  });
+});
+
+// sealed6-gr-summer-maxima, Qwen3.5-9B (2026-12-11): "Kalamata broke its 2023 record", and under it, "44.4 is false,
+// wait … so 2024 did NOT break the record". The claim was written before its evidence, and offered to the journalist.
+describe("a proposal its own evidence takes back", () => {
+  const two = (...ps: { takeaway: string; evidence: string[] }[]) => JSON.stringify({ proposals: ps.map((p) => ({ ...p, limits: [] })) });
+  const broken = { takeaway: "Lisboa broke its record.", evidence: ["data.csv: Lisboa 214 > 394 (is false, wait, 394 is the total)."] };
+  const sound = { takeaway: "Lisboa carries 214 of the 394 million trips.", evidence: ["data.csv: Lisboa 214"] };
+  it("should not be offered", () => {
+    expect(describeProposals(checkEditorProposals(two(broken, sound), STORY)!)).not.toContain("broke its record");
+  });
+  it("should leave the others offered", () => {
+    expect(describeProposals(checkEditorProposals(two(broken, sound), STORY)!)).toMatch(/^1\. Lisboa carries 214/);
+  });
+  it("should say so when none is left", () => {
+    expect(describeProposals(checkEditorProposals(two(broken), STORY)!)).toMatch(/None of the editor's proposals held.*article/);
+  });
+  it("should keep evidence that only uses the word wait in a name", () => {
+    const p = { takeaway: sound.takeaway, evidence: ["article.md: passengers wait 5 minutes in Lisboa, 214 million trips"] };
+    expect(describeProposals(checkEditorProposals(two(p), STORY)!)).toContain("Lisboa carries 214");
+  });
+  it("should offer a supported takeaway before one nothing confirms", () => {
+    const vague = { takeaway: "Metros matter to cities.", evidence: ["article.md"] };
+    expect(describeProposals(checkEditorProposals(two(vague, sound), STORY)!)).toMatch(/^1\. Lisboa carries 214/);
+  });
+});
+
+describe("the order the editor is asked to write in", () => {
+  it("should put the evidence before the takeaway it proves", () => {
+    expect(editorBrief(STORY)).toMatch(/evidence first.*limits.*takeaway last/s);
+  });
+  it("should ask for the figures that prove the takeaway", () => {
+    expect(editorBrief(STORY)).toMatch(/takeaway[^.]*states the figures/);
   });
 });
