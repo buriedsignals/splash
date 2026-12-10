@@ -28,6 +28,7 @@ import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { DirectedDonutScrolly } from "./DirectedDonutScrolly.tsx";
 import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
+import { readFigures } from "./figures.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 
@@ -140,13 +141,10 @@ await refusing(HERE, async () => {
   const prose = [...CARDS.slice(0, 5).map((k) => say(`cards.${k}`, beat.cards[k])), say("limits", [beat.limits].flat()[0])];
   const cardText = (i) => prose[i].join(" ");
 
-  const figure = /(?<![\p{L}\d.,])(\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?![\p{L}\d])/gu;
   const figuresOf = (text) =>
-    [...plain(text).matchAll(figure)].map((m) => {
-      const raw = m[1];
-      const [whole, frac = ""] = raw.split(",");
-      return { raw, n: Number(`${whole.replace(/[ .]/g, "")}.${frac || "0"}`), frac };
-    });
+    readFigures(plain(text))
+      .filter((f) => !f.glued)
+      .map((f) => ({ raw: f.digits, n: f.magnitude, frac: "0".repeat(f.decimals) }));
   const within = (f, v) => Math.abs(v - f.n) <= 0.5 * 10 ** -f.frac.length + 1e-9;
 
   // What each card is ABOUT, so it must say it: the figures its picture shows.

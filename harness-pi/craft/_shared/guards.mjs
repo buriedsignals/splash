@@ -9,6 +9,7 @@ import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { namePlacesFromCodes } from "./place-names.mjs";
 import { flowsAgainstTable } from "./flow-table.mjs";
+import { readFigures } from "./figures.mjs";
 import { iso3ColumnOf, regionScopeIn } from "./regions.mjs";
 import { LANGUAGES, READER_STRINGS } from "./reader-strings.mjs";
 
@@ -203,9 +204,7 @@ function refusePrintedNothing(beat, here) {
     throw new Error(`${found.join("; ")} — it is built from a key its object does not carry, or from an empty cell: read the expression that builds it, and use a key the object has${here ? selfComparisonIn(here) : ""}`);
 }
 
-const RATIO_FIGURE = /(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu;
 const RATIO_WORD = /^\s*(?:×|x\b|times\b|fois\b|mal\b|veces\b|vezes\b|razy\b)/iu;
-const figureOf = (t) => Number(t.replace(/[ \u00a0\u202f]|,(?=\d{3}\b)/g, "").replace(",", "."));
 
 /**
  * "A is N times B" in a sentence the beat prints: N must be A / B (or B / A), at the places N is written. Code restates
@@ -216,7 +215,7 @@ export function restateRatios(text) {
   if (typeof text !== "string") return text;
   const sentences = text.split(/(?<=[.!?…;])\s+/u);
   const restated = sentences.map((sentence) => {
-      const figures = [...sentence.matchAll(RATIO_FIGURE)].map((m) => ({ at: m.index, end: m.index + m[0].length, raw: m[0], n: figureOf(m[0]) }));
+      const figures = readFigures(sentence).filter((f) => !f.glued).map((f) => ({ at: f.start, end: f.end, raw: f.digits, n: f.magnitude }));
       const ratios = figures.filter((f) => RATIO_WORD.test(sentence.slice(f.end)));
       const isYear = (f) => Number.isInteger(f.n) && f.n >= 1700 && f.n <= 2100 && !/[.,]/.test(f.raw);
       let out = sentence;
@@ -661,11 +660,10 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     const stem = (w) => w.slice(0, 5);
     // A thousands group is one number however it is spaced: "8 900", "8\u202f900" and "8900" are the same figure, and
     // read as 8 and 900 a short form writing it whole was refused (gx-dot-density web, Qwen3.5-9B, mvq61).
-    const GROUP = /(?<!\d)\d{1,3}(?:[ \u00a0\u202f\u2009]\d{3})+(?![\d.,]\d)|\d+(?:[.,]\d+)?/g;
     const shownAs = new Map();
-    const numbers = (t) => (String(t).match(GROUP) ?? []).map((n) => {
-      const key = n.replace(/[ \u00a0\u202f\u2009]/g, "");
-      if (!shownAs.has(key)) shownAs.set(key, n.replace(/[\u00a0\u202f\u2009]/g, " "));
+    const numbers = (t) => readFigures(t).map((f) => {
+      const key = f.grouped ? String(f.magnitude) : f.digits;
+      if (!shownAs.has(key)) shownAs.set(key, f.digits.replace(/[\u00a0\u202f\u2009]/g, " "));
       return key;
     });
     // Rows the takeaway lists by name are one set, stated by any of their names or by their count: "Six countries"
@@ -1162,21 +1160,23 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   const places = new Map();
   // A figure after "under", "over", "at least"… is a bound the marks sit past, not a value one of them holds.
   const bounds = new Map();
-  const stated = [...String(headline).matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,  ]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*(?:%|per ?cent\b|pour ?cent\b|procent\b))?/giu)]
+  const said = String(headline);
+  const stated = readFigures(said)
+    .filter((f) => !f.glued)
+    .map((f) => ({ f, pct: said.slice(f.end).match(/^\s*(?:%|per ?cent\b|pour ?cent\b|procent\b)/iu)?.[0] ?? "" }))
     // A "%" figure is usually a share of some total no mark draws, so it is left to the callers whose values ARE
     // percentages (a choropleth of shares): there it is one of the map's readings, and the cartogram's "au kilomètre
     // carré, à 44,9 %" — a figure data.json cannot give — went through unchecked (12B, 2026-11-14).
-    .filter((m) => percent || !m[2])
-    .map((m) => {
+    .filter(({ pct }) => percent || !pct)
+    .map(({ f, pct }) => {
       // "1,509.9" is one figure: read without its decimal tail it was 1,509 and 9 (sealed6-me-water-stress run 2, 12B).
-      const text = m[1].replace(/[ ,  ](?=\d{3}(?!\d))/g, "").replace(",", ".");
-      const n = Number(text);
-      places.set(n, Math.max(places.get(n) ?? 0, text.split(".")[1]?.length ?? 0));
-      const before = String(headline).slice(Math.max(0, m.index - 30), m.index);
-      const after = String(headline).slice(m.index + m[0].length, m.index + m[0].length + 30);
+      const n = f.magnitude;
+      places.set(n, Math.max(places.get(n) ?? 0, f.decimals));
+      const before = said.slice(Math.max(0, f.start - 30), f.start);
+      const after = said.slice(f.end + pct.length, f.end + pct.length + 30);
       // An age band ("aged 15 and over", "des 15 ans et plus") defines the measure; no mark draws it
       // (sealed5-br-states-map, Qwen3.5-9B, 2026-11-30).
-      if (!m[2] && (AGE_BEFORE.test(before) || AGE_AFTER.test(after))) return NaN;
+      if (!pct && (AGE_BEFORE.test(before) || AGE_AFTER.test(after))) return NaN;
       if (BOUND_BELOW.test(before)) bounds.set(n, "below");
       else if (BOUND_ABOVE.test(before)) bounds.set(n, "above");
       return n;
@@ -1214,13 +1214,12 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
   // 2026-12-09, refused three times for Larissa's median beside bars of maxima).
   const printedFigures = (printed ?? [])
     .filter((t) => typeof t === "string")
-    .flatMap((t) => [...t.matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00A0\u202F]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])/gu)])
-    .map((m) => Number(m[1].replace(/[ ,\u00A0\u202F](?=\d{3}(?!\d))/g, "").replace(",", ".")));
+    .flatMap((t) => readFigures(t).filter((f) => !f.glued).map((f) => f.magnitude));
   const printedTrue = (n) => printedFigures.some((v) => near(v, n)) && !!groupAggregateHint([n], dataPath, headline);
   const missing = stated.filter((n) => !derivable(n) && !printedTrue(n));
   // The value that works: the title without the clauses that state the missing figures, when any clause is left.
   const clauses = String(headline).split(/\s*;\s*/u);
-  const kept = clauses.filter((c) => !missing.some((n) => [...c.matchAll(/\d+(?:[.,]\d+)?/g)].some((m) => Number(m[0].replace(",", ".")) === n)));
+  const kept = clauses.filter((c) => !missing.some((n) => readFigures(c).some((f) => f.magnitude === n)));
   const shorter = kept.length && kept.length < clauses.length ? ` — or drop the claim; a ${field} that works: "${kept.join(" ; ")}"` : "";
   // A mean just off the stated figure is the takeaway's measure computed differently: Qwen3.5-9B summed five of six
   // low-carbon columns and averaged 65,0 under a title of 65,1 (tile cartogram, 2026-11-15).
@@ -1395,14 +1394,9 @@ export function rowsAtTitleScale(beat, headline) {
   const rows = beat?.rows;
   if (typeof headline !== "string" || typeof beat.format !== "function" || !Array.isArray(rows) || !rows.length) return;
   if (!rows.every((r) => r && typeof r === "object" && Number.isFinite(r.value))) return;
-  const figures = [...headline.matchAll(/(?<![\p{L}\d])(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\d])(\s*%)?/gu)]
-    .filter((m) => !m[2])
-    .map((m) => {
-      const text = m[1];
-      const n = Number(text.replace(/[ ,\u00a0\u202f](?=\d{3}(?!\d))/g, "").replace(",", "."));
-      const places = text.match(/[.,](\d{1,2})$/)?.[1]?.length ?? 0;
-      return { text, n, tol: 0.5 * 10 ** -places + 1e-9 };
-    })
+  const figures = readFigures(headline)
+    .filter((f) => !f.glued && !/^\s*%/.test(headline.slice(f.end)))
+    .map((f) => ({ text: f.digits, n: f.magnitude, tol: 0.5 * 10 ** -f.decimals + 1e-9 }))
     .filter((f) => Number.isFinite(f.n) && !(Number.isInteger(f.n) && f.n >= 1900 && f.n <= 2100));
   if (!figures.length) return;
   const values = rows.map((r) => r.value);
@@ -3189,7 +3183,7 @@ function droppedFigureClauses(takeaway, headline) {
  */
 export function assertSubjectCountWhole(note, { drawnSubject, totalSubject } = {}) {
   if (typeof note !== "string" || drawnSubject === totalSubject || drawnSubject == null || totalSubject == null) return;
-  const counts = (note.match(/\d{1,3}(?:[\s  ]\d{3})+|\d+/gu) ?? []).map((n) => Number(n.replace(/\D/g, "")));
+  const counts = readFigures(note).map((f) => f.magnitude);
   if (counts.includes(drawnSubject) && !counts.includes(totalSubject))
     throw new Error(
       `subjectNote(cut) prints ${drawnSubject} ("${note}"), the subject circles the cut leaves drawn, as if it were the group: ${totalSubject} rows are subject rows, ${totalSubject - drawnSubject} of them under the cut — a value that works: print cut.totalSubject (\`\${cut.totalSubject} …\`), or both (\`\${cut.totalSubject} …, \${cut.drawnSubject} drawn\`)`,

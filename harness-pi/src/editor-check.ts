@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveGrounding } from "../../skills/storyboard/scripts/propose.mjs";
+import { readFigures } from "../craft/_shared/figures.mjs";
 
 export interface CheckedProposal {
   takeaway: string;
@@ -19,14 +20,12 @@ export interface CheckedProposal {
 }
 
 
-const NUMBER_WITH_THOUSANDS = /\d{1,3}(?:[,\u00a0\u202f ]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g;
-
-/** Numbers as written, with thousands separators ("545,000", "3 459") read as one number. */
+/** Numbers as written, with thousands separators ("545,000", "3 459", "1.234.567,5") read as one number. */
 function numbersIn(text: string): string[] {
   return [
     ...new Set(
-      (text.match(NUMBER_WITH_THOUSANDS) ?? []).map((n) =>
-        /^\d{1,3}(?:[,\u00a0\u202f ]\d{3})+(?:\.\d+)?$/.test(n) ? n.replace(/[,\u00a0\u202f ]/g, "") : n,
+      readFigures(text).map((f: { grouped: boolean; magnitude: number; digits: string }) =>
+        f.grouped ? String(f.magnitude) : f.digits,
       ),
     ),
   ];

@@ -8,6 +8,7 @@ import { localNames, placeNamesOf } from "./country-names.mjs";
 import { REGION_MEMBERS, regionScopeIn } from "./regions.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { assertUnitBase } from "./unit-base.mjs";
+import { readFigures } from "./figures.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
 export class GestureRefusal extends Error {
@@ -89,10 +90,7 @@ function at(hay, needle) {
 
 // ── numbers ───────────────────────────────────────────────────────────────────────────────────────
 
-// The unit may be glued to the figure ("12.29Gt", the China video run); an ordinal ("2nd") is not a figure.
-// Grouped thousands may carry a decimal part: "12,289.037" (a 12B card) was read as 12.289 and 37; "4 191,4" and
-// "12.289,5" are the comma-decimal forms (points group only when a comma decimal follows: "1.234" stays 1.234).
-const NUMBER = /(?<![\p{L}\d])([-\u2212+](?=\d))?(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:\.\d+)?(?![.,]?\d|[ \u00a0\u202f]\d{3}(?!\d))|\d{1,3}(?:[. \u00a0\u202f]\d{3})+,\d+(?![.,]?\d)|\d+(?:[.,]\d+)?)(?!\d|(?:st|nd|rd|th)\b)/gu;
+// Figures are read by figures.mjs, the one reader every guard shares; the unit may be glued to the figure ("12.29Gt").
 
 /** Every number a text states, with its sign and precision; years and unit bases (100, 1,000, 100,000…) are not figures. */
 const COUNT_BEFORE = /(?<![\p{L}])(?:top|next|bottom|first|last|other|the|these|those|les|des|ces|autres|premiers|premières|derniers|dernières)\s+$/iu;
@@ -184,33 +182,20 @@ export function othersCounted(text) {
 
 export function figuresIn(text) {
   const out = [];
-  for (const m of String(text ?? "").matchAll(NUMBER)) {
-    // A sign written right before the digits belongs to the figure ("-12", "+3.4"); a dash between words does not.
-    const sign = m[1] ?? "";
-    const digits = m[2];
-    const raw = sign + digits;
-    const groupSep = digits.match(/^\d{1,3}([ ,.\u00a0\u202f])\d{3}/)?.[1];
-    const grouped = groupSep !== undefined && /^\d{1,3}(?:[ ,.\u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(digits) && (groupSep !== "." || digits.includes(","));
-    const tail = grouped ? digits.match(/([.,])(\d+)$/) : null;
-    const fraction = tail && tail[1] !== groupSep ? tail : null;
-    const decimalMark = fraction?.[1];
-    const magnitude = grouped
-      ? Number(digits.slice(0, fraction ? -fraction[0].length : undefined).replace(/[ ,.\u00a0\u202f]/g, "") + (fraction ? `.${fraction[2]}` : ""))
-      : Number(digits.replace(",", "."));
-    const value = sign === "-" || sign === "\u2212" ? -magnitude : magnitude;
-    const decimals = grouped ? (fraction?.[2].length ?? 0) : (digits.split(/[.,]/)[1] ?? "").length;
+  const s = String(text ?? "");
+  for (const f of readFigures(s)) {
+    const { raw, value, decimals, sign, separator, grouped, decimalMark, index } = f;
     if (Number.isInteger(value) && value >= 1700 && value <= 2100) continue;
     if (value >= 100 && /^10+$/.test(String(value))) continue;
     // A base after "per"/"na"/"pour"… is the unit, not a figure: "o 1,62 łóżka mniej na 10 tys." was refused for its 10.
-    if (/(?<![\p{L}])(per|na|pour|par|je|pro|por)\s+$/iu.test(String(text).slice(Math.max(0, m.index - 8), m.index))) continue;
-    const separator = grouped ? groupSep : digits.includes(",") ? "," : ".";
+    if (/(?<![\p{L}])(per|na|pour|par|je|pro|por)\s+$/iu.test(s.slice(Math.max(0, index - 8), index))) continue;
     // A percent sign or word after the figure: it may only be a percentage the gesture draws, never a gap in the unit.
-    const percent = /^\s?(%|per ?cent\b|procent|pour ?cent)/i.test(String(text).slice(m.index + m[0].length));
+    const percent = /^\s?(%|per ?cent\b|procent|pour ?cent)/i.test(s.slice(f.end));
     // A magnitude suffix glued on ("12B", "4.9bn", "250k"): the figure is read at that power of ten as well. A 12B card
     // wrote "(12B)" for China's 12,289,000,000 tonnes, it was read as 12 against tonnes, and repair appended it again.
-    const suffix = String(text).slice(m.index + m[0].length).match(/^\s?(k|K|M|B|bn|mn|mln|mld|mrd)(?![\p{L}])/u)?.[1];
+    const suffix = s.slice(f.end).match(/^\s?(k|K|M|B|bn|mn|mln|mld|mrd)(?![\p{L}])/u)?.[1];
     const exp = suffix ? ({ k: 3, K: 3, M: 6, mn: 6, mln: 6 })[suffix] ?? 9 : 0;
-    out.push({ raw, value, decimals, sign, separator, grouped, decimalMark, index: m.index, percent, exp });
+    out.push({ raw, value, decimals, sign, separator, grouped, decimalMark, index, percent, exp });
   }
   return out;
 }
@@ -268,10 +253,8 @@ function beatDecimals(rows) {
  * reading as the takeaway does: "3,850.5 per cent" came out "3,850.500 %" off the raw table (sealed6-me-water-stress, 12B).
  */
 function takeawayDecimals(takeaway) {
-  const figures = [...String(takeaway ?? "").matchAll(/(?<![\p{L}\d])\d{1,3}(?:[ ,\u00A0\u202F]\d{3})+(?:[.,]\d+)?|(?<![\p{L}\d.,])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu)]
-    .map((m) => m[0].replace(/[ ,\u00A0\u202F](?=\d{3}(?!\d))/g, ""))
-    .filter((t) => !/^(1[7-9]|20)\d\d$/.test(t));
-  return figures.length ? Math.max(...figures.map((t) => t.split(/[.,]/)[1]?.length ?? 0)) : undefined;
+  const figures = readFigures(takeaway).filter((f) => !f.glued && !/^(1[7-9]|20)\d\d$/.test(f.digits));
+  return figures.length ? Math.max(...figures.map((f) => f.decimals)) : undefined;
 }
 
 function printReading(v, { decimals, decimal, group }, signed = false) {

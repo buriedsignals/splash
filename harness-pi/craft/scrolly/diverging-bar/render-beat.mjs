@@ -29,6 +29,7 @@ import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { DirectedDivergingScrolly } from "./DirectedDivergingScrolly.tsx";
 import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDrawsClaimColumn, figureRefusal } from "./guards.mjs";
+import { readFigures } from "./figures.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 
@@ -171,14 +172,12 @@ await refusing(HERE, async () => {
     ...ticks.level, ...ticks.change, ...ticks.zoom,
     ...rows.flatMap((r) => [r.from, r.to, r.change]),
   ].map(Math.abs);
-  const figure = /(?<![\p{L}\d.,])(\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?![\p{L}\d])/gu;
   const checkFigures = (where, text) => {
-    for (const m of plain(text).matchAll(figure)) {
-      const raw = m[1];
-      const [whole, frac = ""] = raw.split(",");
-      const n = Number(`${whole.replace(/[ .]/g, "")}.${frac || "0"}`);
-      if (!frac && Number.isInteger(n) && n >= 1900 && n <= 2100) continue;
-      const tolerance = 0.5 * 10 ** -frac.length + 1e-9;
+    for (const f of readFigures(plain(text)).filter((f) => !f.glued)) {
+      const raw = f.digits;
+      const n = f.magnitude;
+      if (!f.decimals && Number.isInteger(n) && n >= 1900 && n <= 2100) continue;
+      const tolerance = 0.5 * 10 ** -f.decimals + 1e-9;
       if (!known.some((v) => Math.abs(v - n) <= tolerance))
         throw new Error(`${where} states ${raw}, which no figure of these rows rounds to: every number in a card is computed — use the reading (r.subject.change, r.subject.share, r.mean, r.fell.length, r.byLevel[0].from, …) through formatLevel() / formatChange(), never a typed or recomputed value. It says: ${text}`);
     }

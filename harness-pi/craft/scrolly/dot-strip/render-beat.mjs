@@ -29,6 +29,7 @@ import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { DirectedDotStripScrolly } from "./DirectedDotStripScrolly.tsx";
 import { applyStoryboard, assertNumbers, assertHeadlineNumbersDrawn, assertDrawsClaimColumn } from "./guards.mjs";
+import { readFigures } from "./figures.mjs";
 import { plain, refusing, storyLanguage } from "./web.mjs";
 import { renderBeatScrolly, scrollySkill } from "./scrolly.mjs";
 
@@ -133,12 +134,10 @@ await refusing(HERE, async () => {
   const prose = [...CARDS.slice(0, 5).map((k) => say(`cards.${k}`, beat.cards[k])), say("limits", [beat.limits].flat()[0])];
 
   // Figures as written: a number in the story's decimal mark, at the precision it is written with.
-  const figure = /(?<![\p{L}\d.,])(\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?![\p{L}\d])/gu;
   const figuresIn = (text) =>
-    [...plain(text).matchAll(figure)].map((m) => {
-      const [whole, frac = ""] = m[1].split(",");
-      return { raw: m[1], n: Number(`${whole.replace(/[ .]/g, "")}.${frac || "0"}`), tolerance: 0.5 * 10 ** -frac.length + 1e-9, frac };
-    });
+    readFigures(plain(text))
+      .filter((f) => !f.glued)
+      .map((f) => ({ raw: f.digits, n: f.magnitude, tolerance: 0.5 * 10 ** -f.decimals + 1e-9, frac: "0".repeat(f.decimals) }));
   const roundsTo = (f, v) => Math.abs(Math.abs(v) - f.n) <= f.tolerance;
 
   // What each card is ABOUT, so it must say it: the figures its gesture puts on screen, at whatever
