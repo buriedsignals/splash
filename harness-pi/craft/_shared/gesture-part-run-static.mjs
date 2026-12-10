@@ -117,7 +117,7 @@ export async function runPartStatic({ here, variant, Component }) {
   assertLegibleLabels(marks.filter((m) => shown.includes(m.name)).map((m) => m.value), beat.format);
   // Counts the plate draws (how many parts each gesture acts on, how many parts in all) may be stated too.
   try {
-    assertHeadlineNumbersDrawn(title[0], [...headlineValues, marks.length, ...valid.map((g) => g.marks.length)], "parts");
+    assertHeadlineNumbersDrawn(title[0], [...headlineValues, marks.length, ...valid.map((g) => g.marks.length)], "parts", undefined, { named: marks.map((m) => ({ name: m.name, value: m.value })) });
   } catch (error) {
     console.log(`REFUSED — ${errorText(error)}`);
     process.exit(1);

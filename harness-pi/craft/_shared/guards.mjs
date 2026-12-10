@@ -1145,7 +1145,7 @@ const AGE_AFTER = /^(?:\s*\+|\s+(?:and|or) (?:over|older|above|younger)\b|[- ]ye
 export const gestureWords = (beat) =>
   (Array.isArray(beat?.gestures) ? beat.gestures : []).flatMap((g) => [g?.note, g?.label, g?.card].filter((t) => typeof t === "string"));
 
-export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = undefined } = {}) {
+export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dataPath = join(import.meta.dirname, "data.json"), { percent = false, field = "title", counts = false, drawnCount, printed = undefined, named = undefined } = {}) {
   // Magnitudes: a title states a loss as "fell 12" against a drawn -12; signed bounds left negatives unchecked.
   const signed = drawn.filter((v) => Number.isFinite(v));
   if (!signed.length) return;
@@ -1242,7 +1242,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
     const twoMeasures = Array.isArray(printed) && aggregate
       ? ` — or, when the takeaway names two measures, keep these ${label} and print ${missing.join(", ")} in a gesture's note on that mark (e.g. { do: "highlight", mark: "<its name>", note: "<word> ${missing[0]}" }): a figure a note prints counts when the data holds it`
       : "";
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${(changeHint(missing, dataPath, headline) ?? aggregate ?? locateStated(missing, stated, dataPath, headline) ?? droppedRowsHint(missing, dataPath, signed) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about") + twoMeasures}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${(changeHint(missing, dataPath, headline) ?? aggregate ?? locateStated(missing, stated, dataPath, headline) ?? drawnRowHint(missing, dataPath, named, signed, headline) ?? droppedRowsHint(missing, dataPath, signed) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about") + twoMeasures}`);
   }
 }
 
@@ -1439,6 +1439,49 @@ export function rowsAtTitleScale(beat, headline) {
  * USD" over Comtrade's 102929212719 dollars, which the 12B drew divided by a thousand and was then told was "computed
  * (a share, a ratio)" (sealed6-pl-exports-partners run 3, 2026-12-06).
  */
+/**
+ * A missing title figure that is a cell of a row the plate draws by name, drawn with another value: the beat computes
+ * that row wrongly. sealed6-pl-exports-partners run 16 (Qwen3.5-9B, 2026-12-10) summed Germany under `year !== 2024 &&
+ * partner !== "Niemcy"` (&& for ||) and was told to divide by 1e9, which was not what was wrong.
+ */
+export function drawnRowHint(missing, dataPath, named, drawn = [], headline = "") {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(dataPath, "utf8"));
+  } catch {
+    return undefined;
+  }
+  const { columns = [], rows = [] } = data;
+  if (!rows.length || !Array.isArray(rows[0])) return undefined;
+  const numeric = columns.map((_, j) => j).filter((j) => rows.every((r) => Number.isFinite(cellNumber(r[j])) || r[j] === null) && !rows.every((r) => isYear(r[j])));
+  // The rows' scale: the power of a thousand that brings the other drawn marks onto their own cells.
+  for (const n of missing) {
+    const tol = 0.5 * 10 ** -((String(n).split(".")[1] ?? "").length) + 1e-9;
+    for (const k of [0, 3, 6, 9, 12]) {
+      const p = 10 ** k;
+      for (const j of numeric) {
+        const row = rows.find((r) => Math.abs(cellNumber(r[j]) / p - n) <= tol);
+        if (!row) continue;
+        const holds = (v) => [0, 3, 6, 9, 12].some((q) => Math.abs(v * 10 ** q - cellNumber(row[j])) <= Math.abs(cellNumber(row[j])) * 1e-6);
+        const mark = Array.isArray(named) ? named.find((m) => row.some((c) => typeof c === "string" && c === m.name)) : undefined;
+        // A kit that passes no names: the row the title names, held by no drawn mark at any scale.
+        const unnamed = !mark && rowNamed(row, headline).place && !drawn.some((v) => Number.isFinite(v) && holds(Math.abs(v)));
+        if (!unnamed && (!mark || !Number.isFinite(mark.value) || holds(mark.value))) continue;
+        const where = columns
+          .map((c, i) => ({ c, i }))
+          .filter(({ i }) => i !== j && (isYear(row[i]) || (typeof row[i] === "string" && new Set(rows.map((r) => r[i])).size > 1)))
+          .map(({ c, i }) => `${c.name} = ${JSON.stringify(row[i])}`)
+          .join(", ");
+        const at = k ? ` / 1e${k}` : "";
+        if (unnamed)
+          return `${n} is "${columns[j].name}"${at} in the row where ${where}, and no drawn mark holds that cell at any scale: beat.mjs computes that row from other rows than that one, or leaves it out. Draw it as that one cell${at} — check the filter that builds it (a condition joined by && where || is meant lets every other row in)`;
+        return `${n} is "${columns[j].name}"${at} in the row where ${where}, and the drawn "${mark.name}" is ${Number(mark.value.toPrecision(6))}: beat.mjs computes "${mark.name}" from other rows than that one. Draw it as that one cell${at} — check the filter that builds it (a condition joined by && where || is meant lets every other row in)`;
+      }
+    }
+  }
+  return undefined;
+}
+
 export function droppedRowsHint(missing, dataPath, drawn) {
   let data;
   try {
