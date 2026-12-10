@@ -36,3 +36,13 @@ describe("the title refusal over marks drawn at the wrong scale", () => {
     ).toThrow(/\/ 1e9/);
   });
 });
+
+// Run 13 (qwen3.5-9b, 2026-12-10): the parts were drawn in billions but the unallocated rows were filtered out, so 380.3
+// was missing and the hint still said "map each row to / 1e9" — the rows already were. The hint names the rows left out.
+describe("a whole the title states over parts drawn at its scale but missing rows", () => {
+  it("should name the rows the plate leaves out", () => {
+    expect(() =>
+      assertHeadlineNumbersDrawn("W 2024 roku Niemcy kupiły 27,1 % polskiego eksportu towarów: 102,9 mld USD z 380,3 mld USD.", [102.929212719, 254.214417461], "parts", dataPath),
+    ).toThrow(/leaves out "Czechia"/);
+  });
+});

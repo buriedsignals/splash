@@ -1241,7 +1241,7 @@ export function assertHeadlineNumbersDrawn(headline, drawn, label = "marks", dat
     const twoMeasures = Array.isArray(printed) && aggregate
       ? ` — or, when the takeaway names two measures, keep these ${label} and print ${missing.join(", ")} in a gesture's note on that mark (e.g. { do: "highlight", mark: "<its name>", note: "<word> ${missing[0]}" }): a figure a note prints counts when the data holds it`
       : "";
-    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${(changeHint(missing, dataPath, headline) ?? aggregate ?? locateStated(missing, stated, dataPath, headline) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about") + twoMeasures}`);
+    throw new Error(`the ${field} states ${missing.join(", ")}, which the drawn ${label} do not contain${shorter}: ${(changeHint(missing, dataPath, headline) ?? aggregate ?? locateStated(missing, stated, dataPath, headline) ?? droppedRowsHint(missing, dataPath, signed) ?? scaleHint(missing, dataPath) ?? computedHint(missing, dataPath) ?? "the rows selected from data.json are probably not the takeaway's series — read its other columns and filter to the one the takeaway is about") + twoMeasures}`);
   }
 }
 
@@ -1448,6 +1448,37 @@ export function rowsAtTitleScale(beat, headline) {
  * USD" over Comtrade's 102929212719 dollars, which the 12B drew divided by a thousand and was then told was "computed
  * (a share, a ratio)" (sealed6-pl-exports-partners run 3, 2026-12-06).
  */
+export function droppedRowsHint(missing, dataPath, drawn) {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(dataPath, "utf8"));
+  } catch {
+    return undefined;
+  }
+  const { columns = [], rows = [] } = data;
+  if (!rows.length || !Array.isArray(rows[0])) return undefined;
+  const named = columns.findIndex((_, j) => rows.every((r) => typeof r[j] === "string"));
+  const numeric = columns.map((_, j) => j).filter((j) => rows.every((r) => Number.isFinite(cellNumber(r[j])) || r[j] === null) && !rows.every((r) => isYear(r[j])));
+  for (const n of missing) {
+    const tol = 0.5 * 10 ** -((String(n).split(".")[1] ?? "").length) + 1e-9;
+    for (const k of [0, 3, 6, 9, 12]) {
+      const p = 10 ** k;
+      for (const c of numeric) {
+        if (Math.abs(rows.reduce((s, r) => s + (cellNumber(r[c]) || 0), 0) / p - n) > tol) continue;
+        // The parts are at the whole's scale (some row's value / 1e k is drawn): the whole is short of rows, not of a division.
+        const near = (v, r) => Math.abs(v - cellNumber(r[c]) / p) <= Math.max(1e-6, Math.abs(v) * 1e-6);
+        if (!rows.some((r) => drawn.some((v) => near(v, r)))) continue;
+        const left = rows.filter((r) => !drawn.some((v) => near(v, r)));
+        if (!left.length) continue;
+        const names = named >= 0 ? left.slice(0, 5).map((r) => `"${r[named]}"`).join(", ") + (left.length > 5 ? ` and ${left.length - 5} more` : "") : `${left.length} rows`;
+        const sum = left.reduce((s, r) => s + (cellNumber(r[c]) || 0), 0) / p;
+        return `${n} is the total of "${columns[c].name}" over every row of data.json${k ? ` / 1e${k}` : ""}, and the plate leaves out ${names} (${Number(sum.toFixed(3))} together): a part-to-whole draws every row the whole counts — keep them as parts (rows with no name of their own as one part, e.g. "other"), do not filter them out`;
+      }
+    }
+  }
+  return undefined;
+}
+
 export function scaleHint(missing, dataPath) {
   let data;
   try {
