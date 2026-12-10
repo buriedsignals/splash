@@ -44,4 +44,11 @@ describe("rows drawn at another scale than the title and the beat's own format",
     applyStoryboard(b, dir());
     expect(b.rows[0].value).toBe(102929212719);
   });
+  // Run 12: the format divided by 1e9 itself (`v / 1e9 + " mld USD"`) over raw rows; the plate read billions, the title
+  // check compared raw values and refused. The rows are divided and the format multiplies back: what it prints is kept.
+  it("should draw the rows at the title's scale when the format does the division", () => {
+    const b = { title: [TAKEAWAY], rows: raw(), format: (v: number) => v / 1e9 + " mld USD" };
+    applyStoryboard(b, dir());
+    expect([b.rows[0].value, b.format(b.rows[0].value)]).toEqual([102.929212719, "102.929212719 mld USD"]);
+  });
 });

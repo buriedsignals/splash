@@ -1413,17 +1413,30 @@ export function rowsAtTitleScale(beat, headline) {
     const hit = figures.find((f) => values.some((v) => Math.abs(v / p - f.n) <= f.tol));
     if (!hit) continue;
     const row = values.find((v) => Math.abs(v / p - hit.n) <= hit.tol);
-    let printed = "";
-    try {
-      printed = String(beat.format(row / p));
-    } catch {
-      return;
-    }
-    if (!printed.includes(hit.text)) return;
-    // The format prints the title's unit too: a format of "USD" under "102,9 mld USD" divided would read "102,9 USD".
     const wordAfter = (t, at) => t.slice(at).match(/^\s*([\p{L}$€£¥]+)/u)?.[1];
     const theirs = wordAfter(headline, headline.indexOf(hit.text) + hit.text.length);
-    if (theirs && wordAfter(printed, printed.indexOf(hit.text) + hit.text.length) !== theirs) return;
+    const say = (v) => {
+      try {
+        return String(beat.format(v));
+      } catch {
+        return "";
+      }
+    };
+    // The format prints the title's unit too: a format of "USD" under "102,9 mld USD" divided would read "102,9 USD".
+    const printed = say(row / p);
+    const atTitle = printed.includes(hit.text) && (!theirs || wordAfter(printed, printed.indexOf(hit.text) + hit.text.length) === theirs);
+    // Or the format already divides (`v / 1e9 + " mld USD"` over raw rows, run 12): its figure for the raw row is the
+    // title's, followed by the title's unit. The rows are divided and the format multiplies back, printing the same.
+    const raw = say(row);
+    const first = raw.match(/\d+(?:[.,]\d+)?/);
+    const divides =
+      !atTitle && first && Math.abs(Number(first[0].replace(",", ".")) - hit.n) <= Math.max(hit.tol, Math.abs(hit.n) * 0.001) &&
+      (!theirs || wordAfter(raw, first.index + first[0].length) === theirs);
+    if (!atTitle && !divides) return;
+    if (divides) {
+      const own = beat.format;
+      beat.format = (v) => own(v * p);
+    }
     beat.rows = rows.map((r) => ({ ...r, value: r.value / p }));
     console.log(`NOTE — rows: drawn at the title's scale (each value / 1e${k}): the title says ${hit.text} and the format prints the rows in that unit`);
     return;
