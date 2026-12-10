@@ -369,7 +369,9 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
         }
         throw new GestureRefusal(where, `${written} is no placeholder the kit fills: use ${PLACEHOLDERS}`, undefined);
       });
-      if (filled !== text) out = { ...out, [field]: filled };
+      // The reading written again beside its placeholder ("διάμεση {value}: 36,4 °C") is printed once.
+      const once = filled.replace(/(?<![\d.,])([−+-]?\d+(?:[.,]\d+)*)\s?(?:%|°C)?\s?[:=]\s?\1(?![\d]|[.,]\d)/gu, "$1");
+      if (once !== text) out = { ...out, [field]: once };
     }
     return out;
   });

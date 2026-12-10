@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
 import { assertPairedFromIsRead, assertPairedReadingsDiffer, deltaOf, kitPrintsOf, levelsOf, modelOf, positionHooks, rowsShapeRefusal } from "./gesture-family-position.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
-import { readerString } from "./reader-strings.mjs";
+import { LANGUAGES, readerString } from "./reader-strings.mjs";
 
 export const REPAIR = process.env.SPLASH_GESTURE_REPAIR === "1";
 
@@ -42,6 +42,13 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
     assertPairedFromIsRead(modelOf(variant, beat), beat.moments ?? ["from", "to"], cells);
   }
   applyStoryboard(beat, here);
+  // Under the journalist's limits a box plot needs one thing said, what its marks are, and the kit says it.
+  const limits = frontOf(here)("limits");
+  const language = (frontOf(here)("language") ?? "en").toLowerCase().slice(0, 2);
+  if (variant === "box-plot" && beat.limits !== undefined && limits && !/^none$/i.test(limits) && LANGUAGES.includes(language)) {
+    const key = readerString("boxKey", language);
+    beat.limits = [`${/[.!?…]$/.test(limits.trim()) ? limits.trim() : `${limits.trim()}.`} ${key}`, limits.trim()];
+  }
   const missing = required.filter((key) => beat[key] === undefined);
   if (missing.length)
     throw new Error(`beat.mjs is missing ${missing.join(", ")}: give each as a field of the default export (export default { …, ${missing[0]}: … }), not as a separate export (see CONTRACT.md)`);

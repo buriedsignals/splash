@@ -4,6 +4,7 @@
 // renders the page into renders/, drives the skill's own verify-web.mjs over it, keeps a desktop
 // screenshot beside it and prints `look at:`. A refusal — the kit's, the renderer's or the
 // verification's — leaves renders/ empty and exits 1, with the reason as the last lines printed.
+import { phoneTitleStep } from "./phone-title.mjs";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { quoteFontFamilies } from "./font-quote.mjs";
 import { join } from "node:path";
@@ -126,7 +127,7 @@ export async function renderBeatWeb({ here, render, textPerRegister, evidenceLev
   try {
     const picked = pickDirection(here, plainRegisters(textPerRegister), evidenceLevels);
     label = picked.label;
-    ({ outPath } = await render({ label, direction: picked.direction, outDir: out }));
+    ({ outPath } = await render({ label, direction: phoneTitleStep(picked.direction, textPerRegister.display), outDir: out }));
   } catch (error) {
     refuse(here, errorText(error));
   }

@@ -145,12 +145,13 @@ export function GesturePositionWeb({
     return { id, state, scene };
   });
 
-  // Column names that would cover each other on a phone take turns on this many lines there (nameLevels).
+  // Column names that would cover each other on a phone take turns on this many lines there (nameLevels). The hit area
+  // reaches down to the last line: a tap on a name below the plot answered nothing (sealed6-gr-summer-maxima, 2026-12-11).
   const nameLines = plates[0]!.scene.nameLines ?? 1;
   const plateCss = [
     ...(nameLines > 1
       ? [
-          `@media (max-width: 640px) { ${SCOPE} .chart-plot { margin-bottom: ${(nameLines - 1) * 1.3}em; } ${SCOPE} .name-line { margin-top: calc(var(--name-line) * 1.3em); } }`,
+          `@media (max-width: 640px) { ${SCOPE} .chart-plot { margin-bottom: ${(nameLines - 1) * 1.3}em; } ${SCOPE} .name-line { margin-top: calc(var(--name-line) * 1.3em); } ${SCOPE} svg.chart { overflow: visible; } ${SCOPE} .hit-area { height: ${Math.round(H + (nameLines - 1) * 1.3 * 16 * (W / 327))}px; } }`,
         ]
       : []),
     `${SCOPE} [data-plate]:not([data-plate="0"]) { display: none; }`,

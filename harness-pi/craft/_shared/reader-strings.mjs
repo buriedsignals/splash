@@ -48,6 +48,18 @@ export const READER_STRINGS = {
     pl: (w) => `Jak czytać: pudełko obejmuje środkowe 50% wartości, kreska to mediana, wąsy sięgają do ${w}, a pojedyncze punkty to wartości poza nimi.`,
     el: (w) => `Ανάγνωση: το κουτί περιέχει το μεσαίο 50% των τιμών, η γραμμή είναι η διάμεσος, οι απολήξεις φτάνουν έως ${w} και οι μεμονωμένες τελείες είναι οι τιμές πέρα από αυτές.`,
   },
+  /** What a box plot's marks are, under the journalist's limits: the student's own Greek called the box a bud (2026-12-11). */
+  boxKey: {
+    en: "The box holds the middle half of the readings, the line is the median, each dot is one reading.",
+    fr: "La boîte contient la moitié centrale des mesures, le trait est la médiane, chaque point est une mesure.",
+    de: "Die Box enthält die mittlere Hälfte der Messwerte, der Strich ist der Median, jeder Punkt ist ein Messwert.",
+    es: "La caja contiene la mitad central de las mediciones, la línea es la mediana, cada punto es una medición.",
+    it: "La scatola contiene la metà centrale delle misurazioni, la linea è la mediana, ogni punto è una misurazione.",
+    pt: "A caixa contém a metade central das medições, o traço é a mediana, cada ponto é uma medição.",
+    nl: "De doos bevat de middelste helft van de metingen, de streep is de mediaan, elke stip is één meting.",
+    pl: "Pudełko obejmuje środkową połowę pomiarów, kreska to mediana, każdy punkt to jeden pomiar.",
+    el: "Το κουτί περιέχει το μεσαίο μισό των μετρήσεων, η γραμμή είναι η διάμεσος, κάθε κουκκίδα είναι μία μέτρηση.",
+  },
   /** A flow map's note on the flows it could not draw: (count, share, long). */
   offFrameRest: {
     en: (c, s, long) => long ? `The ${c} other countries, ${s}% of the total: ribbon too thin, or outside the frame. Those inside the frame carry a dot.` : `The ${c} other countries (${s}% of the total): ribbon too thin, or off frame.`,

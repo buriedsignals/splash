@@ -4,7 +4,7 @@
 import { BOUND_ABOVE, BOUND_BELOW } from "./bounds.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { codeFor, norm, placeNameIn } from "./country-names.mjs";
+import { codeFor, norm, placeNameIn, placeNamesOf } from "./country-names.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { namePlacesFromCodes } from "./place-names.mjs";
@@ -330,6 +330,51 @@ function titleInTwoLines(beat, here, takeaway, { title, standfirst }) {
   console.log(`NOTE — title: "${flat(forms[0])}" runs past two lines at this size (${most} characters): the plate prints "${flat(fit[0])}" as the title and the takeaway at the head of the standfirst — the harness applied it`);
 }
 
+const bareWord = (w) => w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** A word's head, and every head of a known word: "Ελλάδας" is heard in "Ελλάδα", "Σεπτέμβριο" in "Σεπτεμβρίου". */
+const headOf = (w) => bareWord(w).slice(0, Math.max(4, Math.ceil([...w].length * 0.6)));
+const addHeads = (set, text) => {
+  for (const w of text.match(/\p{L}{3,}/gu) ?? []) {
+    const bare = bareWord(w);
+    for (let n = Math.min(4, bare.length); n <= bare.length; n++) set.add(bare.slice(0, n));
+  }
+  return set;
+};
+
+/** Every word of the story's sources: the article, the storyboard, the data, and what the beat prints elsewhere. */
+function storyWords(here, printed) {
+  const root = join(here, "..", "..");
+  const files = [join(root, "source", "article.md"), join(root, "STORYBOARD.md"), join(here, "data.json"), join(here, "BRIEF.md")];
+  return addHeads(new Set(), [...files.filter((f) => existsSync(f)).map((f) => readFileSync(f, "utf8")), ...printed.filter((t) => typeof t === "string")].join(" "));
+}
+
+/** The words any story may capitalise: every country and month, in its language and in English. */
+const commonNames = new Map();
+function namesAnywhere(language) {
+  const lang = language || "en";
+  if (commonNames.has(lang)) return commonNames.get(lang);
+  const heads = new Set();
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  for (const l of new Set([lang, "en"])) {
+    const regions = new Intl.DisplayNames([l], { type: "region", fallback: "none" });
+    for (const a of letters) for (const b of letters) addHeads(heads, regions.of(a + b) ?? "");
+    for (let m = 0; m < 12; m++) for (const month of ["long", "short"]) addHeads(heads, new Date(Date.UTC(2024, m, 15)).toLocaleDateString(l, { month, day: "numeric", timeZone: "UTC" }));
+  }
+  commonNames.set(lang, heads);
+  return heads;
+}
+/** "Polish" keeps three letters of "Poland": an inhabitant or a language, by its ending. */
+const DEMONYM = /(?:ish|ian|ean|ese|ais|aise|ois|oise|ien|ienne|ano|ana|[aeiu]n)s?$/iu;
+
+/** The capitalised words inside a sentence that no source holds: not a country, its people, an acronym or a month. */
+function unheardNames(sentence, known, language) {
+  const common = namesAnywhere(language);
+  const countries3 = (w) => DEMONYM.test(w) && [...common].some((h) => h.length >= 4 && h.startsWith(bareWord(w).slice(0, 3)));
+  return [...sentence.matchAll(/(?<=[\p{L}\p{N},;)’'»”]\s?)(?<![\p{L}])\p{Lu}\p{Ll}{3,}/gu)]
+    .map((m) => m[0])
+    .filter((w) => !known.has(headOf(w)) && !common.has(headOf(w)) && !countries3(w) && !placeNamesOf(w).length);
+}
+
 export function applyStoryboard(beat, here, { title = "title", standfirst = "limits", source = "source", basemap } = {}) {
   // A 12B beat once exported its fields one by one; the first write below then threw a bare TypeError.
   if (!beat || typeof beat !== "object")
@@ -603,6 +648,26 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     const forms = [beat[standfirst]].flat();
     const left = forms.map(pruned).filter((f) => f !== "");
     // A form left with no sentence goes; with none left, the journalist's limits, else the beat's words as written.
+    const out = left.length ? left : theirs ? [theirs] : forms;
+    beat[standfirst] = Array.isArray(beat[standfirst]) ? out : out[0];
+  }
+  // A standfirst sentence of the beat's that names what no source of the story names is not printed: "η Κάλυμνος έχει
+  // λιγότερες" under six stations, none of them Kalymnos (sealed6-gr-summer-maxima, Qwen3.5-9B, 2026-12-11).
+  if (beat[standfirst] !== undefined && !/^de\b/i.test(told ?? "")) {
+    const known = storyWords(here, [title, "eyebrow", "unit", source].flatMap((k) => [beat[k]].flat()).concat((beat.rows ?? []).map((r) => r?.name)));
+    const theirs = named && !/^none$/i.test(named) ? named : "";
+    const stranger = (sentence) => !theirs.includes(sentence.trim()) && unheardNames(sentence, known, told).length > 0;
+    const heard = (form) => {
+      if (typeof form !== "string") return form;
+      const sentences = form.trim().split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+      const kept = sentences.filter((s) => !stranger(s));
+      if (kept.length === sentences.length) return form;
+      const names = sentences.flatMap((s) => (stranger(s) ? unheardNames(s, known, told) : []));
+      console.log(`NOTE — ${standfirst}: "${sentences.filter(stranger).join(" ")}" names ${[...new Set(names)].join(", ")}, which no source of the story names, so it is not printed`);
+      return kept.join(" ");
+    };
+    const forms = [beat[standfirst]].flat();
+    const left = forms.map(heard).filter((f) => f !== "");
     const out = left.length ? left : theirs ? [theirs] : forms;
     beat[standfirst] = Array.isArray(beat[standfirst]) ? out : out[0];
   }
