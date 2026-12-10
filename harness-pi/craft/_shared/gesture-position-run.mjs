@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
-import { assertPairedFromIsRead, assertPairedReadingsDiffer, deltaOf, kitPrintsOf, levelsOf, modelOf, positionHooks } from "./gesture-family-position.mjs";
+import { assertPairedFromIsRead, assertPairedReadingsDiffer, deltaOf, kitPrintsOf, levelsOf, modelOf, positionHooks, rowsShapeRefusal } from "./gesture-family-position.mjs";
 import { applyStoryboard, assertDrawsClaimColumn, assertHeadlineNumbersDrawn, assertNoAggregates, assertNumbers, importBeat, legibleFormat, rowFacts, runCheck } from "./guards.mjs";
 import { readerString } from "./reader-strings.mjs";
 
@@ -46,10 +46,10 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
   if (missing.length)
     throw new Error(`beat.mjs is missing ${missing.join(", ")}: give each as a field of the default export (export default { …, ${missing[0]}: … }), not as a separate export (see CONTRACT.md)`);
   for (const fn of ["format", "check"]) if (typeof beat[fn] !== "function") throw new Error(`beat.mjs: ${fn} must be a function (see CONTRACT.md)`);
-  if (!Array.isArray(beat.rows) || !beat.rows.length) throw new Error("beat.mjs: rows must be a non-empty array (see CONTRACT.md for this type's row shape)");
+  if (!Array.isArray(beat.rows)) throw new Error("beat.mjs: rows must be an array: write rows: [{ name, … }], one per unit, read from data.json");
   if (!Array.isArray(beat.gestures)) throw new Error("beat.mjs: gestures must be an array of { do, mark | marks, … } (see CONTRACT.md)");
   const model = modelOf(variant, beat);
-  if (!model.rows.length) throw new Error(`no row of rows holds the readings a ${model.spec.label} draws (see CONTRACT.md for the row shape): read them from data.json`);
+  if (!model.rows.length) throw new Error(`${rowsShapeRefusal(variant, beat.rows)}. Next: correct rows in beat.mjs, then render_beat`);
   const names = model.rows.map((r) => r.name);
   if (new Set(names).size !== names.length) throw new Error("rows holds the same name twice: give each row ONE name (one unit per row)");
   if (model.shape === "paired" && (!Array.isArray(beat.moments) || beat.moments.length !== 2 || String(beat.moments[0]) === String(beat.moments[1])))

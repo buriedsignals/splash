@@ -226,7 +226,7 @@ export function assertJournalistOwns(
     );
   if (acceptProposal && overlap(value, d.lastProposal) >= 0.6)
     throw new Error(
-      `the journalist did not accept your proposed ${field} as you wrote it. Their last answer was ${JSON.stringify(d.lastJournalist.slice(0, 120))}: if that answers the ${field}, record exactly those words; if it answers another question, ask the journalist "Shall I record ${field}: ${value.replace(/"/g, "'")}?" and end your turn.`,
+      `the journalist did not accept your proposed ${field} as you wrote it. Their last answer was ${JSON.stringify(d.lastJournalist.slice(0, 120))}: if that answers the ${field}, record exactly those words; if it answers another question, ask the journalist "Shall I record ${field}: ${value.replaceAll('"', "'")}?" and end your turn.`,
     );
   const question = FIELD_QUESTIONS[field] ?? SLOT_QUESTIONS[field];
   if (question)

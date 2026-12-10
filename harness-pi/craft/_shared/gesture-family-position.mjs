@@ -131,6 +131,21 @@ export function modelOf(variant, beat) {
   };
 }
 
+/** Why modelOf left every row out, read off the first one: which field is missing, and where it usually goes missing. */
+export function rowsShapeRefusal(variant, rows) {
+  const { shape } = VARIANTS[variant];
+  if (!Array.isArray(rows) || !rows.length) return "rows is empty: the filter or the grouping that builds it keeps no row of data.json — compare what it tests with the cells data.json holds";
+  const r = rows[0] ?? {};
+  const kinds = (v) => (v.every((x) => typeof x === "number") ? "numbers" : `${typeof v[0]}s`);
+  const said = (v) => (Array.isArray(v) ? `[${v.length} ${kinds(v)}]` : v === undefined ? "undefined" : JSON.stringify(v));
+  const fields = shape === "groups" ? ["values"] : shape === "paired" || r.from !== undefined || r.to !== undefined ? ["from", "to"] : ["value"];
+  const shown = `rows[0] is { ${["name", ...fields].map((f) => `${f}: ${said(r[f])}`).join(", ")} }`;
+  if (r.name === undefined) return `${shown}: its name is undefined. It is read from an object that no longer holds it, usually after a .map() that returned only some fields (e.g. { date, value }): keep the name in that .map(), { name: row[<the column of names>], … }, and group on .name`;
+  if (shape === "groups") return `${shown}: its values hold no number: give it every reading of its group as numbers, Number(row[<the column>])`;
+  const bad = fields.find((f) => !Number.isFinite(r[f]) || typeof r[f] !== "number");
+  return `${shown}: its ${bad} is ${r[bad] === undefined ? "undefined" : "not a number"}: read it from data.json as a number, Number(row[<the column>])`;
+}
+
 /** Every value a row draws on the axis: its two levels, its value, or its readings. */
 export function levelsOf(row) {
   if (row.from !== undefined) return [row.from, row.to];

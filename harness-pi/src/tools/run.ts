@@ -113,6 +113,18 @@ export function mapKeyMissing(env: Record<string, string | undefined>): string |
     : "MAPTILER_KEY is not in the environment: every map renders on the live MapTiler map, so export it before the run (the private .env names it VITE_MAPTILER_KEY)";
 }
 
+/**
+ * A refused render's output, the refusal first and the notes on the plate's words held back: they say what a beat that
+ * renders would print, and Qwen3.5-9B fixed its title three times over a refusal about its rows (sealed6-gr-summer-
+ * maxima, 2026-12-10). The notes come back with the render that passes.
+ */
+function refusalFirst(stdout: string): string {
+  const at = stdout.search(/^REFUSED/m);
+  if (at < 0) return stdout;
+  const before = stdout.slice(0, at).split("\n").filter((l) => l.trim() && !/^NOTE — (title|limits|standfirst|eyebrow|scope|reading)\b/.test(l));
+  return [stdout.slice(at).trim(), ...before].join("\n");
+}
+
 export function report(argv: string[], r: RunResult) {
   // A tail that drops output says how much and where the rest is (Tom, REMI §4: no dropped input unsaid).
   const tail = (s: string) =>
@@ -122,7 +134,8 @@ export function report(argv: string[], r: RunResult) {
   // The preload is the harness's, not the model's command: the line shows what was run.
   const shown = argv[1] === "--preload" ? argv.slice(3) : argv.slice(1);
   const body = [`$ ${shown.join(" ")}`, `exit ${r.exitCode}`];
-  if (r.stdout.trim()) body.push(`stdout:\n${tail(r.stdout.trim())}`);
+  const out = r.exitCode ? refusalFirst(r.stdout) : r.stdout;
+  if (out.trim()) body.push(`stdout:\n${tail(out.trim())}`);
   // Bun prints the source excerpt before the error line; the reason goes first so a tail never hides it.
   const reason = r.stderr
     .split("\n")
