@@ -34,7 +34,7 @@ import {
 } from "#shared/design-base/register.mjs";
 import { extentOf, layoutCells, outlinesItself } from "./gesture-geo-area-shapes.mjs";
 import { smallSubjects } from "./small-subject.mjs";
-import { seatName } from "./geo-label-clear.mjs";
+import { ringBoxes, seatName } from "./geo-label-clear.mjs";
 import { classIndex } from "./gesture-family-geo.mjs";
 
 const FRAME = { width: 960, height: 540 };
@@ -328,7 +328,15 @@ export function GeoAreaBand({
       {/* Named places: the name and the value at the seat, haloed in the ground. Grids already print the code. */}
       {(() => {
         // Each name takes the first clear seat around its ring inside the band (seatName). Grids already print the code.
-        const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+        // Every ring drawn as a circle is taken before any name is placed (ringBoxes): Bahrain's name sat on Kuwait's.
+        const placed: { x0: number; x1: number; y0: number; y1: number }[] = ringBoxes(
+          isDots || !isShapes
+            ? []
+            : ringed.flatMap(({ k }) => {
+                const c = cellOf(k);
+                return c && !outlinesItself(c.size, RING_MIN) ? [{ x: c.seat.x, y: c.seat.y, r: ringR(c.size) }] : [];
+              }),
+        );
         return named.map((k) => {
           const c = cellOf(k);
           if (!c || c.value === null || !isShapes || isDots) return null;

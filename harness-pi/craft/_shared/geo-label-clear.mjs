@@ -18,3 +18,12 @@ export function dotUnderLabel(boxes, cx, cy, r, gap = 2) {
 export function seatName(args) {
   return layoutLabel(args);
 }
+
+/**
+ * The rings a named place's label must not cover, as label boxes ({x0,x1,y0,y1}), one per ringed place drawn as a
+ * circle at its seat. sealed6-me-water-stress (Qwen3.5-9B, 2026-12-09): « Bahrain 133.7 % » sat on Kuwait's ring and
+ * « Qatar 431.0 % » on the United Arab Emirates', because labels were kept clear of each other only.
+ */
+export function ringBoxes(rings, gap = 2) {
+  return rings.map(({ x, y, r }) => ({ x0: x - r - gap, x1: x + r + gap, y0: y - r - gap, y1: y + r + gap }));
+}
