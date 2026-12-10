@@ -2,6 +2,7 @@
 // gets one owner session at a time for the steps that need judgement — framing, the storyboard
 // exchange, writing a beat's content, reviewing it, delivering it. Gates close into files; a step
 // that leaves whereIs where it was is a stall, reported rather than retried forever.
+import { STORYBOARD_ANSWERED } from "./storyboard-reads.ts";
 import { pressDataJson } from "./press-data.ts";
 import { stepText, storyboardCore } from "./storyboard-text.ts";
 import { nextAction } from "./stops.ts";
@@ -353,13 +354,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       // refusal now hands it the question, which the gaps already word.
       noRereads: async () =>
         `${await storyboardGaps()} Ask the journalist the first of these now, in the words it gives, and end your turn — or record their last answer with its record_ tool.`,
-      answered: [
-        {
-          match: /datawrapper/i,
-          reply:
-            'The harness already checked Datawrapper eligibility for this slot in code; there is nothing to read. Ask the journalist "Custom or Datawrapper?", end your turn, then record their answer with record_slot 1 producer (custom or datawrapper).',
-        },
-      ],
+      answered: STORYBOARD_ANSWERED,
     });
     const sess = await session(
       "skill:storyboard",
