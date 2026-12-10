@@ -81,4 +81,12 @@ describe("a takeaway that states two statistics of grouped readings", () => {
     writeFileSync(join(bases.storyDir, "source", "data.csv"), `${csv}\nCorfu,2024-07-08,`);
     expect((await menu("Distribution, station by station.", { family: "3", need: "1" })).candidates[0]).toBe("Box plot");
   });
+  // Live on Qwen3.5-9B (2026-12-10): the catalogue's "Not for" says a box hides its readings and sample size, so the
+  // student argued the journalist into small multiples, whose kit draws bars and no distribution.
+  it("should say the box plot draws every reading beside its box", async () => {
+    expect((await menu("Distribution, station by station.", { family: "3", need: "1" })).text).toMatch(/Box plot.*[\s\S]*every reading as a point beside its box/);
+  });
+  it("should tell the student to recommend the box plot to a journalist with no preference", async () => {
+    expect((await menu("Distribution, station by station.", { family: "3", need: "1" })).text).toMatch(/no preference, recommend Box plot/);
+  });
 });

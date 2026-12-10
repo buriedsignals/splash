@@ -499,6 +499,12 @@ export function distinctAlternative(
   return ideas.find((t) => !(t === "Dot strip" && onePerCategory));
 }
 
+/** What this harness's kits draw of grouped readings, where the catalogue's general caution says otherwise. */
+const GROUPED_WHY: Record<string, string> = {
+  "Box plot": "This kit draws every reading as a point beside its box, so the sample size and the shape stay visible, with each group's median and maximum on one scale: the caution about hidden readings does not apply.",
+  "Small multiples": "One panel of bars per group: the statistics the takeaway names, without the readings behind them.",
+};
+
 /** For a type the 12B reached for, catalogue types that see the same data as a DIFFERENT idea. */
 const DISTINCT_FROM: Record<string, string[]> = {
   "Bar and column": ["Dot strip", "Treemap", "Pie and donut"],
@@ -1878,7 +1884,9 @@ export function storyboardTools(
           throw new Error(
             `need ${JSON.stringify(String(need))} reads as "show a geographic journey", which draws a path between places, but the data holds no route (no coordinate, origin or destination column): a value that works: need: ${compare.n} (compare named regions)`,
           );
-        candidates = rankedForNeed(picked, family, medium, slot, !!grouped);
+        candidates = rankedForNeed(picked, family, medium, slot, !!grouped).map((c) =>
+          grouped && GROUPED_WHY[c.type] ? { ...c, why: GROUPED_WHY[c.type]! } : c,
+        );
       } else if (
         family &&
         !candidates.some((c) => journalistNamed(c.type, medium))
@@ -1964,7 +1972,7 @@ export function storyboardTools(
         slot: { id: slot, fields: { candidates: named.map((c) => c.type) } },
       });
       return text(
-        `recorded ${named.length} candidates for slot ${slot}${swapped}${grouped ? ` (the takeaway states ${grouped}: each group's readings must be seen, so the need is "compare distributions across groups")` : ""}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
+        `recorded ${named.length} candidates for slot ${slot}${swapped}${grouped ? ` (the takeaway states ${grouped}: each group's readings must be seen, so the need is "compare distributions across groups". To a journalist with no preference, recommend ${named[0]!.type})` : ""}. Show the journalist this menu, then ask which one:\n${rows.map((r: { line: string; type: string }) => (drawable(r.type) ? r.line : `${r.line}\n  (this local harness cannot draw it yet)`)).join("\n")}`,
       );
     },
   });
