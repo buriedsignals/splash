@@ -268,7 +268,14 @@ function printReading(v, { decimals, decimal, group }, signed = false) {
 export function bindPlaceholders(gestures, rows, claim = {}) {
   if (!Array.isArray(gestures)) return gestures;
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
-  const sep = /^(fr|de|es|it|pt|nl|pl|cs|sk|sv|da|fi|nb|nn|no|ru|uk|tr|ro|hu|el|ca|hr|sl|bg|lt|lv|et|id)\b/i.test(String(claim.language ?? "en")) ? "," : ".";
+  // The story's language decides the decimal mark; a claim without one takes the mark the takeaway itself writes ("43,2
+  // TWh"): 43 kits built the claim without a language, and a Polish waterfall printed "−43.2 TWh" (sealed6-pl-mix-change,
+  // Qwen3.5-9B, 2026-12-10).
+  const written = readFigures(claim.takeaway).find((f) => !f.glued && f.decimals > 0 && !/^(1[7-9]|20)\d\d$/.test(f.digits));
+  const writtenMark = written ? (written.grouped ? written.decimalMark : written.digits.includes(",") ? "," : ".") : undefined;
+  const sep = claim.language
+    ? /^(fr|de|es|it|pt|nl|pl|cs|sk|sv|da|fi|nb|nn|no|ru|uk|tr|ro|hu|el|ca|hr|sl|bg|lt|lv|et|id)\b/i.test(String(claim.language)) ? "," : "."
+    : writtenMark ?? ".";
   const f = { decimals: Math.min(beatDecimals(rows), takeawayDecimals(claim.takeaway) ?? 3), decimal: sep, group: sep === "," ? " " : "," };
   const percent = /%|\bper ?cent\b|\bpour ?cent\b|\bprocent\b/i.test(String(claim.unit ?? ""));
   return gestures.map((g, i) => {
@@ -300,14 +307,30 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
           throw new GestureRefusal(where, `${written}: ${name} has no reading in the data, so nothing prints there: name another row, or drop the figure`, undefined);
         return v;
       };
+      // A sign written right before a placeholder states its direction: "−{value:Węgiel}" over a fall printed "−−43,2"
+      // (sealed6-pl-mix-change, Qwen3.5-9B, 2026-12-10). Agreeing, the reading's own sign is not printed again;
+      // disagreeing, the note is refused with the written sign dropped.
+      const signed = (printed, at, written) => {
+        const mark = text[at - 1];
+        // A hyphen after a figure or a word is a range or a compound ("2015-{value}"), not a sign.
+        if (!/[−+-]/.test(mark ?? "") || !/^[−+]/.test(printed) || /[\p{L}\p{N}]/u.test(text[at - 2] ?? "")) return printed;
+        const fall = printed.startsWith("−");
+        if ((mark === "+") === !fall) return printed.slice(1);
+        const fixed = text.slice(0, at - 1) + text.slice(at);
+        throw new GestureRefusal(where, `writes "${mark}" before ${written}, which reads ${printed}: the sign contradicts the reading — drop the written sign, the reading carries its own — a value that works: ${JSON.stringify(fixed)}`, { set: { index: i, field, value: fixed } });
+      };
       const filled = text.replace(PLACEHOLDER, (written, kind, arg, at) => {
         const after = text.slice(at + written.length);
+        // {value} or {row} with no row reads the gesture's mark: over several marks that is the first one, which a reveal
+        // of every step printed as coal's fall, beside the next gesture's same note (sealed6-pl-mix-change, 2026-12-10).
+        if ((kind === "value" || kind === "row") && arg === undefined && Array.isArray(g.marks) && g.marks.length > 1 && typeof g.mark !== "string")
+          throw new GestureRefusal(where, `${written} reads one row, and this ${g.do} acts on ${g.marks.length} marks: name the row it means ({${kind}:${g.marks[0]}}) — or drop the figure from this note`, undefined);
         if (kind === "row") return row(arg ?? own, written);
         if (kind === "value") {
           const v = reading(row(arg ?? own, written), written);
           // A reading the takeaway's precision rounds to nothing keeps the table's ("0.4", not "0").
           const at = v !== 0 && Number(v.toFixed(f.decimals)) === 0 ? { ...f, decimals: beatDecimals(rows) } : f;
-          return printReading(v, at) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
+          return signed(printReading(v, at), text.indexOf(written), written) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
         }
         if (kind === "delta") {
           const names = String(arg ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -316,7 +339,7 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
           const [a, b] = names.map((n) => reading(row(n, written), written));
           // A word after the gap that already says its direction ("+263.6 larger than", sealed6-ca-electricity-mix,
           // Qwen3.5-9B, 2026-12-09) takes the gap's size; a word saying the other direction is refused further on.
-          return printReading(DIRECTED_AFTER.test(after) ? Math.abs(a - b) : a - b, f, !DIRECTED_AFTER.test(after));
+          return signed(printReading(DIRECTED_AFTER.test(after) ? Math.abs(a - b) : a - b, f, !DIRECTED_AFTER.test(after)), at, written);
         }
         throw new GestureRefusal(where, `${written} is no placeholder the kit fills: use ${PLACEHOLDERS}`, undefined);
       });
