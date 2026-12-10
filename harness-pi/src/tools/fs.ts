@@ -1,5 +1,6 @@
 // File tools resolve every path against base directories: reads may reach the skills, shared code
 // and worked examples; writes may only land inside the story. There is no bash tool to escape this.
+import { profileDigest } from "../source-digest.ts";
 import { RESIDUAL } from "../../craft/_shared/guards.mjs";
 import {
   existsSync,
@@ -549,6 +550,7 @@ export function fsTools(bases: Bases) {
       const note = abs.endsWith(".json") ? aggregateNote(body) : "";
       const digest = abs.endsWith(".json") ? tableDigest(body) : null;
       if (digest) return text(digest + note);
+      if (/(^|\/)source\/profile\.json$/.test(abs) && body.length > 12_000) return text(profileDigest(body) + note);
       if (abs.endsWith(".csv")) {
         const lines = body.split("\n");
         if (lines.length > CSV_EXCERPT_LINES) {
