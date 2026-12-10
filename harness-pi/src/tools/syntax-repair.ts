@@ -107,6 +107,15 @@ function candidates(text: string, at: Failure): Edit[] {
   const row = at.line - 1;
   const line = lines[row] ?? "";
 
+  // A const the beat assigns again: the declaration becomes let, its one value that works (sealed6-pl-exports-partners,
+  // Qwen3.5-9B, 2026-12-10: two reassigned consts ended the gesture craft on its 15-minute cap).
+  const constant = at.message.match(/This assignment will throw because "([\w$]+)" is a constant/)?.[1];
+  if (constant) {
+    const declared = new RegExp(`(^|[^\\w$.])const(\\s+${constant.replace(/\$/g, "\\$")}\\s*=)`, "m");
+    if (declared.test(text))
+      out.push({ text: text.replace(declared, "$1let$2"), did: `declared ${constant} with let: the beat assigns it again` });
+  }
+
   // The beat written twice (a draft, then the whole beat): its imports start again; the copy without
   // `export default` goes, else the first — the rule guards.mjs's refusal names (gx-dumbbell replay, 2026-11-22).
   if (/has already been declared$/.test(at.message)) {
