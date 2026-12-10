@@ -51,6 +51,40 @@ export const countryName = (here, alpha2) => {
   return PRESS_NAMES[locale.toLowerCase().split(/[-_]/)[0]]?.[alpha2] ?? new Intl.DisplayNames([locale], { type: "region" }).of(alpha2);
 };
 
+// ISO alpha-3 → alpha-2 (alpha-3 then alpha-2, five letters a pair; Kosovo as XKX and Natural Earth's -99), generated
+// from Intl's English region names joined to shapes.geojson and the map kits' aliases, withdrawn codes (DD, SU, YU…)
+// left out. Inline, no import: this file is copied alone into places that hold nothing else.
+const ALPHA2 = new Map(
+  (
+    "-99XK ABWAW AFGAF AGOAO AIAAI ALAAX ALBAL ANDAD AREAE ARGAR ARMAM ASMAS ATAAQ ATFTF ATGAG AUSAU AUTAT AZEAZ " +
+    "BDIBI BELBE BENBJ BFABF BGDBD BGRBG BHRBH BHSBS BIHBA BLMBL BLRBY BLZBZ BMUBM BOLBO BRABR BRBBB BRNBN BTNBT " +
+    "BWABW CAFCF CANCA CHECH CHLCL CHNCN CIVCI CMRCM CODCD COGCG COKCK COLCO COMKM CPVCV CRICR CUBCU CUWCW CYMKY " +
+    "CYPCY CZECZ DEUDE DJIDJ DMADM DNKDK DOMDO DZADZ ECUEC EGYEG ERIER ESHEH ESPES ESTEE ETHET FINFI FJIFJ FLKFK " +
+    "FRAFR FROFO FSMFM GABGA GBRGB GEOGE GGYGG GHAGH GINGN GMBGM GNBGW GNQGQ GRCGR GRDGD GRLGL GTMGT GUMGU GUYGY " +
+    "HKGHK HMDHM HNDHN HRVHR HTIHT HUNHU IDNID IMNIM INDIN IOTIO IRLIE IRNIR IRQIQ ISLIS ISRIL ITAIT JAMJM JEYJE " +
+    "JORJO JPNJP KAZKZ KENKE KGZKG KHMKH KIRKI KNAKN KORKR KWTKW LAOLA LBNLB LBRLR LBYLY LCALC LIELI LKALK LSOLS " +
+    "LTULT LUXLU LVALV MACMO MAFMF MARMA MCOMC MDAMD MDGMG MDVMV MEXMX MHLMH MKDMK MLIML MLTMT MMRMM MNEME MNGMN " +
+    "MNPMP MOZMZ MRTMR MSRMS MUSMU MWIMW MYSMY NAMNA NCLNC NERNE NFKNF NGANG NICNI NIUNU NLDNL NORNO NPLNP NRUNR " +
+    "NZLNZ OMNOM PAKPK PANPA PCNPN PERPE PHLPH PLWPW PNGPG POLPL PRIPR PRKKP PRTPT PRYPY PSEPS PYFPF QATQA ROURO " +
+    "RUSRU RWARW SAUSA SDNSD SENSN SGPSG SGSGS SHNSH SLBSB SLESL SLVSV SMRSM SOMSO SPMPM SRBRS SSDSS STPST SURSR " +
+    "SVKSK SVNSI SWESE SWZSZ SXMSX SYCSC SYRSY TCATC TCDTD TGOTG THATH TJKTJ TKMTM TLSTL TONTO TTOTT TUNTN TURTR " +
+    "TUVTV TWNTW TZATZ UGAUG UKRUA URYUY USAUS UZBUZ VATVA VCTVC VENVE VGBVG VIRVI VNMVN VUTVU WLFWF WSMWS XKXXK " +
+    "YEMYE ZAFZA ZMBZM ZWEZW "
+  )
+    .trim()
+    .split(/\s+/)
+    .map((p) => [p.slice(0, -2), p.slice(-2)]),
+);
+const alpha2Of = (iso3) => ALPHA2.get(String(iso3).toUpperCase());
+
+/** A country's name from its ISO alpha-3 code, in the beat's language; undefined for a code that is no country. A
+ *  worked example named countries from a closed table that threw on any code it lacked, and a beat copied it without
+ *  Sudan (sealed6-syria-refugees-flow, Qwen3.5-9B, 2026-12-10). */
+export const countryNameOf = (here, iso3) => {
+  const two = alpha2Of(iso3);
+  return two ? countryName(here, two) : undefined;
+};
+
 /** The month's name, `month` counted from 0 (January) as Date counts it. */
 export const monthName = (here, month, style = "long") =>
   new Intl.DateTimeFormat(localeOf(here), { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2000, month, 15)));

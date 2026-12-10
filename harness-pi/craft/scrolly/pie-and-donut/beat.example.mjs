@@ -4,7 +4,7 @@
 // come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { localeOf } from "./locale.mjs";
+import { countryNameOf, localeOf } from "./locale.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -35,8 +35,10 @@ const rings = [...all]
   .sort((a, b) => b.after - a.after)
   .slice(0, 6)
   .map((c) => {
-    if (!NAMES[c.code]) throw new Error(`${c.code} has no French name filed in this beat`);
-    return { key: c.code, name: NAMES[c.code][0], before: c.before, after: c.after };
+    // The table overrides; any other country is named from its code, in the story's language.
+    const name = NAMES[c.code]?.[0] ?? countryNameOf(import.meta.dirname, c.code);
+    if (!name) throw new Error(`${c.code} is no country code a name can be read for: name it in NAMES`);
+    return { key: c.code, name, before: c.before, after: c.after };
   });
 
 const the = Object.fromEntries(Object.values(NAMES));

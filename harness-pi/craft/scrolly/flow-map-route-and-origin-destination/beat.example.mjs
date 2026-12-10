@@ -4,7 +4,7 @@
 // and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { localeOf } from "./locale.mjs";
+import { countryNameOf, localeOf } from "./locale.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -23,7 +23,7 @@ const [CODE, MONTH, PEOPLE] = [col("code"), col("month"), col("people")];
 const month = table.rows[0][MONTH];
 if (table.rows.some((r) => r[MONTH] !== month)) throw new Error("the map draws one month and data.json holds more than one");
 
-// The French names (and articles) the cards print.
+// The names the cards print with their article (and a press form where Intl's differs); the table only overrides.
 const NAMES = {
   DEU: ["Allemagne", "l’Allemagne"], POL: ["Pologne", "la Pologne"], CZE: ["Tchéquie", "la Tchéquie"], ESP: ["Espagne", "l’Espagne"],
   ROU: ["Roumanie", "la Roumanie"], SVK: ["Slovaquie", "la Slovaquie"], NLD: ["Pays-Bas", "les Pays-Bas"], IRL: ["Irlande", "l’Irlande"],
@@ -32,9 +32,11 @@ const NAMES = {
   LVA: ["Lettonie"], EST: ["Estonie"], HRV: ["Croatie"], CYP: ["Chypre"], SVN: ["Slovénie"], ISL: ["Islande"], LUX: ["Luxembourg"],
   MLT: ["Malte"], LIE: ["Liechtenstein"],
 };
+// Every other country is named from its code, in the story's language (countryNameOf).
 const named = (iso) => {
-  if (!NAMES[iso]) throw new Error(`${iso} has no French name in this beat`);
-  return NAMES[iso];
+  const name = NAMES[iso]?.[0] ?? countryNameOf(import.meta.dirname, iso);
+  if (!name) throw new Error(`${iso} is no country code a name can be read for: name it in NAMES`);
+  return [name, NAMES[iso]?.[1]];
 };
 const article = (iso) => {
   if (!named(iso)[1]) throw new Error(`${iso} is named with its article by a card and this beat has none for it`);

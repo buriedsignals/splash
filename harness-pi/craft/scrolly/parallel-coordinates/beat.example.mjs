@@ -4,7 +4,7 @@
 // render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { localeOf } from "./locale.mjs";
+import { countryNameOf, localeOf } from "./locale.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -40,9 +40,11 @@ const lines = data.rows
   .filter((r) => readingOf(r[at("year")]) === YEAR)
   .map((r) => {
     const code = r[at("code")];
-    if (!NAMES[code]) throw new Error(`${code} has no French name filed in this beat`);
+    // The table overrides; any other country is named from its code, in the story's language.
+    const name = NAMES[code]?.[0] ?? countryNameOf(import.meta.dirname, code);
+    if (!name) throw new Error(`${code} is no country code a name can be read for: name it in NAMES`);
     const total = ALL.reduce((s, k) => s + readingOf(r[at(k)]), 0);
-    return { key: code, name: NAMES[code][0], values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[at(a.key)]) / total) * 100])) };
+    return { key: code, name, values: Object.fromEntries(axes.map((a) => [a.key, (readingOf(r[at(a.key)]) / total) * 100])) };
   });
 const NUCLEAR_FLOOR = 25;
 const WIND_FLOOR = 20;

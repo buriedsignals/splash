@@ -38,7 +38,7 @@ const NAMES = {
 };
 for (const r of rows) if (NAMES[r.iso]) r.name = NAMES[r.iso][0];
 const article = (iso) => {
-  if (!NAMES[iso]) throw new Error(`${iso} is named by a card and this beat has no French name for it`);
+  if (!NAMES[iso]) throw new Error(`${iso} is named by a card with its article: add it to NAMES as [name, name with its article]`);
   return NAMES[iso][1];
 };
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);

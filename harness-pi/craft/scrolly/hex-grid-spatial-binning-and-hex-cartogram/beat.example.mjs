@@ -4,7 +4,7 @@
 // is COMPUTED: the rates and the ranks come from render-beat.mjs as `r` and are only WORDED here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { localeOf } from "./locale.mjs";
+import { countryNameOf, localeOf } from "./locale.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -23,7 +23,7 @@ const [CODE, MONTH, PEOPLE, POPULATION] = [col("code"), col("month"), col("peopl
 const ORIGIN = "UKR";
 const month = table.rows[0][MONTH];
 
-// The French names (and articles) the cards print.
+// The names the cards print with their article (and a press form where Intl's differs); the table only overrides.
 const NAMES = {
   DEU: ["Allemagne", "l’Allemagne"], POL: ["Pologne", "la Pologne"], CZE: ["Tchéquie", "la Tchéquie"], ESP: ["Espagne"], ROU: ["Roumanie"],
   SVK: ["Slovaquie"], NLD: ["Pays-Bas"], IRL: ["Irlande"], BEL: ["Belgique"], AUT: ["Autriche"], NOR: ["Norvège"], BGR: ["Bulgarie"],
@@ -31,9 +31,11 @@ const NAMES = {
   SWE: ["Suède"], GRC: ["Grèce"], ITA: ["Italie"], LVA: ["Lettonie"], EST: ["Estonie"], HRV: ["Croatie"], CYP: ["Chypre"], SVN: ["Slovénie"],
   ISL: ["Islande"], LUX: ["Luxembourg"], MLT: ["Malte"], LIE: ["Liechtenstein"], UKR: ["Ukraine", "l’Ukraine"],
 };
+// Every other country is named from its code, in the story's language (countryNameOf).
 const named = (iso) => {
-  if (!NAMES[iso]) throw new Error(`${iso} has no French name in this beat`);
-  return NAMES[iso];
+  const name = NAMES[iso]?.[0] ?? countryNameOf(import.meta.dirname, iso);
+  if (!name) throw new Error(`${iso} is no country code a name can be read for: name it in NAMES`);
+  return [name, NAMES[iso]?.[1]];
 };
 const article = (iso) => {
   if (!named(iso)[1]) throw new Error(`${iso} is named with its article by a card and this beat has none for it`);

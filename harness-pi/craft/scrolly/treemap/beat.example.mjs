@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localeOf } from "./locale.mjs";
+import { placeNameIn } from "./country-names.mjs";
 
 // The story's language (STORYBOARD.md); "fr" only for this example read in place.
 const LOCALE = localeOf(import.meta.dirname, "fr");
@@ -30,8 +31,9 @@ const NAMES = {
 };
 // Every station, its capacity in GW (so a card's "469 GW" is the total itself).
 const items = data.rows.map((r) => {
-  if (!NAMES[r[COUNTRY]]) throw new Error(`${r[COUNTRY]} has no French name filed in this beat`);
-  return { member: NAMES[r[COUNTRY]], category: r[FUEL], value: readingOf(r[MW]) / 1000 };
+  // The table overrides; any other country's name is said in the story's language.
+  const member = NAMES[r[COUNTRY]] ?? placeNameIn(r[COUNTRY], LOCALE) ?? r[COUNTRY];
+  return { member, category: r[FUEL], value: readingOf(r[MW]) / 1000 };
 });
 
 const n0 = (v) => Math.round(v).toLocaleString(LOCALE);
