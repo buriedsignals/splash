@@ -3295,6 +3295,14 @@ const sounded = (name) =>
  * with the units' names.
  */
 export function subjectUnit(units, subject) {
+  // A row-shaped subject ({ name, code }) reads its fields: one named the very unit the refusal then listed
+  // (sealed6-gr-summer-maxima rerun, Qwen3.5-9B, 2026-12-10).
+  if (subject && typeof subject === "object") {
+    const fields = Object.values(subject).filter((v) => typeof v === "string");
+    const hit = units.find((u) => fields.includes(u.name));
+    if (hit) return hit;
+    subject = fields[0] ?? JSON.stringify(subject);
+  }
   const exact = units.find((u) => u.name === String(subject));
   if (exact) return exact;
   const s = sounded(subject);
