@@ -92,7 +92,7 @@ function at(hay, needle) {
 // The unit may be glued to the figure ("12.29Gt", the China video run); an ordinal ("2nd") is not a figure.
 // Grouped thousands may carry a decimal part: "12,289.037" (a 12B card) was read as 12.289 and 37; "4 191,4" and
 // "12.289,5" are the comma-decimal forms (points group only when a comma decimal follows: "1.234" stays 1.234).
-const NUMBER = /(?<![\p{L}\d])([-\u2212+](?=\d))?(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:\.\d+)?(?![.,]?\d)|\d{1,3}(?:[. \u00a0\u202f]\d{3})+,\d+(?![.,]?\d)|\d+(?:[.,]\d+)?)(?!\d|(?:st|nd|rd|th)\b)/gu;
+const NUMBER = /(?<![\p{L}\d])([-\u2212+](?=\d))?(\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?:\.\d+)?(?![.,]?\d|[ \u00a0\u202f]\d{3}(?!\d))|\d{1,3}(?:[. \u00a0\u202f]\d{3})+,\d+(?![.,]?\d)|\d+(?:[.,]\d+)?)(?!\d|(?:st|nd|rd|th)\b)/gu;
 
 /** Every number a text states, with its sign and precision; years and unit bases (100, 1,000, 100,000…) are not figures. */
 const COUNT_BEFORE = /(?<![\p{L}])(?:top|next|bottom|first|last|other|the|these|those|les|des|ces|autres|premiers|premières|derniers|dernières)\s+$/iu;
