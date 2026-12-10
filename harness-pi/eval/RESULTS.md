@@ -3315,3 +3315,72 @@ A rescore of sealed4/5 under the new measure reads the **kept** renders, which t
 Still flagged: el-africa (12B, 54 %), br-states (both models, 36–39 %) and us-states (both models,
 10 % share). Only a fresh render can show whether U13–U15 clear them. That check comes with the
 P2 matrix run (U18).
+
+## Sealed6 2026-12-03/10 — Polish and Greek, flows and bridges
+
+Eight stories written after the plan's P0–P2 fixes, chosen to break what sealed4 and sealed5 never touched: two
+languages besides English (Polish and Greek, two stories each), places outside Europe (Canada, the Middle East,
+Syria's neighbours), flows between places (provinces, refugees), bridges from one total to another, and a one-year distribution. Each story was
+scored as delivered or not, and as faithful or not (the delivered headline says what the data supports). The second
+scoring pass also checked every drawn figure against data.json, which reclassified one Qwen run (see below).
+
+| Story | Gemma 12B | Qwen3.5-9B |
+|---|---|---|
+| ca-electricity-mix (donut) | faithful | faithful |
+| pl-mix-change (waterfall, video) | faithful at run 13 | faithful at the rerun |
+| gr-summer-maxima (one-year distribution) | not delivered after 10 runs | not delivered after 3 runs |
+| syria-refugees-flow (flow map) | not delivered after 5 runs | faithful at the rerun |
+| me-water-stress (choropleth) | faithful at run 3 | faithful |
+| ca-interprovincial-flow (flow map over provinces) | faithful at the rerun | faithful at the rerun |
+| pl-exports-partners (donut, web) | not delivered after 4 runs | faithful at run 16 |
+| gr-debt-change (bridge) | faithful | faithful, but drawn as bars |
+| **Delivered and faithful** | **5/8** | **7/8** |
+
+As with sealed5, the columns are not measured at equal arms. The 12B ran first and every harness defect it hit was
+fixed before Qwen; Qwen in turn found defects the 12B never reached, and those fixes landed between Qwen runs (a few
+mid-run, picked up at the next kit start). The scores measure the harness at two points in time.
+
+What the misses are:
+- **gr-summer-maxima, both students.** The takeaway carries two measures (the hottest station, 42.6 °C, and the
+  median, 36.4 °C). Both students drew one and wrote the other, or computed a mean and called it the median. The
+  plain dot-strip fallback is a from/to kit and cannot hold a one-year distribution: a catalogue gap, not fixed.
+- **syria-refugees-flow, 12B.** The flow kit was reached; the model's own `check()` compared to the wrong figure and
+  it never removed it across two 15-minute craft attempts. Model behaviour.
+- **pl-exports-partners, 12B.** It ignored the 1e9 scale hint over two passes and repeated a refused compare note
+  three times though the refusal gave the value that works. Model behaviour.
+- **gr-debt-change, Qwen.** The student answered family 1 (comparison) to an intent that reads "a sequence of
+  changes, from one total to another"; code then ranked bars. The 12B picked the bridge. Under Tom's method this is
+  the narrow decision a tune should fix, and it is not bypassed in code.
+
+One faithful score was withdrawn: Qwen's first ca-interprovincial-flow run drew every origin's sum from Ontario
+(Alberta 78k against 27,623 in the table) under a true headline. A flow-table guard now checks every drawn flow
+against the table, and the rerun's flows match it (ON→AB 27,623, BC 21,772, QC 16,950; 47.8 %).
+
+Cost: Qwen runs took 34–83 minutes (2062–4975 s); pl-exports-partners took 16 runs, and the audit it forced is the
+largest change of the batch (below).
+
+### What the batch changed in the harness
+
+All test-first; the ones that change what a later run can do:
+
+| Defect | Commit |
+|---|---|
+| Six separate number readers disagreed on "1 509,9", "3,850.5", "27,1 %": one reader, `craft/_shared/figures.mjs`, and a structural test that forbids a second | 93cb6181a, 17adbf73d |
+| Every map kit placed countries only, most on a Europe camera: places read from shapes plus ISO 3166-2 subdivisions, cameras fitted to the drawn places | 8f03c91ec, b404ffce7 and following |
+| 43 kits built the claim without its language: decimal mark, names and signs fell back to English | 8709cb8f6 |
+| A placeholder's own sign doubled a sign the note wrote ("−−43.2") | 740a37a1f |
+| A refusal was lost when the driver fell back and came back to the same kit | 8b19d212d |
+| Closed country-name tables copied from kit examples refused unlisted countries ("SDN has no English name") | ae81de795 |
+| Greek or Cyrillic takeaways read as naming no drawn row | 795999036 |
+| Rows 1e3–1e12 below the title's figure refused with the division to change | 85b03e958, fe9c9cdee |
+| A thin member's name beside the opening total refused with no possible fix | e5722ea6f |
+| "−0" and "+0" step labels; a hyphen written as minus in a note | dcbb97d6d |
+| Three different render refusals counted as one "same failure 3x" (their first 300 characters were the path) | 54f91f6c8 |
+| A scrolly card printing its unit twice ("48.3 % %") | ded2d5c14 |
+
+Open, reported rather than fixed (shared/ or skills/, outside the authorised paths): verify-web reads an italic
+Source Serif 4 as not drawn (a false red), Source Sans 3 700 ships as dead weight, and design-base leaves a font
+family with a space unquoted (the page fell back to Times until the harness quoted it). Still open in the harness:
+Gulf labels overlapping on me-water-stress, the Canada flow map framed on North America with Alaska, a PEI leader
+crossing the Nova Scotia label, Alberta's net gain undrawn, the refugee map's "Netherlands (Kingdom of the)" read from UNHCR's own names, Qwen's "62.0 % — nearly half", and category names left in the data's language
+(a design question: should the analyst translate category labels?).
