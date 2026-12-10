@@ -37,6 +37,32 @@ function aggregateLine(table: Table, told: string): string {
 }
 
 /**
+ * The groups' rows, written by code: twice Qwen3.5-9B adapted the worked example's grouping and lost the station's name
+ * in its .map(), and filtered the year with Number("2024-06-01") (sealed6-gr-summer-maxima, 2026-12-10).
+ */
+function groupedRows(table: Table, by: string, value: string, years: string[]): string {
+  const at = (name: string) => `table.columns.findIndex((c) => c.name === ${JSON.stringify(name)})`;
+  const dated = years.length
+    ? table.columns.find((c, i) => c.name !== by && c.name !== value && years.every((y) => table.rows.some((r) => String(r[i] ?? "").startsWith(y))) && table.rows.every((r) => r[i] === null || r[i] === "" || /^(1[5-9]|20|21)\d\d/.test(String(r[i]))))
+    : undefined;
+  if (years.length && !dated) return "";
+  return [
+    "These lines build every group with its readings, already checked against data.json: copy them as they are, after the line that reads table, and give rows to the beat.",
+    "```js",
+    `const [GROUP, READING${dated ? ", WHEN" : ""}] = [${[by, value, ...(dated ? [dated.name] : [])].map(at).join(", ")}];`,
+    "const groups = new Map();",
+    "for (const r of table.rows) {",
+    `  if (typeof r[READING] !== "number"${dated ? ` || !${JSON.stringify(years)}.includes(String(r[WHEN]).slice(0, 4))` : ""}) continue;`,
+    "  if (!groups.has(r[GROUP])) groups.set(r[GROUP], []);",
+    "  groups.get(r[GROUP]).push(r[READING]);",
+    "}",
+    "const rows = [...groups].map(([name, values]) => ({ name, values }));",
+    "```",
+    "",
+  ].join("\n");
+}
+
+/**
  * The few-valued text columns of data.json and their values, put in front of the craft prompt: a table with several
  * rows per year (by location, by sex) must be filtered to one series, and the 12B twice drew all of them as one line
  * before it read the columns.
@@ -55,7 +81,7 @@ export function dataSummary(path: string, told: string): string {
   if (readings) {
     const { by, years, found } = readings;
     const groups = [...new Set(table.rows.map((r) => String(r[table.columns.findIndex((c) => c.name === by)])))];
-    return `${shape}${aggregateLine(table, told)}data.json has ${table.rows.length} rows: many readings of "${found[0]!.column}" for each "${by}" (${groups.slice(0, 12).map((g) => JSON.stringify(g)).join(", ")}${groups.length > 12 ? `, and ${groups.length - 12} more` : ""}). The takeaway states ${statisticsSaid(readings)}. Keep EVERY ${by}${years.length ? `, and only the rows of ${years.join(", ")}` : ""}; group the rows by ${by}, and give each group all its readings (or the statistics the takeaway names, computed over them) — never one row of data.json per ${by}.\nRead columns by name (columns.findIndex), never by a typed index.\n\n`;
+    return `${shape}${aggregateLine(table, told)}data.json has ${table.rows.length} rows: many readings of "${found[0]!.column}" for each "${by}" (${groups.slice(0, 12).map((g) => JSON.stringify(g)).join(", ")}${groups.length > 12 ? `, and ${groups.length - 12} more` : ""}). The takeaway states ${statisticsSaid(readings)}. Keep EVERY ${by}${years.length ? `, and only the rows of ${years.join(", ")}` : ""}; group the rows by ${by}, and give each group all its readings (or the statistics the takeaway names, computed over them) — never one row of data.json per ${by}.\n${groupedRows(table, by, found[0]!.column, years)}Read columns by name (columns.findIndex), never by a typed index.\n\n`;
   }
   return shape + aggregateLine(table, told) + (lines.length
     ? `data.json has ${table.rows.length} rows, and these text columns split them into groups. For EACH column below keep ONE value — the one covering everything (a total, "all", "both"…) unless the takeaway names a group — so each year or category has exactly one row:\n${lines.join("\n")}\nRead columns by name (columns.findIndex), never by a typed index.\n\n`

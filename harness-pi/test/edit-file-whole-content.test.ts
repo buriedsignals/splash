@@ -53,3 +53,19 @@ describe("edit_file given old_text and content", () => {
     expect(readFileSync(join(bases.storyDir, "beats", "1", "beat.mjs"), "utf8")).toBe("const a = 2;\nexport default a;\n");
   });
 });
+
+// sealed6-gr-summer-maxima, Qwen3.5-9B (2026-12-10): { content: <the whole corrected module>, old_text: "", new_text }
+// was refused with "old_text occurs 3642 times".
+describe("edit_file given an empty old_text", () => {
+  it("should write content when it is the whole module", async () => {
+    await send({ old_text: "", new_text: "const b = 1;", content: "const b = 1;\nexport default b;\n" });
+    expect(readFileSync(join(bases.storyDir, "beats", "1", "beat.mjs"), "utf8")).toBe("const b = 1;\nexport default b;\n");
+  });
+  it("should write nothing when content is a part of the module", async () => {
+    await send({ old_text: "", new_text: "const b = 1;", content: "const b = 1;\n" });
+    expect(readFileSync(join(bases.storyDir, "beats", "1", "beat.mjs"), "utf8")).toBe("const a = 1;\nexport default a;\n");
+  });
+  it("should say how to add lines", async () => {
+    expect(await send({ old_text: "", new_text: "const b = 1;" })).toMatch(/old_text is empty.*copy one exact line/);
+  });
+});

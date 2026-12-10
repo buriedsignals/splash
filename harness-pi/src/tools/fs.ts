@@ -692,6 +692,11 @@ function editPair(args: { old_text?: string; new_text?: string; content?: string
     throw new Error(
       `edit_file needs both old_text and new_text (missing: ${[old_text === undefined && "old_text", new_text === undefined && "new_text"].filter(Boolean).join(", ")}): nothing was written`,
     );
+  // An empty old_text is in the file once per character: "occurs 3642 times" named nothing (sealed6-gr-summer-maxima).
+  if (old_text === "")
+    throw new Error(
+      `old_text is empty, so there is nothing to replace: nothing was written. To add lines, copy one exact line of the file into old_text and give new_text that same line with the new ones beside it; to replace the whole file, call ${write}`,
+    );
   return { old_text, new_text };
 }
 
@@ -768,7 +773,10 @@ export function beatTools(bases: Bases, beat: string, { render }: { render?: () 
       new_text: Type.Optional(Type.String()),
       content: Type.Optional(Type.String()),
     }),
-    async execute(_id, args) {
+    async execute(_id, args, ...rest) {
+      // The whole module beside an empty old_text is a rewrite (Qwen3.5-9B, sealed6-gr-summer-maxima, 2026-12-10).
+      if (args.old_text === "" && typeof args.content === "string" && hasDefaultExport(args.content))
+        return writeBeat.execute(_id, { content: args.content }, ...rest);
       let { old_text, new_text } = editPair(args, "write_file with { content }");
       if (old_text.length + new_text.length > MAX_WRITE)
         throw new Error(

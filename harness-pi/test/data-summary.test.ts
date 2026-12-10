@@ -73,6 +73,20 @@ describe("a table of readings per group", () => {
   it("should keep every group when the takeaway states two statistics of them", () => {
     expect(dataSummary(write(readings), told)).toContain("Keep EVERY entity, and only the rows of 2024");
   });
+  const build = (t: { columns: unknown[]; rows: unknown[][] }) => {
+    const code = dataSummary(write(t), told).match(/```js\n([\s\S]*?)```/)![1];
+    return new Function("table", `${code}\nreturn rows;`)(t) as { name: string; values: number[] }[];
+  };
+  it("should hand over lines that build each group with its name and readings", () => {
+    expect(build(readings)).toEqual([
+      { name: "Kalamata", values: [33.1, 42.6, 34, 33, 35.2] },
+      { name: "Larissa", values: [36.4, 38, 35, 37.1, 35.9] },
+    ]);
+  });
+  it("should leave another year and an empty reading out of those lines", () => {
+    const more = { ...readings, rows: [...readings.rows, ["Larissa", "2023-07-01", 44], ["Larissa", "2024-07-09", null]] };
+    expect(build(more)[1]!.values).toEqual([36.4, 38, 35, 37.1, 35.9]);
+  });
   it("should not ask for one value per column there", () => {
     expect(dataSummary(write(readings), told)).not.toContain("keep ONE value");
   });
