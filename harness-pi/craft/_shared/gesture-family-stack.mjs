@@ -490,7 +490,17 @@ export function validateStack({ gestures, stack, format, claim }) {
   if (!Array.isArray(gestures)) return validateGestures({ gestures, rows: stack.marks, family: "stack", format, claim: segClaim, hooks: stackHooks(stack) });
   // Placeholders filled before the notes are kept as the beat wrote them (plan U6): a bar reads its segments' sum.
   const bars = stack.names.map((b) => ({ name: b, value: stack.whole(b) }));
-  gestures = bindPlaceholders(gestures, [...stack.marks, ...bars.filter((b) => !stack.marks.some((m) => m.name === b.name))], claim);
+  // A bridge's levels are read by role and by their own name: "{value:closing}" was refused three times as no drawn row
+  // (sealed6-pl-mix-change, Qwen3.5-9B, 2026-12-10), and the closing level "2024" was no row either.
+  const levels = stack.closing && stack.opening
+    ? [
+        { name: stack.closing.name, value: stack.closing.value },
+        { name: "closing", value: stack.closing.value },
+        { name: "opening", value: stack.opening.value },
+      ]
+    : [];
+  const readable = [...stack.marks, ...bars.filter((b) => !stack.marks.some((m) => m.name === b.name))];
+  gestures = bindPlaceholders(gestures, [...readable, ...levels.filter((l) => Number.isFinite(l.value) && !readable.some((r) => r.name === l.name))], claim);
   stack.conservation();
   // A gesture on a bridge's closing level names the sum of every mark: that is what a count draws.
   if (stack.anchorMode === "running")
