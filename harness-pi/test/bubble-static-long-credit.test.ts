@@ -37,8 +37,9 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")) || !process.env.MAPTILE
 
   // The standfirst's first form opens with the journalist's limits; the live plate printed its second, which drops them,
   // while the reading line — the beat's own method sentence — was kept and freed nothing when dropped.
+  // Form 1 is the same standfirst under the takeaway, which a short title sends there; the column has no room for both.
   it("should print the standfirst that opens with the journalist's limits", () => {
-    expect(render()).toMatch(/ladder: headline \d+, standfirst 1,/);
+    expect(render()).toMatch(/ladder: headline \d+, standfirst 2,/);
   }, 300_000);
 
   it("should set the credit across the foot of the frame", () => {

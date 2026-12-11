@@ -48,6 +48,8 @@ function render(format: "static" | "scrolly", kit: string, beat: string) {
   writeFileSync(join(at, "beat.mjs"), beat);
   const run = Bun.spawnSync(["bun", join(at, "render-beat.mjs")], {
     cwd: BENCH,
+    // With a key in the environment the kits bake the map and never name the key these tests look for.
+    env: { ...process.env, MAPTILER_KEY: undefined },
     stdout: "pipe",
     stderr: "pipe",
   });

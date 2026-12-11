@@ -50,7 +50,7 @@ describe("the title's two-line measure", () => {
     expect(beat.limits).toBe(`${LONG} Estimates from the 2023 survey.`);
   });
 
-  it("should put the takeaway at the head of every standfirst form", () => {
+  it("should head the standfirst with the takeaway, then offer its first form alone for a column with no room", () => {
     const beat = run(
       {
         title: [LONG, SHORT],
@@ -58,9 +58,9 @@ describe("the title's two-line measure", () => {
       },
       beatDir(LONG),
     );
-    expect((beat.limits as string[]).every((f) => f.startsWith(LONG))).toBe(
-      true,
-    );
+    const said = /[.!?…]$/.test(LONG) ? LONG : `${LONG}.`;
+    const own = (beat.limits as string[]).map((f) => (f.startsWith(said) ? `T+${f.slice(said.length).trim()}` : f));
+    expect(own).toEqual(["T+Estimates from the 2023 survey.", "Estimates from the 2023 survey.", "T+2023 survey."]);
   });
 
   it("should leave a 60-character takeaway as the title, unchanged", () => {

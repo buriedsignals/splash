@@ -336,7 +336,10 @@ function titleInTwoLines(beat, here, takeaway, { title, standfirst }) {
   const headed = (f) => (typeof f !== "string" ? f : flat(f) ? `${sentence} ${f.trim()}` : sentence);
   const first = beat[standfirst];
   if (typeof first === "function") beat[standfirst] = (...a) => headed(first(...a));
-  else if (Array.isArray(first)) beat[standfirst] = first.map(headed);
+  // Where the takeaway leaves the column no room, the next form is the first one without it: it keeps the journalist's
+  // limits, and the short title keeps every figure. With the takeaway in every form, a static bubble map with a four-line
+  // credit was refused, 36 px short (bubble-static-long-credit, red since 2026-12-01, skipped without a MapTiler key).
+  else if (Array.isArray(first)) beat[standfirst] = first.flatMap((f, i) => (i === 0 && typeof f === "string" && flat(f) ? [headed(f), f] : [headed(f)]));
   else beat[standfirst] = headed(first ?? "");
   console.log(`NOTE — title: "${flat(forms[0])}" runs past two lines at this size (${most} characters): the plate prints "${flat(fit[0])}" as the title and the takeaway at the head of the standfirst — the harness applied it`);
 }
