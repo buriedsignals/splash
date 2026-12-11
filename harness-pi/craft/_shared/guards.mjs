@@ -502,7 +502,9 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // A chart in another language names its countries in that language: a French chart printed "Marshall Islands" and
   // "North Macedonia", data.json's English names (sealed3-ob-france-etats-unis, Qwen3.5-9B, 2026-11-27). The gestures
   // follow the rows they name.
-  if (told && told !== "en" && Array.isArray(beat.rows)) {
+  // Small multiples hold theirs in panels.
+  const rowsField = Array.isArray(beat.rows) ? "rows" : Array.isArray(beat.panels) ? "panels" : undefined;
+  if (told && told !== "en" && rowsField) {
     const inLanguage = (name) => {
       const [, place, rest] = name.match(/^(.*?)(\s*\([^()]*\))?$/u) ?? [];
       const said = place && placeNameIn(place, told);
@@ -511,19 +513,19 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     // A row that prints its own label keeps its name: the beat may key its own lookups on it ("no French article
     // recorded for Allemagne" once the name was rewritten under a beat that printed label "Allemagne", gx-bullet-scrolly
     // seeded, 12B, 2026-11-28). Only the label it prints follows the language.
-    beat.rows = beat.rows.map((r) => {
+    beat[rowsField] = beat[rowsField].map((r) => {
       if (!r || typeof r.label !== "string") return r;
       const said = inLanguage(r.label);
       return said ? { ...r, label: said } : r;
     });
     const renamed = new Map();
-    for (const r of beat.rows) {
+    for (const r of beat[rowsField]) {
       if (!r || typeof r.name !== "string" || typeof r.label === "string" || renamed.has(r.name)) continue;
       const said = inLanguage(r.name);
       if (said) renamed.set(r.name, said);
     }
     // Towns follow too, all of them or none: a Greek page printed "Kalamata" under its Greek title (locality-names.mjs).
-    const bare = [...new Set(beat.rows.filter((r) => r && typeof r.name === "string" && typeof r.label !== "string").map((r) => r.name))];
+    const bare = [...new Set(beat[rowsField].filter((r) => r && typeof r.name === "string" && typeof r.label !== "string").map((r) => r.name))];
     if (!renamed.size) {
       const article = join(here, "..", "..", "source", "article.md");
       const words = [field("takeaway"), field("subject"), field("comparison"), existsSync(article) ? readFileSync(article, "utf8") : ""].filter(Boolean).join(" ");
@@ -543,9 +545,9 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
             : v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype
               ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, follow(x, kk)]))
               : v;
-      beat.rows = beat.rows.map((r) => (r && renamed.has(r.name) ? { ...r, name: renamed.get(r.name) } : r));
-      for (const key of Object.keys(beat)) if (key !== "rows" && !beat[key]?.[WRAPPED]) beat[key] = follow(beat[key], key);
-      console.log(`NOTE — rows: named in the story's language (${told}): ${[...renamed].map(([a, b]) => `${a} → ${b}`).join(", ")}`);
+      beat[rowsField] = beat[rowsField].map((r) => (r && renamed.has(r.name) ? { ...r, name: renamed.get(r.name) } : r));
+      for (const key of Object.keys(beat)) if (key !== rowsField && !beat[key]?.[WRAPPED]) beat[key] = follow(beat[key], key);
+      console.log(`NOTE — ${rowsField}: named in the story's language (${told}): ${[...renamed].map(([a, b]) => `${a} → ${b}`).join(", ")}`);
     }
   }
   rowsAtTitleScale(beat, [beat[title]].flat()[0]);

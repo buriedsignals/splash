@@ -44,6 +44,18 @@ describe("towns in the story's language", () => {
 });
 
 describe("a beat whose rows are towns", () => {
+  it("should name small multiples' panels as it names rows", () => {
+    const root = mkdtempSync(join(tmpdir(), "towns-"));
+    const here = join(root, "beats", "1");
+    mkdirSync(here, { recursive: true });
+    mkdirSync(join(root, "source"));
+    writeFileSync(join(root, "source", "article.md"), STORY);
+    writeFileSync(join(root, "STORYBOARD.md"), `---\ntakeaway: "${STORY}"\nlanguage: "el"\n---\n`);
+    const beat: any = { title: STORY, source: "NOAA", panels: STATIONS.map((name, i) => ({ name, series: [{ year: 2024, value: i }] })), thread: ["Larissa", "Corfu"], cards: ["Larissa leads"] };
+    applyStoryboard(beat, here);
+    expect([beat.panels[1].name, beat.panels[1].series[0].value, beat.thread]).toEqual(["Λάρισα", 1, ["Λάρισα", "Κέρκυρα"]]);
+  });
+
   it("should print the story's names in its rows, its marks and its notes", () => {
     const root = mkdtempSync(join(tmpdir(), "towns-"));
     const here = join(root, "beats", "1");
