@@ -3335,6 +3335,9 @@ scoring pass also checked every drawn figure against data.json, which reclassifi
 | pl-exports-partners (donut, web) | not delivered after 4 runs | faithful at run 16 |
 | gr-debt-change (bridge) | faithful | faithful, but drawn as bars |
 | **Delivered and faithful, repairs included** | **6/8** | **8/8** |
+| **Delivered with nothing false on the page, read by eye** | **5/8** | **5/8** |
+
+The last line is the stricter one: see "The twelve other pages, read by eye" below.
 
 As with sealed5, the columns are not measured at equal arms. The 12B ran first and every harness defect it hit was
 fixed before Qwen; Qwen in turn found defects the 12B never reached, and those fixes landed between Qwen runs (a few
@@ -3393,6 +3396,39 @@ For every other chart type the alt text is still the student's, and only "undefi
 
 Cost: Qwen runs took 34–83 minutes (2062–4975 s); pl-exports-partners took 16 runs, and the audit it forced is the
 largest change of the batch (below).
+
+### The twelve other pages, read by eye (2026-12-11)
+
+The other delivered pages were read in full: every sentence, the alt text, frames taken across the whole of each video, and
+the controls of the Polish web page. All twelve had scored faithful. Four state something false:
+
+| Page | What it said | What is true | Whose fault |
+|---|---|---|---|
+| pl-mix-change, 12B | coal fell by "62,7" | 43,2 | most likely harness: it refuses 43,2 and dictates 62,7 |
+| gr-debt-change, Qwen | a rise over "fifteen years" | ten (2015–2025) | model |
+| syria-refugees-flow, Qwen | "62.0 % % — nearly half" | 62.0 %, which is not nearly half | model |
+| me-water-stress, Qwen | alt: "1 exceed 3850.5 %"; "Saudi Arabia" written on Yemen | Kuwait is at 3850.5 | model (alt), harness (map) |
+
+Each defect below is now corrected by code, with no new turn for the student. Seven kept beats were rendered again with the
+corrected kits and read again; none of the four statements is left.
+
+| Defect | Where |
+|---|---|
+| A negative row's fall was compared with its sign, so "43,2" was refused | gesture-core |
+| A bridge's corrected comparison note was logged as applied and then discarded: the video still printed 62,7 | gesture-family-stack |
+| A span of years in words is checked against the two years drawn, nine languages | gesture-core, gesture-scrolly |
+| A safe correction on a scrolly card is applied, not sent back | the four scrolly stagings |
+| "Nearly half" on a share that is not; a unit printed twice; "exceed" for the place at the figure | guards, unit-twice |
+| The journalist's limits were missing from both water maps | guards, GestureGeoAreaStatic |
+| An English alt text on a Greek or Polish page | guards |
+| A secondary country is named only in its outline or beside it, never on a neighbour (14 names to 5 on Qwen's map) | label-layout |
+| "Hidro", "Inne fossylne": power sources are named in the page's language, eight languages | energy-names |
+| "219 inni partnerzy": the count follows the noun where a number governs its case | gesture-family-part |
+| The Canadian video's share counted up from 0, so a paused frame read "Alberta + British Columbia: 7%" | flow-map video kit |
+| A bridge's step of zero was left blank and broke the line | GestureStackFrame |
+| A donut's bracket was drawn through its label once the control was clicked | GesturePartWeb |
+
+These are corrections on stories already seen. They do not show what a student would do on a new one.
 
 ### What the batch changed in the harness
 
