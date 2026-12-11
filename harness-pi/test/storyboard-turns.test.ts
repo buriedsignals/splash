@@ -161,6 +161,21 @@ describe("an answer to the hand question the turn asked", () => {
     });
   });
 
+  // sealed6-gr-summer-maxima (12B, 2026-12-11): "Ελληνικά." went back to the model, which ran to its token cap, recorded
+  // five answers again and asked for the language a second time: four of the storyboard's twenty minutes.
+  for (const [said, code] of [["Ελληνικά.", "el"], ["Greek.", "el"], ["En français.", "fr"], ["Po polsku.", "pl"], ["In het Nederlands.", "nl"]] as const)
+    it(`should read "${said}" as ${code}`, () => {
+      expect(heardAnswer([LANGUAGE_GAP], "In which language is this piece published?", said)?.args).toEqual({ code });
+    });
+
+  it("should leave an answer that names two languages", () => {
+    expect(heardAnswer([LANGUAGE_GAP], "In which language is this piece published?", "French and German.")).toBeNull();
+  });
+
+  it("should read a medium named in the journalist's language", () => {
+    expect(["Ένα γράφημα.", "Un graphique.", "Ένας χάρτης."].map((a) => heardAnswer([NO_SLOT], "Should this be a chart, a map or an image?", a)?.args.value)).toEqual(["chart", "chart", "map"]);
+  });
+
   it("should leave a language it cannot name a code for", () => {
     expect(heardAnswer([LANGUAGE_GAP], "In which language is this piece published?", "Klingon.")).toBeNull();
   });
@@ -216,7 +231,7 @@ describe("a question the harness already holds word for word", () => {
     const sent: string[] = [];
     const heard: string[] = [];
     await converse({
-      session: { subscribe: () => () => {}, prompt: async (t: string) => void sent.push(t), getLastAssistantText: () => "What does the reader compare it to?", abort: async () => {} } as never,
+      session: { subscribe: () => () => {}, prompt: async (t: string) => void sent.push(t), getLastAssistantText: () => (sent.length > 1 ? "I recommend the first. Which one?" : "What does the reader compare it to?"), abort: async () => {} } as never,
       first: "Start.",
       journalist: { answer: async (q: string) => (heard.push(q), answers[q] ?? "The other five stations.") },
       dialogue: { lastJournalist: "", lastProposal: "" },
@@ -243,9 +258,13 @@ describe("a question the harness already holds word for word", () => {
     const { sent } = await run(answers, (a) => `recorded ${a}`);
     expect(sent[1]).toMatch(/^The other five stations\.[\s\S]*NOT let you conclude\?" — "Days are missing\."[\s\S]*as of what date\?" — "NOAA, 2026\."[\s\S]*recorded NOAA, 2026\.$/);
   });
+  it("should show the journalist the menu the last record built, above the model's words", async () => {
+    const { heard } = await run(answers, (a) => (a === "NOAA, 2026." ? "recorded. Show the journalist this menu, then ask which one:\n- **Box plot** (web)" : `recorded ${a}`));
+    expect(heard[3]).toMatch(/^The candidates, as recorded:\n- \*\*Box plot\*\* \(web\)\n\nI recommend the first/);
+  });
   it("should stop at an answer the harness cannot record and leave it to the model", async () => {
     const { sent, heard } = await run(answers, (a) => (a === "Days are missing." ? undefined : `recorded ${a}`));
-    expect(heard.length).toBe(2);
+    expect(heard[2]).toBe("I recommend the first. Which one?");
     expect(sent[1]).toMatch(/"Days are missing\."[\s\S]*not recorded/);
   });
 });

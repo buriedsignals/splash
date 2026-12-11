@@ -23,7 +23,7 @@ import {
   typeSurvey,
 } from "../../../skills/storyboard/scripts/propose.mjs";
 import { treatmentNames } from "../../../skills/storyboard/scripts/producer-gate.mjs";
-import { asId, CLOSED_FIELDS, closedCode, isAffirmative, namesCode } from "../closed-answers.ts";
+import { asId, CLOSED_FIELDS, closedCode, isAffirmative, languageNamed, namesCode } from "../closed-answers.ts";
 import {
   checkStoryboard,
   parseStoryboard,
@@ -625,19 +625,14 @@ export function closedSlotAnswer(gaps: string[], answer: string): { field: "medi
     .trim();
   if (!field || !/^[\p{L} ]+$/u.test(words) || words.split(/\s+/).length > 2) return null;
   if (field === "medium") {
+    const coded = closedCode("medium", words);
+    if (coded) return { field, value: coded };
     const hits = Object.keys(MEDIUM_WORDS).filter((m) => MEDIUM_WORDS[m]!.test(words));
     return hits.length === 1 ? { field, value: hits[0]! } : null;
   }
   const code = formatCode(words);
   return ["static", "web", "video", "scrolly"].includes(code) ? { field, value: code } : null;
 }
-
-const LANGUAGE_CODES: Record<string, string> = {
-  english: "en", anglais: "en", french: "fr", "français": "fr", francais: "fr", german: "de", deutsch: "de",
-  allemand: "de", spanish: "es", "español": "es", espagnol: "es", italian: "it", italiano: "it", italien: "it",
-  portuguese: "pt", "português": "pt", portugais: "pt", polish: "pl", polski: "pl", polonais: "pl", dutch: "nl",
-  nederlands: "nl", "néerlandais": "nl",
-};
 
 /**
  * The record a journalist's answer makes, when it answers the question the turn asked best and that field is open: the
@@ -657,7 +652,8 @@ export function heardAnswer(
   const open = (f: string) => gaps.some((g) => g.startsWith(`${f} is missing`));
   if (score(best) >= 0.5 && open(best) && best !== "takeaway") {
     if (best !== "language") return { tool: "record_hand", args: { field: best, value: said } };
-    const code = LANGUAGE_CODES[said.toLowerCase().replace(/[.!]+$/, "").trim()];
+    const words = said.split(/\s+/);
+    const code = words.length <= 4 && !/^(not?|non|pas|nicht|kein|nie|niet|não|όχι|δεν)$/i.test(words[0]!) ? languageNamed(said) : undefined;
     return code ? { tool: "record_language", args: { code } } : null;
   }
   // The families question, answered in the journalist's words: the intent is theirs verbatim, in any language, and the
@@ -1712,6 +1708,7 @@ export function storyboardTools(
       if (field === "intent") {
         familyRead.delete(slot);
         familyMisses.delete(slot);
+        earlyMenu.delete(slot);
       }
       // A place no local map draws (a territory without its own country shape) failed at the craft stage after 70
       // minutes (sealed-itu-online-extremes, Qwen3.5-9B, 2026-11-24). The kits carry the world's countries since
@@ -1737,8 +1734,32 @@ export function storyboardTools(
       }
       await mutateStoryboard(path, { slot: { id: slot, fields } });
       if (offMap) return text(`${offMap}${await status()}`);
-      return text(`recorded slot ${slot} ${field}. ${await status()}`);
+      const built = ["medium", "format", "intent"].includes(field) ? await decidedMenu(slot) : undefined;
+      return text(`recorded slot ${slot} ${field}. ${built ?? (await status())}`);
     }
+  }
+
+  /** show_candidates as the student called it before the slot's medium and format were recorded. */
+  const earlyMenu = new Map<string, Record<string, unknown>>();
+
+  /**
+   * The menu, when the slot's records decide it or the student already decided it: a call refused for want of the format
+   * was never made again, and the student offered a menu of its own (sealed6-gr-summer-maxima, 12B, 2026-12-11).
+   */
+  async function decidedMenu(slot: string): Promise<string | undefined> {
+    const current = currentSlot(slot);
+    if (!current?.medium || !current.format || !current.intent || current.chosen || current.candidates) return undefined;
+    for (const pick of [earlyMenu.get(slot), {}]) {
+      if (!pick) continue;
+      try {
+        const r = (await showCandidates.execute("harness", { ...pick, slot } as never, undefined, undefined, undefined as never)) as { content?: { text?: string }[] };
+        const built = r.content?.[0]?.text ?? "";
+        if (/ask which one:\n/.test(built)) return `The menu is built: ${built}`;
+      } catch {
+        // Nothing decides it yet: the status asks the student for the family and the need.
+      }
+    }
+    return undefined;
   }
 
   const showCandidates = defineTool({
@@ -1759,10 +1780,12 @@ export function storyboardTools(
           `this run produces slot(s) ${allowedSlots.join(", ")} only`,
         );
       const current = currentSlot(slot);
-      if (!current?.medium || !current?.format)
+      if (!current?.medium || !current?.format) {
+        if (current?.intent) earlyMenu.set(slot, { family: familyPick, need, candidates });
         throw new Error(
           "record the slot's medium and format with the journalist first",
         );
+      }
       const medium = String(current.medium);
       // The menu follows the journalist's intent: asked for one before it, the model wrote its own menu, which record_slot
       // chosen refused, and the storyboard ran out its 20 minutes (sealed2-wp-europe-map, 12B, 2026-11-25).

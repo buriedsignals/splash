@@ -148,6 +148,27 @@ export function closedCode(field: string, answer: string): string | undefined {
   return hits.length === 1 ? hits[0] : undefined;
 }
 
+/** A language by its names in the page's nine languages, as foldWords reads them. */
+const LANGUAGE_STEMS: Record<string, string[]> = {
+  en: ["english", "anglais", "englisch", "ingles", "angielsk", "αγγλικ", "engels"],
+  fr: ["french", "francais", "franzos", "frances", "francusk", "γαλλικ", "frans"],
+  de: ["german", "deutsch", "allemand", "alem", "tedesc", "niemieck", "γερμανικ", "duits"],
+  es: ["spanish", "spanisch", "espanol", "espagnol", "espanhol", "spagnol", "castellan", "hiszpansk", "ισπανικ", "spaans"],
+  it: ["italia", "italie", "wlosk", "ιταλικ"],
+  pt: ["portug", "πορτογαλικ"],
+  nl: ["dutch", "nederland", "neerland", "niederland", "holland", "oland", "holend", "ολλανδικ"],
+  pl: ["polish", "polsk", "polnisch", "polon", "polac", "πολωνικ", "pools"],
+  el: ["greek", "grec", "greck", "griech", "grieg", "greg", "grieks", "ελληνικ"],
+  ar: ["arab", "العرب", "عرب", "αραβικ"],
+};
+
+/** The one language an answer names, in any of the page's languages; undefined when it names none, or more than one. */
+export function languageNamed(answer: string): string | undefined {
+  const words = foldWords(answer);
+  const hits = Object.keys(LANGUAGE_STEMS).filter((code) => words.some((w) => LANGUAGE_STEMS[code]!.some((stem) => w.startsWith(stem))));
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
 /** The closed fields: a code the journalist's words name is theirs, whatever language they named it in. */
 export const CLOSED_FIELDS = Object.keys(LEXICON);
 

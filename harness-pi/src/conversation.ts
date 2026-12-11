@@ -7,7 +7,7 @@ import type { Journalist } from "./journalist.ts";
 import { type Dialogue, SLOT_RULE_MARK } from "./tools/storyboard.ts";
 import type { GateState } from "./tools/palette.ts";
 import { thinkingLevel } from "./sessions.ts";
-import { isAffirmative, isNegative, isUnsure } from "./closed-answers.ts";
+import { isAffirmative, isNegative, isUnsure, languageNamed } from "./closed-answers.ts";
 
 export interface ConverseOptions {
   session: AgentSession;
@@ -102,21 +102,13 @@ const surveyOnly = (gaps: string) => {
   const parts = gaps.replace(/^Still open(?: \(\d+\))?:\s*/, "").replace(/\.$/, "").split(" | ").filter(Boolean);
   return parts.length > 0 && parts.every((p) => /survey of other subjects/.test(p));
 };
-/** A language as a journalist names it, in English or in its own tongue, to its tag. */
-const LANGUAGE_NAMES: [RegExp, string][] = [
-  [/\b(english|anglais|englisch)\b/i, "en"],
-  [/\b(french|fran[cç]ais|franz[oö]sisch)\b/i, "fr"],
-  [/\b(german|deutsch|allemand)\b/i, "de"],
-  [/\b(italian|italiano|italien)\b/i, "it"],
-  [/\b(spanish|espa[nñ]ol|espagnol)\b/i, "es"],
-  [/\b(portuguese|portugu[eê]s)\b/i, "pt"],
-  [/\b(polish|polski|polonais)\b/i, "pl"],
-  [/\barabic\b|العربية|عربي/i, "ar"],
-];
+/** The language tag of an answer: the tag itself, or the language it names (closed-answers.ts). */
 export function languageCode(answer: string): string | undefined {
   const tag = answer.trim().match(/^([a-z]{2}(?:-[A-Z]{2})?)\.?$/)?.[1];
-  return tag ?? LANGUAGE_NAMES.find(([re]) => re.test(answer))?.[1];
+  return tag ?? languageNamed(answer);
 }
+/** The line a built menu follows (storyboard.ts show_candidates). */
+const MENU_BUILT = /ask which one:\n/;
 const CLAIMED_DONE =
   /\b(complete|completed|finali[sz]ed|closed|ready to move|we are ready|all set)\b/i;
 
@@ -311,7 +303,7 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       if (++refusalStreak >= REFUSAL_STREAK) stop ||= `${REFUSAL_STREAK} tool calls refused in a row`;
     } else refusalStreak = 0;
     // The menu the code recorded is the one the journalist sees, whatever the model's prose says.
-    if (!e.isError && e.toolName === "show_candidates") {
+    if (!e.isError && (e.toolName === "show_candidates" || (e.toolName === "record_slot" && MENU_BUILT.test(String(e.result?.content?.[0]?.text ?? ""))))) {
       menu = String(e.result?.content?.[0]?.text ?? "").split("ask which one:\n")[1] ?? "";
       menuFromHarness = false;
     }
@@ -640,6 +632,11 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
           ? `${answer}\n\n[harness] That answer is recorded. The harness then put the next questions to the journalist itself; do not ask them again:\n${asked.join("\n")}\n${last ?? `The last answer is not recorded: record it with its tool. ${await o.gaps()}`}`.trimEnd()
           : `${answer}\n\n[harness] ${auto}`;
         silent = 0;
+        // The last record decided the menu and built it: the journalist sees it above the model's next words.
+        if (last && MENU_BUILT.test(last)) {
+          menu = last.split(MENU_BUILT)[1] ?? "";
+          menuFromHarness = false;
+        }
       } else if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim()) && !isAffirmative(answer) && !isNegative(answer) && !isUnsure(answer)) {
         prompt = `[harness] The journalist answered ${JSON.stringify(answer)} twice and nothing was recorded. ${await o.gaps()} Record ${JSON.stringify(answer)} with its record_ tool now, in their words: do not tell them it is unavailable — the tool refuses with the reason if it cannot be recorded.`;
         o.log.push(`HARNESS: ${prompt}`);

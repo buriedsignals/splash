@@ -90,3 +90,37 @@ describe("a takeaway that states two statistics of grouped readings", () => {
     expect((await menu("Distribution, station by station.", { family: "3", need: "1" })).text).toMatch(/no preference, recommend Box plot/);
   });
 });
+
+// sealed6-gr-summer-maxima (12B, 2026-12-11): show_candidates was called before the format, refused, and never called
+// again: the student wrote a menu of its own, recommended a histogram twice, and the storyboard hit its cap.
+describe("a menu the records already decide", () => {
+  const record = async (steps: [string, string, string][], before?: object) => {
+    const tools = storyboardTools(bases, dialogue);
+    dialogue.lastJournalist = TWO_KINDS;
+    await call(tools.recordTakeaway, { sentence: TWO_KINDS });
+    let out: any;
+    for (const [field, value, words] of steps) {
+      dialogue.lastJournalist = words;
+      out = await call(tools.recordSlot, { slot: "1", field, value });
+      if (before && field === "intent") await call(tools.showCandidates, { slot: "1", ...before }).catch(() => {});
+    }
+    return out.content[0].text as string;
+  };
+  const MEDIUM: [string, string, string] = ["medium", "chart", "A chart."];
+  const FORMAT: [string, string, string] = ["format", "web", "Interactive web."];
+  const intent = (words: string): [string, string, string] => ["intent", words, words];
+  const STATIONS = intent("Distribution, station by station.");
+
+  it("should come with the intent, when it is the last thing recorded", async () => {
+    expect(await record([MEDIUM, FORMAT, STATIONS])).toMatch(/ask which one:\n- \*\*Box plot\*\*/);
+  });
+  it("should come with the format, when the intent was recorded first", async () => {
+    expect(await record([MEDIUM, STATIONS, FORMAT])).toMatch(/ask which one:\n- \*\*Box plot\*\*/);
+  });
+  it("should take up the student's own call, refused for want of the format", async () => {
+    expect(await record([MEDIUM, intent("Comparison between categories."), FORMAT], { family: "1", need: "1" })).toMatch(/ask which one:\n- \*\*Bar and column\*\*/);
+  });
+  it("should wait for the student's need when nothing decides it", async () => {
+    expect(await record([MEDIUM, FORMAT, intent("Comparison between categories.")])).not.toContain("ask which one:");
+  });
+});

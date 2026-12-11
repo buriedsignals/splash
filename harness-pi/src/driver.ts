@@ -400,7 +400,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
             content?: { text?: string }[];
           };
           const status = r.content?.map((c) => c.text ?? "").join(" ") ?? "";
-          const next = nextStep(status);
+          const next = /ask which one:\n/.test(status) ? undefined : nextStep(status);
           const what = `${heard.tool} ${Object.values(heard.args).join(" ")}`;
           return `Already recorded by the harness from this answer: ${what} — do not record it again.${next ? ` Your next step: ${next}.` : ` ${status}`}`;
         } catch {
