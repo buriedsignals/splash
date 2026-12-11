@@ -14,7 +14,8 @@ import { directionReachable, readRunDirection } from "./run-direction-house.mjs"
 import { skillScriptFrom } from "#shared/design-base/skill-script.mjs";
 import { plainSpaces } from "#shared/design-base/web.mjs";
 import { assertPercentScale, errorText } from "./guards.mjs";
-import { failuresBlock, motionOnly, unlistedRefusal, wordsRefusal } from "./verify-failures.mjs";
+import { pictureSettles } from "./idle-picture.mjs";
+import { failuresBlock, idleFailures, motionOnly, unlistedRefusal, wordsRefusal } from "./verify-failures.mjs";
 
 /** The viewport whose verify-web screenshot is the one to look at (`fit-<w>x<h>.png`). */
 export const DESKTOP_SHOT = "fit-1920x950.png";
@@ -165,8 +166,14 @@ export async function renderBeatWeb({ here, render, textPerRegister, evidenceLev
 
   const listed = failuresBlock(lines);
   const falseReds = listed.length ? [...embeddedFaceFalseReds(listed, readFileSync(outPath, "utf8")), ...restoreAntialiasFalseReds(listed)] : [];
+  // Two frames that differ twice running are measured once more on a page given time to come to rest.
+  const idle = idleFailures(listed).filter((l) => !falseReds.includes(l));
+  if (verify.exitCode !== 0 && idle.length && falseReds.length + idle.length === listed.length) {
+    const unscripted = idle.some((l) => l.includes("(no JS)"));
+    if ((await pictureSettles(outPath)) && (!unscripted || (await pictureSettles(outPath, { scripting: false })))) falseReds.push(...idle);
+  }
   if (verify.exitCode !== 0 && falseReds.length === listed.length && listed.length)
-    console.log(`taken as passed: every failure is a known false red — the typeface probe on a face the page embeds, or the restore check's anti-aliasing (${falseReds.length})`);
+    console.log(`taken as passed: every failure is a known false red — the typeface probe on a face the page embeds, the restore check's anti-aliasing, or two frames taken before the picture came to rest (${falseReds.length})`);
   else if (verify.exitCode !== 0) {
     // The summary above lists every failure. Keep the shots so the failure can be looked at;
     // renders/ is emptied — the page is not done.

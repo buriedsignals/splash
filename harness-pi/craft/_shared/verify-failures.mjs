@@ -25,6 +25,9 @@ export function motionOnly(failures) {
   return failures.length > 0 && failures.every((l) => MOTION.test(l) || (FLOOR.test(l) && noisy.has(subject(l))));
 }
 
+/** The failures that rest on one early frame (two idle frames differ, "rest" does not bring the landing back): idle-picture.mjs measures those again. */
+export const idleFailures = (failures) => failures.filter((l) => MOTION.test(l));
+
 /**
  * The refusal for failures a word in beat.mjs can answer. It names them, and only them: listing a known false red
  * beside a real failure (gx-connected-scatter web, Qwen3.5-9B) sent the model to "fix the words" with three failures
@@ -34,7 +37,7 @@ export function wordsRefusal(listed, falseReds) {
   const real = listed.filter((l) => !falseReds.includes(l));
   const named = real.map((l) => l.replace(/^\s+- /, "  - ")).join("\n");
   const others = falseReds.length
-    ? ` The ${falseReds.length} other failure${falseReds.length > 1 ? "s are" : " is"} a known false red (the typeface probe on a face the page embeds, or the restore check's anti-aliasing): change nothing for ${falseReds.length > 1 ? "them" : "it"}.`
+    ? ` The ${falseReds.length} other failure${falseReds.length > 1 ? "s are" : " is"} a known false red (the typeface probe on a face the page embeds, the restore check's anti-aliasing, or two frames taken before the picture came to rest): change nothing for ${falseReds.length > 1 ? "them" : "it"}.`
     : "";
   return `the page rendered but the chart-web verification failed (${real.length || "see above"}) — fix the words in beat.mjs that ${real.length > 1 ? "these failures name" : "this failure names"}, then render again:\n${named}${others}`;
 }

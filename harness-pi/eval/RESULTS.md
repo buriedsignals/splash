@@ -3384,6 +3384,11 @@ published.**
 | "Ελληνικά." was not read as a language, and a menu asked for too early was never offered again: 12 of the 12B's 20 storyboard minutes | 357c53633 |
 | A static bubble map with a long credit was refused since 2026-12-01; its test is skipped without a MapTiler key | cc52ee1d5 |
 
+Found on the full suite, not on this story: a still web map was refused about one render in four. The check compares
+two frames 40 ms apart, while Chrome is still re-drawing the coast's edges after a resize. This had been put down to a
+loaded machine; it also happens on an idle one. The harness now measures the page again once it has come to rest, and
+still refuses a picture that keeps moving or does not come back. 16 of 16 renders pass; the old code would have refused 4.
+
 For every other chart type the alt text is still the student's, and only "undefined" is caught in it.
 
 Cost: Qwen runs took 34–83 minutes (2062–4975 s); pl-exports-partners took 16 runs, and the audit it forced is the
