@@ -934,7 +934,7 @@ export async function embeddedWebFaces(wanted, text) {
   // differently: a required character no face can set stops the build, and a desired one the family
   // simply does not have (`‰` in both house families' latin files) is dropped without a word.
   const required = codePointsOf(text);
-  const points = codePointsOf(`${text}${RUNTIME_NUMBER_CHARACTERS}`);
+  const points = codePointsOf(`${text}${RUNTIME_NUMBER_CHARACTERS}${capitalsOf(text)}`);
 
   // Every requested weight, grouped by the face Google will actually serve for it.
   const groups = new Map();
@@ -1042,7 +1042,10 @@ export async function embeddedWebFaces(wanted, text) {
       const absent = covered ? leftover.filter((cp) => !covered.has(cp)) : [];
       if (absent.length > 0) throw cannotSet(family, served, absent, "the face has no glyph for them");
 
-      const chars = leftover.map((cp) => String.fromCodePoint(cp)).join("");
+      // Their capitals travel with them, where the family has them (see `capitalsOf`): asked for, never required.
+      const capitals = codePointsOf(capitalsOf(text)).filter((cp) => !settable.has(cp) && covered?.has(cp));
+      const asked = [...new Set([...leftover, ...capitals])].sort((a, b) => a - b);
+      const chars = asked.map((cp) => String.fromCodePoint(cp)).join("");
       // AND ANY OTHER UNSATISFIABLE KIT REQUEST IS NAMED TOO. The cmap covers the cause that was
       // measured; a fetch that fails for a reason nobody has measured yet must still say which
       // characters and which family were being asked for, rather than hand up a bare curl exit.
@@ -1054,7 +1057,7 @@ export async function embeddedWebFaces(wanted, text) {
       }
       if (extras.length === 0)
         throw cannotSet(family, served, leftover, "Google Fonts served no subset for them");
-      const digest = createHash("sha256").update(leftover.join(",")).digest("hex").slice(0, 12);
+      const digest = createHash("sha256").update(asked.join(",")).digest("hex").slice(0, 12);
       for (const face of extras) await carry(face, `extras-${digest}`);
       const still = leftover.filter((cp) => !settable.has(cp));
       if (still.length > 0)
@@ -1261,6 +1264,16 @@ export function displayableTextOf(html) {
  * FOR and never REQUIRED, which is what keeps a missing per-mille from failing an honest build.
  */
 export const RUNTIME_NUMBER_CHARACTERS = "0123456789.,'’·:/()+-−–—%‰°";
+
+/**
+ * The capitals `text-transform: uppercase` draws from a page's words, which its text does not hold: an eyebrow written
+ * "Καιρός" set ΚΑΙ in the page's face and ΡΟΣ in a fallback. Greek capitals lose their accents in a browser, so both
+ * spellings are carried. Best-effort, like the number characters: cut for, never required.
+ */
+export function capitalsOf(text) {
+  const capitals = String(text).toUpperCase();
+  return `${capitals}${capitals.normalize("NFD").replace(/\p{M}/gu, "")}`;
+}
 
 /** The innermost declaration runs of a stylesheet — the only blocks that carry declarations, so
  *  `@media`/`@supports` wrappers fall out for free rather than having to be understood. */
