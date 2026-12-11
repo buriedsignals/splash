@@ -278,6 +278,7 @@ export function positionHooks(model) {
             `gestures[${i}].note`,
             `states ${wrong.raw} as a ${{ median: "median", max: "maximum", min: "minimum" }[wrong.kind]}, which it is for no row this ${g.do} acts on${wrong.fixed ? ` (${wrong.row}): write "${wrong.fixed}"` : ": drop the note"}`,
             { set: { index: i, field: "note", value: wrong.fixed } },
+            { safe: wrong.fixed !== undefined },
           );
       }
       if (g.do === "reorder" && !model.spec.orders)

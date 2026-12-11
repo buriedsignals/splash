@@ -178,6 +178,16 @@ describe("a note that ranks a row by a statistic", () => {
   });
 });
 
+// The next run (2026-12-11) was refused five times on a figure the refusal itself gave, over 83 minutes.
+describe("a figure that is not the statistic its word names", () => {
+  it("should be corrected by the render, not asked of the student", () => {
+    const { validateGestures } = coreModule as any;
+    const model = modelOf("box-plot", { rows: [{ name: "A", values: [10, 20, 30, 40, 90] }, { name: "B", values: [50, 60, 70, 80, 85] }] });
+    const { gestures } = validateGestures({ gestures: [{ do: "annotate", mark: "A", note: "maximum 30" }], rows: model.rows.map((r: any) => ({ ...r, value: r.stats.median })), family: "position", hooks: positionHooks(model), format: "static", claim: { takeaway: "A has the highest maximum, 90.", entity: "A", language: "en" } });
+    expect(gestures[0].note).toBe("maximum 90");
+  });
+});
+
 // The same run: two refusals cost the craft seven minutes of its fifteen.
 describe("a placeholder the student wrote right", () => {
   const row = (r: typeof K) => ({ name: r.name, value: r.median, stats: { ...r, mean: 0 } });

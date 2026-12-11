@@ -12,7 +12,7 @@ import * as staticModule from "../craft/_shared/gesture-position-static.mjs";
 import * as webModule from "../craft/_shared/gesture-position-web.mjs";
 
 // The modules are plain JavaScript: their inferred types are narrower than what they return, so they are read as any.
-const { applyFix, GestureRefusal, repairGestures, validateGestures } = coreModule as any;
+const { applyFix, GestureRefusal, repairGestures, strictly, validateGestures } = coreModule as any;
 const { FAMILIES } = registryModule as any;
 const { createPosition, deltaOf, modelOf, positionHooks, summarize } = familyModule as any;
 const { composeStaticPosition } = staticModule as any;
@@ -150,7 +150,7 @@ describe.each(TYPES)("%s, static", (slug) => {
       (m: string) =>
         String(Number(m.replace(",", ".")) * 3 + 7).replace(".", ","),
     );
-    const refusal = refusalOf(() => validate(ex, false_));
+    const refusal = refusalOf(() => strictly(() => validate(ex, false_)));
     expect(refusal?.field).toBe(`gestures[${i}].note`);
   });
 });
@@ -256,13 +256,13 @@ describe("the family's own rules", () => {
     ).toBeNull();
     expect(
       refusalOf(() =>
-        validate(ex, [
+        strictly(() => validate(ex, [
           {
             do: "name",
             mark: "années 1970",
             note: `médiane ${two(other.median)} t`,
           },
-        ]),
+        ])),
       ),
     ).not.toBeNull();
   });
