@@ -146,6 +146,21 @@ describe("an answer to the hand question the turn asked", () => {
     expect(heardAnswer([SUBJECT_GAP], "Shall we look at the data together?", "Vietnam.")).toBeNull();
   });
 
+  // sealed6-gr-summer-maxima (Qwen3.5-9B, 2026-12-11): a turn that explained the grounding in a paragraph, then asked the
+  // claim's shape, was read as the limits question. The page printed "It is a maximum, for the column tmax_c" where the
+  // journalist's missing days belonged, and their real limit was never asked for.
+  const SHAPE_TURN = `The takeaway is recorded but grounding is **unverifiable** because the claim needs a specific period (not just "2024") to be checked against the data. The system also asks for hand fields.
+
+Let me now ask the journalist about the shape of their claim:
+
+**What shape is this claim — maximum, minimum, comparison between two named things, total, or none? And about which column?**`;
+  it("should read the question a turn asks, not the words that explain it", () => {
+    expect(heardAnswer([LIMITS_GAP], SHAPE_TURN, "A maximum, for tmax_c: Kalamata.")).toBeNull();
+  });
+  it("should still read a field's question after a paragraph", () => {
+    expect(heardAnswer([LIMITS_GAP], "The claim is recorded. This data is checked.\n\n**What does this data NOT let you conclude?**", "Causes.")?.args.field).toBe("limits");
+  });
+
   it("should leave a journalist who does not know", () => {
     expect(heardAnswer([SUBJECT_GAP], "In this data, who is the subject of your piece?", "I don't know.")).toBeNull();
   });

@@ -126,6 +126,12 @@ function overlap(value: string, source: string): number {
   return v.filter((w) => s.has(w)).length / v.length;
 }
 
+/** The questions a turn puts to the journalist, without the words around them; the whole turn when it asks none. */
+function questionsIn(said: string): string {
+  const asked = said.split(/(?<=[?!.;:])\s+|\n+/).filter((x) => /\?["'”»)*_]*$/.test(x.trim()));
+  return asked.length ? asked.join(" ") : said;
+}
+
 /** The exchange's own question for each field of the journalist's hand (references/exchange.md). */
 const FIELD_QUESTIONS: Record<string, string> = {
   takeaway:
@@ -338,7 +344,7 @@ function answeredGaps(gaps: string[], dialogue: Dialogue): string[] {
   // Only the question the turn asked best: run 12 put the subject answer forward as limits, the two questions sharing
   // "what", "this", "data", "you".
   const score = (f: string) =>
-    overlap(FIELD_QUESTIONS[f], dialogue.lastProposal ?? "");
+    overlap(FIELD_QUESTIONS[f], questionsIn(dialogue.lastProposal ?? ""));
   const asked = Object.keys(FIELD_QUESTIONS).reduce((a, b) =>
     score(b) > score(a) ? b : a,
   );
@@ -647,7 +653,8 @@ export function heardAnswer(
   const said = answer.trim();
   if (!said || said.endsWith("?") || /^(i don'?t know|no idea|not sure)\b/i.test(said)) return null;
   const questions: Record<string, string> = { ...FIELD_QUESTIONS, language: "In which language is this piece published?" };
-  const score = (f: string) => overlap(questions[f]!, asked);
+  const put = questionsIn(asked);
+  const score = (f: string) => overlap(questions[f]!, put);
   const best = Object.keys(questions).reduce((a, b) => (score(b) > score(a) ? b : a));
   const open = (f: string) => gaps.some((g) => g.startsWith(`${f} is missing`));
   if (score(best) >= 0.5 && open(best) && best !== "takeaway") {
@@ -658,7 +665,7 @@ export function heardAnswer(
   }
   // The families question, answered in the journalist's words: the intent is theirs verbatim, in any language, and the
   // family is read from it later by show_candidates (sealed6-pl-mix-change run 4, 12B, 2026-12-02).
-  if (overlap(SLOT_QUESTIONS.intent!, asked) >= 0.5 && gaps.some((g) => g.startsWith("slot 1: intent is missing")))
+  if (overlap(SLOT_QUESTIONS.intent!, put) >= 0.5 && gaps.some((g) => g.startsWith("slot 1: intent is missing")))
     return { tool: "record_slot", args: { slot: "1", field: "intent", value: said } };
   const slot = closedSlotAnswer(gaps, said);
   return slot ? { tool: "record_slot", args: { slot: "1", field: slot.field, value: slot.value } } : null;
@@ -1300,7 +1307,7 @@ export function storyboardTools(
           // records their words itself. stress-v (Qwen3.5-9B, 2026-11-13) rewrote a limit three times past the refusal.
           const asked =
             FIELD_QUESTIONS[field] &&
-            overlap(FIELD_QUESTIONS[field], dialogue.lastProposal ?? "") >= 0.5;
+            overlap(FIELD_QUESTIONS[field], questionsIn(dialogue.lastProposal ?? "")) >= 0.5;
           const answer = (dialogue.lastJournalist ?? "").trim();
           if (!asked || !answer || overlap(answer, value) < 0.4) throw refused;
           await ensureFile();
