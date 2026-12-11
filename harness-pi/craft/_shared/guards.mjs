@@ -2528,6 +2528,12 @@ export function claimCheck(here) {
     // monthly table decided at its latest month refused it (sealed5-us-nevada-spike, Qwen3.5-9B, 2026-11-30). With
     // several named, the claim holds at one of them; with none, at the latest time.
     const named_ = times.filter((t) => t !== null && namesTime(f("takeaway"), t));
+    // A month or a year named over finer rows (a station's daily readings) is the whole period, not the file's last day
+    // (sealed6-gr-summer-maxima, Qwen3.5-9B, 2026-12-11: the summer of 2024 decided on 2025-08-24).
+    const periods = (n) => [...new Set(times.filter((t) => t !== null && /^\d{4}-\d{2}/.test(t) && t.length > n).map((t) => t.slice(0, n)))].filter((t) => namesTime(f("takeaway"), t));
+    const months = periods(7);
+    const spans = months.length ? months : periods(4);
+    if (spans.length && !named_.some((t) => t.length === spans[0].length)) return decideOver(spans);
     const candidates = named_.length ? named_ : [times[0]];
     let failure;
     for (const now of candidates) {
@@ -2539,6 +2545,30 @@ export function claimCheck(here) {
     }
     throw failure;
   }, { byKit: true });
+  /** A maximum or minimum over a period: refused when the name leads by neither its extreme, its median nor its mean
+   *  reading. The record does not say which one the journalist meant; their figures are the title guards' to check. */
+  function decideOver(spans) {
+    if (shape === "comparison") return;
+    const stats = [(xs) => (shape === "maximum" ? xs.at(-1) : xs[0]), (xs) => (xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2, (xs) => xs.reduce((a, b) => a + b, 0) / xs.length];
+    let failure;
+    for (const span of spans) {
+      const groups = new Map();
+      for (const r of rows) {
+        if (!within(r) || !timeOf(r).startsWith(span) || r[col] === null || r[col] === "" || !Number.isFinite(Number(r[col]))) continue;
+        const name = fold(r[named]);
+        groups.set(name, [...(groups.get(name) ?? []), Number(r[col])]);
+      }
+      for (const xs of groups.values()) xs.sort((a, b) => a - b);
+      const mine = groups.get(fold(entity));
+      if (!mine) { failure ??= new Error(`the data no longer holds ${entity}'s ${columns[col].name} in ${span}${among}`); continue; }
+      const others = [...groups].filter(([name]) => name !== fold(entity)).map(([, xs]) => xs);
+      const leads = (stat) => others.every((xs) => (shape === "maximum" ? stat(mine) >= stat(xs) : stat(mine) <= stat(xs)));
+      if (stats.some(leads)) return;
+      const best = others.map(stats[0]);
+      failure ??= new Error(`the data no longer makes ${entity} the ${shape === "maximum" ? "highest" : "lowest"} ${columns[col].name} in ${span}${among} (${stats[0](mine)} against ${shape === "maximum" ? Math.max(...best) : Math.min(...best)})`);
+    }
+    throw failure;
+  }
   function decide(now) {
     const live = rows.filter((r) => within(r) && (time < 0 || timeOf(r) === now) && Number.isFinite(Number(r[col])) && r[col] !== null && r[col] !== "");
     const valueOf = (name) => live.find((r) => fold(r[named]) === fold(name))?.[col];

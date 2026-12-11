@@ -120,3 +120,44 @@ describe("claimCheck — a monthly table and the time the takeaway names", () =>
     expect(() => claimCheck(beat("Nevada had the highest rate of any state in October 2026"))()).toThrow(/no longer makes Nevada the highest rate/);
   });
 });
+
+// sealed6-gr-summer-maxima (Qwen3.5-9B, 2026-12-11): the student recorded the claim "maximum, tmax_c, Kalamata", and the
+// check compared the stations on the file's last day, 2025-08-24, for a takeaway about the summer of 2024. The refusal
+// told the student to fix its filter, and the craft spent 12 turns looking for a check() it cannot change.
+describe("claimCheck — a period holding many readings per row name", () => {
+  const daily = {
+    columns: [{ name: "entity", type: "text" }, { name: "date", type: "date" }, { name: "tmax_c", type: "number" }],
+    rows: [
+      ["Kalamata", "2024-06-01", 34], ["Kalamata", "2024-07-18", 42.6], ["Kalamata", "2024-08-02", 33], ["Kalamata", "2025-08-24", 33.1],
+      ["Larissa", "2024-06-01", 36], ["Larissa", "2024-07-18", 40.4], ["Larissa", "2024-08-02", 36.4], ["Larissa", "2025-08-24", 33.8],
+      ["Corfu", "2024-06-01", 30], ["Corfu", "2024-07-18", 39.2], ["Corfu", "2024-08-02", 31], ["Corfu", "2025-08-24", 30],
+    ],
+  };
+  const check = (takeaway: string, claim: string) => {
+    const { beatDir } = story(`takeaway: "${takeaway}"\nclaimColumn: tmax_c\n${claim}`);
+    writeFileSync(join(beatDir, "data.json"), JSON.stringify(daily));
+    return claimCheck(beatDir);
+  };
+
+  it("should decide a maximum over the whole year the takeaway names", () => {
+    expect(check("Το καλοκαίρι του 2024 η Καλαμάτα έφτασε τους 42,6 °C.", "claimShape: maximum\nclaimEntity: Kalamata")).not.toThrow();
+  });
+  it("should decide a highest median over it too", () => {
+    expect(check("In 2024 Larissa had the highest median.", "claimShape: maximum\nclaimEntity: Larissa")).not.toThrow();
+  });
+  it("should refuse a name that leads it on no statistic, saying the period", () => {
+    expect(check("In 2024 Corfu was the hottest.", "claimShape: maximum\nclaimEntity: Corfu")).toThrow(/no longer makes Corfu the highest tmax_c in 2024 \(39\.2 against 42\.6\)/);
+  });
+  it("should decide a minimum over it", () => {
+    expect(check("In 2024 Corfu had the lowest reading.", "claimShape: minimum\nclaimEntity: Corfu")).not.toThrow();
+  });
+  it("should keep to the month the takeaway names", () => {
+    expect(check("In August 2024 Kalamata was the hottest.", "claimShape: maximum\nclaimEntity: Kalamata")).toThrow(/in 2024-08 \(33 against 36\.4\)/);
+  });
+  it("should leave a comparison of two names, whose statistic nobody recorded, to the figure guards", () => {
+    expect(check("In 2024 Kalamata stayed below Larissa.", "claimShape: comparison\nclaimEntity: Kalamata\nclaimVersus: Larissa\nclaimDirection: less")).not.toThrow();
+  });
+  it("should keep the last day when the takeaway names no time", () => {
+    expect(check("Larissa is the hottest.", "claimShape: maximum\nclaimEntity: Larissa")).not.toThrow();
+  });
+});
