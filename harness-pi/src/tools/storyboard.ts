@@ -31,7 +31,7 @@ import {
   recordedClaimGaps,
   SIZED_FORMATS,
 } from "../../../skills/splash/scripts/gate-contract.mjs";
-import { groupedReadings, statisticsSaid } from "../grouped-readings.ts";
+import { storyStatistics } from "../grouped-readings.ts";
 import { adapterFor } from "../adapters.ts";
 import { offMapPlaces } from "../map-coverage.ts";
 import {
@@ -961,13 +961,7 @@ export function storyboardTools(
   }
 
   /** The statistics the takeaway states of grouped readings: only each group's own readings draw them, so code decides the need. */
-  function statedStatistics(): string | undefined {
-    const file = join(bases.storyDir, "source", "data.csv");
-    if (!existsSync(file)) return undefined;
-    const [head, ...lines] = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim());
-    const read = groupedReadings(storyTakeaway(), { columns: csvCells(head ?? ""), rows: lines.map(csvCells) });
-    return read && statisticsSaid(read);
-  }
+  const statedStatistics = () => storyStatistics(bases.storyDir, storyTakeaway());
 
   /** Two candidates for a need: its table's first drawable type, then the next one that is a different idea. */
   function rankedForNeed(

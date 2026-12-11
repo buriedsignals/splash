@@ -32,6 +32,7 @@ import { perTypeKit } from "./adapters.ts";
 import { converse } from "./conversation.ts";
 import { dataSummary } from "./data-summary.ts";
 import { attributionRefusal } from "./figure-attribution.ts";
+import { recommendationMissed, storyStatistics } from "./grouped-readings.ts";
 import { checkEditorProposals, framings, editorBrief } from "./editor-check.ts";
 import type { Journalist } from "./journalist.ts";
 import { openReviewPage } from "./review-page.ts";
@@ -387,7 +388,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       conversational: true,
       done: async () => (await storyboardGaps()) === "Gate 2 can close.",
       gaps: storyboardGaps,
-      askedAgain: (said) => recordedAgain(o.storyDir, said) ?? surveyAsked(said, gapsNow()),
+      askedAgain: (said) => recordedAgain(o.storyDir, said) ?? surveyAsked(said, gapsNow()) ?? groupedAdvice(said),
       onAnswer: async (answer) => {
         const heard = heardAnswer(await openGaps(), dialogue.lastProposal ?? "", answer);
         if (!heard) return undefined;
@@ -411,6 +412,19 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
     sess.dispose();
     say(`STORYBOARD stop: ${res.stop}`);
     return res.stop;
+  }
+
+  /** A story of grouped readings is recommended the box plot its menu leads with, whatever the model prefers. */
+  function groupedAdvice(said: string): string | undefined {
+    if (!existsSync(join(o.storyDir, "STORYBOARD.md"))) return undefined;
+    const meta = storyboardMeta(o.storyDir);
+    const open = (meta.slots ?? []).find((s: Record<string, unknown>) => !s.chosen && Array.isArray(s.candidates) && (s.candidates as string[])[0] === "Box plot");
+    if (!open) return undefined;
+    const stated = storyStatistics(o.storyDir, String(meta.takeaway ?? ""));
+    if (!stated) return undefined;
+    const answers = [dialogue.lastJournalist, ...(dialogue.history ?? []).map((h) => h.answer)].filter(Boolean) as string[];
+    const missed = recommendationMissed(said, { candidates: open.candidates as string[], preferred: "Box plot", answers });
+    return missed && `${missed}: the takeaway states ${stated}, and the box plot draws every reading behind them. Write the journalist that recommendation and ask if they agree`;
   }
 
   async function craftPhase(): Promise<string | null> {
