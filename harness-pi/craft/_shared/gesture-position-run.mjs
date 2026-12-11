@@ -4,6 +4,7 @@
 // claim read from STORYBOARD.md → validateGestures (family "position", the family's hooks) → the format's scheduler.
 // A gesture refusal names the beat.mjs field and a value that works; with SPLASH_GESTURE_REPAIR=1 the refusal's fix
 // is applied instead ("REPAIRED gestures: <field> → <fix>") and the list staged again, at most 12 times.
+import { onlyMedians } from "./stat-words.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyFix, GestureRefusal, validateGestures } from "./gesture-core.mjs";
@@ -264,7 +265,10 @@ export async function runWebPosition(here, variant) {
         const level = (r) => (r.to ?? r.value ?? r.stats?.median);
         return kept.length <= 6 ? kept.map((r) => `${r.name} ${format(level(r))}`) : [`${kept.length} / ${model.rows.length}`, `${format(Math.min(...kept.map(level)))} - ${format(Math.max(...kept.map(level)))}`];
       })() : [];
-      const note = [c.note, ...pieces].filter(Boolean).map(plain).join(" · ");
+      // The pieces say the medians beside their names: a note that says them alone would say them twice.
+      const pair = c.do === "compare" && rows ? [rows.subject, rows.other].map((n) => model.rows.find((r) => r.name === n)) : [];
+      const said = !beat.detail && pair.length && pair.every((r) => r?.stats) && onlyMedians(c.note, pair) ? undefined : c.note;
+      const note = [said, ...pieces].filter(Boolean).map(plain).join(" · ");
       return { ...c, legend: plain(c.label ?? c.legend), chip, note, announce: `${chip} — ${note}` };
     });
     const restNotes = resting.notes.map((n) => {

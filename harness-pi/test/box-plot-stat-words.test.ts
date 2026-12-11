@@ -7,7 +7,7 @@ import * as coreModule from "../craft/_shared/gesture-core.mjs";
 import * as wordsModule from "../craft/_shared/stat-words.mjs";
 
 const { modelOf, nameLevels, positionHooks } = familyModule as any;
-const { statRefusal, medianForMean } = wordsModule as any;
+const { statRefusal, medianForMean, onlyMedians } = wordsModule as any;
 const { bindPlaceholders } = coreModule as any;
 const K = { name: "Kalamata", median: 35, max: 42.6, min: 29.4, q1: 33.4, n: 79 };
 const L = { name: "Larissa", median: 36.4, max: 40.4, min: 30.8, q1: 35.2, n: 76 };
@@ -104,5 +104,26 @@ describe("a note that sets one row's maximum against another's median", () => {
   });
   it("should leave a true mean its name", () => {
     expect(medianForMean("average 35.4 °C", drawn)).toBe("average 35.4 °C");
+  });
+});
+
+// Run 7's page (2026-12-11): "διάμεση 35,0 °C· διάμεση 36,4 °C · Καλαμάτα διάμεσος 35,0 · Λάρισα διάμεσος 36,4".
+describe("a compare's note that only repeats the two medians", () => {
+  const two = [{ name: "Καλαμάτα", stats: { median: 34.95 } }, { name: "Λάρισα", stats: { median: 36.4 } }];
+  const only = (note: string) => onlyMedians(note, two);
+  it("should be seen when it states the medians alone", () => {
+    expect(only("διάμεση 35,0 °C· διάμεση 36,4 °C")).toBe(true);
+  });
+  it("should be seen when it names the rows too", () => {
+    expect(only("Καλαμάτα: διάμεσος 35,0 °C · Λάρισα: διάμεσος 36,4 °C")).toBe(true);
+  });
+  it("should stay when it says the gap", () => {
+    expect(only("διάμεσος 1,4 °C χαμηλότερη")).toBe(false);
+  });
+  it("should stay when it states another statistic", () => {
+    expect(only("μέγιστο 42,6 °C εναντίον διαμέσου 36,4 °C")).toBe(false);
+  });
+  it("should stay when it says more than the figures", () => {
+    expect(only("median 35.0 against 36.4, with fewer days")).toBe(false);
   });
 });

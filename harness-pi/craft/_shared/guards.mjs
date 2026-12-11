@@ -187,6 +187,16 @@ function selfComparisonIn(here) {
   return "";
 }
 
+/** An alt text whose sentence prints undefined or NaN says the takeaway there: the journalist's own sentence, and true. */
+function soundAlt(alt, takeaway) {
+  const nothing = /(?<![\p{L}\p{N}_])(?:NaN|undefined)(?![\p{L}\p{N}_])/u;
+  if (typeof alt !== "string" || !nothing.test(alt) || !takeaway) return alt;
+  const sentences = alt.split(/(?<=[.!?…;])\s+/u);
+  const at = sentences.findIndex((s) => nothing.test(s));
+  console.log(`NOTE — alt: "${sentences[at]}" is built from a key its row does not carry, so the takeaway is said in its place`);
+  return sentences.flatMap((s, i) => (i === at ? [takeaway] : nothing.test(s) ? [] : [s])).join(" ");
+}
+
 function refusePrintedNothing(beat, here) {
   const found = [];
   const look = (where, v) => {
@@ -718,6 +728,11 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     // A beat's functions (count, share, host, figure) print words the plate draws: normalise what they return.
     const curlAll = (v) =>
       Array.isArray(v) ? v.map(curl) : typeof v === "function" ? Object.assign((...a) => curlAll(reading(v(...a))), { [WRAPPED]: true }) : curl(v);
+    // The alt is a function of the drawn rows, so no check reads its words before it is delivered.
+    if (typeof beat.alt === "function" && !beat.alt[WRAPPED]) {
+      const alt = beat.alt;
+      beat.alt = (...args) => soundAlt(alt(...args), field("takeaway"));
+    }
     for (const key of Object.keys(beat)) if (key !== title && key !== source && !beat[key]?.[WRAPPED]) beat[key] = curlAll(beat[key]);
     if (Array.isArray(beat.gestures))
       beat.gestures = beat.gestures.map((g) => (g && typeof g === "object" ? Object.fromEntries(Object.entries(g).map(([k, v]) => [k, ["note", "card", "label"].includes(k) ? curlAll(v) : v])) : g));
