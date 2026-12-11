@@ -9,6 +9,7 @@ import { REGION_MEMBERS, regionScopeIn } from "./regions.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { assertUnitBase } from "./unit-base.mjs";
 import { readFigures } from "./figures.mjs";
+import { medianForMean, statNamedAt } from "./stat-words.mjs";
 import { admissible, FAMILIES, FAMILY_GESTURES, HIDES_THE_WHOLE, VOCABULARY, WEB_RESTING, WHOLE_CHART } from "./gesture-registry.mjs";
 
 export class GestureRefusal extends Error {
@@ -293,6 +294,10 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
   gestures = gestures.map((g) =>
     g && typeof g.note === "string" ? { ...g, note: g.note.replace(/(^|[^\p{L}\p{N}])-(?=\d)/gu, "$1−") } : g,
   );
+  // A box draws five figures: a placeholder under "maximum" prints the row's maximum, and its line is a median.
+  const boxes = new Map(rows.filter((r) => r.stats).map((r) => [r.name, r.stats]));
+  if (boxes.size)
+    gestures = gestures.map((g) => (g && typeof g.note === "string" ? { ...g, note: medianForMean(g.note, rows.filter((r) => r.stats)) } : g));
   const valueOf = new Map(rows.map((r) => [r.name, r.value]));
   // The story's language decides the decimal mark; a claim without one takes the mark the takeaway itself writes ("43,2
   // TWh"): 43 kits built the claim without a language, and a Polish waterfall printed "−43.2 TWh" (sealed6-pl-mix-change,
@@ -353,10 +358,12 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
           throw new GestureRefusal(where, `${written} reads one row, and this ${g.do} acts on ${g.marks.length} marks: name the row it means ({${kind}:${g.marks[0]}}) — or drop the figure from this note`, undefined);
         if (kind === "row") return row(arg ?? own, written);
         if (kind === "value") {
-          const v = reading(row(arg ?? own, written), written);
+          const name = row(arg ?? own, written);
+          const read = reading(name, written);
+          const v = boxes.get(name)?.[statNamedAt(text, at)] ?? read;
           // A reading the takeaway's precision rounds to nothing keeps the table's ("0.4", not "0").
-          const at = v !== 0 && Number(v.toFixed(f.decimals)) === 0 ? { ...f, decimals: beatDecimals(rows) } : f;
-          return signed(printReading(v, at), text.indexOf(written), written) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
+          const digits = v !== 0 && Number(v.toFixed(f.decimals)) === 0 ? { ...f, decimals: beatDecimals(rows) } : f;
+          return signed(printReading(v, digits), text.indexOf(written), written) + (percent && !PERCENT_AFTER.test(after) ? "%" : "");
         }
         if (kind === "delta") {
           const names = String(arg ?? "").split(",").map((x) => x.trim()).filter(Boolean);

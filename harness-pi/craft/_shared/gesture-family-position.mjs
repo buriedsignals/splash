@@ -126,7 +126,7 @@ export function modelOf(variant, beat) {
     rows,
     moments,
     dropped,
-    core: rows.map((r) => ({ name: r.name, value: r.value })),
+    core: rows.map((r) => ({ name: r.name, value: r.value, ...(shape === "groups" ? { stats: r.stats } : {}) })),
     sized: shape === "single" && rows.some((r) => r.size !== undefined),
   };
 }

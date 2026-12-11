@@ -10,6 +10,49 @@ const WORDS = [
 ];
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/ł/g, "l");
 
+// What a box's middle line is called where a note says "mean": [written, said], each in its own case.
+const MEAN_WORDS = [
+  [/μέση[ςσ]\s+τιμή[ςσ]/giu, "διαμέσου"], [/μέση\s+τιμή/giu, "διάμεσος"], [/μέσο[ςσ]\s+όρο[ςσ]/giu, "διάμεσος"], [/μέσου\s+όρου/giu, "διαμέσου"], [/μέσο\s+όρο/giu, "διάμεσο"],
+  [/(?<!\p{L})(?:an?\s+)average(?!\p{L})/giu, "a median"], [/(?<!\p{L})(?:average|mean)(?!\p{L})/giu, "median"],
+  [/(?<!\p{L})moyenne(?!\p{L})/giu, "médiane"], [/(?<!\p{L})(?:Mittelwert|Durchschnitt)(?!\p{L})/gu, "Median"],
+  [/(?<!\p{L})el\s+promedio(?!\p{L})/giu, "la mediana"], [/(?<!\p{L})promedio(?!\p{L})/giu, "mediana"], [/(?<!\p{L})m[eé]dia(?!\p{L})/giu, "mediana"],
+  [/(?<!\p{L})het\s+gemiddelde(?!\p{L})/giu, "de mediaan"], [/(?<!\p{L})gemiddelde(?!\p{L})/giu, "mediaan"],
+  [/(?<!\p{L})średnia(?!\p{L})/giu, "mediana"], [/(?<!\p{L})średniej(?!\p{L})/giu, "mediany"], [/(?<!\p{L})średnią(?!\p{L})/giu, "medianę"],
+];
+const SLOT = /\{value(?::[^{}]*)?\}/gu;
+
+/** `text` up to a figure or a placeholder, from the one before it: the words that say which statistic it is. */
+const wordsBefore = (text, at) => {
+  const before = text.slice(0, at);
+  const cut = Math.max(...[...before.matchAll(/\{[^{}]*\}|\d+(?:[.,]\d+)*/gu)].map((m) => m.index + m[0].length), 0);
+  return { from: cut, words: before.slice(cut) };
+};
+
+/** The statistic the words before position `at` name: "max", "min", or the median the box's line draws. */
+export function statNamedAt(text, at) {
+  const said = fold(wordsBefore(text, at).words);
+  return WORDS.find(([, re]) => said.search(re) >= 0)?.[0] ?? "median";
+}
+
+/**
+ * A note that calls a drawn median a mean, with the median's own name: the box draws no mean. A figure that is a row's
+ * true mean keeps its word, and so does one that is no row's median (the note's other checks read it).
+ * `rows` are { name, value, stats: { median, mean } }.
+ */
+export function medianForMean(note, rows) {
+  const text = String(note ?? "").normalize("NFC");
+  const near = (n, v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9;
+  const medians = [
+    ...[...text.matchAll(SLOT)].map((m) => m.index),
+    ...figuresIn(text).filter((n) => rows.some((r) => near(n, r.stats.median)) && !rows.some((r) => near(n, r.stats.mean))).map((n) => n.index),
+  ].sort((a, b) => b - a);
+  return medians.reduce((out, at) => {
+    const { from, words } = wordsBefore(out, at);
+    const said = MEAN_WORDS.reduce((s, [re, name]) => s.replace(re, (w) => (/^\p{Lu}/u.test(w) ? name[0].toUpperCase() + name.slice(1) : name)), words);
+    return out.slice(0, from) + said + out.slice(at);
+  }, text);
+}
+
 /** Whether a sentence calls a figure a median, in any of the stories' languages. */
 export const saysMedian = (text) => fold(String(text ?? "")).search(WORDS[0][1]) >= 0;
 
@@ -20,6 +63,17 @@ export const saysMedian = (text) => fold(String(text ?? "")).search(WORDS[0][1])
  * governs a measure whose own name says maximum ("median daily maximum").
  */
 export function statRefusal(note, rows, field = rows) {
+  const first = oneRefusal(note, rows, field);
+  // Every wrong figure of the note is corrected in what the refusal offers: run 6 copied a note with one left.
+  for (let k = 0; first?.fixed && k < 6; k++) {
+    const next = oneRefusal(first.fixed, rows, field);
+    if (!next) break;
+    first.fixed = next.fixed;
+  }
+  return first;
+}
+
+function oneRefusal(note, rows, field) {
   const text = String(note ?? "").normalize("NFC");
   if (!text || !rows.length) return undefined;
   // A row's name may hold digits ("1970s"): blanked at its place, it is no figure.
