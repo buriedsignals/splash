@@ -3316,7 +3316,7 @@ Still flagged: el-africa (12B, 54 %), br-states (both models, 36–39 %) and us-
 10 % share). Only a fresh render can show whether U13–U15 clear them. That check comes with the
 P2 matrix run (U18).
 
-## Sealed6 2026-12-03/10 — Polish and Greek, flows and bridges
+## Sealed6 2026-12-03/11 — Polish and Greek, flows and bridges
 
 Eight stories written after the plan's P0–P2 fixes, chosen to break what sealed4 and sealed5 never touched: two
 languages besides English (Polish and Greek, two stories each), places outside Europe (Canada, the Middle East,
@@ -3328,22 +3328,23 @@ scoring pass also checked every drawn figure against data.json, which reclassifi
 |---|---|---|
 | ca-electricity-mix (donut) | faithful | faithful |
 | pl-mix-change (waterfall, video) | faithful at run 13 | faithful at the rerun |
-| gr-summer-maxima (one-year distribution) | not delivered after 10 runs | not delivered after 3 runs |
+| gr-summer-maxima (one-year distribution, box plot) | clean after repairs, run 12 | clean after repairs, run 14 |
 | syria-refugees-flow (flow map) | not delivered after 5 runs | faithful at the rerun |
 | me-water-stress (choropleth) | faithful at run 3 | faithful |
 | ca-interprovincial-flow (flow map over provinces) | faithful at the rerun | faithful at the rerun |
 | pl-exports-partners (donut, web) | not delivered after 4 runs | faithful at run 16 |
 | gr-debt-change (bridge) | faithful | faithful, but drawn as bars |
-| **Delivered and faithful** | **5/8** | **7/8** |
+| **Delivered and faithful, repairs included** | **6/8** | **8/8** |
 
 As with sealed5, the columns are not measured at equal arms. The 12B ran first and every harness defect it hit was
 fixed before Qwen; Qwen in turn found defects the 12B never reached, and those fixes landed between Qwen runs (a few
 mid-run, picked up at the next kit start). The scores measure the harness at two points in time.
 
 What the misses are:
-- **gr-summer-maxima, both students.** The takeaway carries two measures (the hottest station, 42.6 °C, and the
-  median, 36.4 °C). Both students drew one and wrote the other, or computed a mean and called it the median. The
-  plain dot-strip fallback is a from/to kit and cannot hold a one-year distribution: a catalogue gap, not fixed.
+- **gr-summer-maxima, both students: solved on 2026-12-11, and no longer a sealed measure.** The takeaway states a
+  maximum (42.6 °C) and a median (36.4 °C) over daily readings. This section first called it a catalogue gap. It was
+  not: the box plot draws both, and the harness never led to it. It now does. The story was rerun while the harness was
+  repaired on it, so it shows that the harness carries the story, not that a student would pass a new one.
 - **syria-refugees-flow, 12B.** The flow kit was reached; the model's own `check()` compared to the wrong figure and
   it never removed it across two 15-minute craft attempts. Model behaviour.
 - **pl-exports-partners, 12B.** It ignored the 1e9 scale hint over two passes and repeated a refused compare note
@@ -3355,6 +3356,35 @@ What the misses are:
 One faithful score was withdrawn: Qwen's first ca-interprovincial-flow run drew every origin's sum from Ontario
 (Alberta 78k against 27,623 in the table) under a true headline. A flow-table guard now checks every drawn flow
 against the table, and the rerun's flows match it (ON→AB 27,623, BC 21,772, QC 16,950; 47.8 %).
+
+### gr-summer-maxima: what the automatic score did not see (2026-12-11)
+
+Six runs were delivered and scored completed, headline and faithful, with 0 defects. Read by eye, two are clean:
+
+| Run | Delivered page, read by eye | Fault |
+|---|---|---|
+| Qwen 1796953844712 (24 min) | alt text prints "undefined °C" twice | harness let it through |
+| 12B 1796955419008 (36 min) | alt text gives Kalamata the highest median | model |
+| 12B 1796958793569 (35 min) | **clean** | — |
+| Qwen 1796962957587 (28 min) | "It is a maximum, for the column tmax_c" printed as the data's limits | harness |
+| Qwen 1796964700571 (33 min) | "second" and "third highest median" on the two stations that share the first | model |
+| Qwen 1796966870861 (83 min) | **clean**; one comparison (Hellinikon and Corfu) is beside the subject | — |
+
+A seventh, Qwen 1796960902669, was stopped: the harness had refused a correct first beat. **The faithful score checks
+the headline and the drawn figures, not the prose around them. A page still needs a human reading before it is
+published.**
+
+| Defect | Commit |
+|---|---|
+| The menu never led to the box plot, and a recommendation against it went through | 5f0e2db9a |
+| A box plot's alt text was the student's; the kit now writes it from the drawn statistics | aae7512fe |
+| A maximum "in 2024" was checked on the file's last day, 2025-08-24 | 7a14ca5ce |
+| An answer was filed under the question whose words the turn shared, not the one it asked | a9ce1739f |
+| "Second highest median" was not checked, and ranks were not read in Greek | c544ea91d |
+| "Ελληνικά." was not read as a language, and a menu asked for too early was never offered again: 12 of the 12B's 20 storyboard minutes | 357c53633 |
+| A static bubble map with a long credit was refused since 2026-12-01; its test is skipped without a MapTiler key | cc52ee1d5 |
+
+For every other chart type the alt text is still the student's, and only "undefined" is caught in it.
 
 Cost: Qwen runs took 34–83 minutes (2062–4975 s); pl-exports-partners took 16 runs, and the audit it forced is the
 largest change of the batch (below).
