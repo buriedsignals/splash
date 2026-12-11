@@ -238,7 +238,7 @@ export function scheduleWeb({ gestures, rows, rest = { count: 0, sum: 0 }, forma
           kept,
           legend: short(kept),
           chip: `${kept.length} / ${names.length + rest.count}`,
-          pieces: [`${kept.length} / ${names.length + rest.count}`, `${kept.map((m) => F(valueOf.get(m))).join(" + ")} = ${F(sum(kept))}`],
+          pieces: [`${kept.length} / ${names.length + rest.count}`, kept.length > 1 ? `${kept.map((m) => F(valueOf.get(m))).join(" + ")} = ${F(sum(kept))}` : `${kept[0]}: ${F(sum(kept))}`],
           question: `What do ${kept.join(", ")} look like without the others?`,
           changes: `The other bars and their names leave the plot; the scale and every remaining bar stay exactly where they were.`,
           parameter: `whether gestures[${i}] keeps only ${kept.join(", ")}`,

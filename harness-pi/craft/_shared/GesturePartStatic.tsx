@@ -38,6 +38,7 @@ import {
   copyShape,
   layoutPart,
   REST,
+  bareLabel,
   restName,
   selectParts,
   SEP,
@@ -191,9 +192,9 @@ export function GesturePartStatic({
   const keyOf = new Map(marks.map((m) => [m.name, m.key]));
   const shortName = (n: string) =>
     n === REST
-      ? restLabel
+      ? bareLabel(restLabel)
       : n.startsWith(`${REST}${SEP}`)
-        ? `${restLabel}${SEP}${n.slice(REST.length + SEP.length)}`
+        ? `${bareLabel(restLabel)}${SEP}${n.slice(REST.length + SEP.length)}`
         : n;
   const share = (v: number) => shareText(format, v / whole);
 

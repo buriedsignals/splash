@@ -4,7 +4,7 @@
  * - `establish`: 45 frames. THE TITLE CARD from frame 0.
  * - `reference`: 60 frames. The land, the node on Ukraine, the width scale.
  * - `reveal`: 210 frames. The bands trace out of the node, largest first, about seven seconds; the count climbs.
- * - `subject`: 120 frames. The other bands step back; the top two's share counts up.
+ * - `subject`: 120 frames. The other bands step back; the top two's share fades in.
  * - `conclusion`: 60 frames. The others return; the credit.
  * - `hold`: 90 frames: the flow map the video ends on.
  *

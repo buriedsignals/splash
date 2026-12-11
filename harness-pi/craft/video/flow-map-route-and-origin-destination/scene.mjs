@@ -3,7 +3,7 @@
 //   - THE TRACE: the bands, largest first, each drawing itself over its own slice of the reveal (a dash offset along
 //     its measured length), eased; its host's name lands just after the band has arrived. The count is the people of
 //     the bands that have arrived.
-//   - THE FOCUS: every band but the top two steps back; the top two's share climbs, in whole percents, then exact.
+//   - THE FOCUS: every band but the top two steps back; the top two's share fades in, exact from its first frame.
 
 import { EVENT_ORDER, progressOf } from "#shared/chart-video/timing.ts";
 // Zone kit: the shared browser-safe copy (`ease`/`clamp01` byte-identical to skills/scrolly/assets/reveal.mjs).
@@ -16,7 +16,7 @@ export const WINDOWS = Object.freeze({
   subject: { focus: [0, 0.3], share: [0.25, 0.75] },
   conclusion: { focus: [0, 0.4], source: [0.3, 0.7] },
 });
-const LINEAR = new Set(["trace", "share"]);
+const LINEAR = new Set(["trace"]);
 /** Each band's slice overlaps the next by this share of a slice, so the fan reads as one gesture. */
 export const OVERLAP = 0.6;
 /** A stepped-back band keeps this much of its ink. */
@@ -80,8 +80,9 @@ export function sceneAt(props, frame) {
     arrived,
     people,
     countShown: clamp01(trace * 10),
-    share: share >= 1 ? props.topTwoShare : Math.floor(props.topTwoShare * share),
-    shareShown: clamp01(share * 6),
+    // The share names its two places, so it is said whole: climbing, it read "Alberta + British Columbia: 7%" of 47.8
+    // on a paused frame (sealed6-ca-interprovincial-flow, read 2026-12-11).
+    shareShown: share,
     source: at("source"),
   };
 }

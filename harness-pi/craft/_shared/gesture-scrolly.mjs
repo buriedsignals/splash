@@ -17,7 +17,7 @@
 // scale from a zero baseline). The drive (`applyGestureState`) is ONE self-contained function — no import, no
 // reference to this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly.
 // Browser-safe: no Node module.
-import { applyFix, figuresIn, breaksOf, fillRows, gapFigures, keptRows, GestureRefusal, implicitAccent, ownSharesOf, rowsNamedIn, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
+import { applyFix, figuresIn, breaksOf, fillRows, gapFigures, keptRows, labelledReadings, spanOfYears, GestureRefusal, implicitAccent, isStrict, ownSharesOf, rowsNamedIn, validateGestures, valueLabelEcho } from "./gesture-core.mjs";
 import { createLength } from "./gesture-length.mjs";
 import { countWordsIn } from "./number-words.mjs";
 
@@ -299,7 +299,7 @@ export const PERCENT_UNIT = /%|per ?cent|pour ?cent|prozent/i;
  * @param percent whether the rows are in per cent, so a marked row at 50 is the "half" a card may name
  */
 
-export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {}, percent = false, shares = false }) {
+export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, drawn = rows, format = String, facts = {}, percent = false, shares = false, language = undefined }) {
   // A filter or a highlight of several rows shows how many it keeps: "these six places" states its picture
   // (sealed2-wp-half-seats, 12B, 2026-11-25: refused, and repaired with a bare "(64)").
   const countOf = (p) => ((p.do === "filter" || p.do === "highlight") && p.own.length > 1 ? p.own.length : undefined);
@@ -374,6 +374,17 @@ export function checkCards({ gestures, plan, rows, rest = { count: 0, sum: 0 }, 
         { set: { index: k, field: "card", value: setParagraph(n.p, fixed) } },
       );
     }
+
+    // Each labelled figure is its own row's, and a span in words is the one its two years make (gesture-core.mjs).
+    if (item.do === "compare")
+      for (const [p, text] of paragraphs.entries()) {
+        const pair = g.marks?.length === 2 ? g.marks : [...item.own, ...(g.of ?? [])];
+        const wrong = labelledReadings(text, item.shown.slice(0, 2), scale) ?? spanOfYears(text, pair, language);
+        if (!wrong) continue;
+        throw new GestureRefusal(`gestures[${k}].card`, `${where} says ${wrong.raw} where its rows give ${wrong.own}: write "${wrong.fixed}"`, {
+          set: { index: k, field: "card", value: setParagraph(p, wrong.fixed) },
+        }, { safe: true });
+      }
 
     // A compare card's figure stated as a gap is the gap its picture draws ("12,289 more than the 11,652" was not).
     if (item.do === "compare")
@@ -475,10 +486,10 @@ export function stageScrolly({ gestures, rows, claim, format = String, capacity 
       const { drawn, rest, breaks } = selectRows({ rows, gestures: valid, entities, capacity });
       const shares = ownSharesOf(rows, claim ?? {});
       const scheduled = scheduleScrolly({ gestures: valid, rows: drawn, rest, shares });
-      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")), shares });
+      const cards = checkCards({ language: claim?.language, gestures: valid, plan: scheduled.plan, rows, rest, drawn, format, facts: claim?.facts, percent: PERCENT_UNIT.test(String(claim?.unit ?? "")), shares });
       return { gestures: list, valid, drawn, rest, breaks, scheduled, cards, repairs };
     } catch (error) {
-      if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
+      if (!(error instanceof GestureRefusal) || !(repair || (error.safe && !isStrict())) || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });
       list = applyFix(list, error.fix);
     }

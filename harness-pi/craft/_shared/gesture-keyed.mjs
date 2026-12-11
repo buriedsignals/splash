@@ -14,7 +14,7 @@
 //
 // Browser-safe: no Node module. The drive (`applyKeyedState`) is one self-contained function, inlined by toString().
 import { balanceLast } from "./wrap-balance.mjs";
-import { applyFix, figuresIn, GestureRefusal, validateGestures } from "./gesture-core.mjs";
+import { applyFix, figuresIn, GestureRefusal, isStrict, validateGestures } from "./gesture-core.mjs";
 import { WEB_RESTING } from "./gesture-registry.mjs";
 import { checkCards } from "./gesture-scrolly.mjs";
 
@@ -123,7 +123,7 @@ export function stageKeyed({ gestures, repair = false, steps = 12, run }) {
     try {
       return { ...run(list), gestures: list, repairs };
     } catch (error) {
-      if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
+      if (!(error instanceof GestureRefusal) || !(repair || (error.safe && !isStrict())) || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });
       list = applyFix(list, error.fix);
     }
@@ -665,7 +665,7 @@ export function stageKeyedFormat({ spec, model, format, gestures, claim = {}, va
       else if (format === "video") scheduled = scheduleKeyedVideo(args);
       else if (format === "scrolly") {
         scheduled = scheduleKeyedScrolly(args);
-        cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: marks, drawn: marks, format: valueFormat, facts: expanded.facts });
+        cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: marks, drawn: marks, format: valueFormat, facts: expanded.facts, language: claim?.language });
       } else throw new Error(`format must be static, web, video or scrolly, not ${format}`);
       return { valid, entities, scheduled, cards, marks, claim: expanded, unitOf };
     },

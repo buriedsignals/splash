@@ -7,7 +7,7 @@
 // ("REPAIRED gestures: <field> → <fix>"). Nothing here refuses the data's SHAPE: the page folds what it has no room
 // for into one remainder part. Node-side (the kit's render-beat.mjs imports it flat from the beat folder).
 import { GestureRefusal } from "./gesture-core.mjs";
-import { REST, restName, SEP, shareText } from "./gesture-family-part.mjs";
+import { countedLabel, REST, restName, SEP, shareText } from "./gesture-family-part.mjs";
 import { readClaim, readPartBeat } from "./gesture-part-run-static.mjs";
 import { stagePartWeb } from "./gesture-part-web.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, importBeat, legibleFormat } from "./guards.mjs";
@@ -45,7 +45,7 @@ export async function runPartWeb({ here, variant, Component }) {
 
     // ── the words, every one through plain()
     const unit = plain(beat.unit);
-    const restLabel = plain(beat.restLabel);
+    const restLabel = countedLabel(plain(beat.restLabel), beat.lang ?? storyLanguage(here));
     const whole = read.whole;
     const ranked = [...marks].sort((a, b) => b.value - a.value).map((m) => m.name);
     const restOf = scheduled.parts.filter((p) => p.rest);

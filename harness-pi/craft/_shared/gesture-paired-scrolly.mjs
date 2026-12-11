@@ -143,7 +143,7 @@ export function stagePairedScrolly({ gestures, variant, rows, series, claim, for
     validateGestures,
     then: ({ gestures: valid, keys, marks, series: names, claim: resolved }) => {
       const scheduled = schedulePairedScrolly({ gestures: valid, keys, marks, series: names, variant, claim: resolved, format, capacity, ceiling });
-      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: marks, rest: scheduled.rest, drawn: scheduled.drawnMarks, format, facts: claim?.facts });
+      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: marks, rest: scheduled.rest, drawn: scheduled.drawnMarks, format, facts: claim?.facts, language: claim?.language });
       return { valid, scheduled, cards };
     },
   });

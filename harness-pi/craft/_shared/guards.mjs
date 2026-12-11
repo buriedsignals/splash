@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { localitiesIn } from "./locality-names.mjs";
 import { codeFor, norm, placeNameIn, placeNamesOf } from "./country-names.mjs";
+import { energyNameIn } from "./energy-names.mjs";
+import { unitOnce } from "./unit-twice.mjs";
 import { mainParts } from "./geo-frame.mjs";
 import { NUMBER_WORDS, countWordsIn } from "./number-words.mjs";
 import { namePlacesFromCodes } from "./place-names.mjs";
@@ -188,13 +190,70 @@ function selfComparisonIn(here) {
 }
 
 /** An alt text whose sentence prints undefined or NaN says the takeaway there: the journalist's own sentence, and true. */
-function soundAlt(alt, takeaway) {
+const ALPHABETS = { el: /\p{Script=Greek}/u, ru: /\p{Script=Cyrillic}/u, uk: /\p{Script=Cyrillic}/u, bg: /\p{Script=Cyrillic}/u };
+
+/**
+ * The alt text a page can publish. HANDOVER.md gave a Greek and a Polish page an English one (sealed6-gr-debt-change,
+ * 12B; sealed6-pl-exports-partners, Qwen3.5-9B), and "420.05199999999996 TWh" for a sum (sealed6-ca-electricity-mix, 12B).
+ */
+function soundAlt(written, takeaway, language) {
+  if (typeof written !== "string") return written;
+  const alt = written.replace(/\d+\.\d*?(?:0{6,}|9{6,})\d*/g, (n) => String(Number(Number(n).toPrecision(12))));
+  const lang = String(language ?? "").toLowerCase().slice(0, 2);
+  const said = languageOf(alt);
+  const foreign = ALPHABETS[lang] ? !ALPHABETS[lang].test(alt) : STOPWORDS[lang] && said && said !== lang;
+  if (foreign && takeaway) {
+    console.log(`NOTE — alt: it is not written in the page's language (${lang}), so the takeaway is said in its place`);
+    return takeaway;
+  }
+  return soundSentences(alt, takeaway);
+}
+
+function soundSentences(alt, takeaway) {
   const nothing = /(?<![\p{L}\p{N}_])(?:NaN|undefined)(?![\p{L}\p{N}_])/u;
-  if (typeof alt !== "string" || !nothing.test(alt) || !takeaway) return alt;
+  if (!nothing.test(alt) || !takeaway) return alt;
   const sentences = alt.split(/(?<=[.!?…;])\s+/u);
   const at = sentences.findIndex((s) => nothing.test(s));
   console.log(`NOTE — alt: "${sentences[at]}" is built from a key its row does not carry, so the takeaway is said in its place`);
   return sentences.flatMap((s, i) => (i === at ? [takeaway] : nothing.test(s) ? [] : [s])).join(" ");
+}
+
+/**
+ * "62.0 % — nearly half": the words went with the worked example's share, not this one's (sealed6-syria-refugees-flow,
+ * Qwen3.5-9B, 2026-12-11). Words that call a share a half it is not are dropped; the share stays.
+ */
+function trueHalf(text) {
+  return text.replace(
+    /(\d+(?:[.,]\d+)?)(\s*(?:%|per cent))(\s*[—–,-]\s*(?:(nearly|almost|just under|more than|over|just over|about|roughly|presque|près de|plus de)\s+)?(?:a |the |la )?(?:half|moitié)(?:\s+of (?:them|all|the total))?)(?=\s*[.;,]|$)/giu,
+    (whole, n, unit, words, how) => {
+      const share = Number(n.replace(",", "."));
+      const under = /nearly|almost|under|presque|près/i.test(how ?? "");
+      const over = /more|over|plus/i.test(how ?? "");
+      return (under ? share >= 45 && share <= 50 : over ? share > 50 && share < 58 : Math.abs(share - 50) <= 4) ? whole : `${n}${unit}`;
+    },
+  );
+}
+
+/**
+ * "1 exceed 3850.5 %" of a map whose highest reading is 3850.5: the place is AT the figure, not above it
+ * (sealed6-me-water-stress alt, Qwen3.5-9B, read 2026-12-11). Where the count is of the rows at or above, it says so.
+ */
+export function trueExceed(text, rows) {
+  if (typeof text !== "string" || !Array.isArray(rows)) return text;
+  const values = rows.map((r) => r?.value).filter(Number.isFinite);
+  if (!values.length) return text;
+  const reach = { exceed: "reach", exceeds: "reaches", "are above": "are at or above", "is above": "is at or above", "are over": "are at or above", "is over": "is at or above", "dépassent": "atteignent", "dépasse": "atteint" };
+  return text.replace(
+    /(?<![\p{L}\d.,])(\d+)((?:\s+[\p{L}-]+){0,3}?)\s+(exceeds?|(?:are|is) (?:above|over)|dépassent|dépasse)\s+(\d[\d,. \u00a0\u202f]*\d|\d)/giu,
+    (whole, n, what, verb, figure) => {
+      const bare = figure.replace(/[ \u00a0\u202f]/g, "");
+      const grouped = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(bare) ? bare.replace(/,/g, "") : bare.replace(",", ".");
+      const floor = Number(grouped);
+      const above = values.filter((v) => v > floor).length;
+      const at = values.filter((v) => v >= floor).length;
+      return Number.isFinite(floor) && above !== Number(n) && at === Number(n) ? `${n}${what} ${n === "1" && verb.toLowerCase() === "exceed" ? "reaches" : reach[verb.toLowerCase()]} ${figure}` : whole;
+    },
+  );
 }
 
 function refusePrintedNothing(beat, here) {
@@ -445,7 +504,9 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       const theirWords = named.trim();
       const closed = kept.length && !/[.!?…]["»”’)]*$/u.test(theirWords) ? `${theirWords}.` : theirWords;
       const opened = [closed, ...kept].join(" ");
-      beat[standfirst] = Array.isArray(beat[standfirst]) ? [opened, ...beat[standfirst].slice(1)] : opened;
+      // The journalist's words alone come before the beat's shorter forms, which leave them out: two maps printed "Water
+      // stress in 2022." and no limit (sealed6-me-water-stress, both students, 2026-12-11).
+      beat[standfirst] = Array.isArray(beat[standfirst]) ? [...new Set([opened, closed, ...beat[standfirst].slice(1)])] : opened;
       console.log(`${standfirst}: opened with the journalist's words — ${opened}`);
     } else {
       // The beat copied one of the journalist's sentences and left another out: "Lower or single chamber only." went
@@ -502,12 +563,12 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
   // A chart in another language names its countries in that language: a French chart printed "Marshall Islands" and
   // "North Macedonia", data.json's English names (sealed3-ob-france-etats-unis, Qwen3.5-9B, 2026-11-27). The gestures
   // follow the rows they name.
-  // Small multiples hold theirs in panels.
-  const rowsField = Array.isArray(beat.rows) ? "rows" : Array.isArray(beat.panels) ? "panels" : undefined;
+  // Small multiples hold theirs in panels, a bridge in steps.
+  const rowsField = ["rows", "panels", "steps"].find((k) => Array.isArray(beat[k]));
   if (told && told !== "en" && rowsField) {
     const inLanguage = (name) => {
       const [, place, rest] = name.match(/^(.*?)(\s*\([^()]*\))?$/u) ?? [];
-      const said = place && placeNameIn(place, told);
+      const said = place && (placeNameIn(place, told) ?? energyNameIn(place, told));
       return said ? `${said}${rest ?? ""}` : undefined;
     };
     // A row that prints its own label keeps its name: the beat may key its own lookups on it ("no French article
@@ -690,7 +751,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
       return kept.join(" ");
     };
     const forms = [beat[standfirst]].flat();
-    const left = forms.map(heard).filter((f) => f !== "");
+    const left = [...new Set(forms.map(heard).filter((f) => f !== ""))];
     const out = left.length ? left : theirs ? [theirs] : forms;
     beat[standfirst] = Array.isArray(beat[standfirst]) ? out : out[0];
   }
@@ -726,7 +787,7 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     // seeded alt, 12B on Osaurus, 2026-11-26).
     const once = (t) => t.replace(/%(?:[ \u00a0\u202f]?%)+/g, "%");
     const mark = (t) => spaced(decimal(once(t)));
-    const curl = (v) => (typeof v === "string" && !asData.has(v) ? mark(v.replace(/(\p{L})'(?=\p{L})/gu, "$1’")) : v);
+    const curl = (v) => (typeof v === "string" && !asData.has(v) ? mark(trueHalf(v).replace(/(\p{L})'(?=\p{L})/gu, "$1’")) : v);
     // A reading a function prints takes the page's decimal mark even where a data cell spells the same figure: "36.4"
     // stood beside "35,0" (sealed6-gr-summer-maxima, 2026-12-11).
     const reading = (v) => (typeof v === "string" && /^[−-]?\d+\.\d{1,2}$/.test(v) ? decimal(v) : v);
@@ -736,9 +797,14 @@ export function applyStoryboard(beat, here, { title = "title", standfirst = "lim
     // The alt is a function of the drawn rows, so no check reads its words before it is delivered.
     if (typeof beat.alt === "function" && !beat.alt[WRAPPED]) {
       const alt = beat.alt;
-      beat.alt = (...args) => soundAlt(alt(...args), field("takeaway"));
-    }
+      beat.alt = (...args) => trueExceed(soundAlt(alt(...args), field("takeaway"), field("language")), beat.rows);
+    } else beat.alt = trueExceed(soundAlt(beat.alt, field("takeaway"), field("language")), beat.rows);
     for (const key of Object.keys(beat)) if (key !== title && key !== source && !beat[key]?.[WRAPPED]) beat[key] = curlAll(beat[key]);
+    // A flow map's cards are functions of its readings, held in one object.
+    if (beat.cards && typeof beat.cards === "object" && !Array.isArray(beat.cards))
+      beat.cards = Object.fromEntries(
+        Object.entries(beat.cards).map(([k, v]) => [k, typeof v === "function" ? (...a) => { const out = v(...a); return typeof out === "string" ? trueHalf(unitOnce(out)) : out; } : typeof v === "string" ? trueHalf(unitOnce(v)) : v]),
+      );
     if (Array.isArray(beat.gestures))
       beat.gestures = beat.gestures.map((g) => (g && typeof g === "object" ? Object.fromEntries(Object.entries(g).map(([k, v]) => [k, ["note", "card", "label"].includes(k) ? curlAll(v) : v])) : g));
   }

@@ -517,6 +517,7 @@ export function validateStack({ gestures, stack, format, claim }) {
     });
   const subjects = [];
   const ofBar = [];
+  gestures = [...gestures];
   const masked = gestures.map((g, i) => {
     // A bracket of the whole inside one bar measures against that bar (the whole is the sum of its stack): the core
     // is handed the bar's other segments as `of`, so the share it checks is the share of the bar.
@@ -548,13 +549,17 @@ export function validateStack({ gestures, stack, format, claim }) {
       const a = stack.unit(first).value;
       const b = stack.unit(other).value;
       try {
-        validateGestures({
+        // The note as the core leaves it, its safe corrections applied: a Polish video kept "Spadek z węgla: 62,7" over
+        // a log that said 43,2 was applied (sealed6-pl-mix-change, 12B, read 2026-12-11).
+        const read = validateGestures({
           gestures: [{ do: "compare", marks: [subjName, otherName], note: g.note }],
           rows: [{ name: subjName, value: a }, { name: otherName, value: b }],
           family: "stack",
           format: "static",
-          claim: { takeaway: claim.takeaway, entity: subjName, facts: {} },
+          claim: { takeaway: claim.takeaway, entity: subjName, facts: {}, language: claim.language },
         });
+        const held = read.gestures[0]?.note;
+        if (typeof held === "string" && held !== g.note) gestures[i] = { ...g, note: held };
       } catch (error) {
         throw remap(error, i);
       }
@@ -567,9 +572,10 @@ export function validateStack({ gestures, stack, format, claim }) {
   const percentUnit = /%|per ?cent|pour ?cent|procent/i.test(String(claim.unit ?? ""));
   const unpercent = (g) => (percentUnit && g && typeof g.note === "string" ? { ...g, note: g.note.replace(/\s?(%|per ?cent|pour ?cent|procent)/gi, "") } : g);
   const clean = (g) => (g && g.mark === undefined ? Object.fromEntries(Object.entries(g).filter(([, v]) => v !== undefined)) : g);
+  const sent = masked.map(clean).map(unpercent);
   let result;
   try {
-    result = validateGestures({ gestures: masked.map(clean).map(unpercent), rows: stack.marks, family: "stack", format, claim: segClaim, hooks: stackHooks(stack) });
+    result = validateGestures({ gestures: sent, rows: stack.marks, family: "stack", format, claim: segClaim, hooks: stackHooks(stack) });
   } catch (error) {
     if (!(error instanceof GestureRefusal)) throw error;
     // The core lists marks; a refusal read by the model says a whole bar by its name.
@@ -580,8 +586,8 @@ export function validateStack({ gestures, stack, format, claim }) {
     }
     throw new GestureRefusal(error.field, message, error.fix);
   }
-  // The notes as the beat wrote them.
-  result.gestures = result.gestures.map((g, i) => (gestures[i]?.note !== undefined && g.note !== undefined ? { ...g, note: gestures[i].note } : g));
+  // The notes as the beat wrote them, their "%" back; one the core corrected stays as corrected.
+  result.gestures = result.gestures.map((g, i) => (gestures[i]?.note !== undefined && g.note !== undefined && g.note === sent[i]?.note ? { ...g, note: gestures[i].note } : g));
   result.gestures = result.gestures.map((g, i) => {
     if (ofBar[i] !== undefined) {
       const { of, ...bare } = g;

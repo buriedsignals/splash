@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
+import { holdsBox } from "../craft/_shared/label-layout.mjs";
 import { join, resolve } from "node:path";
 import { outlinesItself, reachOf } from "../craft/_shared/gesture-geo-area-shapes.mjs";
 
@@ -58,10 +59,13 @@ describe.skipIf(!existsSync(join(BENCH, "package.json")))("a static choropleth m
     expect(marks("MKD")).toContain("circle");
   }, 240_000);
 
-  it("should seat Germany's name past the bottom of its outline", () => {
+  it("should seat Germany's name in its outline or past its bottom, never across the line", () => {
     const ring = rendered().match(/<path[^>]*data-geo-ring="DEU"[^>]*>/)?.[0] ?? "";
-    const ys = (ring.match(/ d="([^"]+)"/)?.[1].match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 1);
+    const d = ring.match(/ d="([^"]+)"/)?.[1] ?? "";
+    const ys = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 1);
     const name = rendered().match(/<text[^>]*data-geo-name="DEU"[^>]*>/)?.[0] ?? "";
-    expect(Number(name.match(/ y="([^"]+)"/)?.[1]) > Math.max(...ys)).toBe(true);
+    const at = (a: string) => Number(name.match(new RegExp(` ${a}="([^"]+)"`))?.[1]);
+    const held = holdsBox(d, { x0: at("x") - 20, x1: at("x") + 20, y0: at("y") - 10, y1: at("y") + 3 });
+    expect(held || at("y") > Math.max(...ys)).toBe(true);
   }, 240_000);
 });

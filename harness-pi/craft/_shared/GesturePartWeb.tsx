@@ -33,6 +33,7 @@ import {
   arcPath,
   copyShape,
   layoutPart,
+  bareLabel,
 } from "./gesture-family-part.mjs";
 
 const { controlChromeCss } = await import(
@@ -194,6 +195,8 @@ export function GesturePartWeb({
   const cellText = (p: WebPart) =>
     mosaic ? (p.series ?? p.display) : p.display;
 
+  /** A donut's bracket: a band outside the ring, from and to these distances off its rim. */
+  const BAND = { r0: 5, r1: 9 };
   type PlateDef = { id: number; picture: Picture; groups: string[][] };
   const plates: PlateDef[] = [
     { id: 0, picture: resting, groups: [] },
@@ -207,6 +210,9 @@ export function GesturePartWeb({
   // A DONUT'S LABELS stand outside the ring, beside their arc, never displaced (a label pushed away from its arc
   // reads as another arc's). Each label is drawn only at plot widths where it clears the frame's edge and every
   // larger part's label on its side: the threshold is computed here and asked of the layer, in the reader's pixels.
+  // Where a control lays a bracket's band around the ring, the labels stand outside the band on every plate: it was
+  // drawn through the "N" of "Niemcy" (sealed6-pl-exports-partners, Qwen3.5-9B, clicked 2026-12-11).
+  const RIM = R1 + (plates.some((q) => q.picture.brackets.length) ? BAND.r1 : 0);
   const outsideLabels = (shapes: Map<string, any>) => {
     if (!donut) return [];
     const lineH = 2 * lead + 4;
@@ -228,7 +234,7 @@ export function GesturePartWeb({
       const cy = (H / 2) * b.k;
       const nx = Math.max(b.left, Math.min(cx, b.right));
       const ny = Math.max(b.top, Math.min(cy, b.bottom));
-      if (Math.hypot(nx - cx, ny - cy) < R1 * b.k + 2) return false;
+      if (Math.hypot(nx - cx, ny - cy) < RIM * b.k + 2) return false;
       return placed.every((q) => {
         const o = boxAt(q, wp);
         return b.right + 4 <= o.left || o.right + 4 <= b.left || b.bottom + 2 <= o.top || o.bottom + 2 <= b.top;
@@ -239,7 +245,7 @@ export function GesturePartWeb({
       const s = shapes.get(p.name);
       if (!s || !(s.a1 - s.a0 > 0.02)) continue;
       const a = anchorOf(s);
-      const l = { name: p.name, x: s.cx + s.r1 * Math.sin(a.angle), y: s.cy - s.r1 * Math.cos(a.angle), cos: Math.cos(a.angle), right: Math.sin(a.angle) >= 0, tw: Math.max(widthOf(p.display), widthOf(p.label)) + 8 };
+      const l = { name: p.name, x: s.cx + RIM * Math.sin(a.angle), y: s.cy - RIM * Math.cos(a.angle), cos: Math.cos(a.angle), right: Math.sin(a.angle) >= 0, tw: Math.max(widthOf(p.display), widthOf(p.label)) + 8 };
       // The smallest plot width from which this label clears everything already placed, at every larger width.
       let need = 0;
       for (let wp = 3200; wp >= 160; wp -= TIER) {
@@ -276,7 +282,7 @@ export function GesturePartWeb({
         const s = drawn[0].shapes.get(cells[0].name);
         return {
           k,
-          name: cells[0].rest ? restLabel : k,
+          name: cells[0].rest ? bareLabel(restLabel) : k,
           total: cells.reduce((t, p) => t + p.value, 0),
           x: s.x,
           w: s.w,
@@ -412,8 +418,8 @@ export function GesturePartWeb({
           ...list[0],
           a0: Math.min(...list.map((s: any) => s.a0)),
           a1: Math.max(...list.map((s: any) => s.a1)),
-          r0: list[0].r1 + 5,
-          r1: list[0].r1 + 9,
+          r0: list[0].r1 + BAND.r0,
+          r1: list[0].r1 + BAND.r1,
         };
       return null;
     };

@@ -620,5 +620,13 @@ export function shareText(format, share) {
   return `${(share * 100).toFixed(1).replace(".", comma ? "," : ".")} %`;
 }
 
+/**
+ * The remainder's words as a page in `language` can count them. Where a number governs the case of the noun after it,
+ * the count follows in brackets: "219 inni partnerzy" is no Polish (sealed6-pl-exports-partners, Qwen3.5-9B, read
+ * 2026-12-11), "inni partnerzy (219)" is.
+ */
+export const countedLabel = (restLabel, language) => (/^(pl|cs|sk|uk|ru|be|bg|hr|sr|sl|lt|lv|et|fi)/i.test(String(language ?? "")) && !/\d|\{n\}/.test(restLabel) ? `${restLabel} ({n})` : restLabel);
+/** Those words without their count. */
+export const bareLabel = (restLabel) => restLabel.replace(" ({n})", "");
 /** A remainder part's printed name: the beat's restLabel with the count it folds ("31 autres pays"). */
-export const restName = (restLabel, rest) => (rest.count > 0 ? `${rest.count} ${restLabel}` : restLabel);
+export const restName = (restLabel, rest) => (!(rest.count > 0) ? bareLabel(restLabel) : restLabel.includes("{n}") ? restLabel.replace("{n}", String(rest.count)) : `${rest.count} ${restLabel}`);

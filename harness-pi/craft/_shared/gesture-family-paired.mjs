@@ -17,7 +17,7 @@
 // series, the family's figures and refusals for the gesture core (`hooks`), the fold of a validated list into
 // picture states (`foldGesture`), the family's locks (`invariants`), and the geometry (`layoutPaired`) every format's
 // component draws from. Browser-safe: no Node module, no `#shared` import.
-import { GestureRefusal } from "./gesture-core.mjs";
+import { GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 
 export const FAMILY = "paired";
@@ -466,7 +466,7 @@ export function stagePaired({ gestures, variant, rows, series, format, claim, ce
       const staged = then({ ...out, keys, marks, series: names, claim: resolved });
       return { list, staged, repairs, keys, marks, series: names, claim: resolved };
     } catch (error) {
-      if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
+      if (!(error instanceof GestureRefusal) || !(repair || (error.safe && !isStrict())) || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });
       list = applyFixLocal(list, error.fix);
     }

@@ -179,8 +179,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
     cumulative += f.people;
     peopleTexts[i + 1] = measure(copy.people(cumulative), value);
   });
-  const shareSteps = [...Array.from({ length: Math.floor(copy.topTwoShare) + 1 }, (_, i) => i), copy.topTwoShare];
-  const shareTexts = Object.fromEntries(shareSteps.map((s) => [String(s), measure(copy.share(s), value)]));
+  const shareText = measure(copy.share(copy.topTwoShare), value);
   const valueBand = bandOf(BAND_PROBE, value);
   const axisBand = bandOf(BAND_PROBE, axis);
   let y = pad + valueBand.ascent;
@@ -196,7 +195,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
     const cy = top + h / 2;
     return { width: widthOfPeople(s.people), x: pad, cy, length: barLength, label: { ...measure(s.text, axis), x: pad + barLength + SCALE_GAP * axis.lead, y: cy + (axisBand.ascent - axisBand.descent) / 2 } };
   });
-  const keyWidth = Math.ceil(pad + Math.max(...Object.values(peopleTexts).map((t) => t.width), ...Object.values(shareTexts).map((t) => t.width), ...scale.map((s) => s.label.x - pad + s.label.width)) * (1 + DRAWN_WIDER) + pad);
+  const keyWidth = Math.ceil(pad + Math.max(...Object.values(peopleTexts).map((t) => t.width), shareText.width, ...scale.map((s) => s.label.x - pad + s.label.width)) * (1 + DRAWN_WIDER) + pad);
   const keyHeight = Math.ceil(y + axisBand.descent + pad);
 
   // ── the ground band: the square frame's own composition ───────────────────────────────────────────────────────
@@ -512,7 +511,7 @@ export function buildDirection(id, chosen, { subject, states, copy, seats }, { m
     band: groundBand,
     registers: { display: titleCard.register, eyebrow: registers.eyebrow, value, axis, source: sourceRegister },
     titleCard,
-    legend: { at: { x: keyBox.x, y: keyBox.y }, width: keyWidth, height: keyHeight, peopleRow, shareRow, peopleTexts, shareTexts, scale, halo, valueHalo: haloOf(value, k) },
+    legend: { at: { x: keyBox.x, y: keyBox.y }, width: keyWidth, height: keyHeight, peopleRow, shareRow, peopleTexts, shareText, scale, halo, valueHalo: haloOf(value, k) },
     credit: { ...credit, at: creditAt },
     colours,
     strokes,

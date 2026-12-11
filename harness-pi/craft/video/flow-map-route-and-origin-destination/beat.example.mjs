@@ -50,7 +50,7 @@ export default {
   originName: "Ukraine",
   flows,
   count: (n) => `${n0(n)}${NB}personnes`,
-  // The two largest hosts' share: whole percents while it climbs, one decimal at the end.
+  // The two largest hosts' share, to one decimal.
   share: (s, first, second) => `${first} + ${second}${NB}: ${Number.isInteger(s) ? s : one(s)}${NB}%`,
   host: (name, n) => `${name} ${amount(n)}`,
   figure: (v) => (v >= 1e6 ? `${v / 1e6}${NB}million` : n0(v)),

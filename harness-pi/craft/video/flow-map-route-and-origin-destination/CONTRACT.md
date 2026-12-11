@@ -4,7 +4,7 @@ The video is already designed: it comes from the worked example `proof/video-flo
 and the story's PALETTE.md and DIRECTION.md. It is a LIVE MapTiler map, 20.3 s at 30 fps. It opens on
 a title card (eyebrow + title); then the map, the origin's node and the key's width scale; then the
 BANDS DRAW OUT of the origin to every destination, largest first, each as wide as its flow, while the
-count of people climbs; every band but the TWO LARGEST steps back while their share counts up; the
+count of people climbs; every band but the TWO LARGEST steps back while their share fades in; the
 others come back and the credit lands. The camera holds the origin and the ten largest destinations,
 which are named with their flow. There is no standfirst and no sentence on screen. You do not change
 any of that.
@@ -34,7 +34,7 @@ destinations wherever they are; a story within Europe keeps the worked example's
 | `originName` | Its name on the node, in the story's language (short: it sits in a circle). |
 | `flows` | One `{ iso, name, value }` per destination: `iso` its code (ISO alpha-3, or ISO 3166-2 for a subdivision), `name` its name in the story's language, `value` the flow (a count above 0). At least three; not the origin. |
 | `count(n)` | The climbing count's words for `n` ("4,504,080 people"). Must print `n`. |
-| `share(s, first, second)` | The two largest destinations' share: `s` a whole number while it climbs, the final value to one decimal (print a non-integer with one decimal); `first`, `second` their names ("Germany + Poland: 49.1 %"). |
+| `share(s, first, second)` | The two largest destinations' share: `s` the share to one decimal; `first`, `second` their names ("Germany + Poland: 49.1 %"). |
 | `host(name, n)` | A destination's label on the map: its name and its flow, short ("Germany 1.25 M"). |
 | `figure(v)` | The width scale's labels ("1 million", "100,000"). |
 | `scaleValues` | Optional: the width scale's two values, larger first. Default: the largest round value at most the largest flow, and a tenth of it. |

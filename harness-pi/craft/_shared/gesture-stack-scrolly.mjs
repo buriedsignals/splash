@@ -14,7 +14,7 @@
 // lengths of a compare. The drive (`applyStackState`) is ONE self-contained function — no import, no reference to
 // this module's scope — emitted as source and inlined by the scrolly skill's renderScrolly; everything it draws is
 // precomputed here and passed as data. Browser-safe: no Node module.
-import { applyFix, GestureRefusal } from "./gesture-core.mjs";
+import { applyFix, GestureRefusal, isStrict } from "./gesture-core.mjs";
 import { signedStep } from "./signed-step.mjs";
 import { foldStack, validateStack } from "./gesture-family-stack.mjs";
 import { checkCards } from "./gesture-scrolly.mjs";
@@ -153,10 +153,10 @@ export function stageStackScrolly({ gestures, stack, claim, format = String, cap
       const { drawn, rest } = selectBars({ stack, gestures: valid, capacity });
       const scheduled = scheduleStackScrolly({ stack, gestures: valid, subject, drawn, format });
       // The card checks read a gesture's marks by the family's mark names; a whole bar is all of its segments.
-      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: stack.marks, drawn: stack.marks, format, facts: claim?.facts });
+      const cards = checkCards({ gestures: valid, plan: scheduled.plan, rows: stack.marks, drawn: stack.marks, format, facts: claim?.facts, language: claim?.language });
       return { gestures: list, valid, subject, drawn, rest, scheduled, cards, repairs };
     } catch (error) {
-      if (!(error instanceof GestureRefusal) || !repair || step >= steps) throw error;
+      if (!(error instanceof GestureRefusal) || !(repair || (error.safe && !isStrict())) || step >= steps) throw error;
       repairs.push({ field: error.field, fix: error.fix });
       list = applyFix(list, error.fix);
     }

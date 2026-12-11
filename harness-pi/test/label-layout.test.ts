@@ -89,3 +89,18 @@ describe("a name beside a shape that outlines itself", () => {
     expect(layoutLabel({ ...shape, placed: [] }).y).toBe(150 + 50 + 16);
   });
 });
+
+describe("layoutLabel on a map", () => {
+  const square = (x: number, y: number, side: number) => `M${x},${y}L${x + side},${y}L${x + side},${y + side}L${x},${y + side}Z`;
+  const box = { x: 0, y: 0, width: 600, height: 600 };
+  const label = { w: 100, fontSize: 16, box };
+  it("should seat a name in its own place when the place holds it (Saudi Arabia was named on Yemen)", () => {
+    const reach = { left: 100, right: 100, up: 100, down: 100 };
+    const seat = layoutLabel({ ...label, x: 300, y: 200, r: reach, placed: [], own: square(200, 100, 200), others: [square(200, 300, 200)] });
+    expect(seat.b.y0 > 100 && seat.b.y1 < 300).toBe(true);
+  });
+  it("should not leave a name on another place", () => {
+    const seat = layoutLabel({ ...label, x: 300, y: 300, r: 10, placed: [], others: [square(0, 0, 290), square(0, 310, 290), square(310, 0, 290), square(310, 310, 290), square(150, 150, 300)] });
+    expect(seat.kind).toBe("dropped");
+  });
+});

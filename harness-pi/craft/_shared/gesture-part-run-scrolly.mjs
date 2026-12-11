@@ -11,7 +11,7 @@ import { deriveFurniture } from "#shared/chart-beat/render-still.mjs";
 import { webRegisters } from "#shared/design-base/web.mjs";
 import { EYEBROW_TO_DISPLAY, gapOf, registerOf } from "#shared/design-base/register.mjs";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
-import { shareText, validatePart } from "./gesture-family-part.mjs";
+import { bareLabel, countedLabel, restName, shareText, validatePart } from "./gesture-family-part.mjs";
 import { readClaim, readPartBeat } from "./gesture-part-run-static.mjs";
 import { APPLY, driveData, driveSource, stagePartScrolly } from "./gesture-part-scrolly.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, importBeat, legibleFormat } from "./guards.mjs";
@@ -67,7 +67,8 @@ export async function runPartScrolly({ here, variant, Component }) {
               : "";
     const finals = scheduled.plan.map((p) => plain(p.note ?? derived(p)));
     const notes = scheduled.plan.map((p, k) => (p.do === "count" ? "" : finals[k]));
-    const restText = scheduled.rest.count ? `${scheduled.rest.count} ${plain(beat.restLabel)}` : "";
+    const restLabel = countedLabel(plain(beat.restLabel), beat.lang ?? storyLanguage(here));
+    const restText = scheduled.rest.count ? restName(restLabel, scheduled.rest) : "";
     const closing = scheduled.states.at(-1);
     const parts = scheduled.parts.map((p) => ({ ...p, name: plain(p.name) }));
     const labels = parts.map((p) => format(p.value));
@@ -88,7 +89,7 @@ export async function runPartScrolly({ here, variant, Component }) {
       eyebrow,
       body: `${prose.flat().join(" ")} ${source}`,
       axis: `${unit} ${[...new Set(parts.map((p) => p.key ?? ""))].join(" ")} ${restText}`,
-      annot: `${parts.map((p) => p.series ?? p.name).join(" ")} ${plain(beat.restLabel)} ${restText}`,
+      annot: `${parts.map((p) => p.series ?? p.name).join(" ")} ${bareLabel(restLabel)} ${restText}`,
       value: [...labels, ...finals, ...scheduled.plan.flatMap((p) => (p.steps ?? []).map(format))].join(" "),
     };
     console.log(`  ${parts.length} of ${marks.length} parts drawn · cards: ${steps.join(" · ")}`);
@@ -109,7 +110,7 @@ export async function runPartScrolly({ here, variant, Component }) {
               variant,
               parts,
               rest: scheduled.rest,
-              restLabel: plain(beat.restLabel),
+              restLabel,
               data,
               labels,
               notes,

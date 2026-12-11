@@ -91,7 +91,7 @@ export function schedulePartWeb({ variant, gestures, marks, format = (v) => Stri
       Object.assign(c, {
         legend: ownText,
         chip: `${F(b.sum)} · ${shareText(format, b.share)}`,
-        pieces: [...(own.length <= 3 ? [`${own.map((m) => F(valueOf.get(m))).join(" + ")} = ${F(b.sum)}`] : []), `${F(b.sum)} / ${F(against)} = ${shareText(format, b.share)}`],
+        pieces: [...(own.length > 1 && own.length <= 3 ? [`${own.map((m) => F(valueOf.get(m))).join(" + ")} = ${F(b.sum)}`] : []), `${F(b.sum)} / ${F(against)} = ${shareText(format, b.share)}`],
         question: b.of === "whole" ? `How much of the ${F(whole)} in all do ${ownText} hold together?` : `How much of ${short([...own, ...of])} do ${ownText} hold?`,
         changes:
           variant === "treemap"
@@ -120,7 +120,7 @@ export function schedulePartWeb({ variant, gestures, marks, format = (v) => Stri
       Object.assign(c, {
         legend: short(kept),
         chip: `${kept.length} / ${marks.length}`,
-        pieces: [`${kept.length} / ${marks.length}`, `${own.length <= 3 ? `${own.map((m) => F(valueOf.get(m))).join(" + ")} = ` : ""}${F(sum(own))} · ${shareText(format, sum(own) / whole)}`],
+        pieces: [`${kept.length} / ${marks.length}`, `${own.length > 1 && own.length <= 3 ? `${own.map((m) => F(valueOf.get(m))).join(" + ")} = ` : ""}${F(sum(own))} · ${shareText(format, sum(own) / whole)}`],
         question: `What do ${short(kept)} look like with the other parts stepped back?`,
         changes: `The other parts step back to the quietest fill; nothing moves and the whole stays drawn.`,
         parameter: `whether gestures[${i}] keeps only ${short(kept)} in ink`,

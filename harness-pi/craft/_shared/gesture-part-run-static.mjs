@@ -17,8 +17,9 @@ import { composeDirections, filedDirections, report as composeReport, resolveDir
 import { directionReachable, readRunDirection } from "./run-direction-house.mjs";
 import { assertBeatMayEnter, directedFrame, exportSizeFromArgv, nameAtSize } from "#shared/chart-beat/directed-size.mjs";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
-import { partMarks, validatePart, SEP } from "./gesture-family-part.mjs";
+import { countedLabel, partMarks, validatePart, SEP } from "./gesture-family-part.mjs";
 import { composePartStatic } from "./gesture-part-static.mjs";
+import { storyLanguage } from "./locale.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, assertLegibleLabels, assertNoAggregates, assertPanelsAccounted, errorText, importBeat, legibleFormat, rowFacts, runCheck, heldForms, storyLimits } from "./guards.mjs";
 
 /** The beat.mjs fields every part-to-whole gesture beat gives (CONTRACT.md). */
@@ -131,7 +132,7 @@ export async function runPartStatic({ here, variant, Component }) {
     eyebrow: beat.eyebrow,
     body: `${limits.join(" ")} ${beat.source}`,
     axis: `${beat.unit} ${marks.map((m) => m.key ?? "").join(" ")} 0123456789`,
-    annot: `${marks.map((m) => m.series ?? m.name).join(" ")} ${beat.restLabel} ${notesText} = + · % /`,
+    annot: `${marks.map((m) => m.series ?? m.name).join(" ")} ${beat.restLabel} ${notesText} = + · % / ( )`,
     value: `${marks.map((m) => format(m.value)).join(" ")} ${format(read.whole)}`,
   };
   const labelOf = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -158,7 +159,7 @@ export async function runPartStatic({ here, variant, Component }) {
         plate,
         format,
         unit: String(beat.unit),
-        restLabel: String(beat.restLabel),
+        restLabel: countedLabel(String(beat.restLabel), beat.lang ?? storyLanguage(here)),
         title,
         limits,
         source: String(beat.source),

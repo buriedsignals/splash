@@ -62,6 +62,14 @@ function closest(name, rows) {
   return near;
 }
 
+/** A one-word name written in another case: "ze słońca" names Słońce. Read only in languages that decline their names. */
+function inflectedIn(text, name, rows, language) {
+  if (!/^(pl|cs|sk|uk|ru|bg|hr|sl|lt|lv|et|fi|hu|el|ro)/i.test(String(language ?? "")) || !/^\p{L}{4,}$/u.test(name)) return false;
+  const stem = fold(name).slice(0, Math.max(4, fold(name).length - 2));
+  const others = new Set(rows.filter((r) => r.name !== name).map((r) => fold(r.name)));
+  return fold(text).split(/[^\p{L}]+/u).some((w) => w.startsWith(stem) && Math.abs(w.length - fold(name).length) <= 2 && !others.has(w));
+}
+
 /** Rows named in a text, by whole word, case- and accent-insensitive. */
 export function rowsNamedIn(text, rows) {
   const hay = ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
@@ -84,7 +92,8 @@ export function rowsNamedIn(text, rows) {
     const head = (n) => fold(String(n).split(/\s*[(,]/)[0]).replace(/[^a-z0-9]+/g, " ").trim().split(" ")[0] ?? "";
     for (const r of rows) {
       const h = head(r.name);
-      if (h.length < 4 || found.some((f) => f.name === r.name)) continue;
+      // A year is a word too: "2015" is one edit from 2016 to 2019 (sealed6-gr-debt-change, replayed 2026-12-11).
+      if (h.length < 4 || /\d/.test(h) || found.some((f) => f.name === r.name)) continue;
       const near = words.some((w) => distance(w, h) <= Math.floor(Math.max(w.length, h.length) / 4));
       if (near) found = [...found, { name: r.name, spans: [[-1, -1]] }];
     }
@@ -466,6 +475,54 @@ export function gapFigures(text) {
     if (/(×|\btimes\b|\brazy\b|\bfois\b|\bmal\b|\bvezes\b|\bveces\b)/iu.test(m[1])) return false;
     return !/^\s*(than|niż|que|als|do que)\s+(twice|double|triple|half|dwa razy|deux fois|doppelt|\d+([.,]\d+)?\s*(×|times|razy|fois|mal|vezes|veces))/iu.test(m[m.length - 1]);
   });
+}
+
+const GAP_LABEL = /gap|écart|différence|difference|differ|różnic|diferen|unterschied|abstand|differenz|verschil|διαφορ/iu;
+
+/**
+ * The text with each labelled figure its own row's: a compare of two rows that writes "label: figure" twice reads as the
+ * two readings. "Spadek z węgla: 62,7, wzrost ze słońca: 19,5" printed the gap between the steps as coal's fall, 43,2
+ * (sealed6-pl-mix-change, 12B, 2026-12-11). Undefined when nothing is wrong.
+ */
+export function labelledReadings(text, figures, scale = 0) {
+  const t = String(text ?? "");
+  const labelled = figuresIn(t).map((n) => ({ n, label: (t.slice(0, n.index).match(/([^:,;.]*):\s*$/u) ?? [])[1] })).filter((x) => x.label !== undefined);
+  if (figures.length !== 2 || labelled.length !== 2 || figuresIn(t).length !== 2 || labelled.some((x) => GAP_LABEL.test(x.label) || x.n.percent)) return undefined;
+  const of = labelled.map((x) => figures.findIndex((f) => matches(x.n, Math.abs(f) * 10 ** scale) || matches(x.n, f * 10 ** scale)));
+  const wrong = of.indexOf(-1);
+  if (wrong < 0 || of[1 - wrong] < 0) return undefined;
+  const gap = Math.abs(figures[0] - figures[1]) * 10 ** scale;
+  const { n } = labelled[wrong];
+  if (!matches(n, gap)) return undefined;
+  const own = Math.abs(figures[1 - of[1 - wrong]]) * 10 ** scale;
+  return { raw: n.raw, own: formatLike(n, own), fixed: t.slice(0, n.index) + formatLike(n, own) + t.slice(n.index + n.raw.length) };
+}
+
+/** A span of years in words, and how a page in that language writes one in figures. */
+const YEARS_IN = { en: "years", fr: "ans", de: "Jahren", es: "años", pt: "anos", it: "anni", nl: "jaar", pl: "lat", el: "χρόνια" };
+const SPANS = [
+  [/(?<!\p{L})(?:(?:a|an|one|une|un|einem|einer|una|um|uma|een|jedną)\s+)?(?:decade|décennie|jahrzehnt|década|decennio|decennium|dekad\p{L}*|δεκαετία)(?!\p{L})/iu, 10],
+  [/(?<!\p{L})(?:quinzaine d['’]années|quindicennio|δεκαπενταετία)(?!\p{L})/iu, 15],
+  [/(?<!\p{L})(?:two decades|deux décennies|zwei jahrzehnten|dos décadas|duas décadas|due decenni|twee decennia|dwie dekady|ventennio|εικοσαετία)(?!\p{L})/iu, 20],
+  [/(?<!\p{L})(?:quinquennat|quinquennio|quinquenio|quinquénio|πενταετία)(?!\p{L})/iu, 5],
+];
+
+/**
+ * The text with the span its two years make: "Σε δεκαπενταετία" stood over 2015 and 2025, ten years
+ * (sealed6-gr-debt-change, Qwen3.5-9B, 2026-12-11). Undefined when the marks are not two years or the span holds.
+ */
+export function spanOfYears(text, marks, language) {
+  const t = String(text ?? "");
+  if (marks.length !== 2 || !marks.every((m) => /^(1[5-9]|20)\d\d$/.test(String(m)))) return undefined;
+  const span = Math.abs(marks[1] - marks[0]);
+  for (const [word, years] of [...SPANS].reverse()) {
+    const said = t.match(word);
+    if (!said) continue;
+    if (years === span) return undefined;
+    const unit = YEARS_IN[String(language ?? "en").toLowerCase().slice(0, 2)] ?? YEARS_IN.en;
+    return { raw: said[0], own: `${span} ${unit}`, fixed: t.replace(said[0], `${span} ${unit}`) };
+  }
+  return undefined;
 }
 
 /** "twice", "three times", "half" — a ratio a compare note states in words. */
@@ -1081,8 +1138,17 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       const [x, y] = flipped ? [b, a] : [a, b];
       const gaps = more && !less ? [(x / y - 1) * 100] : less && !more ? [(1 - x / y) * 100] : [(a / b - 1) * 100, (1 - a / b) * 100, (b / a - 1) * 100, (1 - b / a) * 100];
       own.push(a, b, a - b, b - a, ratio, 1 / ratio, ...gaps);
+      // A fall is said without its sign: "spadek 43,2" over −43.2 was refused, and the refusal offered the gap with the
+      // other row, 62.7, which the video printed as coal's fall (sealed6-pl-mix-change, 12B, 2026-12-11).
+      own.push(...[a, b].filter((v) => v < 0).map(Math.abs));
+      const ends = [marks[0], marks[1] ?? of[0]].map(Number);
+      if (ends.every((y) => Number.isInteger(y) && y >= 1500 && y < 2100)) own.push(Math.abs(ends[1] - ends[0]));
       percents.push(...gaps);
       gapPercents.push(...gaps);
+      for (const wrong of [marks.length === 2 ? labelledReadings(said, [a, b]) : undefined, spanOfYears(said, marks.length > 1 ? marks : [marks[0], ...of], claim.language)].filter(Boolean))
+        throw new GestureRefusal(`gestures[${i}].note`, `says ${wrong.raw} where ${marks.join(" and ")} give ${wrong.own}: write "${wrong.fixed}"`, {
+          set: { index: i, field: "note", value: wrong.fixed },
+        }, { safe: true });
       // A figure the note states as a gap is the gap.
       for (const n of gapFigures(said)) {
         const gap = Math.abs(a - b);
@@ -1599,7 +1665,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
         unnamed = parts.filter((p) => !rowsNamedIn(words, [{ name: String(p) }]).length);
       } else {
         const named = rowsNamedIn(words, rows);
-        unnamed = against.filter((m) => !named.includes(m));
+        unnamed = against.filter((m) => !named.includes(m) && !inflectedIn(words, m, rows, claim.language));
       }
       // Only words already written are completed: a still plate drops a second note on a row, and naming an empty one
       // would put it back, turn after turn.
@@ -1618,7 +1684,12 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
             const last = figuresIn(value).at(-1);
             if (!tail.length && last && Number.isFinite(v) && matches(last, v) && /^\s?(%|per ?cent|pour ?cent)?[\s.!)]*$/i.test(value.slice(last.index + last.raw.length)))
               value = `${value} (${u})`;
-            else if (Number.isFinite(v)) {
+            // A year in brackets is read as the reading's date wherever it stands: "στα 363,0 δισ. … (2025 363,0)"
+            // printed the figure twice (sealed6-gr-debt-change, Qwen3.5-9B, read 2026-12-11).
+            else if (/^\d{4}$/.test(u) && Number.isFinite(v) && figuresIn(value).filter((n) => matches(n, v)).length === 1) {
+              const said = figuresIn(value).find((n) => matches(n, v));
+              value = `${value.slice(0, said.index + said.raw.length)} (${u})${value.slice(said.index + said.raw.length)}`;
+            } else if (Number.isFinite(v)) {
               const places = stated.length ? Math.max(...stated.map((n) => n.decimals)) : Math.min(2, decimalsOf(v));
               const reading = Math.abs(v) >= 100 && !stated.some((n) => n.decimals) ? String(Math.round(v)) : v.toFixed(places);
               tail.push(`${u} ${stated.some((n) => n.separator === "," && n.decimals) ? reading.replace(".", ",") : reading}`);

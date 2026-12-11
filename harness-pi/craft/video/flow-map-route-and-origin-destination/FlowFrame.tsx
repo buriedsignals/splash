@@ -30,7 +30,7 @@ export type FlowFrameProps = {
     peopleRow: { x: number; y: number };
     shareRow: { x: number; y: number };
     peopleTexts: Record<string, Measured>;
-    shareTexts: Record<string, Measured>;
+    shareText: Measured;
     scale: Array<{ width: number; x: number; cy: number; length: number; label: Line }>;
     halo: number;
     valueHalo: number;
@@ -72,7 +72,7 @@ export function FlowFrame(props: FlowFrameProps & { at: number; liveMap: (frame:
       {/* ── THE KEY: the people, the top two's share, the width scale. ── */}
       <g transform={`translate(${key.at.x} ${key.at.y})`} opacity={scene.furniture}>
         <Word line={{ ...key.peopleTexts[String(scene.arrived)], ...key.peopleRow }} register={r.value} fill={colours.text.count} opacity={scene.countShown} halo={{ colour: colours.ground, width: key.valueHalo }} />
-        <Word line={{ ...key.shareTexts[String(scene.share)], ...key.shareRow }} register={r.value} fill={colours.text.subject} opacity={scene.shareShown} halo={{ colour: colours.ground, width: key.valueHalo }} />
+        <Word line={{ ...key.shareText, ...key.shareRow }} register={r.value} fill={colours.text.subject} opacity={scene.shareShown} halo={{ colour: colours.ground, width: key.valueHalo }} />
         {key.scale.map((s, i) => (
           <g key={`scale${i}`}>
             <line x1={s.x} y1={s.cy} x2={s.x + s.length} y2={s.cy} stroke={colours.band} strokeWidth={s.width} />

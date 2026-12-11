@@ -636,7 +636,7 @@ describe("applyStoryboard", () => {
         "Six pays seulement, 2015 et 2024. Rangés par niveau, les six retrouvent leur ordre.",
       );
     });
-    it("should keep the shorter forms that follow", () => {
+    it("should offer the limits alone, then the shorter forms that follow", () => {
       expect(
         applied([
           "Rangés par niveau, les six retrouvent leur ordre.",
@@ -644,6 +644,7 @@ describe("applyStoryboard", () => {
         ]),
       ).toEqual([
         "Six pays seulement, 2015 et 2024. Rangés par niveau, les six retrouvent leur ordre.",
+        "Six pays seulement, 2015 et 2024.",
         "Rangés par niveau.",
       ]);
     });

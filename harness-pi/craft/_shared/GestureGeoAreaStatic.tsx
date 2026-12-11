@@ -337,12 +337,16 @@ export function GeoAreaBand({
                 return c && !outlinesItself(c.size, RING_MIN) ? [{ x: c.seat.x, y: c.seat.y, r: ringR(c.size) }] : [];
               }),
         );
-        return named.map((k) => {
+        // The places the gestures mark are named first, beside their ring; then the places wide enough to hold their own
+        // name; then the rest, each where it stands on no other place, or not at all: their class is already painted.
+        const marked = new Set([state.accent, ...ringed.map((r) => r.k)]);
+        const turn = (k: string) => (marked.has(k) ? 0 : outlinesItself(cellOf(k)?.size ?? 0, RING_MIN) ? 1 : 2);
+        return [...named].sort((a, b) => turn(a) - turn(b)).map((k) => {
           const c = cellOf(k);
           if (!c || c.value === null || !isShapes || isDots) return null;
           const text = `${c.name} ${format(c.value)}`;
           const w = measureText(applyCase(text, annot.transform), { fontSize: annot.fontSize, fontWeight: 700, fontFamily: annot.fontFamily });
-          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: outlinesItself(c.size, RING_MIN) ? extentOf(c) : ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed, name: c.name });
+          const seat = seatName({ x: c.seat.x, y: c.seat.y, r: outlinesItself(c.size, RING_MIN) ? extentOf(c) : ringR(c.size), w, fontSize: annot.fontSize, box: layout.box, placed, name: c.name, own: outlinesItself(c.size, RING_MIN) ? c.d : undefined, others: marked.has(k) ? [] : layout.cells.filter((o) => o.key !== k && o.value !== null).map((o) => o.d) });
           if (seat.kind === "dropped") {
             console.log(seat.note);
             return null;
@@ -485,9 +489,9 @@ export function GestureGeoAreaStatic({
   const GAP = 24;
 
   /** The words column (standfirst, notes, key, reading), top-down, for a rung; returns its lines and height. */
-  const wordsFor = (l: number, r: number, w: number) => {
+  const wordsFor = (l: number, r: number, w: number, plain: boolean) => {
     const limitLines = l < 0 ? [] : wrap(set(limits[l], body), w, body);
-    const noteLines = noteTexts.map((n) => wrap(set(n, annot), w, annot));
+    const noteLines = (plain ? noteTexts : figured).map((n) => wrap(set(n, annot), w, annot));
     const unitLines = wrap(set(unit, axis), w, axis);
     const readingLines = r < 0 ? [] : wrap(set(reading[r], annot), w, annot);
     // The floor's limit prints bold: a swatch sized on the regular weight let it run into its neighbour.
@@ -504,7 +508,7 @@ export function GestureGeoAreaStatic({
     return { limitLines, noteLines, unitLines, readingLines, swatch, perRow, keyRows, height: blocks.reduce((a, b) => a + b, 0) };
   };
 
-  const layoutFor = (t: number, l: number, r: number, sideW = sideW0) => {
+  const layoutFor = (t: number, l: number, r: number, sideW = sideW0, plain = true) => {
     const titleLines = wrap(set(title[t], display), column, display);
     const sourceLines = wrap(set(source, body), column, body);
     const eyebrowBaseline = PAD + eyebrowReg.fontSize;
@@ -513,7 +517,7 @@ export function GestureGeoAreaStatic({
     const sourceTop = height - PAD - (sourceLines.length - 1) * bodyLead;
     const top = titleBottom + gapOf(body, 0.9) + body.fontSize;
     const floor = sourceTop - bodyLead * 1.4;
-    const words = wordsFor(l, r, sideW);
+    const words = wordsFor(l, r, sideW, plain);
     if (side) {
       const map = { x: PAD + sideW + GAP, y: top - body.fontSize * 0.6, width: column - sideW - GAP, height: floor - top + body.fontSize * 0.6 };
       return { titleLines, sourceLines, eyebrowBaseline, titleTop, sourceTop, words, wordsTop: top, map, fitsWords: top + words.height <= floor };
@@ -524,11 +528,15 @@ export function GestureGeoAreaStatic({
   };
 
   // The ladder, in the order a desk cuts: the reading line, then the standfirst's forms, then the standfirst; the
-  // headline last. The notes are gestures and are never cut.
-  const rungs: Array<{ t: number; l: number; r: number; w: number }> = [];
+  // headline last. A note that states a figure is never cut; one with none ("Countries ranked by water stress
+  // intensity") goes before a form of the standfirst does, which carries the journalist's limits
+  // (sealed6-me-water-stress, Qwen3.5-9B, read 2026-12-11).
+  const figured = noteTexts.filter((n) => /\d/.test(n));
+  const noteSets = figured.length && figured.length < noteTexts.length && limits.length ? [true, false] : [true];
+  const rungs: Array<{ t: number; l: number; r: number; w: number; plain: boolean }> = [];
   for (let t = 0; t < title.length; t++)
     for (const l of [...limits.map((_, i) => i), -1])
-      for (const r of [...reading.map((_, i) => i), -1]) for (const w of sideWidths) rungs.push({ t, l, r, w });
+      for (const plain of noteSets) for (const r of [...reading.map((_, i) => i), -1]) for (const w of sideWidths) rungs.push({ t, l, r, w, plain });
   const codeOwes = Math.max(...rows.map((r) => widthOf(set(r.key, axis), axis))) + 6;
   type Fit = { rung: (typeof rungs)[number]; layout: ReturnType<typeof layoutFor>; cells: ReturnType<typeof layoutCells> };
   let fits: Fit | null = null;
@@ -537,7 +545,7 @@ export function GestureGeoAreaStatic({
   // How far the words overrun their room at the rung that comes closest: the refusal states it, never "-Infinity".
   let short = Infinity;
   for (const rung of rungs) {
-    const l = layoutFor(rung.t, rung.l, rung.r, rung.w);
+    const l = layoutFor(rung.t, rung.l, rung.r, rung.w, rung.plain);
     if (!l.fitsWords || l.map.height <= 0) {
       short = Math.min(short, side ? l.wordsTop + l.words.height - (l.sourceTop - bodyLead * 1.4) : 1 - l.map.height);
       continue;
@@ -566,7 +574,7 @@ export function GestureGeoAreaStatic({
     );
   const { layout, cells } = fits;
   const { words } = layout;
-  onLadder?.(`ladder: headline ${fits.rung.t + 1}, standfirst ${fits.rung.l < 0 ? "dropped" : fits.rung.l + 1}, reading ${fits.rung.r < 0 ? "dropped" : fits.rung.r + 1} · ${cells.cells.length} places, map ${layout.map.width.toFixed(0)} x ${layout.map.height.toFixed(0)}px`);
+  onLadder?.(`ladder: headline ${fits.rung.t + 1}, standfirst ${fits.rung.l < 0 ? "dropped" : fits.rung.l + 1}, reading ${fits.rung.r < 0 ? "dropped" : fits.rung.r + 1}${fits.rung.plain ? "" : `, ${noteTexts.length - figured.length} note(s) without a figure dropped`} · ${cells.cells.length} places, map ${layout.map.width.toFixed(0)} x ${layout.map.height.toFixed(0)}px`);
 
   // The words column, block by block.
   const x0 = PAD;

@@ -2,7 +2,7 @@
 // render-directions-video.mjs with everything about ITS subject removed. The choreography is the worked example's and
 // is not the model's to change: the title card; the live MapTiler map, the origin's node and the key's width scale;
 // the bands DRAWING OUT of the origin to every destination, largest first, each as wide as its flow, while the count
-// of people climbs; every band but the two largest steps back while their share counts up; the others come back and
+// of people climbs; every band but the two largest steps back while their share fades in; the others come back and
 // the credit lands. The timing contract, the states, the plan and the layout are the proof's; ./beat.mjs — the one
 // file the model writes — gives the flows and the WORDS.
 //

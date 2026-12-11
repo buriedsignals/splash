@@ -4,7 +4,7 @@
 //   furniture  the node on Ukraine and the width scale                                           0..1
 //   trace      the bands drawing out of the node, largest first, the count climbing               0..1
 //   focus      every band but the top two stepping back                                          0..1
-//   share      the top two's share, counting up — it stays once counted                          0..1
+//   share      the top two's share, fading in — it stays once shown                              0..1
 //   source     the credit                                                                        0..1
 
 import { EVENT_ORDER } from "#shared/chart-video/timing.ts";

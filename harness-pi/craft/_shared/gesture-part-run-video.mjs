@@ -9,9 +9,10 @@
 // Usage (through the kit's render-beat.mjs):  bun <beat>/render-beat.mjs [--size landscape|square|portrait] [--look-only]
 import { videoExportSize } from "#shared/chart-video/sizes.mjs";
 import { applyFix, GestureRefusal } from "./gesture-core.mjs";
-import { validatePart } from "./gesture-family-part.mjs";
+import { countedLabel, validatePart } from "./gesture-family-part.mjs";
 import { readClaim, readPartBeat } from "./gesture-part-run-static.mjs";
 import { partSceneAt } from "./gesture-part-video.mjs";
+import { storyLanguage } from "./locale.mjs";
 import { applyStoryboard, assertHeadlineNumbersDrawn, importBeat } from "./guards.mjs";
 import { assertEventFramesReadable, pickDirection, plain, refusing, renderBeatVideo } from "./video.mjs";
 
@@ -33,7 +34,7 @@ export async function runPartVideo({ here, variant, composition, timing, Frame }
       title: plain(title[0]),
       source: [beat.source].flat().map(plain),
       unit: plain(beat.unit),
-      restLabel: plain(beat.restLabel),
+      restLabel: countedLabel(plain(beat.restLabel), beat.lang ?? storyLanguage(here)),
       format,
     };
     if (!copy.title.trim()) throw new Error("title must be the journalist's takeaway, copied as written");

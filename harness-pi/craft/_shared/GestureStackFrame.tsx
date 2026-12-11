@@ -198,7 +198,9 @@ export function GestureStackFrame(
         ),
       );
       b.segs.forEach((s: any) => {
-        if (s.p1 - s.p0 <= 0) return;
+        // A step of nothing still draws its level and its "0": nuclear's column was blank and the line broke there
+        // (sealed6-pl-mix-change, both students, read 2026-12-11).
+        if (s.p1 - s.p0 <= 0 && !(s.t >= 1)) return;
         g.push(
           <rect
             key={`s${s.markIndex}`}
@@ -221,7 +223,7 @@ export function GestureStackFrame(
           g.push(
             <Text
               key={`v${s.markIndex}`}
-              line={{ ...s.label, x: b.centre, y: top - L.gap / 2 }}
+              line={{ ...s.label, x: b.centre, y: top - L.gap / 2 - b.ring * L.gap * 0.6 }}
               anchor="middle"
               register={r.value}
               fill={blend(
