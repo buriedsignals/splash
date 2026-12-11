@@ -69,3 +69,19 @@ describe("edit_file given an empty old_text", () => {
     expect(await send({ old_text: "", new_text: "const b = 1;" })).toMatch(/old_text is empty.*copy one exact line/);
   });
 });
+
+// Run 5 of the same story (2026-12-11): five minutes of writing, { old_text: <the whole file>, content: <the whole
+// corrected module> }, refused as "edit too large (old_text 9574 + new_text 9171 characters)".
+describe("edit_file given the whole file as old_text", () => {
+  const long = (v: number) => `const a = ${v};\n${"// a line that says nothing\n".repeat(300)}export default a;\n`;
+  const beat = () => join(bases.storyDir, "beats", "1", "beat.mjs");
+  it("should write the whole module that replaces it", async () => {
+    writeFileSync(beat(), long(1));
+    await send({ old_text: long(1).trim(), content: long(2) });
+    expect(readFileSync(beat(), "utf8")).toBe(long(2));
+  });
+  it("should still refuse a large edit of a part of the file", async () => {
+    writeFileSync(beat(), `const z = 0;\n${long(1)}`);
+    expect(await send({ old_text: long(1), new_text: long(2) })).toContain("edit too large");
+  });
+});

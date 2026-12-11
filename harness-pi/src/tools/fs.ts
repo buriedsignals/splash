@@ -778,6 +778,9 @@ export function beatTools(bases: Bases, beat: string, { render }: { render?: () 
       if (args.old_text === "" && typeof args.content === "string" && hasDefaultExport(args.content))
         return writeBeat.execute(_id, { content: args.content }, ...rest);
       let { old_text, new_text } = editPair(args, "write_file with { content }");
+      // So is the whole module in place of the whole file, however long the two are together (run 5, 2026-12-11).
+      if (existsSync(abs()) && readFileSync(abs(), "utf8").trim() === old_text.trim() && new_text !== old_text && hasDefaultExport(new_text))
+        return writeBeat.execute(_id, { content: new_text }, ...rest);
       if (old_text.length + new_text.length > MAX_WRITE)
         throw new Error(
           `edit too large (old_text ${old_text.length} + new_text ${new_text.length} characters, at most ${MAX_WRITE} together); split it into smaller edits (each old_text a few lines that start the part to change)`,
