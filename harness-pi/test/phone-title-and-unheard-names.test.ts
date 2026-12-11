@@ -8,6 +8,7 @@ import { join } from "node:path";
 import * as core from "../craft/_shared/gesture-core.mjs";
 import * as guards from "../craft/_shared/guards.mjs";
 import { LANGUAGES, readerString } from "../craft/_shared/reader-strings.mjs";
+import * as typefaces from "../../shared/design-base/typefaces.mjs";
 import * as web from "../craft/_shared/phone-title.mjs";
 
 const { phoneTitleStep } = web as any;
@@ -86,5 +87,34 @@ describe("a figure written again beside its placeholder", () => {
 describe("the box plot's key", () => {
   it("should exist in every page language", () => {
     for (const l of LANGUAGES) expect(readerString("boxKey", l).length).toBeGreaterThan(40);
+  });
+});
+
+// Run 6's page (2026-12-11): "Λάρισα διάμεσος 36.4." beside "35,0", and an eyebrow set "ΚΑΙ" in the page's face and
+// "ΡΟΣ" in a fallback: the cut held the letters of "Καιρός", not the capitals the stylesheet draws.
+describe("run 6's page", () => {
+  it("should print a decimal comma before a sentence's full stop", () => {
+    const root = mkdtempSync(join(tmpdir(), "comma-"));
+    const here = join(root, "stories", "s", "beats", "1");
+    mkdirSync(here, { recursive: true });
+    writeFileSync(join(root, "stories", "s", "STORYBOARD.md"), `---\ntakeaway: "Η Λάρισα είχε διάμεσο 36,4 °C."\nlanguage: el\n---\n`);
+    const beat = { title: "t", source: "s", note: "Λάρισα διάμεσος 36.4. Στις 1.2.2024" };
+    applyStoryboard(beat, here);
+    expect(beat.note).toBe("Λάρισα διάμεσος 36,4. Στις 1.2.2024");
+  });
+  it("should print a reading's decimal comma though the data holds the same figure", () => {
+    const root = mkdtempSync(join(tmpdir(), "comma-"));
+    const here = join(root, "stories", "s", "beats", "1");
+    mkdirSync(here, { recursive: true });
+    writeFileSync(join(root, "stories", "s", "STORYBOARD.md"), `---\ntakeaway: "Η Λάρισα είχε διάμεσο 36,4 °C."\nlanguage: el\n---\n`);
+    writeFileSync(join(here, "data.json"), JSON.stringify({ columns: [{ name: "t" }], rows: [[36.4]] }));
+    const beat = { title: "t", source: "s", format: (v: number) => v.toFixed(1) };
+    applyStoryboard(beat, here);
+    expect(beat.format(36.4)).toBe("36,4");
+  });
+  it("should cut a face with the capitals a stylesheet draws", () => {
+    const { capitalsOf } = typefaces as any;
+    const caps = capitalsOf("Καιρός · météo");
+    for (const c of "ΡΟΣMETOÉ") expect(caps).toContain(c);
   });
 });
