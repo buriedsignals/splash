@@ -4,6 +4,7 @@
 // claim read from STORYBOARD.md → validateGestures (family "position", the family's hooks) → the format's scheduler.
 // A gesture refusal names the beat.mjs field and a value that works; with SPLASH_GESTURE_REPAIR=1 the refusal's fix
 // is applied instead ("REPAIRED gestures: <field> → <fix>") and the list staged again, at most 12 times.
+import { boxPlotAlt } from "./box-plot-alt.mjs";
 import { onlyMedians } from "./stat-words.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -79,6 +80,8 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
   const format = legibleFormat(levels, beat.format);
   const delta = typeof beat.formatDelta === "function" ? beat.formatDelta : deltaOf(format);
   const front = frontOf(here);
+  if (variant === "box-plot" && front("takeaway") && LANGUAGES.includes(language))
+    beat.alt = boxPlotAlt({ rows: model.rows, takeaway: front("takeaway"), unit: beat.unit, format, language });
   // Each drawn row's own readings are facts of that row, in one column order for every row (its two levels; its
   // value and size; a group's summary): a note on a row may state them, a percent among them included (the core
   // checks a stated percent against the row's facts), and a rank word may speak of either moment.

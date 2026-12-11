@@ -36,6 +36,17 @@ export const READER_STRINGS = {
   },
   /** The word before a group's median in the kit's own readings. */
   medianWord: { en: "median", fr: "médiane", de: "Median", es: "mediana", it: "mediana", pt: "mediana", nl: "mediaan", pl: "mediana", el: "διάμεσος" },
+  /** A box plot's alt text: what the chart is and how many groups it draws, then each group's range. */
+  boxPlotOf: {
+    en: (n) => `Box plot, ${n} groups.`, fr: (n) => `Boîtes à moustaches, ${n} groupes.`, de: (n) => `Boxplot, ${n} Gruppen.`,
+    es: (n) => `Diagrama de cajas, ${n} grupos.`, it: (n) => `Diagramma a scatola, ${n} gruppi.`, pt: (n) => `Diagrama de caixas, ${n} grupos.`,
+    nl: (n) => `Boxplot, ${n} groepen.`, pl: (n) => `Wykres pudełkowy, liczba grup: ${n}.`, el: (n) => `Θηκόγραμμα, ${n} ομάδες.`,
+  },
+  fromTo: {
+    en: (a, b) => `from ${a} to ${b}`, fr: (a, b) => `de ${a} à ${b}`, de: (a, b) => `von ${a} bis ${b}`,
+    es: (a, b) => `de ${a} a ${b}`, it: (a, b) => `da ${a} a ${b}`, pt: (a, b) => `de ${a} a ${b}`,
+    nl: (a, b) => `van ${a} tot ${b}`, pl: (a, b) => `od ${a} do ${b}`, el: (a, b) => `από ${a} έως ${b}`,
+  },
   /** A box plot's reading line, around the beat's own whisker rule. */
   boxReading: {
     en: (w) => `Reading: the box holds the middle 50% of the values, the line is the median, the whiskers reach ${w}, and the lone dots are the values beyond them.`,

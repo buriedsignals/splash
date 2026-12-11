@@ -53,6 +53,8 @@ export function medianForMean(note, rows) {
   }, text);
 }
 
+const AND = new Set(["and", "et", "und", "y", "e", "en", "i", "oraz", "και"]);
+
 /** Whether a compare's note states the two rows' medians and nothing else: the page prints both beside their names. */
 export function onlyMedians(note, rows) {
   let text = String(note ?? "").normalize("NFC");
@@ -61,7 +63,7 @@ export function onlyMedians(note, rows) {
   const near = (n, v) => Math.abs(n.value - v) <= 0.5 * 10 ** -n.decimals + 1e-9;
   if (!rows.every((r) => figures.some((n) => near(n, r.stats.median))) || !figures.every((n) => rows.some((r) => near(n, r.stats.median)))) return false;
   const words = fold(text).replace(/°\s?[cf]\b/g, " ").match(/\p{L}+/gu) ?? [];
-  return words.every((w) => w.search(WORDS[0][1]) >= 0);
+  return words.every((w) => AND.has(w) || w.search(WORDS[0][1]) >= 0);
 }
 
 /** Whether a sentence calls a figure a median, in any of the stories' languages. */

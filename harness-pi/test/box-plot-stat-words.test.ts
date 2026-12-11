@@ -117,6 +117,9 @@ describe("a compare's note that only repeats the two medians", () => {
   it("should be seen when it names the rows too", () => {
     expect(only("Καλαμάτα: διάμεσος 35,0 °C · Λάρισα: διάμεσος 36,4 °C")).toBe(true);
   });
+  it("should be seen when a conjunction joins them", () => {
+    expect(only("διάμεσο 35,0 °C και 36,4 °C")).toBe(true);
+  });
   it("should stay when it says the gap", () => {
     expect(only("διάμεσος 1,4 °C χαμηλότερη")).toBe(false);
   });
