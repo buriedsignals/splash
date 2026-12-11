@@ -37,6 +37,8 @@ export interface ConverseOptions {
   recordTools?: string[];
   /** After each journalist answer: what the harness recorded from it itself, told to the model with the answer. */
   onAnswer?: (answer: string) => Promise<string | undefined>;
+  /** The next question the harness can put to the journalist itself, word for word, once it recorded their answer. */
+  nextQuestion?: () => Promise<string | undefined>;
   /** What the harness answers instead of the journalist when a turn only asks fields already recorded. */
   askedAgain?: (said: string) => string | undefined;
   /** After each tool call: why the session's work is done though the model has not said so (src/craft-settle.ts). */
@@ -617,8 +619,26 @@ export async function converse(o: ConverseOptions): Promise<ConverseResult> {
       const before = o.dialogue.history?.[0]?.answer;
       const auto = await o.onAnswer?.(answer);
       if (auto) {
-        prompt = `${answer}\n\n[harness] ${auto}`;
         o.log.push(`HARNESS: ${auto}`);
+        // A question the record dictates word for word is asked by the harness: copying each one cost the 12B 35 s, seven
+        // times a storyboard (sealed6-gr-summer-maxima, 2026-12-11).
+        const asked: string[] = [];
+        let last: string | undefined = auto;
+        for (let k = 0; last && k < 8; k++) {
+          const question = await o.nextQuestion?.();
+          if (!question) break;
+          const said = await o.journalist.answer(question);
+          o.log.push(`HARNESS ASKS: ${question}`, `JOURNALIST: ${said}`);
+          (o.dialogue.history ??= []).unshift({ proposal: o.dialogue.lastProposal, answer: o.dialogue.lastJournalist });
+          o.dialogue.lastProposal = question;
+          o.dialogue.lastJournalist = said;
+          last = await o.onAnswer?.(said);
+          asked.push(`- "${question}" — ${JSON.stringify(said)}${last ? "" : " (not recorded yet)"}`);
+          if (last) o.log.push(`HARNESS: ${last}`);
+        }
+        prompt = asked.length
+          ? `${answer}\n\n[harness] That answer is recorded. The harness then put the next questions to the journalist itself; do not ask them again:\n${asked.join("\n")}\n${last ?? `The last answer is not recorded: record it with its tool. ${await o.gaps()}`}`.trimEnd()
+          : `${answer}\n\n[harness] ${auto}`;
         silent = 0;
       } else if (silent >= 2 && before !== undefined && answer.trim() === before.trim() && !/^(?:yes\b|no\b|i don'?t know\b)/i.test(answer.trim()) && !isAffirmative(answer) && !isNegative(answer) && !isUnsure(answer)) {
         prompt = `[harness] The journalist answered ${JSON.stringify(answer)} twice and nothing was recorded. ${await o.gaps()} Record ${JSON.stringify(answer)} with its record_ tool now, in their words: do not tell them it is unavailable — the tool refuses with the reason if it cannot be recorded.`;

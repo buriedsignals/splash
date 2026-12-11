@@ -57,6 +57,7 @@ import {
   gapsForModel,
   heardAnswer,
   nextStep,
+  dictatedQuestion,
   storyboardTools,
   surveyAsked,
 } from "./tools/storyboard.ts";
@@ -389,6 +390,7 @@ export async function runStory(o: RunOptions): Promise<RunReport> {
       done: async () => (await storyboardGaps()) === "Gate 2 can close.",
       gaps: storyboardGaps,
       askedAgain: (said) => recordedAgain(o.storyDir, said) ?? surveyAsked(said, gapsNow()) ?? groupedAdvice(said),
+      nextQuestion: async () => dictatedQuestion(await openGaps()),
       onAnswer: async (answer) => {
         const heard = heardAnswer(await openGaps(), dialogue.lastProposal ?? "", answer);
         if (!heard) return undefined;

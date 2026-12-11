@@ -3,7 +3,7 @@
 // which the model argued against twice before the harness made it call record_slot. A closed answer to a closed
 // question is recorded by the harness; a survey question is not sent.
 import { describe, expect, it } from "bun:test";
-import { closedSlotAnswer, heardAnswer, nextStep, surveyAsked } from "../src/tools/storyboard.ts";
+import { closedSlotAnswer, dictatedQuestion, heardAnswer, nextStep, surveyAsked } from "../src/tools/storyboard.ts";
 
 const FORMAT_GAP = 'slot 1: format is missing — ask the journalist "Static, interactive web, video or scrollytelling?"';
 const NO_SLOT = 'no slot yet — survey what this data could show, then ask the journalist "Should this be a chart, a map or an image?"';
@@ -190,5 +190,62 @@ describe("the next step after a recorded answer", () => {
 
   it("should say nothing when nothing is open", () => {
     expect(nextStep("recorded credit. Gate 2 can close.")).toBeUndefined();
+  });
+});
+
+// sealed6-gr-summer-maxima, 12B (2026-12-11): after each recorded answer the harness dictated the next question word for
+// word, and the model spent 35 s copying it, seven times, in a storyboard its 20-minute cap cut one record short.
+describe("a question the harness already holds word for word", () => {
+  const CREDIT_GAP = 'credit is missing — ask the journalist "Who does this data come from, how do you credit them, and as of what date?", end your turn, then record_hand credit with their words';
+  it("should be the next question when the first gap is the journalist's own words", () => {
+    expect(dictatedQuestion([LIMITS_GAP, LANGUAGE_GAP])).toBe("What does this data NOT let you conclude?");
+  });
+  it("should be the families question", () => {
+    expect(dictatedQuestion([INTENT_GAP])).toMatch(/^Comparison between categories/);
+  });
+  it("should leave the format to the model, which recommends one", () => {
+    expect(dictatedQuestion([FORMAT_GAP])).toBeUndefined();
+  });
+  it("should leave the survey and the medium to the model", () => {
+    expect(dictatedQuestion([NO_SLOT, SURVEY])).toBeUndefined();
+  });
+
+  const run = async (answers: Record<string, string>, recorded: (a: string) => string | undefined) => {
+    const { converse } = await import("../src/conversation.ts");
+    const open = [LIMITS_GAP, CREDIT_GAP];
+    const sent: string[] = [];
+    const heard: string[] = [];
+    await converse({
+      session: { subscribe: () => () => {}, prompt: async (t: string) => void sent.push(t), getLastAssistantText: () => "What does the reader compare it to?", abort: async () => {} } as never,
+      first: "Start.",
+      journalist: { answer: async (q: string) => (heard.push(q), answers[q] ?? "The other five stations.") },
+      dialogue: { lastJournalist: "", lastProposal: "" },
+      conversational: true,
+      done: async () => false,
+      gaps: async () => "",
+      limits: { rounds: 2 },
+      log: [],
+      onAnswer: async (a) => {
+        const r = recorded(a);
+        if (r && heard.length > 1) open.shift();
+        return r;
+      },
+      nextQuestion: async () => dictatedQuestion(open),
+    });
+    return { sent, heard };
+  };
+  const answers = { "What does this data NOT let you conclude?": "Days are missing.", "Who does this data come from, how do you credit them, and as of what date?": "NOAA, 2026." };
+  it("should be put to the journalist by the harness, one after the other", async () => {
+    const { heard } = await run(answers, (a) => `recorded ${a}`);
+    expect(heard.slice(1, 3)).toEqual(Object.keys(answers));
+  });
+  it("should reach the model with every question, its answer and the last record", async () => {
+    const { sent } = await run(answers, (a) => `recorded ${a}`);
+    expect(sent[1]).toMatch(/^The other five stations\.[\s\S]*NOT let you conclude\?" — "Days are missing\."[\s\S]*as of what date\?" — "NOAA, 2026\."[\s\S]*recorded NOAA, 2026\.$/);
+  });
+  it("should stop at an answer the harness cannot record and leave it to the model", async () => {
+    const { sent, heard } = await run(answers, (a) => (a === "Days are missing." ? undefined : `recorded ${a}`));
+    expect(heard.length).toBe(2);
+    expect(sent[1]).toMatch(/"Days are missing\."[\s\S]*not recorded/);
   });
 });

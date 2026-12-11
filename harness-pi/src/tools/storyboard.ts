@@ -668,6 +668,15 @@ export function heardAnswer(
   return slot ? { tool: "record_slot", args: { slot: "1", field: slot.field, value: slot.value } } : null;
 }
 
+/**
+ * The question the first gap puts to the journalist word for word, where the model has nothing to add to it: their hand,
+ * the language, the family of the message. The format and the medium carry the model's recommendation, so it asks them.
+ */
+export function dictatedQuestion(gaps: string[]): string | undefined {
+  const question = gaps[0]?.match(/^(?:slot 1: )?\w+ is missing — ask the journalist "([^"]+)"/)?.[1];
+  return question && question !== SLOT_QUESTIONS.format && question !== SLOT_QUESTIONS.medium && !gaps[0]!.startsWith("takeaway") ? question : undefined;
+}
+
 /** The first thing a tool status leaves open, as the one step to take next. */
 export function nextStep(status: string): string | undefined {
   const first = status.match(/Still open \(\d+\): ([^|]*)/)?.[1]?.trim();
