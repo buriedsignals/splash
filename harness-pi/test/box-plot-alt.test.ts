@@ -3,7 +3,7 @@
 // for the reader who needs it, so the kit writes it from the takeaway and the drawn statistics.
 import { describe, expect, it } from "bun:test";
 import { boxPlotAlt } from "../craft/_shared/box-plot-alt.mjs";
-import { LANGUAGES } from "../craft/_shared/reader-strings.mjs";
+import { LANGUAGES, readerString } from "../craft/_shared/reader-strings.mjs";
 
 const rows = [
   { name: "Larissa", stats: { median: 36.4, min: 30.8, max: 40.4 } },
@@ -30,5 +30,11 @@ describe("a box plot's alt text", () => {
   });
   it("should print nothing undefined in any language", () => {
     expect(LANGUAGES.filter((language: string) => /undefined|NaN/.test(alt({ language }) as string))).toEqual([]);
+  });
+});
+
+describe("a box plot's resting option", () => {
+  it("should be named by the kit in every language", () => {
+    expect(LANGUAGES.filter((language: string) => !readerString("allGroups", language))).toEqual([]);
   });
 });

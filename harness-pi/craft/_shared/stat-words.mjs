@@ -28,10 +28,53 @@ const wordsBefore = (text, at) => {
   return { from: cut, words: before.slice(cut) };
 };
 
-/** The statistic the words before position `at` name: "max", "min", or the median the box's line draws. */
+/** The statistic the words before position `at` name: "max", "min", or the median the box's line draws. A figure with
+ *  none of its own reads by its clause's: "maximum 42.6 against 40.4". */
 export function statNamedAt(text, at) {
-  const said = fold(wordsBefore(text, at).words);
-  return WORDS.find(([, re]) => said.search(re) >= 0)?.[0] ?? "median";
+  const { from, words } = wordsBefore(text, at);
+  const said = fold(words);
+  const own = WORDS.find(([, re]) => said.search(re) >= 0)?.[0];
+  if (own) return own;
+  if (from === 0 || /[;·:,.]\s|[·]/.test(words)) return "median";
+  const before = [...text.slice(0, from).matchAll(/\{[^{}]*\}|\d+(?:[.,]\d+)*/gu)].at(-1);
+  return before ? statNamedAt(text, before.index) : "median";
+}
+
+const END = "\\p{L}*";
+const HIGH = new RegExp(`(?<!\\p{L})(?:highest|largest|hottest|warmest|plus (?:haut|eleve|grand|chaud)${END}|(?:zweit|dritt|viert)?(?:hochst|grosst)${END}|mas (?:alt|elevad)${END}|mais (?:alt|elevad)${END}|piu (?:alt|elevat)${END}|hoogst${END}|najwyzsz${END}|υψηλοτερ${END}|μεγαλυτερ${END})(?!\\p{L})`, "u");
+const LOW = new RegExp(`(?<!\\p{L})(?:lowest|smallest|coolest|coldest|plus (?:bas|faible|froid|petit)${END}|(?:zweit|dritt|viert)?(?:niedrigst|tiefst)${END}|mas baj${END}|mais baix${END}|piu bass${END}|laagst${END}|najnizsz${END}|χαμηλοτερ${END}|μικροτερ${END})(?!\\p{L})`, "u");
+const ORDINAL = [
+  [2, /(?<!\p{L})(?:second|deuxiem|zweit|segund|tweed|drug|δευτερ)/u],
+  [3, /(?<!\p{L})(?:third|troisiem|dritt|tercer|terceir|terz|derd|trzeci|τριτ)/u],
+  [4, /(?<!\p{L})(?:fourth|quatriem|viert|cuart|quart|vierd|czwart|τεταρτ)/u],
+];
+// "higher than", in the languages that write a comparative as they write a superlative.
+const THAN = /(?<!\p{L})(?:than|que|als|dan|niz|od|di|del|dell|απο|σε σχεση)(?!\p{L})/u;
+
+/**
+ * A note that ranks its row by a statistic ("the second highest median") when the row does not hold that rank: the note
+ * that works states the reading instead. Equal readings share a rank. A note with two clauses on two statistics, a
+ * comparison with another row, and "highest reading" (the row's own maximum) are left alone.
+ * `row` and `field` are { name, median, max, min }.
+ */
+export function rankRefusal(note, row, field, language = "en") {
+  const text = String(note ?? "").normalize("NFC");
+  const said = fold(text);
+  const kinds = WORDS.filter(([, re]) => said.search(re) >= 0).map(([k]) => k);
+  const kind = kinds.includes("median") ? "median" : kinds.length === 1 ? kinds[0] : undefined;
+  if (!kind || !row || !Number.isFinite(row[kind])) return undefined;
+  const re = WORDS.find(([k]) => k === kind)[1];
+  const rest = said.replace(re, (w) => " ".repeat(w.length));
+  const high = HIGH.test(rest);
+  if (high === LOW.test(rest) || THAN.test(rest)) return undefined;
+  const k = ORDINAL.find(([, r]) => r.test(rest))?.[0] ?? 1;
+  const rank = 1 + field.filter((r) => (high ? r[kind] > row[kind] : r[kind] < row[kind])).length;
+  if (rank === k) return undefined;
+  const at = said.search(re);
+  const name = text.slice(at).match(/^\p{L}+/u)?.[0] ?? kind;
+  const decimals = field.some((r) => !Number.isInteger(r[kind])) ? 1 : 0;
+  const printed = row[kind].toLocaleString(language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return { kind, rank, of: field.length, fixed: `${name} ${printed}` };
 }
 
 /**
@@ -53,7 +96,7 @@ export function medianForMean(note, rows) {
   }, text);
 }
 
-const AND = new Set(["and", "et", "und", "y", "e", "en", "i", "oraz", "και"]);
+const AND = new Set(["and", "et", "und", "y", "e", "en", "i", "oraz", "και", "against", "versus", "vs", "contre", "gegenuber", "contro", "contra", "tegenover", "wobec", "εναντι"]);
 
 /** Whether a compare's note states the two rows' medians and nothing else: the page prints both beside their names. */
 export function onlyMedians(note, rows) {

@@ -261,7 +261,10 @@ function rowNamed(name, rows) {
   const exact = rows.find((r) => r.name === name) ?? rows.find((r) => r.key !== undefined && String(r.key) === name) ?? rows.find((r) => fold(r.name) === fold(name));
   if (exact) return exact.name;
   const named = rowsNamedIn(name, rows);
-  return named.length === 1 ? named[0] : undefined;
+  if (named.length) return named.length === 1 ? named[0] : undefined;
+  // The name without its qualifier: "Ελληνικό" for the row "Ελληνικό (Αθήνα)", when one row only opens with it.
+  const opens = rows.filter((r) => fold(String(r.name)).startsWith(`${fold(name)} (`));
+  return opens.length === 1 ? opens[0].name : undefined;
 }
 
 /** The decimals the beat's own readings carry (up to 3): the precision a printed reading keeps. */
@@ -286,6 +289,8 @@ function printReading(v, { decimals, decimal, group }, signed = false) {
   return (zero ? "" : v < 0 ? "−" : signed ? "+" : "") + body;
 }
 
+const AGAINST = { en: "against", de: "gegenüber", es: "frente a", it: "contro", pt: "contra", nl: "tegenover", pl: "wobec", el: "έναντι" };
+
 /** Every placeholder in a gesture's reader-facing text filled from the drawn rows, or a refusal naming what works. */
 export function bindPlaceholders(gestures, rows, claim = {}) {
   if (!Array.isArray(gestures)) return gestures;
@@ -294,6 +299,10 @@ export function bindPlaceholders(gestures, rows, claim = {}) {
   gestures = gestures.map((g) =>
     g && typeof g.note === "string" ? { ...g, note: g.note.replace(/(^|[^\p{L}\p{N}])-(?=\d)/gu, "$1−") } : g,
   );
+  // The worked examples are French, and their "contre" between two figures stayed on Greek pages (2026-12-11).
+  const versus = AGAINST[String(claim.language ?? "").toLowerCase().slice(0, 2)];
+  if (versus)
+    gestures = gestures.map((g) => (g && typeof g.note === "string" ? { ...g, note: g.note.replace(/(?<![\p{L}])contre(?![\p{L}])/gu, versus) } : g));
   // A box draws five figures: a placeholder under "maximum" prints the row's maximum, and its line is a median.
   const boxes = new Map(rows.filter((r) => r.stats).map((r) => [r.name, r.stats]));
   if (boxes.size)
@@ -1449,7 +1458,9 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
       // neighbours too (sealed2-wp-europe-map, Qwen3.5-9B, 2026-11-26: Cyprus refused because Iran ranks below it).
       const among = marks.length === 1 ? rowsInRegionOf(g.note, rows, marks[0]) : rows;
       const rankIn_ = among === rows ? rankOf : new Map([...among].sort((a, b) => b.value - a.value).map((r, j) => [r.name, j + 1]));
-      const compound = marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do) ? compoundRank(g.note) : undefined;
+      // A box's rank is of the statistic its note names, which the position family reads (stat-words.mjs rankRefusal).
+      const ranks = marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do) && !rows.some((r) => r.stats);
+      const compound = ranks ? compoundRank(g.note) : undefined;
       if (compound) {
         const rank = rankIn_.get(marks[0]);
         if (rank !== (compound.low ? among.length - compound.k + 1 : compound.k))
@@ -1460,7 +1471,7 @@ function validateOnce({ gestures, rows, family, format, claim, hooks = {} }) {
           );
       }
       const ranked = compound ? g.note.replace(compound.raw, "") : g.note;
-      if (marks.length === 1 && ["name", "annotate", "highlight"].includes(g.do))
+      if (ranks)
         for (const [word, holds, said] of RANK_WORDS) {
           // A rank word may speak of another column the row is ranked by ("the most beds", raw, beside a rate).
           const columns = Math.max(0, ...rows.map((r) => claim.facts?.[r.name]?.length ?? 0));

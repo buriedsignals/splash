@@ -20,7 +20,7 @@
 import { balanceLast } from "./wrap-balance.mjs";
 import { FAMILIES } from "./gesture-registry.mjs";
 import { GestureRefusal } from "./gesture-core.mjs";
-import { statRefusal } from "./stat-words.mjs";
+import { rankRefusal, statRefusal } from "./stat-words.mjs";
 
 /** What the Position family admits, in every format (the registry removes `zoom` from a still plate). Not `count`
  *  nor `bracket`: positions do not add up to a sum or a share (the core refuses both for a non-additive family).
@@ -264,6 +264,14 @@ export function positionHooks(model) {
       if (model.shape === "groups") {
         const stat = (r) => ({ name: r.name, median: r.stats.median, max: r.stats.max, min: r.stats.min, n: r.stats.n });
         const rows = (ctx.marks ?? []).map((m) => byName.get(m)).filter(Boolean).map(stat);
+        const ranked = rows.length === 1 ? rankRefusal(g.note, rows[0], model.rows.map(stat), ctx.claim?.language) : undefined;
+        if (ranked)
+          throw new GestureRefusal(
+            `gestures[${i}].note`,
+            `ranks ${rows[0].name} by a ${{ median: "median", max: "maximum", min: "minimum" }[ranked.kind]} that is not at that rank (${ranked.rank} of ${ranked.of} from that end, equal readings sharing one): write "${ranked.fixed}"`,
+            { set: { index: i, field: "note", value: ranked.fixed } },
+            { safe: true },
+          );
         const wrong = statRefusal(g.note, rows, model.rows.map(stat));
         if (wrong)
           throw new GestureRefusal(

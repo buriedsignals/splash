@@ -51,6 +51,7 @@ export async function loadPositionBeat(here, variant, { required = REQUIRED } = 
     const key = readerString("boxKey", language);
     beat.limits = [`${/[.!?…]$/.test(limits.trim()) ? limits.trim() : `${limits.trim()}.`} ${key}`, limits.trim()];
   }
+  if (variant === "box-plot" && LANGUAGES.includes(language)) beat.restLabel = readerString("allGroups", language);
   const missing = required.filter((key) => beat[key] === undefined);
   if (missing.length)
     throw new Error(`beat.mjs is missing ${missing.join(", ")}: give each as a field of the default export (export default { …, ${missing[0]}: … }), not as a separate export (see CONTRACT.md)`);

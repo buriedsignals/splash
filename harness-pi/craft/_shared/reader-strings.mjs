@@ -36,6 +36,8 @@ export const READER_STRINGS = {
   },
   /** The word before a group's median in the kit's own readings. */
   medianWord: { en: "median", fr: "médiane", de: "Median", es: "mediana", it: "mediana", pt: "mediana", nl: "mediaan", pl: "mediana", el: "διάμεσος" },
+  /** A box plot's option that shows every group as it lands: "the country alone" stood over weather stations (2026-12-11). */
+  allGroups: { en: "All", fr: "Tout", de: "Alle", es: "Todo", it: "Tutto", pt: "Tudo", nl: "Alles", pl: "Wszystko", el: "Όλα" },
   /** A box plot's alt text: what the chart is and how many groups it draws, then each group's range. */
   boxPlotOf: {
     en: (n) => `Box plot, ${n} groups.`, fr: (n) => `Boîtes à moustaches, ${n} groupes.`, de: (n) => `Boxplot, ${n} Gruppen.`,

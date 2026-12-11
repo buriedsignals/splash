@@ -120,6 +120,9 @@ describe("a compare's note that only repeats the two medians", () => {
   it("should be seen when a conjunction joins them", () => {
     expect(only("διάμεσο 35,0 °C και 36,4 °C")).toBe(true);
   });
+  it("should be seen when a word of opposition joins them", () => {
+    expect(only("διάμεση 35,0 °C έναντι 36,4 °C")).toBe(true);
+  });
   it("should stay when it says the gap", () => {
     expect(only("διάμεσος 1,4 °C χαμηλότερη")).toBe(false);
   });
@@ -128,5 +131,67 @@ describe("a compare's note that only repeats the two medians", () => {
   });
   it("should stay when it says more than the figures", () => {
     expect(only("median 35.0 against 36.4, with fewer days")).toBe(false);
+  });
+});
+
+// Qwen3.5-9B's delivered page (2026-12-11): "Λάρισα: the second highest median · Ελληνικό: the third", under a title that
+// gives both the highest. The core reads ranks in some languages only, and ranks a box by its median alone.
+describe("a note that ranks a row by a statistic", () => {
+  const H = { name: "Hellinikon", median: 36.4, max: 39.6, min: 30.8, n: 84 };
+  const field = [K, L, H];
+  const ranked = (note: string, row: object, language = "el") => (wordsModule as any).rankRefusal(note, row, field, language)?.fixed;
+  it("should state the reading where the ordinal is wrong", () => {
+    expect(ranked("η δεύτερη υψηλότερη διάμεση", L)).toBe("διάμεση 36,4");
+  });
+  it("should give two equal readings the same rank", () => {
+    expect(ranked("η τρίτη υψηλότερη διάμεση", H)).toBe("διάμεση 36,4");
+  });
+  it("should accept the highest median on both", () => {
+    expect([L, H].map((r) => ranked("η υψηλότερη διάμεσος", r))).toEqual([undefined, undefined]);
+  });
+  it("should accept the highest maximum on the row whose median is not the highest", () => {
+    expect(ranked("η υψηλότερη μέγιστη θερμοκρασία ημέρας, 42,6 °C", K)).toBeUndefined();
+  });
+  it("should state the reading where the superlative is wrong", () => {
+    expect(ranked("the highest median", K, "en")).toBe("median 35.0");
+  });
+  it("should read the lowest end", () => {
+    expect([ranked("la médiane la plus basse", K, "fr"), ranked("la médiane la plus basse", L, "fr")]).toEqual([undefined, "médiane 36,4"]);
+  });
+  it("should leave highest reading, a row's own maximum, alone", () => {
+    expect(ranked("Υψηλότερη τιμή: 40,4", L)).toBeUndefined();
+  });
+  it("should leave a comparison with another row alone", () => {
+    expect(ranked("una mediana más alta que Kalamata", L, "es")).toBeUndefined();
+  });
+  it("should be applied by the render, not asked of the student", () => {
+    const { validateGestures } = coreModule as any;
+    const model = modelOf("box-plot", { rows: [{ name: "A", values: [10, 20, 30, 40, 90] }, { name: "B", values: [50, 60, 70, 80, 85] }] });
+    const { gestures } = validateGestures({ gestures: [{ do: "annotate", mark: "B", note: "the second highest median" }], rows: model.rows.map((r: any) => ({ ...r, value: r.stats.median })), family: "position", hooks: positionHooks(model), format: "static", claim: { takeaway: "B has the highest median, 70.", entity: "B", language: "en" } });
+    expect(gestures[0].note).toBe("median 70");
+  });
+  it("should accept an English highest maximum on a row third by its median", () => {
+    const { validateGestures } = coreModule as any;
+    const model = modelOf("box-plot", { rows: [{ name: "A", values: [10, 20, 30, 40, 90] }, { name: "B", values: [50, 60, 70, 80, 85] }] });
+    const { gestures } = validateGestures({ gestures: [{ do: "annotate", mark: "A", note: "the highest maximum" }], rows: model.rows.map((r: any) => ({ ...r, value: r.stats.median })), family: "position", hooks: positionHooks(model), format: "static", claim: { takeaway: "A has the highest maximum, 90.", entity: "A", language: "en" } });
+    expect(gestures[0].note).toBe("the highest maximum");
+  });
+});
+
+// The same run: two refusals cost the craft seven minutes of its fifteen.
+describe("a placeholder the student wrote right", () => {
+  const row = (r: typeof K) => ({ name: r.name, value: r.median, stats: { ...r, mean: 0 } });
+  const bound = (note: string, rows: object[], language = "el") => bindPlaceholders([{ do: "compare", marks: ["Kalamata", "Larissa"], note }], rows, { language, takeaway: "42.6 and 36.4" })[0].note;
+  it("should read the statistic the clause named before the figure it follows", () => {
+    expect(bound("μέγιστο {value:Kalamata} °C έναντι {value:Larissa} °C", [row(K), row(L)])).toBe("μέγιστο 42,6 °C έναντι 40,4 °C");
+  });
+  it("should find the one row whose name holds the name written", () => {
+    expect(bound("{value:Ελληνικό}", [row(K), { ...row(L), name: "Λάρισα" }, { ...row(L), name: "Ελληνικό (Αθήνα)" }])).toBe("36,4");
+  });
+  it("should say the worked example's contre in the page's language", () => {
+    expect(bound("{value:Kalamata} contre {value:Larissa}", [row(K), row(L)])).toBe("35,0 έναντι 36,4");
+  });
+  it("should keep contre on a French page", () => {
+    expect(bound("{value:Kalamata} contre {value:Larissa}", [row(K), row(L)], "fr")).toBe("35,0 contre 36,4");
   });
 });
